@@ -29,16 +29,16 @@ Separate primitive colors from their role in the interface. A component should r
 
 ```css
 :root {
-  --neutral-950: #18211e;
-  --neutral-600: #53615a;
-  --green-700: #176448;
-  --color-bg: #f7f8fa;
+  --neutral-950: #18181b;
+  --neutral-600: #52525b;
+  --neutral-900: #18181b;
+  --color-bg: #ffffff;
   --color-surface: #fff;
   --color-text: var(--neutral-950);
   --color-text-muted: var(--neutral-600);
-  --color-action: var(--green-700);
+  --color-action: var(--neutral-900);
   --color-on-action: #fff;
-  --color-focus: #12684a;
+  --color-focus: #2563eb;
 }
 .primary-button {
   color: var(--color-on-action);
@@ -128,3 +128,10 @@ Use realistic labels and long content. Compare the most common, empty, loading, 
 5. Does the layout still work when text is larger or translated?
 
 For measurable accessibility requirements, use [WCAG 2.2 Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/). The typography scale, accent color, spacing values, and stylistic direction above are project conventions, not requirements from that standard.
+
+
+## Component-library presentation
+
+Use a neutral shell and a loaded, readable typeface. Keep page headings around the scale required by the content; do not make a documentation catalogue look like a large marketing hero. Put a focused, interactive specimen on a white or neutral stage. Keep notes below the stage, code one action away, and optional stylistic effects inside their own demonstrations. Use a caption link instead of an overlay that blocks the component. Make narrow previews demonstrate a useful state instead of clipping a miniature page.
+
+Use English consistently when the brief requests English: visible labels, helper text, validation, status messages, accessible names, sample metadata, and documentation. Preserve proper names and product identities.

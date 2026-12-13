@@ -10,7 +10,7 @@ import { renderGuide, renderSkill, renderTokens } from '../src/content.js';
 // They catch broken routes, missing explanation, and unusable standalone exports.
 const categories = new Set([
   'foundations', 'layouts', 'components', 'motion',
-  'states', 'flows', 'accessibility', 'quality',
+  'states', 'flows', 'accessibility', 'quality', 'practice',
 ]);
 const attrValues = (html, name) => [...html.matchAll(new RegExp(`(?:^|\\s)${name}\\s*=\\s*["']([^"']+)["']`, 'g'))].map(match => match[1]);
 const scriptBodies = html => [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map(match => match[1]);

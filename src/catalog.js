@@ -6,8 +6,10 @@ import { stateDemos } from './demos/states.js';
 import { flowDemos } from './demos/flows.js';
 import { accessibilityDemos } from './demos/accessibility.js';
 import { qualityDemos } from './demos/quality.js';
-export const demos = [...foundationDemos,...layoutDemos,...componentDemos,...motionDemos,...stateDemos,...flowDemos,...accessibilityDemos,...qualityDemos];
+import { workspaceDemos } from './demos/workspace.js';
+import { practiceDemos } from './demos/handbook.js';
+export const demos = [...foundationDemos,...layoutDemos,...componentDemos,...motionDemos,...stateDemos,...flowDemos,...accessibilityDemos,...qualityDemos,...workspaceDemos,...practiceDemos];
 export const byId = new Map(demos.map(demo=>[demo.id,demo]));
-export const sourceModules={foundations:'foundations',layouts:'layouts',components:'components',motion:'motion',states:'states',flows:'flows',accessibility:'accessibility',quality:'quality'};
-export const featuredOrder=['spring-lab','dashboard-shell','semantic-colors','dialog-sheet','shared-element','wallet-customizer','tabs-segments','editorial-layout','async-states','type-scale','drag-reorder','onboarding-flow'];
+export const sourceModules={foundations:'foundations',layouts:'layouts',components:'components',motion:'motion',states:'states',flows:'flows',accessibility:'accessibility',quality:'quality',practice:'handbook'};
+export const featuredOrder=['shape-morph','animated-icons','dock-magnification','micro-feedback','rolling-numbers','press-ripple','spring-lab','sticker-attachment','magnetic-button','shared-element','tabs-segments','card-stack','svg-path-morph','button-family','bento-grid','canvas-workspace','wallet-customizer','split-pane','kinetic-type','accessible-charts','command-search','form-fields','dialog-sheet','onboarding-flow'];
 export function orderedDemos(list){return [...list].sort((a,b)=>{const ai=featuredOrder.indexOf(a.id),bi=featuredOrder.indexOf(b.id);return (ai<0?999:ai)-(bi<0?999:bi);});}

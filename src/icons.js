@@ -35,12 +35,13 @@ const paths={
 };
 export function icon(name,extra=''){return `<svg class="icon ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.grid}</svg>`;}
 export const categories=[
-{id:'foundations',title:'Foundations',description:'Warna semantik, hierarki teks, ritme jarak, dan permukaan yang membentuk satu bahasa visual.'},
-{id:'layouts',title:'Layouts',description:'Struktur yang beradaptasi dengan konten dan ukuran layar, dari dashboard hingga pengalaman mobile.'},
-{id:'components',title:'Components',description:'Building blocks yang dapat digunakan ulang, lengkap dengan state, keyboard behavior, dan feedback.'},
-{id:'motion',title:'Motion',description:'Gerakan yang menjelaskan perubahan, menjaga konteks, dan membuat interaksi terasa natural.'},
-{id:'states',title:'States',description:'Apa yang terjadi saat menunggu, gagal, kosong, berhasil, dan saat pengguna ingin membatalkan.'},
-{id:'flows',title:'Flows',description:'Hubungkan komponen menjadi perjalanan yang utuh. Coba dari langkah pertama sampai hasil akhir.'},
-{id:'accessibility',title:'Accessibility',description:'Keyboard, kontras, target sentuh, dan preferensi gerak sebagai bagian dari desain sehari-hari.'},
-{id:'quality',title:'Quality',description:'Periksa ukuran layar, perilaku animasi, dan kualitas visual dengan bukti yang bisa ditinjau.'}
+{id:'motion',title:'Motion',description:'Responsive movement, tangible feedback, and transitions that keep the connection.'},
+{id:'components',title:'Components',description:'The everyday controls. Thoughtful states, clear behavior, and complete examples.'},
+{id:'layouts',title:'Layouts',description:'Flexible structures for content, workspaces, and everything in between.'},
+{id:'foundations',title:'Foundations',description:'Typography, color, spacing, and the decisions that make a system feel consistent.'},
+{id:'flows',title:'Flows',description:'Components working together, from the first action to the final outcome.'},
+{id:'states',title:'States',description:'Loading, empty, error, success, and a clear way forward.'},
+{id:'accessibility',title:'Accessibility',description:'Keyboard, contrast, focus, touch targets, and movement on your terms.'},
+{id:'practice',title:'UX practice',description:'Try the laws, research methods, writing, and decisions behind useful interfaces.'},
+{id:'quality',title:'Quality',description:'Responsive behavior, performance, and review tools with observable results.'}
 ];

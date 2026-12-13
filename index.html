@@ -1,22 +1,23 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f9faf8">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Retouch UI — an interactive library of thoughtful layouts, purposeful motion, accessible components, and complete user experiences. Includes a reusable design skill.">
-  <meta property="og:title" content="Retouch UI — Good interfaces. Great details.">
+  <meta property="og:title" content="Retouch UI — Components, made tangible.">
   <meta property="og:description" content="Explore working examples. Understand the decisions. Bring the details to your next project.">
-  <title>Retouch UI — Good interfaces. Great details.</title>
+  <title>Retouch UI — Components, made tangible.</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/font.css">
   <link rel="stylesheet" href="./src/styles.css">
-  <script>try{const t=localStorage.getItem('retouch.theme');document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch{}</script>
+  <script>try{const t=localStorage.getItem('retouch.v2.theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch{}</script>
   <script type="module" src="./src/app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Lewati navigasi</a>
+  <a class="skip-link" href="#main">Skip navigation</a>
   <div id="app"></div>
   <div id="site-status" class="site-toast" role="status" aria-live="polite"></div>
-  <noscript><main class="noscript"><h1>Retouch UI</h1><p>Aktifkan JavaScript untuk mencoba galeri interaktif. Panduan tetap tersedia di <a href="./skills/retouch-ui/SKILL.md">Retouch UI skill</a>.</p></main></noscript>
+  <noscript><main class="noscript"><h1>Retouch UI</h1><p>Enable JavaScript to explore the interactive library. The guide is also available in <a href="./skills/retouch-ui/SKILL.md">Retouch UI skill</a>.</p></main></noscript>
 </body>
 </html>

@@ -12,15 +12,15 @@ const digest=createHash('sha256');for(const file of sourceFiles){digest.update(p
 const version=digest.digest('hex').slice(0,12);
 await rm(out,{recursive:true,force:true});
 await mkdir(path.join(out,'examples'),{recursive:true});
-for(const name of ['index.html','preview.html','favicon.svg','src','skills'])await cp(path.join(root,name),path.join(out,name),{recursive:true});
+for(const name of ['index.html','preview.html','favicon.svg','src','skills','licenses'])await cp(path.join(root,name),path.join(out,name),{recursive:true});
 // Version all source-module imports so an updated HTML entry cannot load stale code.
 for(const file of sourceFiles){if(!file.endsWith('.js'))continue;const target=path.join(out,path.relative(root,file));let code=await readFile(target,'utf8');code=code.replace(/(from\s*['"])(\.[^'"\n]+\.js)(['"])/g,`$1$2?v=${version}$3`);code=code.replace(/(\.\/examples\/[^"'`\s]+\.html)/g,`$1?v=${version}`);await writeFile(target,code);}
 let index=await readFile(path.join(root,'index.html'),'utf8');
-index=index.replace('./src/styles.css',`./src/styles.css?v=${version}`).replace('./src/app.js',`./src/app.js?v=${version}`).replace('</head>',`<meta name="retouch-build" content="${version}">\n</head>`);
+index=index.replace('./src/font.css',`./src/font.css?v=${version}`).replace('./src/styles.css',`./src/styles.css?v=${version}`).replace('./src/app.js',`./src/app.js?v=${version}`).replace('</head>',`<meta name="retouch-build" content="${version}">\n</head>`);
 await writeFile(path.join(out,'index.html'),index);
 let preview=await readFile(path.join(root,'preview.html'),'utf8');preview=preview.replaceAll('./index.html',`./index.html?v=${version}`);await writeFile(path.join(out,'preview.html'),preview);
 await writeFile(path.join(out,'.nojekyll'),'');
-await writeFile(path.join(out,'404.html'),'<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found — Retouch UI</title><body style="font:16px/1.6 system-ui;padding:48px;max-width:680px;margin:auto"><h1>This page has moved.</h1><p>Seluruh contoh tersedia dari library.</p><a href="https://palcchi.github.io/retouch-ui/">Open Retouch UI →</a></body></html>');
+await writeFile(path.join(out,'404.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found — Retouch UI</title><body style="font:16px/1.6 system-ui;padding:48px;max-width:680px;margin:auto"><h1>This page has moved.</h1><p>Every example is available in the library.</p><a href="https://palcchi.github.io/retouch-ui/">Open Retouch UI →</a></body></html>');
 for(const demo of demos)await writeFile(path.join(out,'examples',demo.id+'.html'),buildDemoDocument(demo));
 await writeFile(path.join(out,'catalog.json'),JSON.stringify(demos.map(({id,category,title,summary,tags,usage,steps,accessibility,performance,principles,sources})=>({id,category,title,summary,tags,usage,steps,accessibility,performance,principles,sources})),null,2));
 await writeFile(path.join(out,'build.json'),JSON.stringify({version,examples:demos.length}));

@@ -24,16 +24,18 @@ Build interfaces that communicate clearly, behave predictably, and remain usable
 | Loading/error/empty/success, validation, undo, onboarding, checkout, wallet | [States and flows](references/states-flows.md) |
 | Performance, responsive checks, visual review, acceptance evidence | [Performance and QA](references/performance-qa.md) |
 | Choosing a concrete pattern or finding the interactive example | [Examples](references/examples.md) |
+| Reviewing the full 43-topic baseline and its sample coverage | [Handbook map](references/handbook.md) |
 
 ## Establish a deliberate visual system
 
 - Choose a small set of semantic roles for background, surface, text, muted text, border, accent, danger, success, and focus. Reuse the host system's names.
 - Set a coherent type scale, readable line lengths, consistent spacing, and a limited radius/elevation vocabulary. Use alignment and negative space to explain structure.
+- For a library or tool, prefer restrained headings and readable labels over oversized marketing typography. Verify the actual font is loaded, licensed, and legible at the intended sizes. Use the user’s requested language consistently across copy, errors, ARIA names, examples, and documentation.
 - Prefer modern minimalist and Swiss hierarchy as the default. Adapt the expression to the product's audience, density, and brand.
 - Use one dominant accent for action hierarchy unless the product needs additional semantic colors. Avoid decorative gradients, excessive pills, nested cards, and effects without a user purpose.
 - Use cards for distinct objects or comparable examples. Use sections, rows, separators, and typography for ordinary content grouping.
 - Design light and dark themes explicitly. Verify actual foreground/background pairings, borders, and focus treatment in each.
-- Treat Apple-like or Framer-like as a quality aspiration: clear hierarchy, precise spacing, responsive behavior, purposeful motion, and complete states. Do not copy a brand's assets or force its visual language onto unrelated products.
+- Treat Apple-like or Framer-like as a quality aspiration: clear hierarchy, precise spacing, responsive behavior, purposeful motion, and complete states. Use relevant reference brands or familiar logos only when accurately labeled; avoid implying affiliation. Preserve the host product’s identity.
 - Match an explicit design reference faithfully before proposing stylistic alternatives.
 
 Use [assets/tokens.css](assets/tokens.css) as an adaptable starter, not a replacement for an established design system. Its colors and timing values are project choices, not universal standards.
@@ -95,7 +97,17 @@ Implement background removal only if a real removal method is available. Describ
 
 ## Deliver usable examples
 
-For a component gallery or sample request, make each preview interactive and pair it with runnable source, a usage explanation, precise actions to try, accessibility behavior, performance notes, and honest limitations. Make examples responsive and independently resettable. Link official documentation where a platform requirement or API behavior matters.
+For a component gallery or sample request:
+
+1. Start with a white stage and the actual component. For an unbranded library, use a white/zinc shell and neutral primary controls by default; keep accent colors within examples that need them. Preserve an explicitly supplied product palette. Put explanatory copy outside the demonstration, unless it belongs to the component’s real use.
+2. Keep catalogue previews directly interactive. Do not place a link overlay over a button, drag target, or gesture. Put the detail/code link in the caption.
+3. Demonstrate a visible state change: a button expands into a panel, a number rolls to its new value, a tab indicator follows selection, or a dragged object settles into position. Do not label a cosmetic radius change as a complete morph example.
+4. Combine compatible effects into a coherent interaction when that teaches more clearly: morph plus focus management, drag plus spring plus undo, or upload plus progress plus recovery.
+5. Use typography, whitespace, alignment, and restrained borders for the library shell. Keep optional visual effects inside their own samples.
+6. Pair each preview with runnable source, exact actions to try, usage guidance, accessibility behavior, performance notes, and honest limitations. Keep preview and export behavior aligned.
+7. Make compact previews useful, responsive, and independently resettable. Lazy-load offscreen examples and pause unnecessary work.
+8. Map the user’s requested topics to the actual implemented examples. Clearly distinguish a concept demonstration from a full taxonomy, provider integration, or native-platform feature.
+9. Verify the rendered gallery and at least one representative interactive detail before extending a visual direction across the collection. Link primary documentation when platform behavior matters.
 
 Use the repository's [interactive gallery](https://palcchi.github.io/retouch-ui/) and [source](https://github.com/palcchi/retouch-ui) as references. Inspect their current contents before claiming a specific example or deployment exists. Do not present simulated checkout, storage, or network states as a production backend.
 

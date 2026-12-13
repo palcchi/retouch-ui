@@ -3,7 +3,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {demos} from '../src/catalog.js';
 import {buildDemoDocument} from '../src/runtime.js';
-const categories=new Set(['foundations','layouts','components','motion','states','flows','accessibility','quality']);
+const categories=new Set(['foundations','layouts','components','motion','states','flows','accessibility','quality','practice']);
 const ids=new Set();let failed=0;
 for(const demo of demos){
  for(const key of ['id','title','category','summary','html','css','usage'])if(typeof demo[key]!=='string'||!demo[key].trim()){console.error(`${demo.id}: missing ${key}`);failed++;}
@@ -14,6 +14,6 @@ for(const demo of demos){
 for(const demo of demos)for(const related of demo.related||[])if(!ids.has(related)){console.error(demo.id,'unknown related example',related);failed++;}
 async function walk(dir){for(const entry of await readdir(dir,{withFileTypes:true})){const target=path.join(dir,entry.name);if(entry.isDirectory())await walk(target);else if(target.endsWith('.js')||target.endsWith('.mjs'))try{execFileSync(process.execPath,['--check',target],{stdio:'pipe'});}catch(error){console.error(target,error.stderr?.toString());failed++;}}}
 await walk('src');await walk('scripts');
-const index=await readFile('index.html','utf8');if(!index.includes('lang="id"')||!index.includes('name="viewport"')){console.error('Missing document language or viewport');failed++;}
+const index=await readFile('index.html','utf8');if(!index.includes('lang="en"')||!index.includes('name="viewport"')){console.error('Missing document language or viewport');failed++;}
 console.log(`${demos.length} examples; ${ids.size} unique IDs; ${categories.size} categories. Syntax, catalog, related links, and standalone serialization checked.`);
 if(failed)process.exit(1);
