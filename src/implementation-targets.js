@@ -2,7 +2,7 @@
 export const implementationPatterns = [
   {id:'theme-system',title:'A theme that follows you',category:'Foundations',short:'Theme system',summary:'Choose light, dark, or your device preference without losing the current task.',steps:['Change the appearance.','Try the system preference.','Keep the same content and controls available in every theme.']},
   {id:'study-layout',title:'One collection. Two views.',category:'Layouts',short:'Adaptive layout',summary:'Recompose a useful collection between grid and list while retaining its state.',steps:['Change between Grid and List.','Complete or select an item.','Change the layout again and check that the task state stays with it.']},
-  {id:'custom-select',title:'A choice with context',category:'Components',short:'Rich selection',summary:'Choose an owner with useful context, unavailable choices, and a deliberate commit.',steps:['Choose another available teammate.','Explore the keyboard or native selection controls.','Cancel or try an unavailable state without losing the committed owner.']},
+  {id:'custom-select',title:'A choice with context',category:'Components',short:'Rich selection',summary:'Choose an option with useful context, unavailable choices, and a deliberate commit.',steps:['Choose another available option.','Explore the keyboard or native selection controls.','Cancel or try an unavailable state without losing the committed choice.']},
   {id:'study-morph',title:'Make room for a thought',category:'Motion & flows',short:'Morphing composer',summary:'Expand a compact action into an editable form, validate it, and return without losing your draft.',steps:['Expand the composer.','Enter a title and note, then collapse and reopen.','Submit a valid local draft and inspect the result.']}
 ];
 

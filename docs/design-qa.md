@@ -441,3 +441,11 @@ The final hosted responsive harness was read at **320, 390, and 768 CSS px**. At
 The Retouch landing form's fields rendered at **16px**. During a **320 × 844 → 320 × 360px** responsive-height exercise, its existing workspace draft remained intact. The dialog was bounded to **y=6–354px** and its 608px content remained scrollable in a 346px client area. This is responsive-frame evidence, not a physical keyboard or native pinch-zoom result.
 
 An expanded Pip tip could cover the final implementation-gallery Inspect action. The scoped correction measures the current bubble and bottom inset, reserves additional page scroll room, and applies scroll margins to gallery/footer links. A new focused regression passed within **20/20 implementation checks**, covering expanded/collapsed geometry, inspection, and teardown. The shared coach and other library flows were left unchanged.
+
+### Final release verification: `25f825e26f22`
+
+Commit `adbea1bd4e207a37f2c163c8f024c4022f20c0cc` passed [Pages run 49165022235](https://github.com/palcchi/retouch-ui/actions/runs/49165022235), including **187/187 tests**, all five web checks/builds, and successful deployment. [Native run 49165022279](https://github.com/palcchi/retouch-ui/actions/runs/49165022279) also passed all four jobs; the final Flutter job again reported a clean analyzer and five passing tests.
+
+The live gallery and comparison both reported build `25f825e26f22`. With Pip left expanded, the browser measured its bubble at **324.39px high** and the implementation-page reserve at **371px**. Activating the final React Morphing composer Inspect link opened that exact inspector without minimizing Pip or activating its tip controls. Comparison frames carried the same version, and the initial desktop status correctly described both designs at the same viewport setting.
+
+The installation page's Cursor selection copied exactly `npx skills add palcchi/retouch-ui --skill retouch-ui -a cursor`. The common rich-selection instructions use “option” and “choice” because the web examples select a teammate while native examples can select a workspace.
