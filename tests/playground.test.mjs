@@ -10,9 +10,10 @@ import {formatHTML,formatCSS} from '../src/code-format.js';
 
 const progressKey='retouch.playground.tour.v2';
 const studyIds=['study-morph','study-type','study-spring','study-layout','study-feedback','study-progress','study-glass','study-dock','study-stack','study-tokens'];
-const [studySource,playgroundSource]=await Promise.all([
+const [studySource,playgroundSource,viewportSource]=await Promise.all([
   readFile(new URL('../src/demos/interaction-studies.js',import.meta.url),'utf8'),
-  readFile(new URL('../src/playground.js',import.meta.url),'utf8')
+  readFile(new URL('../src/playground.js',import.meta.url),'utf8'),
+  readFile(new URL('../src/playground-viewport.js',import.meta.url),'utf8')
 ]);
 const plainModule=source=>source.replace(/^import [^\n]+;[\t ]*$/gm,'').replace(/^export (?=(?:const|function|class)\b)/gm,'');
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
@@ -23,7 +24,7 @@ async function waitFor(predicate,message){
 
 // Evaluate setups and the host in the browser realm so AbortSignal, events,
 // DOM globals, and listeners are compatible. Shims cover rendering APIs only.
-async function createPlayground({hash='#/playground',progress}={}){
+async function createPlayground({hash='#/playground',progress,initialTheme='light'}={}){
   const errors=[],notifications=[],intervals=new Set(),timeouts=new Set(),frames=new Set();
   const virtualConsole=new VirtualConsole();
   virtualConsole.on('jsdomError',error=>{if(error.type!=='not-implemented')errors.push(error.cause?.stack||error.message);});
@@ -31,6 +32,8 @@ async function createPlayground({hash='#/playground',progress}={}){
     url:'https://retouch.example/retouch-ui/'+hash,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole
   });
   const window=dom.window,document=window.document,container=document.querySelector('#main');
+  const settings={motion:'reduce',theme:initialTheme},themeChanges=[];
+  document.documentElement.dataset.theme=settings.theme;
   window.matchMedia=query=>({matches:query.includes('prefers-reduced-motion'),media:query,addEventListener(){},removeEventListener(){}});
   window.ResizeObserver=class{observe(){}unobserve(){}disconnect(){}};
   window.IntersectionObserver=class{observe(){}unobserve(){}disconnect(){}};
@@ -60,16 +63,24 @@ async function createPlayground({hash='#/playground',progress}={}){
   if(progress!==undefined)window.localStorage.setItem(progressKey,typeof progress==='string'?progress:JSON.stringify(progress));
   Object.assign(window,{playgroundLessons,widgetLessons,pgIcon,pipMarkup,bindPip,buildDemoDocument,demoBaseCSS,formatHTML,formatCSS});
   try{
+    window.eval('(function(){'+plainModule(viewportSource)+'\nObject.assign(window,{bindPlaygroundViewport});})();');
     window.eval('(function(){'+plainModule(studySource)+'\nObject.assign(window,{interactionDemos});})();');
     window.eval('(function(){'+plainModule(playgroundSource)+'\nObject.assign(window,{mountPlayground,readTourProgress});})();');
-    const controller=window.mountPlayground(container,{notify:message=>notifications.push(message),settings:()=>({motion:'reduce'})});
+    const controller=window.mountPlayground(container,{
+      notify:message=>notifications.push(message),settings:()=>settings,
+      onToggleTheme(){
+        settings.theme=settings.theme==='dark'?'light':'dark';
+        document.documentElement.dataset.theme=settings.theme;themeChanges.push(settings.theme);
+        controller.updateSettings();
+      }
+    });
     // The real application router calls this method for same-route changes.
     const sync=()=>controller.syncRoute(new window.URLSearchParams(window.location.hash.split('?')[1]||''));
     window.addEventListener('popstate',sync);window.addEventListener('hashchange',sync);
     controller.syncRoute(new window.URLSearchParams(window.location.hash.split('?')[1]||''),{initial:true});
     await tick();
     const $=selector=>document.querySelector(selector),$$=selector=>[...document.querySelectorAll(selector)];
-    return {window,document,container,controller,$,$$,errors,notifications,intervals,timeouts,frames,
+    return {window,document,container,controller,$,$$,errors,notifications,intervals,timeouts,frames,settings,themeChanges,
       root:id=>$('.pg-widget[data-app-widget="'+id+'"]'),
       input(selector,value){const element=$(selector);element.value=value;element.dispatchEvent(new window.Event('input',{bubbles:true}));},
       key(selector,key){const event=new window.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true});$(selector).dispatchEvent(event);return event;},
@@ -158,6 +169,31 @@ test('inspecting and closing preserves the same morph editor, unsaved draft, oth
     assert.equal(input.value,'A revision made inside the inspector.');assert.equal(root.querySelector('.is-morph-editor').hidden,false);
     assert.equal(host.$('[data-type-size]'),size);assert.equal(size.value,'72');assert.equal(root.hasAttribute('data-expanded'),false);
     assert.equal(host.document.activeElement,opener);assert.equal(host.window.location.hash,'#/playground');
+  }finally{host.dispose();}
+});
+
+test('the inspector theme control updates its icon and label while preserving the live editor and route',async()=>{
+  const host=await createPlayground();
+  try{
+    const root=host.root('study-morph'),input=host.$('.is-compose-title'),note=host.$('.is-compose-note');
+    host.$('[data-tour="morph-open"]').click();host.input('.is-compose-title','Preserve this composition');host.input('.is-compose-note','The theme is a preference, not a new editor.');
+    host.$('[data-inspect-widget="study-morph"]').click();
+    const theme=host.$('[data-inspector-theme]'),heading=host.$('#pg-inspector-title'),title=heading.textContent;
+    const settingsEvents=[];root.addEventListener('retouch:settings',event=>settingsEvents.push(event.detail.theme));
+    assert.equal(theme.closest('.pg-floating-nav')!==null,true);assert.equal(theme.getAttribute('aria-label'),'Switch to dark mode');
+    assert.match(theme.querySelector('use').getAttribute('href'),/#ph-moon$/);
+    const initialHash=host.window.location.hash;theme.focus();theme.click();
+    assert.equal(host.settings.theme,'dark');assert.equal(host.document.documentElement.dataset.theme,'dark');
+    assert.equal(theme.getAttribute('aria-label'),'Switch to light mode');assert.match(theme.querySelector('use').getAttribute('href'),/#ph-sun$/);
+    assert.equal(host.controller.isOpen(),true);assert.equal(host.document.activeElement,theme);assert.equal(host.window.location.hash,initialHash);
+    assert.equal(host.$('#pg-preview-slot .pg-widget'),root);assert.equal(host.$('.is-compose-title'),input);assert.equal(input.value,'Preserve this composition');
+    assert.equal(host.$('.is-compose-note'),note);assert.equal(note.value,'The theme is a preference, not a new editor.');
+    assert.equal(host.$('#pg-inspector-title'),heading);assert.equal(heading.textContent,title);assertActiveTab(host,'preview');
+    host.$('#pg-tab-guide').click();const guideHash=host.window.location.hash;theme.click();
+    assert.equal(host.settings.theme,'light');assert.equal(theme.getAttribute('aria-label'),'Switch to dark mode');
+    assert.match(theme.querySelector('use').getAttribute('href'),/#ph-moon$/);assertActiveTab(host,'guide');
+    assert.equal(host.window.location.hash,guideHash);assert.equal(host.$('#pg-preview-slot .pg-widget'),root);assert.equal(input.value,'Preserve this composition');
+    assert.deepEqual(host.themeChanges,['dark','light']);assert.deepEqual(settingsEvents,['dark','light']);
   }finally{host.dispose();}
 });
 

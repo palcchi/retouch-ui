@@ -6,6 +6,8 @@ Use each pattern directly. Its dedicated Inspect action, or non-control card spa
 
 Choose one relevant example first. Adapt it to the product’s existing tokens and content. Keep one coherent interaction in a focused stage, combine compatible patterns when they clarify the task, and preserve keyboard, touch, interruption, and reduced-motion behavior. Use the experiential-library recipe only when the brief calls for this kind of playground; preserve other successful library layouts.
 
+The Playground supports light and dark themes across its shell and all ten study interiors. Mobile Playground text inputs use at least 16 CSS px, and the page preserves user pinch zoom. The floating controls use visualViewport as a progressive enhancement for a reduced visible area during text entry; keep a usable CSS fallback, separate zoom from keyboard heuristics, and verify real-device behavior before claiming it. See DEVELOPMENT.md and the optional experiential recipe for theme, focus, and viewport checks.
+
 ## Contents
 
 - [Interaction studies](#interaction-studies--10)

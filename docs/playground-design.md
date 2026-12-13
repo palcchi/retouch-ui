@@ -18,6 +18,8 @@ A card remains directly interactive. Its dedicated `[data-inspect-widget]` butto
 
 Keep every preview introduction to one sentence of roughly 14–22 words. Explain the design or interaction first. Put implementation boundaries, persistence details, and reuse qualifications in the Design guide and appropriate state labels.
 
+The header theme control and shared-view theme button switch the complete Playground between light and dark. Keep the restrained neutral shell in both modes, with theme-aware study interiors, guide/code surfaces, floating controls, and Pip's coach. Changing theme preserves live interaction state.
+
 ## Shared view over the board
 
 The visual hierarchy is simple:
@@ -100,6 +102,18 @@ Use native buttons, ranges, text fields, and other controls where they fit. Expo
 
 Reserve live announcements for meaningful changes. Do not announce every spring frame, slider increment, or animation update. Keep labels, focus rings, and essential text readable over the actual backgrounds. Verify glass contrast independently from its visual effect.
 
+## Themes, mobile editing, and the visible viewport
+
+Use semantic surface, text, border, focus, and material tokens for both light and dark. Each study's embedded CSS responds to the host's `[data-theme="dark"]` ancestor. Theme changes must not remount studies or reset a draft, selected tool, spring, or progress value. Check default, active, disabled, error, and focus states in both themes; translucent materials need readable fallback surfaces as well as working blur.
+
+Use a computed font size of at least 16 CSS px for mobile editable text, including the morph Title input and Note textarea. Fit the form with spacing and wrapping instead of shrinking its input text. This helps avoid unwanted focus zoom while retaining readability. Keep `width=device-width, initial-scale=1`; preserve user pinch zoom and do not add `user-scalable=no`, `maximum-scale=1`, or gesture handlers that suppress page zoom.
+
+Treat `window.visualViewport` as progressive enhancement for floating navigation, Close, and the coach when the visible area changes during editing. Use the measured visible height and offset, batch geometry updates, and retain a usable CSS fallback when the API is absent. A smaller visual viewport can result from pinch zoom or browser chrome as well as a keyboard: combine editable focus with conservative geometry/scale checks instead of assuming every resize proves keyboard presence. Do not reset or compensate away a user's zoom.
+
+The focused field and its essential actions must remain reachable above the keyboard, with enough scrollable room for the form. Reduce competing coach space when necessary, preserve the modal's focus contract, and restore ordinary layout after focus, viewport, or orientation changes. Dispose owned viewport listeners and queued work with the host lifecycle.
+
+Use [MDN's VisualViewport reference](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport) and [viewport guidance](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport) for the platform model. Check floating UI against [Focus Not Obscured](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html). Browser automation can verify layout and simulated events; native keyboard appearance, browser chrome, and pinch behavior require a named real-device check before being reported as verified.
+
 ## Assets and export boundaries
 
 Pip and the new study geometry are original HTML/CSS/SVG; utility icons use licensed Phosphor symbols. Geist retains its existing font license. The active entry does not use the retained Fluent Robot image as its guide.
@@ -119,6 +133,8 @@ Treat this as a checklist to execute, not a statement that every item has passed
 5. Repeatedly move the morph draft, spring, layout, selected token, and feedback state between board and shared view. Preserve one live instance and no accumulated animation work.
 6. Test spring interruption, reduced motion during a transition, both type sliders, Grid/List switching, local-storage failure and Undo, progress completion/reset, glass contrast, dock keyboard discovery, and stack gesture alternatives.
 7. Inspect approximately 320, 390, 768, 1024, 1200, and 1440 CSS px widths with enlarged text. The study, coach, floating navigation, and Close action remain reachable without page-level overflow.
-8. Check actual text/surface contrast, focus visibility, tab behavior, screen-reader announcements, and reduced motion. Record untested conditions honestly.
-9. Compare source and export with the working study. Verify helpers and declared asset dependencies in a fresh document.
-10. Preserve the 43 handbook mappings and existing app-study simulation boundaries. No new provider, network-device, media-service, or hardware integration is implied by this redesign.
+8. Inspect the complete board and all ten interiors in light and dark, including active, disabled, error, and focus states. Check actual text/surface contrast, glass fallback, tab behavior, screen-reader announcements, and reduced motion before and during an interaction.
+9. Check mobile editable controls at 16 CSS px or larger. Open the morph editor on the board and in the shared view; exercise focus, typing, keyboard dismissal, orientation changes, and zoom. Confirm visible actions, preserved drafts, no forced zoom reset, and a usable no-VisualViewport fallback. Verify the native keyboard on actual target devices before claiming device coverage.
+10. Record representative light/dark desktop and narrow captures, plus keyboard-open captures only when that state was actually observed. Label simulated viewport evidence separately from real-device results, and name untested conditions.
+11. Compare source and export with the working study. Verify both themes, helpers, declared asset dependencies, and editable-control sizing in a fresh document.
+12. Preserve the 43 handbook mappings and existing app-study simulation boundaries. No new provider, network-device, media-service, or hardware integration is implied by this redesign.

@@ -15,7 +15,7 @@
   border: 0;
   border-radius: 50%;
   overflow: hidden;
-  background: #171719;
+  background: var(--pip-fill, #171719);
   vertical-align: middle;
   line-height: 0;
   user-select: none;
@@ -30,7 +30,7 @@
   margin: 0;
   border: 0;
   border-radius: 999px;
-  background: #fff;
+  background: var(--pip-eye-fill, #fff);
   pointer-events: none;
   transform: translate(var(--pip-look-x, 0px), var(--pip-look-y, 0px));
   transform-origin: center;
@@ -58,3 +58,4 @@
 @media (prefers-reduced-motion: reduce) {
   .pip-face > .pip-eye { animation: none; transition: none; transform: none; }
 }
+:root[data-theme="dark"] { --pip-fill: #efeff5; --pip-eye-fill: #202025; }

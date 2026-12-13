@@ -6,10 +6,10 @@ import {interactionDemos} from '../src/demos/interaction-studies.js';
 
 // These checks exercise native controls and cleanup. JSDOM does not render
 // layout or interpolate CSS; physical appearance still requires browser QA.
-function mount(id,{reduce=true,storageFailure=false,savedTool}={}){
+function mount(id,{reduce=true,storageFailure=false,savedTool,styles=false}={}){
   const demo=interactionDemos.find(item=>item.id===id),errors=[],events=[];
   const console=new VirtualConsole();console.on('jsdomError',error=>{if(error.type!=='not-implemented')errors.push(error.message);});
-  const dom=new JSDOM('<main id="demo-root">'+demo.html+'</main><div id="inspector"></div>',{url:'https://retouch.example/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console});
+  const dom=new JSDOM('<html data-theme="light"><head>'+(styles?'<style>'+demo.css+'</style>':'')+'</head><body><main id="demo-root">'+demo.html+'</main><div id="inspector"></div></body></html>',{url:'https://retouch.example/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console});
   const w=dom.window,d=w.document,root=d.querySelector('#demo-root');
   w.matchMedia=()=>({matches:reduce,addEventListener(){},removeEventListener(){}});
   w.Element.prototype.setPointerCapture=function(){};w.Element.prototype.releasePointerCapture=function(){};w.Element.prototype.hasPointerCapture=()=>false;
@@ -81,7 +81,7 @@ test('local save reports storage success, restores the previous value, and cance
 
 test('progress steps and glass material controls change their actual rendered properties',()=>{
   const progress=mount('study-progress');try{for(const expected of [50,75,100,0]){progress.$('[data-progress-advance]').click();assert.equal(progress.$('[role="progressbar"]').getAttribute('aria-valuenow'),String(expected));}assert.equal(progress.events.at(-1).action,'progress-reset');assert.ok(Number(progress.$('.is-progress-value').style.strokeDashoffset)>250);}finally{progress.close();}
-  const glass=mount('study-glass');try{assert.equal(glass.$('.is-glass-pane').style.backdropFilter,'blur(12px)');glass.$('[data-glass-mode="clear"]').click();assert.equal(glass.$('.is-glass-pane').style.backdropFilter,'blur(0px)');glass.$('[data-glass-contrast]').click();assert.equal(glass.$('[data-glass-contrast]').getAttribute('aria-checked'),'false');assert.equal(glass.$('.is-glass-pane').style.backgroundColor,'rgba(255, 255, 255, 0.24)');}finally{glass.close();}
+  const glass=mount('study-glass');try{assert.equal(glass.$('.is-glass-pane').style.backdropFilter,'blur(12px)');glass.$('[data-glass-mode="clear"]').click();assert.equal(glass.$('.is-glass-pane').style.backdropFilter,'blur(0px)');glass.$('[data-glass-contrast]').click();assert.equal(glass.$('[data-glass-contrast]').getAttribute('aria-checked'),'false');assert.equal(glass.$('.is-glass-pane').style.getPropertyValue('--is-glass-alpha'),'0.24');}finally{glass.close();}
 });
 
 test('dock restores and saves selection with keyboard focus and bounded magnification',()=>{
@@ -99,4 +99,67 @@ test('stack cycles through actual notes and token controls update coordinated se
     card.click();assert.equal(card.querySelector('strong').textContent,'Motion','A canceled swipe must not swallow the next keyboard activation.');
   }finally{stack.close();}
   const tokens=mount('study-tokens');try{tokens.$('[data-token="cobalt"]').click();assert.equal(tokens.$('[data-interaction-study]').style.getPropertyValue('--is-token-accent'),'#2b56d3');assert.equal(tokens.$('.is-token-name').textContent,'Cobalt');assert.equal(tokens.events.at(-1).action,'token-change');assert.equal(tokens.events.at(-1).token,'cobalt');tokens.$('.is-token-confirm').click();assert.match(tokens.$('.is-token-confirm').textContent,/Applied/);tokens.$('[data-token="lime"]').click();assert.match(tokens.$('.is-token-confirm').textContent,/Continue/);assert.equal(tokens.$('[data-interaction-study]').style.getPropertyValue('--is-token-on'),'#263014');}finally{tokens.close();}
+});
+
+
+// Read the actual authored palette from CSSOM. JSDOM does not resolve var()
+// into painted colors, so these are declared-palette contrast checks.
+function contrast(a,b){
+  const luminance=hex=>{let text=hex.replace('#','').trim();if(text.length===3)text=[...text].map(c=>c+c).join('');assert.match(text,/^[0-9a-f]{6}$/i);const rgb=[0,2,4].map(i=>parseInt(text.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;};
+  const values=[luminance(a),luminance(b)].sort((a,b)=>a-b);return(values[1]+.05)/(values[0]+.05);
+}
+function palette(t){
+  const style=t.w.getComputedStyle(t.$('.is-widget'));
+  const read=name=>{const value=style.getPropertyValue(name).trim(),ref=/^var\((--[^)]+)\)$/.exec(value);return ref?read(ref[1]):value;};return read;
+}
+
+test('light and dark palettes preserve live study state and readable foreground pairs',()=>{
+  const activate={
+    'study-morph':t=>{t.$('[data-tour="morph-open"]').click();input(t,'.is-compose-title','Keep this draft');input(t,'.is-compose-note','A theme is not a reset.');t.$('.is-compose-title').setSelectionRange(2,7);},
+    'study-spring':t=>{t.$('[data-spring-preset="snappy"]').click();t.$('[data-tour="spring-release"]').click();t.advance(80);},
+    'study-type':t=>{input(t,'[data-type-size]','68');input(t,'[data-type-weight]','750');},
+    'study-layout':t=>t.$('[data-layout-choice="list"]').click(),
+    'study-feedback':t=>t.$('[data-feedback-save]').click(),
+    'study-progress':t=>t.$('[data-progress-advance]').click(),
+    'study-glass':t=>{t.$('[data-glass-mode="clear"]').click();t.$('[data-glass-contrast]').click();},
+    'study-dock':t=>t.$('[data-tool="draw"]').click(),
+    'study-stack':t=>t.$('[data-stack-next]').click(),
+    'study-tokens':t=>{t.$('[data-token="cobalt"]').click();t.$('.is-token-confirm').click();},
+  };
+  for(const demo of interactionDemos){
+    const t=mount(demo.id,{styles:true,reduce:demo.id!=='study-spring'});try{
+      assert.deepEqual(t.errors,[],demo.id+' stylesheet parses');activate[demo.id](t);
+      const nodes=[...t.root.querySelectorAll('*')],html=t.root.innerHTML,eventCount=t.events.length,focused=t.d.activeElement;
+      let previousSurface;
+      for(const theme of ['light','dark','light']){
+        t.d.documentElement.dataset.theme=theme;const color=palette(t);
+        if(previousSurface)assert.notEqual(color('--is-surface'),previousSurface,demo.id+' changes its interior palette');previousSurface=color('--is-surface');
+        for(const background of ['--is-surface','--is-raised','--is-soft','--is-inset','--is-layer'])for(const foreground of ['--is-ink','--is-muted'])assert.ok(contrast(color(foreground),color(background))>=4.5,demo.id+' '+theme+' '+foreground+' on '+background);
+        for(const [foreground,background,min]of[['--is-placeholder','--is-inset',4.5],['--is-cobalt','--is-raised',4.5],['--is-on-strong','--is-strong',4.5],['--is-error','--is-raised',4.5],['--is-focus','--is-raised',3],['--is-field-line','--is-inset',3]])assert.ok(contrast(color(foreground),color(background))>=min,demo.id+' '+theme+' '+foreground);
+        assert.equal(t.root.innerHTML,html,demo.id+' retains its live state');assert.deepEqual([...t.root.querySelectorAll('*')],nodes);assert.equal(t.events.length,eventCount);assert.equal(t.d.activeElement,focused);
+        if(demo.id==='study-morph'){assert.equal(t.$('.is-compose-title').selectionStart,2);assert.equal(t.$('.is-compose-title').selectionEnd,7);}
+        if(demo.id==='study-glass')assert.equal(t.$('.is-glass-pane').style.getPropertyValue('--is-glass-alpha'),'0.24');
+        if(demo.id==='study-tokens'){assert.ok(contrast(color('--is-token-on'),color('--is-token-accent'))>=4.5);assert.ok(contrast(color('--is-muted'),color('--is-token-soft'))>=4.5);assert.match(t.$('.is-token-confirm').textContent,/Applied/);}
+      }
+      if(demo.id==='study-spring'){assert.ok(t.frames.size>0);t.advance(6500);assert.equal(t.$('[role="slider"]').getAttribute('aria-valuenow'),'0');}
+      if(demo.id==='study-feedback'){t.advance(700);assert.equal(t.$('.is-feedback-status').textContent,'Saved locally');}
+    }finally{t.close();}
+  }
+});
+
+test('mobile editing rules keep text at 16px and budget space for validation without blocking pinch zoom',()=>{
+  const t=mount('study-morph',{styles:true});try{
+    const mobile=[...t.d.styleSheets[0].cssRules].find(rule=>/max-width:\s*900px/.test(rule.media?.mediaText||''));
+    assert.ok(mobile);assert.match(mobile.media.mediaText,/pointer:\s*coarse/);
+    // Apply the authored mobile rule declarations directly; JSDOM does not
+    // evaluate media viewports or lay out a virtual on-screen keyboard.
+    const style=t.d.createElement('style');style.textContent=[...mobile.cssRules].map(rule=>rule.cssText).join('');t.d.head.append(style);
+    t.$('[data-tour="morph-open"]').click();
+    for(const selector of ['.is-compose-title','.is-compose-note']){const field=t.$(selector),rule=[...mobile.cssRules].find(rule=>rule.selectorText&&field.matches(rule.selectorText)&&rule.style.getPropertyValue('font-size')==='16px');assert.ok(rule,selector+' has an explicit 16px mobile font size');}
+    input(t,'.is-compose-note','Retain this note on a validation error.');t.$('form').dispatchEvent(new t.w.Event('submit',{bubbles:true,cancelable:true}));
+    assert.equal(t.$('.is-compose-error').hidden,false);assert.equal(t.$('.is-compose-note').value,'Retain this note on a validation error.');assert.equal(t.w.getComputedStyle(t.$('.is-morph-caption')).display,'none');
+    const panel=parseFloat(t.w.getComputedStyle(t.$('.is-morph-surface')).height),widget=t.w.getComputedStyle(t.$('.is-widget'));assert.ok(panel+parseFloat(widget.paddingTop)+parseFloat(widget.paddingBottom)<=358,'The error panel fits within the declared hero height.');
+    assert.equal(t.$('.is-compose-title').getAttribute('aria-invalid'),'true');assert.equal(t.d.activeElement,t.$('.is-compose-title'));
+  }finally{t.close();}
+  for(const id of ['study-spring','study-stack']){const demo=interactionDemos.find(d=>d.id===id);assert.match(demo.css,/touch-action:pan-y pinch-zoom/);assert.doesNotMatch(demo.css,/touch-action:none/);}
 });

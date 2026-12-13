@@ -64,6 +64,12 @@ await writeFile(path.join(referenceRoot, 'examples.md'), [
     + 'and preserve keyboard, touch, interruption, and reduced-motion behavior. '
     + 'Use the experiential-library recipe only when the brief calls for this kind of playground; preserve other successful library layouts.',
   '',
+  'The Playground supports light and dark themes across its shell and all ten study interiors. '
+    + 'Mobile Playground text inputs use at least 16 CSS px, and the page preserves user pinch zoom. '
+    + 'The floating controls use visualViewport as a progressive enhancement for a reduced visible area during text entry; '
+    + 'keep a usable CSS fallback, separate zoom from keyboard heuristics, and verify real-device behavior before claiming it. '
+    + 'See DEVELOPMENT.md and the optional experiential recipe for theme, focus, and viewport checks.',
+  '',
   '## Contents',
   '',
   catalogContents,
@@ -137,6 +143,7 @@ const readme = [
   '- Pip is an original CSS/HTML circle with two capsule eyes. The optional ' + playgroundLessons.length
     + '-lesson tour teaches one interaction at a time and leaves advancement to the learner.',
   '- A shared view brings the live study above the blurred board. A floating navbar switches **Preview**, **Code**, and **Design guide**, keeping the selected component as the visual focus.',
+  '- Light and dark themes cover the shell and all ten study interiors. Mobile editing keeps readable text, user pinch zoom, and keyboard-aware floating controls.',
   '- The studies include a real editable morph, damped spring physics, size/weight controls, a Grid/List transition, local save feedback with Undo, a stepped progress ring, glass controls, a tool dock, a note stack, and semantic token choices.',
   '- The earlier ' + appStudies.length + ' app widgets remain in the Library with their existing IDs, controls, public asset credits, and honest simulation boundaries.',
   '- The catalogue now contains ' + demos.length + ' examples across ' + categories.length
@@ -161,6 +168,17 @@ const readme = [
   '',
   '[Open the Glass design guide](' + live + '#/playground?sample=study-glass&tab=guide) '
     + 'for a direct link into a pattern study.',
+  '',
+  '## Themes and mobile editing',
+  '',
+  'Use the header theme control or the shared-view theme button to switch between light and dark. Both themes apply to the board, shared view, floating navigation, '
+    + 'Pip’s coach, and all ten study interiors while preserving the current draft, selection, and interaction state.',
+  '',
+  'Mobile Playground text inputs use at least 16 CSS px to reduce unwanted focus zoom. User pinch zoom stays available. '
+    + 'Where supported, visualViewport helps floating controls adapt to the visible area during text entry; CSS remains the fallback. '
+    + 'Read [DEVELOPMENT.md](DEVELOPMENT.md) for the theme and viewport contract, and the '
+    + '[design brief](docs/playground-design.md#qa-acceptance) for keyboard, zoom, contrast, and reduced-motion checks. '
+    + 'Responsive previews and simulated viewport tests do not establish real iOS or Android keyboard behavior.',
   '',
   '## Explore the full library',
   '',
@@ -214,6 +232,7 @@ const readme = [
   ticks + 'text',
   'src/app.js                         Main navigation, routes, preferences, library pages',
   'src/playground.js                  Pattern board, shared view, state-preserving transitions',
+  'src/playground-viewport.js         Progressive visual viewport and keyboard geometry',
   'src/playground-learning.js         ' + playgroundLessons.length + ' lessons and ' + patternStudies.length + ' pattern guides',
   'src/demos/interaction-studies.js    ' + patternStudies.length + ' native UI-pattern studies',
   'src/demos/app-widgets.js            ' + appStudies.length + ' retained app examples',
@@ -268,6 +287,9 @@ const readme = [
   '- [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/)',
   '- [WAI-ARIA patterns](https://www.w3.org/WAI/ARIA/apg/patterns/)',
   '- [MDN reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)',
+  '- [MDN VisualViewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport)',
+  '- [MDN viewport and user zoom](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport)',
+  '- [Focus not obscured](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)',
   '- [Animation performance](https://web.dev/articles/animations-guide)',
   '- [Geist](https://vercel.com/font)',
   '',

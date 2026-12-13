@@ -11,6 +11,7 @@ An original UI-pattern Playground with 10 interactive studies, 9 optional lesson
 - The default board now showcases 10 library patterns: morph, spring, typography, layout, feedback, progress, glass, dock, stack, and tokens.
 - Pip is an original CSS/HTML circle with two capsule eyes. The optional 9-lesson tour teaches one interaction at a time and leaves advancement to the learner.
 - A shared view brings the live study above the blurred board. A floating navbar switches **Preview**, **Code**, and **Design guide**, keeping the selected component as the visual focus.
+- Light and dark themes cover the shell and all ten study interiors. Mobile editing keeps readable text, user pinch zoom, and keyboard-aware floating controls.
 - The studies include a real editable morph, damped spring physics, size/weight controls, a Grid/List transition, local save feedback with Undo, a stepped progress ring, glass controls, a tool dock, a note stack, and semantic token choices.
 - The earlier 12 app widgets remain in the Library with their existing IDs, controls, public asset credits, and honest simulation boundaries.
 - The catalogue now contains 111 examples across 11 categories. All 43 handbook topics, mappings, coverage boundaries, and established example links are preserved.
@@ -37,6 +38,12 @@ Choose **Learn with Pip** for the optional tour:
 The lesson waits for the matching result and unlocks Next without advancing automatically. Skipping preserves the board; replaying the lesson does not silently reset a study. Read the [Playground design brief](docs/playground-design.md) for the shared-view, lesson, and acceptance contracts.
 
 [Open the Glass design guide](https://palcchi.github.io/retouch-ui/#/playground?sample=study-glass&tab=guide) for a direct link into a pattern study.
+
+## Themes and mobile editing
+
+Use the header theme control or the shared-view theme button to switch between light and dark. Both themes apply to the board, shared view, floating navigation, Pip’s coach, and all ten study interiors while preserving the current draft, selection, and interaction state.
+
+Mobile Playground text inputs use at least 16 CSS px to reduce unwanted focus zoom. User pinch zoom stays available. Where supported, visualViewport helps floating controls adapt to the visible area during text entry; CSS remains the fallback. Read [DEVELOPMENT.md](DEVELOPMENT.md) for the theme and viewport contract, and the [design brief](docs/playground-design.md#qa-acceptance) for keyboard, zoom, contrast, and reduced-motion checks. Responsive previews and simulated viewport tests do not establish real iOS or Android keyboard behavior.
 
 ## Explore the full library
 
@@ -221,6 +228,7 @@ Open http://localhost:4173/retouch-ui/. Use npm run dev for source editing. Stan
 ```text
 src/app.js                         Main navigation, routes, preferences, library pages
 src/playground.js                  Pattern board, shared view, state-preserving transitions
+src/playground-viewport.js         Progressive visual viewport and keyboard geometry
 src/playground-learning.js         9 lessons and 10 pattern guides
 src/demos/interaction-studies.js    10 native UI-pattern studies
 src/demos/app-widgets.js            12 retained app examples
@@ -266,5 +274,8 @@ Reference material includes [Magic UI’s focused composition](https://magicui.d
 - [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/)
 - [WAI-ARIA patterns](https://www.w3.org/WAI/ARIA/apg/patterns/)
 - [MDN reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)
+- [MDN VisualViewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport)
+- [MDN viewport and user zoom](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport)
+- [Focus not obscured](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
 - [Animation performance](https://web.dev/articles/animations-guide)
 - [Geist](https://vercel.com/font)

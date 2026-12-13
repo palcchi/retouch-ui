@@ -2,6 +2,7 @@ import {interactionDemos} from './demos/interaction-studies.js';
 import {playgroundLessons, widgetLessons} from './playground-learning.js';
 import {pgIcon} from './playground-assets.js';
 import {pipMarkup, bindPip} from './playground-mascot.js';
+import {bindPlaygroundViewport} from './playground-viewport.js';
 import {buildDemoDocument, demoBaseCSS} from './runtime.js';
 import {formatHTML, formatCSS} from './code-format.js';
 
@@ -21,7 +22,7 @@ export function readTourProgress(storage) {
 }
 
 /** Native widget nodes move between the board and inspector; their state stays alive. */
-export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion:'system'}), totalExamples=111}={}) {
+export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion:'system'}), totalExamples=111, onToggleTheme=()=>{}}={}) {
   const abort = new AbortController();
   const signal = abort.signal;
   const $ = selector => container.querySelector(selector);
@@ -77,6 +78,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     '<header class="pg-inspector-header"><div class="pg-inspector-heading"><span id="pg-inspector-eyebrow">Inside the interaction</span><h2 id="pg-inspector-title">Component</h2></div></header>'+
     '<div class="pg-inspector-body" id="pg-inspector-body"></div>'+
     '<nav class="pg-floating-nav" aria-label="Component inspector"><div class="pg-capsule" role="tablist" aria-label="Component views">'+[['preview','Preview','play'],['code','Code','code'],['guide','Design guide','book-open']].map(([id,label,icon])=>'<button type="button" role="tab" id="pg-tab-'+id+'" data-inspector-tab="'+id+'" aria-controls="pg-panel-'+id+'" aria-selected="'+(id==='preview')+'" tabindex="'+(id==='preview'?0:-1)+'">'+pgIcon(icon)+'<span>'+label+'</span></button>').join('')+'</div><span class="pg-nav-divider" aria-hidden="true"></span>'+
+    iconButton(settings().theme==='dark'?'sun':'moon',settings().theme==='dark'?'Switch to light mode':'Switch to dark mode','data-inspector-theme')+
     iconButton('x','Close component','data-inspector-close')+'</nav><div id="pg-inspector-coach"></div><div id="pg-dialog-announcement" class="sr-only" role="status" aria-live="polite"></div>';
   document.body.append(dialog);
 
@@ -87,6 +89,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
   coach.setAttribute('aria-label','Pip’s guided tour');
   $('#pg-coach-home').append(coach);
   const unbindPip=bindPip(document,{signal});if(typeof unbindPip==='function')cleanups.push(unbindPip);
+  const unbindViewport=bindPlaygroundViewport({signal});if(typeof unbindViewport==='function')cleanups.push(unbindViewport);
 
   function setTitle(id) {
     document.title = (id ? titleFor(id) : 'Play with the building blocks.')+' — Retouch UI';
@@ -261,6 +264,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     requestClose();
   });
   on(dialog.querySelector('[data-inspector-close]'),'click',requestClose);
+  on(dialog.querySelector('[data-inspector-theme]'),'click',onToggleTheme);
   for(const button of dialog.querySelectorAll('[data-inspector-tab]')) {
     on(button,'click',()=>setTab(button.dataset.inspectorTab));
     on(button,'keydown',event=>{
@@ -434,6 +438,8 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     syncRoute,
     isOpen:()=>dialog.open,
     updateSettings(){
+      const themeButton=dialog.querySelector('[data-inspector-theme]'),dark=settings().theme==='dark';
+      themeButton.innerHTML=pgIcon(dark?'sun':'moon');themeButton.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
       if(reduced())transition?.skipTransition?.();
       for(const {root} of widgetMap.values())root.dispatchEvent(new CustomEvent('retouch:settings',{detail:settings()}));
     },

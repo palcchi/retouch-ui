@@ -35,6 +35,18 @@ Capsule styling does not replace tab semantics. Implement a tablist, associated 
 
 Keep the guide specific to the mechanism. Explain physical spring response versus duration easing, item identity through layout change, semantic color roles, or a local save's real outcome. For app studies, explain the relevant calendar, player, or timer state contract. Link related focused examples when they teach the mechanism more clearly.
 
+## Complete the requested themes and mobile editing
+
+When the product supports light and dark, carry both themes through the shell, every study interior, floating navigation, coach, code, and guide surfaces. Use semantic color roles, preserve live state on a theme change, and inspect selected, disabled, error, and focus states. Check actual foreground/background contrast and translucent-material fallbacks in each theme; recoloring only the page background is incomplete.
+
+Where mobile text editing is part of the experience, keep editable text at least 16 CSS px and fit forms with spacing and wrapping. Preserve user pinch zoom. Do not disable scaling, restrict maximum zoom to one, or intercept zoom gestures to hide a focus-zoom problem.
+
+For floating controls around a mobile editor, use VisualViewport only as a progressive enhancement and retain usable CSS layout and scrolling when it is absent. Keyboard-aware positioning must consider editable focus, visible bounds, and user zoom; a viewport resize alone does not prove that a keyboard is open. Keep the field, essential actions, Close, and focus indicator reachable. Batch geometry work, release listeners on cleanup, and never reset the user's zoom. Match any shortcut capture to the active interaction so typing in an editable field is not intercepted by the surrounding board.
+
+Verify reduced motion, themes, zoom, and keyboard handling where those features apply. Capture representative theme/viewport states, and label simulated viewport tests separately from an observed native keyboard. A desktop responsive screenshot cannot establish iOS or Android keyboard behavior. Record the target device/browser and any untested conditions before making a device-support claim.
+
+Use the [VisualViewport reference](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport), [viewport/zoom guidance](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport), and [Focus Not Obscured explanation](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) when applying this optional mobile contract.
+
 ## Teach one action at a time
 
 Use an optional mascot coach to direct attention, not to create another modal sequence. Keep instructions in readable text; decorative art must not carry the only explanation. Give every step a short task, a target, an observable completion condition, and useful feedback.
@@ -76,6 +88,6 @@ Treat outside design libraries and tour tools as references unless they are actu
 2. Complete one full lesson path, including Code, Design guide, close, and Finish. Verify gating, feedback, Skip, Resume, and Replay without automatic media playback.
 3. Change a draft or selected token, release a spring, or start available media, then repeatedly inspect and close. Confirm preserved state, one live instance, focus restoration, and no accumulating work.
 4. Test the actual error boundaries: blocked playback, unavailable storage, empty choices, completion, paused progress, and interrupted transitions.
-5. Inspect narrow layout, enlarged text, light/dark surfaces, actual photo contrast, reduced motion before and during an action, and representative screen-reader announcements.
+5. Inspect narrow layout, enlarged text, requested light/dark themes through every study, actual photo contrast, reduced motion before and during an action, and representative screen-reader announcements. For mobile editors, check readable input sizing, preserved pinch zoom, floating-control reachability with the keyboard, and the viewport fallback. Capture observed states and separate simulated tests from real-device results.
 6. Open the exported code independently and exercise a meaningful control. Verify helpers, assets, license notices, route behavior, and source/preview parity.
 7. Record observed outcomes and untested conditions. Do not turn a visually convincing sample into a claim of production integration, universal accessibility conformance, or measured field performance.

@@ -103,7 +103,7 @@ Every Playground study ID has a `widgetLessons` entry with `eyebrow`, `summary`,
 
 ## Presentation, inspection, and focus
 
-All authored copy is English, including metadata, controls, helper text, validation, status, ARIA labels, source notes, and documentation. Preserve a quiet white/zinc library shell. Give the ten pattern studies original compositions that explain their mechanism; reserve material, color, and movement for a purpose inside each specimen.
+All authored copy is English, including metadata, controls, helper text, validation, status, ARIA labels, source notes, and documentation. Preserve a quiet neutral library shell: white/zinc in light mode and corresponding dark surfaces in dark mode. Give the ten pattern studies original compositions that explain their mechanism; reserve material, color, and movement for a purpose inside each specimen.
 
 Ordinary gallery iframes remain directly interactive. Use caption links for their detail pages; never cover controls with a navigation overlay.
 
@@ -114,6 +114,18 @@ Use a transparent full-viewport native dialog with an accessible title, an expli
 The floating capsule tab IDs are `preview`, `code`, and `guide`, with `[data-inspector-tab]` selectors. Use tablist/tab/tabpanel semantics, a roving tab stop, arrow keys, Home/End, and visible selection. Keep Preview's live study identity, source parity in Code, and the component-specific explanation in Design guide. Preserve meaningful URL, Back, reload, and return context.
 
 Use view transitions or an appropriate bounded fallback to connect the board and detail. Preserve the correct final state when motion is reduced, interrupted, or unsupported. No task completion, focus move, cleanup, or DOM placement may depend solely on an animation finishing. Avoid auto-running infinite decoration.
+
+## Themes and mobile viewport contract
+
+The header theme control and shared-view theme button set `data-theme` on the document root. All ten studies inherit theme through embedded CSS and semantic `--is-*` tokens for surfaces, text, borders, focus, and materials. Use the same study styling in native previews and standalone documents; do not add a theme listener or remount just to recolor a study. Preserve state across theme changes and inspect selected, disabled, error, and focus styles in both light and dark. Check translucent glass against its actual background, including its filtering fallback.
+
+Mobile editable text must compute to at least 16 CSS px. The morph Title and Note controls need this size on narrow or coarse-pointer layouts; use spacing and wrapping to make them fit. Retain the ordinary `width=device-width, initial-scale=1` viewport and user pinch zoom. Do not add `user-scalable=no`, `maximum-scale=1`, artificial font scaling, or gesture interception as a focus-zoom fix.
+
+`src/playground-viewport.js` exports `bindPlaygroundViewport({signal, onKeyboardChange} = {})`, returning an idempotent cleanup function. It updates `--pg-visual-height`, `--pg-visual-top`, `--pg-keyboard-inset`, and `.pg-keyboard-open` for the floating navigation and coach. The optional callback receives `(open, {height, top, inset})` only when the inferred keyboard state changes. Treat `window.visualViewport` as progressive enhancement; fall back to `innerHeight` and ordinary CSS when it is unavailable.
+
+A visual viewport can shrink during pinch zoom, browser-chrome movement, or text entry; keyboard detection is a conservative heuristic, not a platform keyboard event. The helper combines editable text focus, a narrow layout, a near-one scale, and sufficient loss from an unedited height baseline. During pinch zoom it keeps the last unzoomed geometry and does not force scroll or reset zoom. After a viewport event it can reveal a clipped inspector editor with nearest scrolling, without changing focus or caret; offset-only events cannot repeatedly scroll the same field at the same size. It batches measurement changes in one animation frame, and cleanup removes its listeners, queued frame, styles, and keyboard class. Keep the active editor, essential actions, and Close control reachable with adequate scroll space while the keyboard is open.
+
+The [VisualViewport reference](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport), [viewport/zoom guidance](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport), and [Focus Not Obscured explanation](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) describe the underlying contracts. Synthetic resize/focus/scale tests verify the helper's logic, not native iOS or Android keyboard behavior. Record real-device model, browser, orientation, and observed keyboard/zoom result separately; do not infer device coverage from a desktop responsive preview.
 
 ## Original compositions, retained assets, and downloads
 
@@ -180,7 +192,7 @@ The existing handbook remains a 43-topic taxonomy with explicit sample mappings 
 
 Run `npm run docs` for the project copy. The `--skill-root /absolute/path/to/canonical-skill` option writes the same generated references into the canonical personal skill directory. It also regenerates README and handbook coverage. Preserve the authored experiential-library guidance when generating references, and validate the canonical skill with the official skill-creator workflow before saving it.
 
-Run the relevant existing checks for a changed behavior. Verify native controls do not accidentally inspect, lesson gating follows actual results, repeated inspection preserves one live instance, exports include helpers and working asset URLs, and cleanup stops owned work. Check keyboard/focus, narrow layout, text enlargement, actual image contrast, reduced motion, and representative error recovery. Distinguish verified behavior from untested targets.
+Run the relevant existing checks for a changed behavior. Verify native controls do not accidentally inspect, lesson gating follows actual results, repeated inspection preserves one live instance, exports include helpers and working asset URLs, and cleanup stops owned work. Check keyboard/focus, narrow layout, text enlargement and pinch zoom, mobile editable sizing, complete light/dark states, actual image contrast, reduced motion, and representative error recovery. Capture the representative theme and viewport states actually observed. Distinguish automated layout or simulated viewport coverage from real-device keyboard results and untested targets.
 
 See the [Playground design brief](docs/playground-design.md) for the full acceptance checklist. Primary references remain [WCAG 2.2](https://www.w3.org/TR/WCAG22/), [WAI-ARIA patterns](https://www.w3.org/WAI/ARIA/apg/patterns/), and [MDN](https://developer.mozilla.org/).
 

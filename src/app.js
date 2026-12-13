@@ -43,12 +43,14 @@ export async function copyText(text) {
 function settings(){return {theme,motion,speed:previewSpeed};}
 function applySettings(){
   document.documentElement.dataset.theme=theme;document.documentElement.dataset.motion=motion;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#18181b':'#f4f4f5');
   const button=$('#theme-toggle');button.innerHTML=icon(theme==='dark'?'sun':'moon');button.setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode');
   const reduced=motion==='reduce'||motionMedia.matches;
   $('#motion-toggle').setAttribute('aria-pressed',String(reduced));$('#motion-toggle').setAttribute('aria-label',reduced?'Reduced motion is on':'Reduce motion');
   $$('iframe[data-demo]').forEach(frame=>frame.contentWindow?.postMessage({type:'retouch-settings',...settings()},'*'));
   playground?.updateSettings();
 }
+function toggleTheme(){theme=theme==='dark'?'light':'dark';try{localStorage.setItem('retouch.v2.theme',theme);}catch{}applySettings();}
 function brand(){return '<a class="brand" href="#/playground" aria-label="Retouch UI, home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10a6 6 0 0 1 0 12H9l7 5h-6l-6-5V4Zm5 4v4h5a2 2 0 0 0 0-4H9Z" fill="currentColor"/></svg><span>retouch<span class="brand-ui">ui</span></span></a>';}
 function shell(){
   $('#app').innerHTML=
@@ -61,7 +63,7 @@ function shell(){
     '<div class="sidebar-section"><p class="nav-label">Resources</p><a class="side-link" href="#/handbook" data-route="handbook"><span>UI/UX handbook</span><span class="nav-count">43</span></a><a class="side-link" href="#/tokens" data-route="tokens"><span>Design tokens</span></a><a class="side-link" href="#/guide" data-route="guide"><span>Design guidelines</span></a><a class="side-link" href="#/skill" data-route="skill"><span>Agent skill</span>'+icon('arrow')+'</a></div></nav>'+
     '<div class="sidebar-bottom"><button id="motion-toggle" class="motion-preference" aria-pressed="false">'+icon('motion')+'<span>Reduced motion</span><span class="mini-switch" aria-hidden="true"></span></button><span class="sidebar-version">Retouch UI · 3.1</span></div></aside>'+
     '<button class="mobile-scrim" id="mobile-scrim" aria-label="Close navigation" tabindex="-1"></button><div class="site-area" id="site-area"><main class="content" id="main" tabindex="-1"></main></div></div>';
-  $('#theme-toggle').onclick=()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('retouch.v2.theme',theme);}catch{}applySettings();};
+  $('#theme-toggle').onclick=toggleTheme;
   $('#motion-toggle').onclick=()=>{motion=motion==='reduce'?'system':'reduce';saveStore('v2.motion',motion);applySettings();notify(motionMedia.matches?'Motion follows your device preference.':motion==='reduce'?'Reduced motion is on.':'Motion follows your device preference.');};
   $('#menu-toggle').onclick=()=>toggleDrawer(!drawerOpen);$('#close-menu').onclick=()=>toggleDrawer(false);$('#mobile-scrim').onclick=()=>toggleDrawer(false);
   $('#open-search').onclick=focusSearch;
@@ -216,7 +218,7 @@ function renderRoute({focus=false}={}){
   $$('[data-route]').forEach(link=>{const active=link.dataset.route===parts.join('/')||(page==='example'&&link.dataset.route==='category/'+byId.get(id)?.category)||(!page&&link.dataset.route==='explore');link.classList.toggle('active',active);active?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
   $$('[data-top]').forEach(link=>link.classList.toggle('active',link.dataset.top===(page==='playground'?'playground':page==='skill'?'skill':['handbook','guide','tokens'].includes(page)?'handbook':'explore')));
   let title='Components, made tangible.';
-  if(page==='playground'){playground=mountPlayground($('#main'),{notify,settings,totalExamples:demos.length});title='Play with the building blocks.';}
+  if(page==='playground'){playground=mountPlayground($('#main'),{notify,settings,totalExamples:demos.length,onToggleTheme:toggleTheme});title='Play with the building blocks.';}
   else if(page==='example'&&byId.has(id)){renderExample(byId.get(id));title=byId.get(id).title;}
   else if(page==='category'&&categories.some(c=>c.id===id)){renderExplore(id);title=categoryName(id);}
   else if(page==='favorites'){renderExplore('all',true);title='Saved collection';}
