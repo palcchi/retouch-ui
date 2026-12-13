@@ -1,0 +1,74 @@
+# Optional experiential library
+
+Apply this recipe when the user requests a playful, guided component playground or a similar learning experience. Preserve an existing product's conventions. Do not turn every documentation library, dashboard, or settings page into a bento board with a mascot.
+
+## Start with a complete interaction
+
+- Choose recognizable app tasks: a media player, focus timer, calendar, meeting preview, travel pass, short note, or connection setting.
+- Give each widget enough context, real controls, meaningful state, and recovery to behave as a coherent product fragment. Avoid decorating twelve copies of the same switch.
+- Keep the shell quiet and the primary actions visible. Put material, color, imagery, and animation inside widgets where they explain the task or fulfill the supplied reference.
+- Compose the board with intrinsic CSS Grid sizing. Vary spans to fit content, preserve DOM order, and collapse to a readable narrow layout. Do not scale a desktop board down as a thumbnail.
+- Let the learner try the task before opening its implementation details. Keep source and design reasoning one deliberate action away.
+
+## Open detail without blocking controls
+
+Provide a named Inspect button for every widget. Optional pointer inspection from non-control card space must use the same destination and preserve the same state.
+
+Exclude buttons, links, inputs, selects, text areas, labels, summaries, editable content, media controls, explicit interactive roles, gesture surfaces, and opt-out descendants from the card inspection handler. Check the composed event path when shadow DOM is involved. Ignore navigation after a drag or text selection. Do not put a transparent link over the widget, nest its controls inside a button, or let one action both operate a control and open the inspector.
+
+Use a native dialog or an existing accessible modal primitive when the inspector is modal. Keep a clear title, Close control, contained focus, Escape, inert background, and reliable focus restoration. Background blur is presentation; it does not provide modality by itself. Keep a sufficiently opaque fallback and measure actual foreground/background contrast.
+
+Preserve the selected widget's identity. Move or otherwise retain its live instance across preview containers instead of reconstructing the timer, audio element, editor, or connection state. Reserve its place on the board. Animate the relationship where supported, and finish with the same usable state when motion is reduced or the transition API is unavailable. Never depend on an animation-end event for DOM placement, cleanup, or focus.
+
+## Give the inspector three clear jobs
+
+| View | Purpose | Contract |
+|---|---|---|
+| Preview | Try the complete interaction in more room | Preserve its current state and lifecycle; avoid a second running instance. |
+| Code | Reuse the implementation | Show the code and helpers that actually produce the preview. Embed, package, or explicitly link required assets; retain notices and disclose network dependencies in an export. |
+| Design guide | Understand why and when | Explain anatomy, principles, application context, accessibility, performance, scope, and a small challenge. |
+
+Capsule styling does not replace tab semantics. Implement a tablist, associated tabs and panels, roving focus, appropriate arrow keys, and visible selection. Choose automatic activation only when the next panel can appear promptly. Preserve meaningful URL, Back, reload, selection, and return context.
+
+Keep the guide specific to the widget. For example, explain why a calendar separates selected and completed dates; why a player listens to media state; or why a timer derives its display from elapsed time. Link related focused examples when they teach the underlying mechanism more clearly.
+
+## Teach one action at a time
+
+Use an optional mascot coach to direct attention, not to create another modal sequence. Keep instructions in readable text; decorative art must not carry the only explanation. Give every step a short task, a target, an observable completion condition, and useful feedback.
+
+Gate Next on the matching result, then let the learner advance. A click request is not always a result: complete a Play lesson only after real audio starts, and complete a save lesson only after the documented save boundary succeeds. Filter by widget and action so unrelated events cannot satisfy the step.
+
+Provide Start, Resume, Replay, and Skip as appropriate. Skipping returns to normal exploration without discarding work. Reconcile already-satisfied state on resume. Separate resetting lesson progress from resetting the widgets. Make a final Finish action return control without forced audio, automatic continuation, or punitive streak mechanics.
+
+Place the coach near its target without covering the control or focus ring. Scroll only when needed. If a native modal opens, move the coach into that dialog's own accessible subtree instead of creating a competing focus trap. Provide recovery when a target is unavailable. Keep the sequence short enough to teach the exploration model, then let the rest of the board be discovered freely.
+
+## Define what is real
+
+| Pattern | Useful sample scope | Production boundary |
+|---|---|---|
+| Audio | Play, pause, seek, mute, and end-of-track for a real licensed clip | Streaming services, catalog rights, accounts, and provider integration are separate. |
+| Focus timer | A real elapsed countdown with pause, reset, and completion | Cross-device persistence, alerts, and background guarantees need an explicit design. |
+| Weather or travel | Fixed sample data with useful selection or formatting controls | Live providers, freshness, authorization, and booking actions require integration. |
+| Connection or meeting | Local switches, network choices, microphone/camera intent, or join state | Do not claim device changes, network access, capture, or a call without the real platform behavior. |
+| Activity or charging | Clearly labeled, bounded local progress simulation | Do not imply sensor readings, physical activity, health conclusions, or hardware control. |
+| Notes and tasks | Preserved local state and a defined save outcome | Account storage, multi-user conflicts, access control, and durability require production work. |
+
+Use a stable model for every state. Derive totals from their source rows, convert units from the original value, and associate date records with date identities. Keep one owner for each timer, listener set, audio element, observer, and storage operation. Preserve draft text after failure and report actual persistence. Clean up active work when the widget is destroyed.
+
+## Use real assets with provenance
+
+When the brief calls for public artwork, photographs, icons, avatars, or audio, choose licensed assets that serve the task. Verify the source and terms, retain required notices, and record author, source URL, license URL, local path, and any transformation in an asset inventory. A public download alone does not establish permission.
+
+Prefer locally vendored assets over hidden hotlink dependencies. Reserve image dimensions, size derivatives for their display, and load audio deliberately. Keep attribution and license material with copies and exports when required. Describe sample media honestly; do not attach a fictional commercial artist to unrelated audio or imply an asset provider endorses the product.
+
+Treat outside design libraries and tour tools as references unless they are actually installed. Reuse the host's existing primitives before adding a dependency for a single transition or coach.
+
+## Verify the composed experience
+
+1. Operate every native control and confirm it does not also open the inspector. Check the dedicated Inspect path with keyboard and touch.
+2. Complete one full lesson path, including Code, Design guide, close, and Finish. Verify gating, feedback, Skip, Resume, and Replay without automatic media playback.
+3. Start audio or a timer, edit a draft, and repeatedly inspect and close. Confirm preserved state, one live instance, focus restoration, and no accumulating work.
+4. Test the actual error boundaries: blocked playback, unavailable storage, empty choices, completion, paused progress, and interrupted transitions.
+5. Inspect narrow layout, enlarged text, light/dark surfaces, actual photo contrast, reduced motion before and during an action, and representative screen-reader announcements.
+6. Open the exported code independently and exercise a meaningful control. Verify helpers, assets, license notices, route behavior, and source/preview parity.
+7. Record observed outcomes and untested conditions. Do not turn a visually convincing sample into a claim of production integration, universal accessibility conformance, or measured field performance.

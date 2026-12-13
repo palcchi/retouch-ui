@@ -4,6 +4,7 @@ import {icon, categories} from './icons.js';
 import {renderSkill, renderTokens, renderGuide, bindContent} from './content.js';
 import {handbookTopics} from './handbook-data.js';
 import {formatHTML, formatCSS} from './code-format.js';
+import {mountPlayground} from './playground.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -21,6 +22,7 @@ const storedFavorites=readStore('favorites',[]);
 const favorites=new Set(Array.isArray(storedFavorites)?storedFavorites.filter(id=>byId.has(id)):[]);
 let query='',activeFilter='all',visibleCount=12,observer=null,currentDemo=null,detailTab='preview',codeTab='html';
 let previewSpeed=1,drawerOpen=false,toastTimer=null,lastExplore='#/explore',savedCatalog=null;
+let playground=null;
 const categoryName=id=>categories.find(c=>c.id===id)?.title || id;
 const countFor=id=>demos.filter(d=>d.category===id).length;
 const compactTitle=demo=>demo.shortTitle || demo.title;
@@ -45,24 +47,25 @@ function applySettings(){
   const reduced=motion==='reduce'||motionMedia.matches;
   $('#motion-toggle').setAttribute('aria-pressed',String(reduced));$('#motion-toggle').setAttribute('aria-label',reduced?'Reduced motion is on':'Reduce motion');
   $$('iframe[data-demo]').forEach(frame=>frame.contentWindow?.postMessage({type:'retouch-settings',...settings()},'*'));
+  playground?.updateSettings();
 }
-function brand(){return '<a class="brand" href="#/explore" aria-label="Retouch UI, home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10a6 6 0 0 1 0 12H9l7 5h-6l-6-5V4Zm5 4v4h5a2 2 0 0 0 0-4H9Z" fill="currentColor"/></svg><span>retouch<span class="brand-ui">ui</span></span></a>';}
+function brand(){return '<a class="brand" href="#/playground" aria-label="Retouch UI, home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10a6 6 0 0 1 0 12H9l7 5h-6l-6-5V4Zm5 4v4h5a2 2 0 0 0 0-4H9Z" fill="currentColor"/></svg><span>retouch<span class="brand-ui">ui</span></span></a>';}
 function shell(){
   $('#app').innerHTML=
     '<header class="topbar"><div class="topbar-inner"><button class="icon-button menu-button" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">'+icon('menu')+'</button>'+brand()+
-    '<nav class="topnav" aria-label="Main sections"><a href="#/explore" data-top="explore">Components</a><a href="#/handbook" data-top="handbook">Handbook</a><a href="#/skill" data-top="skill">Skill</a></nav>'+
+    '<nav class="topnav" aria-label="Main sections"><a href="#/playground" data-top="playground">Playground</a><a href="#/explore" data-top="explore">Library</a><a href="#/handbook" data-top="handbook">Handbook</a><a href="#/skill" data-top="skill">Skill</a></nav>'+
     '<div class="top-actions"><button class="header-search" id="open-search" aria-label="Search examples">'+icon('search')+'<span>Search components</span><kbd>⌘ K</kbd></button><a class="icon-button" href="'+repo+'" target="_blank" rel="noopener" aria-label="GitHub repository">'+icon('github')+'</a><button class="icon-button" id="theme-toggle" aria-label="Switch to dark mode">'+icon('moon')+'</button></div></div></header>'+
     '<div class="workspace"><aside class="sidebar" id="sidebar"><div class="mobile-sidebar-head">'+brand()+'<button class="icon-button" id="close-menu" aria-label="Close navigation">'+icon('close')+'</button></div><nav aria-label="Library navigation">'+
-    '<div class="sidebar-section"><a class="side-link" href="#/explore" data-route="explore">'+icon('grid')+'<span>All examples</span><span class="nav-count">'+demos.length+'</span></a><a class="side-link" href="#/favorites" data-route="favorites">'+icon('bookmark')+'<span>Saved</span><span class="nav-count" id="favorite-count">'+favorites.size+'</span></a></div>'+
+    '<div class="sidebar-section"><a class="side-link" href="#/playground" data-route="playground"><span>Interaction playground</span></a><a class="side-link" href="#/explore" data-route="explore">'+icon('grid')+'<span>All examples</span><span class="nav-count">'+demos.length+'</span></a><a class="side-link" href="#/favorites" data-route="favorites">'+icon('bookmark')+'<span>Saved</span><span class="nav-count" id="favorite-count">'+favorites.size+'</span></a></div>'+
     '<div class="sidebar-section"><p class="nav-label">Explore</p>'+categories.map(c=>'<a class="side-link" href="#/category/'+c.id+'" data-route="category/'+c.id+'"><span>'+c.title+'</span><span class="nav-count">'+countFor(c.id)+'</span></a>').join('')+'</div>'+
     '<div class="sidebar-section"><p class="nav-label">Resources</p><a class="side-link" href="#/handbook" data-route="handbook"><span>UI/UX handbook</span><span class="nav-count">43</span></a><a class="side-link" href="#/tokens" data-route="tokens"><span>Design tokens</span></a><a class="side-link" href="#/guide" data-route="guide"><span>Design guidelines</span></a><a class="side-link" href="#/skill" data-route="skill"><span>Agent skill</span>'+icon('arrow')+'</a></div></nav>'+
-    '<div class="sidebar-bottom"><button id="motion-toggle" class="motion-preference" aria-pressed="false">'+icon('motion')+'<span>Reduced motion</span><span class="mini-switch" aria-hidden="true"></span></button><span class="sidebar-version">Retouch UI · 2.0</span></div></aside>'+
+    '<div class="sidebar-bottom"><button id="motion-toggle" class="motion-preference" aria-pressed="false">'+icon('motion')+'<span>Reduced motion</span><span class="mini-switch" aria-hidden="true"></span></button><span class="sidebar-version">Retouch UI · 3.0</span></div></aside>'+
     '<button class="mobile-scrim" id="mobile-scrim" aria-label="Close navigation" tabindex="-1"></button><div class="site-area" id="site-area"><main class="content" id="main" tabindex="-1"></main></div></div>';
   $('#theme-toggle').onclick=()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('retouch.v2.theme',theme);}catch{}applySettings();};
   $('#motion-toggle').onclick=()=>{motion=motion==='reduce'?'system':'reduce';saveStore('v2.motion',motion);applySettings();notify(motionMedia.matches?'Motion follows your device preference.':motion==='reduce'?'Reduced motion is on.':'Motion follows your device preference.');};
   $('#menu-toggle').onclick=()=>toggleDrawer(!drawerOpen);$('#close-menu').onclick=()=>toggleDrawer(false);$('#mobile-scrim').onclick=()=>toggleDrawer(false);
   $('#open-search').onclick=focusSearch;
-  $('#sidebar').addEventListener('click',event=>{const link=event.target.closest('a');if(!link||!drawerOpen)return;const same=link.getAttribute('href')===(location.hash||'#/explore');toggleDrawer(false,false);if(same)$('#main').focus({preventScroll:true});});
+  $('#sidebar').addEventListener('click',event=>{const link=event.target.closest('a');if(!link||!drawerOpen)return;const same=link.getAttribute('href')===(location.hash||'#/playground');toggleDrawer(false,false);if(same)$('#main').focus({preventScroll:true});});
   $('#sidebar').addEventListener('keydown',event=>{
     if(!drawerOpen||event.key!=='Tab')return;
     const all=$$('#sidebar a, #sidebar button').filter(el=>el.offsetParent);const first=all[0],last=all.at(-1);
@@ -155,7 +158,7 @@ function renderExample(demo){
   const topics=handbookTopics.filter(topic=>topic.demos?.includes(demo.id));
   $('#main').innerHTML='<nav class="breadcrumb" aria-label="Breadcrumb"><a href="'+lastExplore+'">Components</a>'+icon('chevron')+'<a href="#/category/'+demo.category+'">'+categoryName(demo.category)+'</a>'+icon('chevron')+'<span>'+esc(demo.title)+'</span></nav>'+
     '<header class="detail-head"><div><h1>'+esc(demo.title)+'</h1><p>'+esc(demo.summary)+'</p></div>'+favoriteButton(demo,true)+'</header>'+
-    '<div class="detail-tabs" role="tablist" aria-label="Example and code">'+[['preview','Preview'],['code','Code'],['guide','Usage & notes']].map(([id,title])=>'<button role="tab" id="tab-'+id+'" data-tab="'+id+'" aria-selected="'+(id==='preview')+'" aria-controls="panel-'+id+'" tabindex="'+(id==='preview'?'0':'-1')+'">'+title+'</button>').join('')+'</div>'+
+    '<div class="detail-tabs" role="tablist" aria-label="Example and code">'+[['preview','Preview'],['code','Code'],['guide','Design guide']].map(([id,title])=>'<button role="tab" id="tab-'+id+'" data-tab="'+id+'" aria-selected="'+(id==='preview')+'" aria-controls="panel-'+id+'" tabindex="'+(id==='preview'?'0':'-1')+'">'+title+'</button>').join('')+'</div>'+
     '<section id="panel-preview" role="tabpanel" aria-labelledby="tab-preview"><div class="preview-shell"><div class="preview-toolbar"><span class="preview-label">'+icon('play')+' Interactive preview</span><div class="preview-controls"><label><span class="sr-only">Preview width</span><select id="preview-width"><option value="auto">Responsive</option><option value="390">Mobile · 390</option><option value="768">Tablet · 768</option><option value="1200">Desktop · 1200</option></select></label><label><span class="sr-only">Animation speed</span><select id="preview-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><button class="icon-button" id="reset-demo" aria-label="Restart example">'+icon('refresh')+'</button></div></div><div class="preview-viewport" id="preview-viewport"><iframe id="live-demo" data-demo="'+demo.id+'" title="'+esc(demo.title)+' interactive example" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" allow="clipboard-write"></iframe></div><div class="preview-caption"><span>Try the interaction above.</span><a href="./examples/'+demo.id+'.html" target="_blank" rel="noopener">Open standalone '+icon('external')+'</a></div></div>'+
     '<div class="try-section"><div><h2>Try it out</h2><ol>'+demo.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></div><div><h2>When to use it</h2><p>'+esc(demo.usage)+'</p>'+(topics.length?'<div class="topic-links">'+topics.map(topic=>'<a href="#/handbook?topic='+topic.id+'">§'+topic.id+' '+esc(topic.title)+' '+icon('arrow')+'</a>').join('')+'</div>':'')+'</div></div></section>'+
     '<section id="panel-code" role="tabpanel" aria-labelledby="tab-code" hidden><div class="code-toolbar"><div class="code-tabs">'+[['complete','Full example'],['html','HTML'],['css','CSS'],['js','JavaScript']].map(([id,label])=>'<button data-code="'+id+'" aria-pressed="'+(id==='html')+'">'+label+'</button>').join('')+'</div><div class="code-actions"><a class="button" href="./examples/'+demo.id+'.html" download="retouch-'+demo.id+'.html">'+icon('download')+' HTML</a><button class="button" id="copy-code">'+icon('copy')+' Copy</button></div></div><pre class="code-block" tabindex="0"><code id="code-content"></code></pre><p class="code-hint">The complete example runs the same interaction as the preview. <a href="'+repo+'/blob/main/src/demos/'+(demo.sourceModule||sourceModules[demo.category])+'.js" target="_blank" rel="noopener">Source on GitHub '+icon('external')+'</a></p></section>'+
@@ -180,7 +183,7 @@ function getCode(){
   if(codeTab==='html')return formatHTML(currentDemo.html);
   if(codeTab==='css')return '/* Geist font and license are included in the complete HTML export. */\n'+formatCSS(demoBaseCSS.slice(demoBaseCSS.indexOf(':root'))+'\n\n'+currentDemo.css);
   if(codeTab==='js')return '('+demoRuntime.toString()+')();\n\n('+currentDemo.setup.toString()+')();';
-  return buildDemoDocument(currentDemo,{theme:'light',motion:'system',speed:1});
+  return buildDemoDocument(currentDemo,{theme:'light',motion:'system',speed:1,standalone:true});
 }
 function guideFor(demo){
   return '<div class="guide-grid"><section class="guide-block"><h2>Design decisions</h2><p>'+esc(demo.usage)+'</p>'+demo.principles.map(p=>'<h3>'+esc(p.title)+'</h3><p>'+esc(p.body)+'</p>').join('')+'</section><div><section class="guide-block"><h2>Accessibility</h2><ul>'+demo.accessibility.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></section><section class="guide-block"><h2>Performance</h2><ul>'+demo.performance.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></section></div></div><div class="source-links"><h2>References</h2>'+demo.sources.map(url=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(new URL(url).hostname+new URL(url).pathname)+' '+icon('external')+'</a>').join('')+'</div>';
@@ -202,13 +205,19 @@ function topicMarkup(topic){
   return '<section class="handbook-topic" id="topic-'+topic.id+'"><span class="topic-number">'+topic.id+'</span><h2>'+esc(topic.title)+'</h2><p>'+esc(topic.summary)+'</p>'+(topic.concepts?.length?'<p class="topic-concepts">'+topic.concepts.map(esc).join(' · ')+'</p>':'')+'<div class="topic-examples">'+list.map(d=>'<a href="#/example/'+d.id+'">'+icon('play')+'<span>'+esc(d.title)+'</span>'+icon('arrow')+'</a>').join('')+'</div>'+(topic.coverage?'<p class="coverage-note">'+esc(topic.coverage)+'</p>':'')+(topic.sources?.length?'<div class="topic-references">'+topic.sources.slice(0,3).map(url=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(new URL(url).hostname)+' '+icon('external')+'</a>').join('')+'</div>':'')+'</section>';
 }
 function renderRoute({focus=false}={}){
+  const route=location.hash.slice(1)||'/playground';
+  const parts=route.split('?')[0].split('/').filter(Boolean),[page,id]=parts;
+  const params=new URLSearchParams(route.split('?')[1]||'');
+  if(page==='playground'&&playground){playground.syncRoute(params);return;}
   if($('#catalog'))savedCatalog={route:lastExplore,query,filter:activeFilter,visible:visibleCount,scroll:window.scrollY};
   observer?.disconnect();if(drawerOpen)toggleDrawer(false,false);
-  const parts=(location.hash.slice(1)||'/explore').split('?')[0].split('/').filter(Boolean);const [page,id]=parts;currentDemo=null;
+  playground?.destroy();playground=null;currentDemo=null;
+  document.documentElement.dataset.page=page||'playground';
   $$('[data-route]').forEach(link=>{const active=link.dataset.route===parts.join('/')||(page==='example'&&link.dataset.route==='category/'+byId.get(id)?.category)||(!page&&link.dataset.route==='explore');link.classList.toggle('active',active);active?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
-  $$('[data-top]').forEach(link=>link.classList.toggle('active',link.dataset.top===(page==='skill'?'skill':['handbook','guide','tokens'].includes(page)?'handbook':'explore')));
+  $$('[data-top]').forEach(link=>link.classList.toggle('active',link.dataset.top===(page==='playground'?'playground':page==='skill'?'skill':['handbook','guide','tokens'].includes(page)?'handbook':'explore')));
   let title='Components, made tangible.';
-  if(page==='example'&&byId.has(id)){renderExample(byId.get(id));title=byId.get(id).title;}
+  if(page==='playground'){playground=mountPlayground($('#main'),{notify,settings,totalExamples:demos.length});title='A little space to play.';}
+  else if(page==='example'&&byId.has(id)){renderExample(byId.get(id));title=byId.get(id).title;}
   else if(page==='category'&&categories.some(c=>c.id===id)){renderExplore(id);title=categoryName(id);}
   else if(page==='favorites'){renderExplore('all',true);title='Saved collection';}
   else if(page==='handbook'){renderHandbook();title='UI/UX handbook';}
@@ -218,6 +227,7 @@ function renderRoute({focus=false}={}){
   document.title=title+' — Retouch UI';
   if(focus){window.scrollTo({top:$('#catalog')&&savedCatalog?.route===(location.hash||'#/explore')?savedCatalog.scroll:0,behavior:'instant'});$('#main').focus({preventScroll:true});}
   applySettings();
+  if(page==='playground')playground.syncRoute(params,{initial:true});
   if(page==='guide'){
     const section=new URLSearchParams(location.hash.split('?')[1]||'').get('section');
     const target=section&&document.getElementById('guide-'+section);
@@ -230,6 +240,7 @@ mobileMedia.addEventListener('change',()=>{if(drawerOpen&&!mobileMedia.matches)t
 addEventListener('hashchange',()=>renderRoute({focus:true}));
 addEventListener('keydown',event=>{
   if(event.key==='Escape'&&drawerOpen){toggleDrawer(false);return;}
+  if(playground?.isOpen())return;
   if(event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
   if(event.key==='/'||((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k')){event.preventDefault();focusSearch();}
 });

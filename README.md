@@ -1,27 +1,63 @@
 # Retouch UI
 
-**Components, made tangible.**
+**A little space to play.**
 
-A focused UI/UX library with directly interactive examples, smooth motion, runnable source, an English handbook, and a reusable agent skill.
+A guided UI/UX Playground with 12 composed app studies, 9 optional mascot lessons, and 101 working examples across 10 categories. Try an interaction, inspect its source, and understand the design choice behind it.
 
-**[Open the live library](https://palcchi.github.io/retouch-ui/) · [43-topic handbook](https://palcchi.github.io/retouch-ui/#/handbook) · [Design guidelines](https://palcchi.github.io/retouch-ui/#/guide) · [The skill](https://palcchi.github.io/retouch-ui/#/skill)**
+**[Open the Playground](https://palcchi.github.io/retouch-ui/#/playground) · [Explore the library](https://palcchi.github.io/retouch-ui/#/explore) · [43-topic handbook](https://palcchi.github.io/retouch-ui/#/handbook) · [The skill](https://palcchi.github.io/retouch-ui/#/skill)**
 
-## What changed in 2.0
+## What changed in 3.0
 
-- White and zinc surfaces, embedded Geist typography, restrained headings, and simpler navigation.
-- Directly interactive catalogue previews: controls are not covered by navigation links.
-- 89 working examples across 9 categories, with Preview, Code, Usage & notes, copy, and standalone HTML downloads.
-- A real button-to-panel morph, animated SVG icons, rolling numbers, brand dock, spring and inertia interactions, composed workspaces, and complete recovery examples.
-- A 43-topic handbook with explicit mappings and coverage boundaries.
-- English throughout the authored interface, examples, feedback, handbook, and skill documentation.
+- The guided Playground is the default entry, with a responsive board of 12 app studies: connection, flight, activity, focus, tasks, meeting, weather, calendar, music, team, charging, and notes.
+- Orbit’s optional 9-lesson tour explains one interaction at a time. An observed result unlocks Next; learners choose when to continue, skip, resume, or replay.
+- A native inspector keeps the working widget alive while the board blurs behind it. Capsule tabs switch between **Preview**, **Code**, and **Design guide**.
+- Real audio playback and elapsed countdowns sit alongside clearly labeled local controls, fixed data, and simulations.
+- Publicly licensed avatars, a mascot, icons, a photograph, and a sample melody are vendored with [asset credits](docs/asset-credits.md), notices, and a [source manifest](assets/playground/manifest.json).
+- The full library now contains 101 examples across 10 categories. The existing 43-topic handbook, mappings, coverage boundaries, and established deep links are preserved.
+- English remains consistent across the interface, examples, feedback, design guides, handbook, and reusable skill.
 
-## Use the library
+## Start in the Playground
 
-Click or drag directly inside a catalogue specimen. Open its title or **View code** for the full detail page. Switch between Preview, Code, and Usage & notes. Adjust the actual iframe width, animation speed, or reduced-motion preference. Bookmark useful examples locally.
+Operate the controls directly. Use a card’s **Look inside** action, or click non-control card space, to open its inspector. Preview holds the same live widget; Code exposes its implementation; Design guide explains its anatomy, principles, application, accessibility, performance, and a small challenge. Close the inspector to return to the board with the widget state and context preserved.
 
-[Open the whole-site responsive preview](https://palcchi.github.io/retouch-ui/preview.html) to inspect the actual gallery at 320, 390, 768, 1024, and 1440 CSS pixels. This changes an iframe viewport; it does not scale a screenshot.
+Choose **Show me around** for Orbit’s optional tour. It follows this sequence:
 
-## Explore the examples
+| Step | Focus | Action |
+|---|---|---|
+| 1 | Wi-Fi | Turn Wi-Fi on in this sample. Watch the connection state change beside the control. |
+| 2 | Audio | Press Play to hear a real audio clip. The button should follow what the player is actually doing. |
+| 3 | Inspect | Inspect Weather. The card opens into a closer view while your board stays in place. |
+| 4 | Code | Open Code to inspect the markup, styles, and behavior behind this weather card. |
+| 5 | Design | Open Design guide to see what each part does, when the pattern helps, and what to adapt. |
+| 6 | Board | Close the inspector. The weather card returns to its place without resetting your work. |
+| 7 | Calendar | Mark the selected calendar day complete. Notice how its completion state changes in the calendar. |
+| 8 | Focus | Start a focus session. You can pause the countdown or reset it whenever you need. |
+| 9 | Finish | You have changed state, played media, and inspected a component. Finish the tour and explore at your own pace. |
+
+The lesson waits for the matching result and keeps advancement under your control. Audio starts only after Play. Skipping preserves the board; replaying the lesson does not silently reset your widgets. Read the [Playground design brief](docs/playground-design.md) for the interaction and acceptance contracts.
+
+[Open Weather’s design guide](https://palcchi.github.io/retouch-ui/#/playground?sample=app-weather&tab=guide) for a direct link into a composed study.
+
+## Explore the full library
+
+The [Library](https://palcchi.github.io/retouch-ui/#/explore) retains directly interactive catalogue specimens and the established example detail pages. Click or drag inside a specimen. Open its title or **View code** for Preview, Code, and Usage & notes. Adjust the iframe width, animation speed, or reduced-motion preference, and save useful examples locally.
+
+[Open the whole-site responsive preview](https://palcchi.github.io/retouch-ui/preview.html) to inspect the actual site at 320, 390, 768, 1024, and 1440 CSS pixels. This changes an iframe viewport rather than scaling a screenshot.
+
+### App widgets — 12
+
+- [Wi-Fi control](https://palcchi.github.io/retouch-ui/#/playground?sample=app-connectivity) — A compact connectivity switch with a working sample-network disclosure.
+- [Flight status](https://palcchi.github.io/retouch-ui/#/playground?sample=app-flight) — A dark flight card that connects boarding state, timing, and progress.
+- [Walking activity](https://palcchi.github.io/retouch-ui/#/playground?sample=app-activity) — Walking statistics with an actual elapsed timer and an explicit sample route.
+- [Focus timer](https://palcchi.github.io/retouch-ui/#/playground?sample=app-focus) — A real countdown with pause, resume, duration selection, and reset.
+- [Today’s tasks](https://palcchi.github.io/retouch-ui/#/playground?sample=app-tasks) — A compact checklist with a real completion count and progress indicator.
+- [Meeting room](https://palcchi.github.io/retouch-ui/#/playground?sample=app-meeting) — A local meeting room with licensed 3D avatars and working join, mic, and camera states.
+- [Glass weather](https://palcchi.github.io/retouch-ui/#/playground?sample=app-weather) — A frosted forecast over a licensed Alpine landscape, with real day and temperature-unit controls.
+- [Activity calendar](https://palcchi.github.io/retouch-ui/#/playground?sample=app-calendar) — A dark monthly habit calendar with date selection, keyboard navigation, and completion states.
+- [Audio player](https://palcchi.github.io/retouch-ui/#/playground?sample=app-music) — A real local audio player with play, pause, restart, seek, and mute.
+- [Team profiles](https://palcchi.github.io/retouch-ui/#/playground?sample=app-team) — A small team roster with licensed 3D avatars and an inline profile view.
+- [Charging control](https://palcchi.github.io/retouch-ui/#/playground?sample=app-charging) — A bounded charging simulation with a working power switch and numeric progress.
+- [Quick note](https://palcchi.github.io/retouch-ui/#/playground?sample=app-notes) — A small editable note with explicit local saving and a recoverable storage error.
 
 ### Motion — 24
 
@@ -139,17 +175,23 @@ Click or drag directly inside a catalogue specimen. Open its title or **View cod
 - [Charts with a table](https://palcchi.github.io/retouch-ui/#/example/accessible-charts) — Compare bar, line, and area views of the same labeled dataset, with a complete table alternative.
 - [A window into a long list](https://palcchi.github.io/retouch-ui/#/example/virtualized-list) — Inspect a 2,000-item local dataset while rendering only the visible rows and a small buffer.
 
+## Reuse the code and assets
+
+The full HTML export contains the example markup, styles, setup, shared runtime, and licensed Geist font. App-study downloads also embed the Phosphor icon sprite with its MIT notice; images and audio are linked from the published Retouch UI library and require network access. To make an offline bundle, vendor the credited assets, adjust their URLs, and retain the required notices.
+
+Use [DEVELOPMENT.md](DEVELOPMENT.md) for both the iframe example contract and native app-widget lifecycle. The [asset credits](docs/asset-credits.md) document Microsoft Fluent Emoji, Phosphor Icons, the Simon Joseph photograph, and the Samplelib melody. Source snippets and full HTML begin from the initial example state.
+
 ## Use the skill
 
 The complete package is in [skills/retouch-ui](skills/retouch-ui). Copy the entire directory into the skill location supported by your agent, including references, assets, and scripts.
 
-> Use $retouch-ui to build this interface. Preserve the product identity, refine typography and hierarchy, complete loading/empty/error/success states, add smooth motion with a purpose, and verify mobile, keyboard, and reduced-motion behavior.
+> Use $retouch-ui to build this interface. Preserve the product identity, refine typography and hierarchy, complete loading/empty/error/success states, add motion with a purpose, and verify mobile, keyboard, and reduced-motion behavior.
 
-The skill includes a workflow, eight references, semantic starter tokens, cancellable spring/WAAPI utilities, and a focused source-review helper. The source helper does not render the page or certify accessibility.
+The skill includes a workflow, 9 references, semantic starter tokens, cancellable spring/WAAPI utilities, and a focused source-review helper. Its experiential-library recipe is optional; a bento board, mascot, glass surface, or inspector is applied only when the requested product calls for it. The source helper does not render the page or certify accessibility.
 
 ## Run locally
 
-Node.js 22 or newer is required for the DOM test suite. The published site has no runtime dependencies. Install the development-only test dependency before running checks.
+Node.js 22 or newer is required for the DOM test suite. The published site has no runtime package dependencies. Install the development-only test dependency before running checks.
 
 ```bash
 npm ci
@@ -159,24 +201,30 @@ npm run build
 node scripts/serve.mjs --dist --port 4173
 ```
 
-Open http://localhost:4173/retouch-ui/. Use npm run dev for source editing. The standalone exports are generated by the build and are available with --dist.
+Open http://localhost:4173/retouch-ui/. Use npm run dev for source editing. Standalone exports are generated by the build and available with --dist; app-study exports use linked public assets as described above.
 
 ## Structure
 
 ```text
-src/app.js              Gallery, routing, preferences, detail pages
-src/content.js          English guidelines, token and skill pages
-src/handbook-data.js    43-topic map with coverage boundaries
-src/runtime.js          Shared demo runtime and standalone exporter
-src/demos/             Independent examples
-skills/retouch-ui/      Reusable agent skill
-scripts/               Check, build, documentation, local server
-tests/                 Catalog, export, language, coverage regressions
-licenses/              Embedded font license
-.github/workflows/     GitHub Pages checks and publishing
+src/app.js                 Main navigation, routes, preferences, library pages
+src/playground.js          Native board, inspector, state-preserving transitions
+src/playground-learning.js 9 lesson steps and 12 widget design guides
+src/playground-assets.js   Public asset URLs and Phosphor icon helpers
+src/demos/app-widgets.js   12 composed app studies and scoped lifecycles
+src/content.js             English guidelines, token and skill pages
+src/handbook-data.js        43-topic map with coverage boundaries
+src/runtime.js             Shared demo runtime and standalone exporter
+src/demos/                 Focused library examples
+assets/playground/         Vendored public media and asset manifest
+docs/                      Playground brief, asset credits, handbook coverage
+skills/retouch-ui/          Reusable agent skill
+scripts/                   Check, build, documentation, local server
+tests/                     Behavior, export, language, coverage regressions
+licenses/                  Font and public asset licenses/notices
+.github/workflows/         GitHub Pages checks and publishing
 ```
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) for the authoring contract and [handbook coverage](docs/handbook-coverage.md) for the complete chapter map.
+See [handbook coverage](docs/handbook-coverage.md) for the complete unchanged chapter map. Run npm run docs to regenerate this README, handbook coverage, and project skill references from source.
 
 ## Publishing
 
@@ -184,6 +232,9 @@ GitHub Pages uses the GitHub Actions workflow. Pushes to main check the source, 
 
 ## Scope
 
+- Music plays a real licensed clip and Focus measures elapsed time. Playback errors, pause, completion, and reset have explicit UI states.
+- Wi-Fi and meeting controls are local demonstrations. They do not change device networking, start a call, or access a microphone or camera. Weather and flight details are fixed sample data; activity and charging progress are labeled simulations.
+- Tasks, calendar completion, profiles, and notes demonstrate local state. A save message must describe the actual storage outcome; these studies do not establish account synchronization or hardware/provider integration.
 - Forms, onboarding, checkout, recovery, research datasets, and collaboration specimens use local example data. They do not create real accounts, charge payments, or modify remote permissions.
 - Preferences and supported draft/card customizations are local to the browser. Storage failures have explicit feedback.
 - The Moneta example supports three flat cards and one sticker per card, validated PNG/JPG uploads, and simple color-key background removal. It does not segment arbitrary photographic backgrounds.
@@ -193,7 +244,9 @@ GitHub Pages uses the GitHub Actions workflow. Pushes to main check the source, 
 
 ## Credits and references
 
-Geist is embedded under the SIL Open Font License; [the complete license](licenses/Geist.txt) also accompanies standalone exports. Brand marks in demonstrations identify example tools and do not imply affiliation. The implementation is original; [Magic UI](https://magicui.design/docs/components) informed the focused preview-and-code presentation.
+Geist is embedded under the SIL Open Font License; [the complete license](licenses/Geist.txt) also accompanies standalone exports. The [public asset inventory](docs/asset-credits.md) records original publishers, authors, exact sources, modifications, and required notices. Brand marks and source names identify example tools or asset provenance and do not imply affiliation.
+
+The original interaction implementation draws on [Magic UI’s focused composition](https://magicui.design/docs/components/bento-grid), [Motion’s layout guidance](https://motion.dev/docs/react-layout-animations), [Driver.js tour examples](https://driverjs.com/docs/basic-usage), and [Intro.js tour examples](https://introjs.com/docs/tour/examples/hello-world). These are references, not installed dependencies.
 
 - [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/)
 - [WAI-ARIA patterns](https://www.w3.org/WAI/ARIA/apg/patterns/)

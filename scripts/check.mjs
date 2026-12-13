@@ -3,7 +3,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {demos} from '../src/catalog.js';
 import {buildDemoDocument} from '../src/runtime.js';
-const categories=new Set(['foundations','layouts','components','motion','states','flows','accessibility','quality','practice']);
+const categories=new Set(['foundations','layouts','components','motion','states','flows','accessibility','quality','practice','apps']);
 const ids=new Set();let failed=0;
 for(const demo of demos){
  for(const key of ['id','title','category','summary','html','css','usage'])if(typeof demo[key]!=='string'||!demo[key].trim()){console.error(`${demo.id}: missing ${key}`);failed++;}

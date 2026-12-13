@@ -25,6 +25,7 @@ Build interfaces that communicate clearly, behave predictably, and remain usable
 | Performance, responsive checks, visual review, acceptance evidence | [Performance and QA](references/performance-qa.md) |
 | Choosing a concrete pattern or finding the interactive example | [Examples](references/examples.md) |
 | Reviewing the full 43-topic baseline and its sample coverage | [Handbook map](references/handbook.md) |
+| A requested guided app-widget playground, mascot lesson, or shared inspector | [Experiential library](references/experiential-library.md) |
 
 ## Establish a deliberate visual system
 
@@ -110,6 +111,14 @@ For a component gallery or sample request:
 9. Verify the rendered gallery and at least one representative interactive detail before extending a visual direction across the collection. Link primary documentation when platform behavior matters.
 
 Use the repository's [interactive gallery](https://palcchi.github.io/retouch-ui/) and [source](https://github.com/palcchi/retouch-ui) as references. Inspect their current contents before claiming a specific example or deployment exists. Do not present simulated checkout, storage, or network states as a production backend.
+
+## Apply the experiential-library recipe only when requested
+
+For a requested guided playground, use composed app widgets, an optional mascot coach, and one interaction explained at a time. Pair a working preview with its actual source and a design guide that explains anatomy, purpose, adaptation, accessibility, and scope. Read [Experiential library](references/experiential-library.md) for the full interaction contract. Do not impose a bento board, mascot, glass surface, or inspector on unrelated products.
+
+Provide a dedicated, accessible Inspect control. Non-control card space may open the same inspector when it excludes native controls, custom interactive descendants, editable content, labels, dragging, and text selection. Never cover a working widget with a navigation overlay or make its containing card a nested interactive control.
+
+Preserve the live widget and its state across board and inspector, including timers, audio, drafts, and focus context. Keep an optional lesson skippable, gate progress on the observed result, and let the learner choose when to continue. Use licensed public assets with recorded provenance and required notices. Distinguish actual media and elapsed time from fixed data, local controls, and device or network simulations.
 
 ## Completion criteria
 

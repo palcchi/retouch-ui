@@ -1,3 +1,4 @@
+import {playgroundSprite} from './playground-sprite.js';
 import {fontFace} from './font.js';
 
 /** Shared runtime is embedded in exported examples; no hidden dependencies. */
@@ -69,6 +70,10 @@ export const demoBaseCSS = fontFace + `
 export function buildDemoDocument(demo, options = {}) {
   const settings = {theme:'light',motion:'system',speed:1,compact:false,...options};
   const safeTitle = demo.title.replace(/[<>&"]/g, (char) => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[char]));
+  const assetBase=settings.standalone&&demo.category==='apps'?'<base href="https://palcchi.github.io/retouch-ui/">\n':'';
+  const inlineIcons=settings.standalone&&demo.category==='apps';
+  const markup=inlineIcons?demo.html.replaceAll('/retouch-ui/assets/playground/phosphor-regular.svg#','#'):demo.html;
+  const sprite=inlineIcons?'<!-- Phosphor Icons MIT; full notice included in the source module and repository licenses. -->\n'+playgroundSprite+'\n':'';
   const script = `(${demoRuntime.toString()})();\n(${demo.setup.toString()})();`.replace(/<\/script/gi,'<\\/script');
-  return `<!doctype html>\n<html lang="en" data-theme="${settings.theme}" data-motion="${settings.motion}" data-speed="${settings.speed}" data-compact="${settings.compact}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${safeTitle} — Retouch UI</title>\n<style>\n${demoBaseCSS}\n${demo.css}\n</style>\n</head>\n<body>\n<main id="demo-root">\n${demo.html}\n</main>\n<div id="demo-announcement" class="sr-only" role="status" aria-live="polite"></div>\n<script>\n${script}\n</script>\n</body>\n</html>`;
+  return `<!doctype html>\n<html lang="en" data-theme="${settings.theme}" data-motion="${settings.motion}" data-speed="${settings.speed}" data-compact="${settings.compact}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${safeTitle} — Retouch UI</title>\n${assetBase}<style>\n${demoBaseCSS}\n${demo.css}\n</style>\n</head>\n<body>\n${sprite}<main id="demo-root">\n${markup}\n</main>\n<div id="demo-announcement" class="sr-only" role="status" aria-live="polite"></div>\n<script>\n${script}\n</script>\n</body>\n</html>`;
 }

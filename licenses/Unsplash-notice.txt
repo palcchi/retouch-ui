@@ -1,0 +1,20 @@
+Unsplash photo reuse notice
+
+Asset: assets/playground/weather-landscape.webp
+Photographer: Simon Joseph (@bumpyshot)
+Photo: A quiet morning in the French Alpes
+Source: https://unsplash.com/photos/a-mountain-range-with-a-lake-in-the-foreground-cNdZ4S5O8A4
+Photographer profile: https://unsplash.com/@bumpyshot
+License: https://unsplash.com/license
+Verified: 2026-12-13
+
+The selected photo's page identifies it as free under the Unsplash License.
+That license permits downloading, copying, modification, distribution, and
+commercial and noncommercial use. Attribution is appreciated but not required.
+The license excludes compiling a competing image service. The license page
+also prohibits selling an image without significant modification.
+
+Retouch UI uses an 800-by-600 WebP derivative delivered by Unsplash's image CDN
+with crop/resize and quality 78. No generated image, recoloring, retouching,
+compositing, or added artwork was used. This notice summarizes provenance and
+does not replace the license at the URL above.

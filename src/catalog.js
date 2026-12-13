@@ -8,8 +8,9 @@ import { accessibilityDemos } from './demos/accessibility.js';
 import { qualityDemos } from './demos/quality.js';
 import { workspaceDemos } from './demos/workspace.js';
 import { practiceDemos } from './demos/handbook.js';
-export const demos = [...foundationDemos,...layoutDemos,...componentDemos,...motionDemos,...stateDemos,...flowDemos,...accessibilityDemos,...qualityDemos,...workspaceDemos,...practiceDemos];
+import {appWidgetDemos} from './demos/app-widgets.js';
+export const demos = [...foundationDemos,...layoutDemos,...componentDemos,...motionDemos,...stateDemos,...flowDemos,...accessibilityDemos,...qualityDemos,...workspaceDemos,...practiceDemos,...appWidgetDemos];
 export const byId = new Map(demos.map(demo=>[demo.id,demo]));
-export const sourceModules={foundations:'foundations',layouts:'layouts',components:'components',motion:'motion',states:'states',flows:'flows',accessibility:'accessibility',quality:'quality',practice:'handbook'};
+export const sourceModules={foundations:'foundations',layouts:'layouts',components:'components',motion:'motion',states:'states',flows:'flows',accessibility:'accessibility',quality:'quality',practice:'handbook',apps:'app-widgets'};
 export const featuredOrder=['shape-morph','animated-icons','dock-magnification','micro-feedback','rolling-numbers','press-ripple','spring-lab','sticker-attachment','magnetic-button','shared-element','tabs-segments','card-stack','svg-path-morph','button-family','bento-grid','canvas-workspace','wallet-customizer','split-pane','kinetic-type','accessible-charts','command-search','form-fields','dialog-sheet','onboarding-flow'];
 export function orderedDemos(list){return [...list].sort((a,b)=>{const ai=featuredOrder.indexOf(a.id),bi=featuredOrder.indexOf(b.id);return (ai<0?999:ai)-(bi<0?999:bi);});}

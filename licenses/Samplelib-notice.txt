@@ -1,0 +1,17 @@
+Samplelib audio reuse notice
+
+Asset: assets/playground/audio-preview.mp3
+Original: https://samplelib.com/mp3/sample-10s.mp3
+Creator/publisher: Samplelib project; no individual composer is credited.
+Source page: https://samplelib.com/sample-mp3.html
+License statement: https://samplelib.com/license.html
+Verified: 2026-12-13
+
+The publisher permits unrestricted use and modification of downloaded sample
+files, supplies them without guarantees, and states that the audio and video
+were created specifically for the Samplelib project. The MP3 source page also
+states that the sample music has no license restrictions. No attribution
+condition is stated. Retouch UI retains this credit voluntarily.
+
+This is a provenance summary, not a replacement for the publisher's license
+page. The original 10-second MP3 is redistributed without edits or transcoding.
