@@ -8,7 +8,7 @@ Compose original boards around their content. Use deliberate proportions, concis
 
 Refine the board as a compact design workbench: each study has one strong specimen silhouette, a usable control area, and visible feedback tied to its actual state. Keep meaningful details, such as a glyph choice, position ruler, completed step, tool preview, or semantic-role label, close to the mechanism they explain. Avoid ornamental data and repeated nested framing.
 
-The twelve app widgets retain their original IDs, licensed assets, working controls, and scope boundaries in both Playground and Library. Their 36 compositions are versions of those examples, not 36 additional catalogue entries. The complete catalogue contains 111 examples in eleven categories, with the existing 43-topic handbook and mappings preserved.
+The twelve app widgets retain their original IDs, licensed assets, working controls, and scope boundaries in both Playground and Library. Their 36 compositions are versions of those examples, not 36 additional catalogue entries. The complete catalogue contains 112 examples in eleven categories, with the existing 43-topic handbook and mappings preserved.
 
 ## Board hierarchy
 
@@ -39,13 +39,21 @@ Remove the redundant outer stage fill in the inspector so the component's own si
 
 Use a transparent, full-viewport native dialog for semantics. A visually minimal presentation still needs an accessible title, contained focus, Escape, inert background, and meaningful focus restoration. Background blur alone does not supply those behaviors. Keep the coach inside the active dialog's accessible subtree.
 
-Move the live `.pg-widget` between its board home and preview container, reserving its original place. Preserve the object and state through the shared transition. A draft, selected token, spring, or completed save must not be recreated when switching views. The usable result and DOM placement must not depend on an animation finishing.
+For the native Playground only, move the live `.pg-widget` between its board home and preview container, reserving its original place. Preserve the object and state through the shared transition. A draft, selected token, spring, or completed save must not be recreated when switching views. The usable result and DOM placement must not depend on an animation finishing.
 
 The capsule controls use real tab semantics: tablist, associated tabs and panels, a roving tab stop, arrow keys, Home/End, and visible selection. Stable selectors remain `[data-inspector-tab="preview"]`, `[data-inspector-tab="code"]`, `[data-inspector-tab="guide"]`, and `[data-inspector-close]`.
 
 Preserve meaningful URLs, Back, reload, selection, and return context. `#/playground` opens App widgets, `#/playground?collection=apps` selects it explicitly, and `#/playground?collection=studies` opens UI studies. A sample route such as `#/playground?sample=study-glass&tab=guide` or `#/playground?sample=app-weather` selects its matching collection automatically. Closing returns to the matching board. Existing Library detail routes such as `#/example/app-weather` remain valid.
 
 Keep all 22 widget instances mounted while switching collections. A hidden collection must not expose its controls to keyboard or accessibility navigation, and inactive visual work should pause. Retain task state, the selected version, drafts, and the single underlying lifecycle when returning.
+
+## The same inspection model across the Library
+
+The full Library applies the same Preview / Code / Design guide model to foundations, layouts, components, motion, states, flows, accessibility, practice, and quality. Its specimens run in isolated iframes. Each frame starts inside its own open nonmodal dialog. Inspect closes and promotes that same dialog with `showModal()`; the iframe stays attached to its original parent, without replacing `srcdoc` or rebuilding its document. This distinction matters: moving a plain widget node and moving an iframe do not have the same browsing-context behavior.
+
+Preserve the current task when opening, changing inspector tabs, closing, or using Back. Keep an explicit Restart control for the deliberate reload. Code and Design guide hide the preview without duplicating its runtime. Use the native dialog for focus containment and background modality, retain a named Close control, and restore the originating card context. Preview width and speed controls use the shared selection enhancement; the dedicated `custom-select` example teaches the complete select-only contract.
+
+Keep compact specimens complete. Increase their height or allow deliberate scrolling before hiding a form submit, table filter, selection option, status, or recovery action. The full-library interface and its examples support the same theme, readable mobile input, and user-zoom policies as the Playground. Browser and assistive-technology support must be recorded from actual checks; the architecture alone is not a test result.
 
 ## App-widget version contract
 
@@ -69,18 +77,18 @@ Switch presentation without resetting the underlying task, remounting the setup,
 | `study-layout` | The same three items, Grid initially, with a List alternative. | Measured FLIP continuity through a real rearrangement, stable identity, and reading order. |
 | `study-feedback` | A local save with a 700 ms pending phase, actual browser-storage success/error, and Undo. | Acknowledgment, truthful persistence, completion, and recovery without a server claim. |
 | `study-progress` | A ring and four steps start at 25%, advance through 50%, 75%, and 100%, then reset to 0%. | Consistent numeric, semantic, and visual progress through deliberate input; no background job is implied. |
-| `study-glass` | Original CSS geometry; Clear/Frosted, initially Frosted; Contrast initially on. | Real backdrop filtering, bounded material treatment, and foreground readability. |
+| `study-glass` | Original SVG scene; Clear/Frosted, initially Frosted; Contrast initially on; Refraction on when supported. | A real displacement map bends the known scene inside a rounded lens. Blur, tint, and refraction are independent; foreground type remains unfiltered. Unsupported optics keep a usable blur/tint material. |
 | `study-dock` | Select, Frame, Draw, and Style tools; a live tool-state preview, proximity/focus response, and a locally stored selected tool. | Attention versus selection, named tools, and equivalent pointer/keyboard discovery. The preview illustrates tool state and is not a complete drawing editor. |
 | `study-stack` | Three original notes, initially Structure; Previous/Next, left/right keys, Space, and horizontal swipes. | Layered order, active-card identity, repeated input, and alternatives to gestures. |
 | `study-tokens` | Graphite initially, with Cobalt and Lime semantic color sets and named role samples. | Shared accent, surface, foreground, and selected-state roles across a real miniature interface. |
 
-Emit `retouch:widget-action` with `detail: {id, action, ...state}` after the meaningful transition. Keep one owner for every animation, timer, listener, and storage operation. Reparenting preserves the lifecycle; actual disposal cancels its work.
+Emit `retouch:widget-action` with `detail: {id, action, ...state}` after the meaningful transition. Keep one owner for every animation, timer, listener, and storage operation. Native-node reparenting preserves the widget lifecycle; actual disposal cancels its work. The Library iframe follows the stricter in-place contract above.
 
 Native study setup accepts `{root, signal, announce}` and also initializes without arguments in a standalone document. Keep serialized setup independent of module closures. Code must match the behavior the learner can observe.
 
 ## Pip and the optional lesson
 
-Pip is an original CSS/HTML circle with two capsule eyes: `.pip-face` and two `.pip-eye` elements, approximately 44 px by default. Use subtle blinks, bounded pointer gaze, and brief expressions to acknowledge actual interaction. The host can request a reaction with a bubbling `retouch:pip-react` event whose detail contains a `mood`, such as `speaking`, `happy`, `celebrate`, `curious`, or `blink`.
+Pip is an original CSS/HTML circle with two capsule eyes: `.pip-face` and two `.pip-eye` elements, approximately 44 px by default. Use subtle blinks, bounded pointer gaze, and brief expressions to acknowledge actual interaction. The minimized avatar can optionally follow a mouse on a sufficiently large fine-pointer viewport. Follow cursor is a persisted preference; the avatar uses a bounded spring and no frame work once settled. Dock it for an expanded chat bubble, touch/pen input, smaller tablet or mobile views, keyboard navigation, editing, dragging, zoom, reduced motion, or a hidden page. Keep the native cursor and underlying page controls usable; stop movement before a learner reaches the avatar to click it. The host can request a reaction with a bubbling `retouch:pip-react` event whose detail contains a `mood`, such as `speaking`, `happy`, `celebrate`, `curious`, or `blink`.
 
 Keep the mascot decorative when the adjacent text already supplies the instruction. All instruction, progress, and action controls remain real accessible text and native controls. Pip requires no public Robot image or other mascot asset.
 

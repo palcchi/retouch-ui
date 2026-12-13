@@ -47,6 +47,10 @@ Select tests from concrete remaining risks. Do not add large suites that merely 
 | Unreachable gesture action | Complete the same task with buttons and keyboard |
 | Responsive overflow | Use narrow width, long labels, large text, and open overlays |
 | Deep-link deployment | Load the deployed example URL directly and refresh |
+| Iframe inspection resets the task | Edit or start work, inspect, switch tabs, close, and use Back; confirm the same frame window, document, live controls, and state |
+| Custom select loses or commits the wrong value | Navigate/type ahead, skip disabled choices, cancel, Tab away, empty the list, reopen, and recover; check the visible viewport when zoomed or short |
+| Glass is only a claimed effect | Inspect painted grid bending with refraction on/off, independently change blur/tint, disable enhancement, and open the exported HTML |
+| Cursor-following help blocks input | Reach/click the avatar and underlying controls; toggle following, read its bubble, type, zoom, switch to touch, and reduce motion; confirm stable docking and no idle work |
 | Lifecycle leaks | Open/close or replace the sample repeatedly; work does not accumulate |
 | Version switch resets work | Change composition during an active timer, media, or edited draft; return with the same state and one lifecycle owner |
 | Floating coach obscures the task | Minimize/reopen, enter text, open a modal, and reduce viewport height; fields, primary action, navigation, and focus remain reachable |

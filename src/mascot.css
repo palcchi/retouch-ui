@@ -92,3 +92,32 @@
   .pip-face,.pip-face > .pip-eye { animation:none!important;transition:none!important;transform:none!important; }
 }
 :root[data-theme="dark"] { --pip-fill:#efeff5;--pip-eye-fill:#202025; }
+
+/* Desktop following belongs to the collapsed companion, never its message. */
+.pg-companion[data-pip-follow="true"] {
+  position:fixed;
+  width:52px;
+  gap:0;
+  transform:translate3d(var(--pip-follow-x,0px),var(--pip-follow-y,0px),0);
+  pointer-events:none;
+}
+.pg-companion[data-pip-follow="true"] .pg-pip-caption { display:none; }
+.pg-companion[data-pip-follow="true"] .pg-pip-toggle { pointer-events:none; }
+.pg-companion[data-pip-follow="true"][data-pip-follow-held="true"] .pg-pip-toggle { pointer-events:auto; }
+.pg-chat-preferences { margin-top:5px;padding-top:5px;border-top:1px solid #80808020; }
+.pg-pip-follow-option { display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:34px;padding:0;border:0;background:transparent;color:#686873;font:inherit;font-size:10px; }
+.pg-pip-follow-option [data-pip-follow-value] { color:#38383f;font-size:9px; }
+.pg-pip-follow-option[aria-pressed="true"] [data-pip-follow-value]::before { content:'';display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;vertical-align:middle;margin-right:5px; }
+[data-theme="dark"] .pg-pip-follow-option { color:#b4b4c2; }
+[data-theme="dark"] .pg-pip-follow-option [data-pip-follow-value] { color:#efeff5; }
+.pg-companion .pg-chat-bubble { overflow-wrap:anywhere; }
+@media (pointer:coarse) {
+  .pg-companion .pg-chat-close { width:44px;height:44px;flex-basis:44px;margin:-8px -12px -8px 0; }
+  .pg-companion .pg-chat-bubble p { font-size:12px;line-height:1.6; }
+  .pg-companion .pg-chat-actions>button { min-height:44px;font-size:12px; }
+}
+@media (max-width:900px),(pointer:coarse),(prefers-reduced-motion:reduce) {
+  .pg-companion[data-pip-follow="true"] { transform:none; }
+  .pg-companion[data-pip-follow="true"] .pg-pip-toggle { pointer-events:auto; }
+}
+[data-motion="reduce"] .pg-companion[data-pip-follow="true"] { transform:none; }

@@ -6,6 +6,7 @@
 - [Define semantic tokens](#define-semantic-tokens)
 - [Set typography and spacing](#set-typography-and-spacing)
 - [Use color and surfaces deliberately](#use-color-and-surfaces-deliberately)
+- [Demonstrate refractive materials](#demonstrate-refractive-materials)
 - [Refine compact components](#refine-compact-components)
 - [Design both themes](#design-both-themes)
 - [Review an actual screen](#review-an-actual-screen)
@@ -97,6 +98,18 @@ Use a border or shadow to explain separation, not automatically both. Avoid stac
 Use icon families with consistent stroke and optical weight. Align to an intentional size scale. Hide purely decorative icons from assistive technology; give icon-only actions an accessible name. Keep visible text for unfamiliar or consequential actions.
 
 Use gradients where they help recognition or communicate the product's identity. A wallet card can use a gradient without making every surface in the site a gradient. Verify text against the least favorable region behind it.
+
+## Demonstrate refractive materials
+
+Use a material to clarify a functional layer and protect the content hierarchy. If the brief asks for Apple-like glass, study [Apple’s material guidance](https://developer.apple.com/design/human-interface-guidelines/materials) while retaining the product’s identity. Do not imply a web treatment reproduces a native platform material.
+
+Distinguish the mechanisms: blur softens background detail, tint changes foreground separation, and displacement bends pixels. A frosted rectangle alone does not demonstrate refraction. Make the difference observable with a grid, an edge, or a movable shape, then keep text, focus indicators, and actionable controls outside the filtered layer.
+
+For a self-contained optical specimen, use one bounded authored SVG or image scene. Render it normally and through a displacement map clipped by the rounded lens. Keep both views aligned from the same source. An SVG `feImage` map with red/green displacement channels and `feDisplacementMap` can express the lens; generate a small map once and keep the filter static unless a finite user-triggered change is needed. Do not clone arbitrary interactive DOM, duplicate live text, or run a decorative filter loop while idle.
+
+Describe that bounded scope explicitly. It does not sample every HTML element behind the glass. Do not infer support for SVG URLs in `backdrop-filter` from ordinary blur support; verify the exact browser mechanism separately. Preserve a readable tint/blur or solid fallback when the optical enhancement is absent, and respect reduced-transparency and forced-color preferences where supported. Keep a stronger reading plate when the background is unpredictable.
+
+Verify the exported example independently. Include its map, geometry, and setup; keep SVG IDs unique and anchor internal references to the current document when a `<base>` element would redirect them. Inspect actual painted distortion in a browser as well as the filter parameters in tests. Use [MDN feDisplacementMap](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap), [feImage](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feImage), and [backdrop-filter](https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter) for the platform details.
 
 ## Refine compact components
 

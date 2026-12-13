@@ -138,8 +138,8 @@ test('the interactive preview permits native form submission and example scripts
   const appSource = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
   const liveFrame = [...appSource.matchAll(/<iframe\b[^>]*>/gi)]
     .map(match => match[0])
-    .find(markup => attrValues(markup, 'id').includes('live-demo'));
-  assert.ok(liveFrame, 'The live example iframe must be identifiable in the host template.');
+    .find(markup => /\sdata-demo=/.test(markup));
+  assert.ok(liveFrame, 'The live example iframe must be identifiable in the card template.');
   const sandbox = attrValues(liveFrame, 'sandbox')[0];
   if (sandbox !== undefined) {
     const permissions = new Set(sandbox.split(/\s+/));

@@ -15,24 +15,29 @@ export function demoRuntime() {
     set(key, value) { try { localStorage.setItem(`retouch.example.${key}`, JSON.stringify(value)); return true; } catch { announce('Storage is unavailable. Changes apply only while this page is open.'); return false; } }
   };
   const animations = new Set();
+  const paused = () => document.documentElement.dataset.paused === 'true';
   window.animate = (element, keyframes, options = {}) => {
     if (!element?.animate) return null;
     const config = typeof options === 'number' ? { duration: options } : {...options};
     const animation = element.animate(keyframes, {...config, duration: scaledDuration(config.duration ?? 220), delay: scaledDuration(config.delay ?? 0)});
     animations.add(animation);
+    if(paused())animation.pause();
     animation.finished.then(() => animations.delete(animation)).catch(() => animations.delete(animation));
     return animation;
   };
   const springs = new Set();
   window.spring = ({from = 0, to = 1, stiffness = 260, damping = 24, mass = 1, onUpdate = () => {}, onComplete = () => {}} = {}) => {
     let position = from, velocity = 0, frame = 0, last = 0, elapsed = 0, cancelled = false;
-    const finish = () => { if (cancelled) return; onUpdate(to); onComplete(); springs.delete(cancel); };
-    const cancel = () => { cancelled = true; cancelAnimationFrame(frame); springs.delete(cancel); };
+    const finish = () => { if (cancelled) return; cancelled=true;cancelAnimationFrame(frame);springs.delete(control);onUpdate(to);onComplete(); };
+    const cancel = () => { cancelled = true; cancelAnimationFrame(frame); springs.delete(control); };
+    const control={cancel,finish,pause(){cancelAnimationFrame(frame);frame=0;last=0;},resume(){if(!cancelled&&!frame&&!paused())frame=requestAnimationFrame(step);}};
     if (!motionAllowed()) { finish(); return cancel; }
     stiffness = Math.max(1, stiffness); damping = Math.max(0.1, damping); mass = Math.max(0.05, mass);
     function step(now) {
+      frame=0;
       if (cancelled) return;
       if (!motionAllowed()) { finish(); return; }
+      if (paused()) {last=0;return;}
       const dt = Math.min((now - (last || now)) / 1000, 0.032) * (Number(document.documentElement.dataset.speed) || 1);
       last = now; elapsed += dt;
       const subdivisions = Math.max(1, Math.ceil(dt / 0.004));
@@ -45,38 +50,68 @@ export function demoRuntime() {
       if ((Math.abs(position - to) < 0.001 && Math.abs(velocity) < 0.001) || elapsed > 12) finish();
       else frame = requestAnimationFrame(step);
     }
-    springs.add(cancel); frame = requestAnimationFrame(step); return cancel;
+    springs.add(control);control.resume();return cancel;
   };
-  preference.addEventListener('change', () => { if (!motionAllowed()) for (const animation of animations) { try { animation.finish(); } catch { animation.cancel(); } } });
-  addEventListener('pagehide', () => { for (const cancel of [...springs]) cancel(); for (const animation of animations) animation.cancel(); });
+  const settle=()=>{if(!motionAllowed()){for(const item of [...springs])item.finish();for(const animation of animations){try{animation.finish();}catch{animation.cancel();}}}};
+  preference.addEventListener('change',settle);
+  let pointerFrame=0,latestPointer=null,focusTimer=0;
+  const isEditing=()=>!!document.activeElement?.matches?.('textarea,[contenteditable]:not([contenteditable="false"]),input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="file"])');
+  const reportFocus=()=>{if(parent!==window)parent.postMessage({type:'retouch-editor-focus',editing:isEditing()},'*');};
+  addEventListener('focusin',reportFocus);
+  addEventListener('focusout',()=>{clearTimeout(focusTimer);focusTimer=setTimeout(reportFocus,0);});
+  addEventListener('pointermove',event=>{
+    if(parent===window||event.pointerType!=='mouse'||paused()||!motionAllowed())return;
+    latestPointer={type:'retouch-preview-pointer',x:event.clientX,y:event.clientY,pointerType:'mouse',buttons:event.buttons,editing:isEditing()};
+    if(!pointerFrame)pointerFrame=requestAnimationFrame(()=>{pointerFrame=0;parent.postMessage(latestPointer,'*');});
+  },{passive:true});
+  addEventListener('click',event=>{if(parent!==window&&event.target.closest?.('button,input[type="checkbox"],input[type="radio"]'))parent.postMessage({type:'retouch-preview-action'},'*');});
+  addEventListener('keydown',event=>{
+    if(parent===window||event.key!=='Escape'||event.defaultPrevented)return;
+    let innerModal=null;try{innerModal=document.querySelector('dialog:modal');}catch{innerModal=document.querySelector('dialog[open][aria-modal="true"]');}
+    if(innerModal)return;
+    // Inner dropdowns/overlays handle Escape first. Only an unconsumed key
+    // asks the host to close its inspector, across the browsing-context edge.
+    event.preventDefault();parent.postMessage({type:'retouch-preview-escape'},'*');
+  });
+  addEventListener('pagehide',()=>{for(const item of [...springs])item.cancel();for(const animation of animations)animation.cancel();cancelAnimationFrame(pointerFrame);clearTimeout(focusTimer);preference.removeEventListener('change',settle);});
   addEventListener('message', (event) => {
     if (event.source !== parent || event.data?.type !== 'retouch-settings') return;
-    const {theme, motion, speed, paused} = event.data;
-    if(typeof paused === 'boolean'){document.documentElement.dataset.paused=String(paused);for(const item of animations){if(paused)item.pause();else if(item.playState==='paused')item.play();}}
+    const {theme,motion,speed,paused:nextPaused,compact:nextCompact,surface} = event.data;
+    if(typeof nextPaused === 'boolean'){
+      document.documentElement.dataset.paused=String(nextPaused);
+      for(const item of animations){if(nextPaused)item.pause();else if(item.playState==='paused')item.play();}
+      for(const item of [...springs])nextPaused?item.pause():item.resume();
+      dispatchEvent(new CustomEvent('retouch-visibility',{detail:{paused:nextPaused}}));
+    }
+    if(typeof nextCompact==='boolean'){window.compact=nextCompact;document.documentElement.dataset.compact=String(nextCompact);}
+    if(surface==='transparent'||surface==='default')document.documentElement.dataset.surface=surface;
     if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
     if (motion === 'reduce' || motion === 'system') document.documentElement.dataset.motion = motion;
     if ([0.5,1,1.5,2].includes(Number(speed))) document.documentElement.dataset.speed = speed;
-    if (!motionAllowed()) for (const animation of animations) { try { animation.finish(); } catch { animation.cancel(); } }
+    settle();
   });
 }
 
 export const demoBaseCSS = fontFace + `
 :root{--bg:#fff;--surface:#fff;--surface-2:#f5f5f5;--ink:#18181b;--muted:#71717a;--line:#e4e4e7;--accent:#18181b;--accent-soft:#f4f4f5;--danger:#dc2626;--radius:12px;color-scheme:light;font-family:Geist,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;font-synthesis:none}
 :root[data-theme="dark"]{--bg:#111113;--surface:#171719;--surface-2:#232326;--ink:#fafafa;--muted:#a1a1aa;--line:#303034;--accent:#fafafa;--accent-soft:#27272a;--danger:#f87171;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100vh;display:grid;align-items:center;-webkit-font-smoothing:antialiased}#demo-root{width:100%;max-width:1000px;margin:auto;padding:32px}button,input,select,textarea{font:inherit;color:inherit}button,a,input,select,textarea{touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid #3b82f6;outline-offset:4px}button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 14px;min-height:40px;font-weight:500;transition:background .18s,box-shadow .18s}button:hover{background:var(--surface-2)}input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:42px;max-width:100%;font-weight:400}input[type="range"]{max-width:100%;accent-color:var(--accent)}input[type="checkbox"],input[type="radio"]{accent-color:var(--accent);width:17px;height:17px}input[type="color"]{min-width:44px;min-height:44px;padding:3px;border:1px solid var(--line);background:var(--surface);border-radius:8px}label{font-size:13px;font-weight:500}h1,h2,h3,p{margin-top:0}h1,h2,h3{font-weight:600}h1{font-size:28px;line-height:1.2;letter-spacing:-1px}h2{font-size:22px;line-height:1.25;letter-spacing:-.65px}h3{font-size:15px;letter-spacing:-.2px}p{margin-bottom:12px}a{color:var(--ink)}svg{max-width:100%}img{max-width:100%;display:block}fieldset{min-width:0;border:1px solid var(--line);border-radius:10px;padding:14px}legend{padding:0 6px}.btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;text-decoration:none;font-size:13px;font-weight:500;min-height:42px}.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}.btn-primary:hover{background:var(--accent);opacity:.9}[data-theme="dark"] .btn-primary{color:var(--bg)}.btn-small{padding:7px 10px;min-height:36px;font-size:12px}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:16px}.panel{padding:22px;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius)}.muted{color:var(--muted);font-size:12px}.eyebrow{font-size:11px;font-weight:500;letter-spacing:.04em;color:var(--muted)}.tag{display:inline-flex;align-items:center;padding:3px 7px;border-radius:4px;background:var(--surface-2);font-size:11px;font-weight:500}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}output{font-variant-numeric:tabular-nums}dialog{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;max-width:calc(100vw - 32px);box-shadow:0 20px 60px #0002}dialog::backdrop{background:#0005}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}[hidden]{display:none!important}[data-compact="true"]{font-size:12px;overflow:hidden}[data-compact="true"] #demo-root{padding:20px;max-width:100%;min-height:100vh;display:grid;align-content:center}[data-compact="true"] body{min-height:100vh;height:100vh;overflow:hidden}[data-compact="true"] .panel{padding:16px}[data-compact="true"] h1{font-size:22px}[data-compact="true"] h2{font-size:19px}[data-motion="reduce"] *,[data-motion="reduce"] *::before,[data-motion="reduce"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}[data-paused="true"] *,[data-paused="true"] *::before,[data-paused="true"] *::after{animation-play-state:paused!important}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100vh;display:grid;align-items:center;-webkit-font-smoothing:antialiased}#demo-root{width:100%;max-width:1000px;margin:auto;padding:32px}button,input,select,textarea{font:inherit;color:inherit}button,a,input,select,textarea{touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid #3b82f6;outline-offset:4px}button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 14px;min-height:40px;font-weight:500;transition:background .18s,box-shadow .18s}button:hover{background:var(--surface-2)}input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:42px;max-width:100%;font-weight:400}input[type="range"]{max-width:100%;accent-color:var(--accent)}input[type="checkbox"],input[type="radio"]{accent-color:var(--accent);width:17px;height:17px}input[type="color"]{min-width:44px;min-height:44px;padding:3px;border:1px solid var(--line);background:var(--surface);border-radius:8px}label{font-size:13px;font-weight:500}h1,h2,h3,p{margin-top:0}h1,h2,h3{font-weight:600}h1{font-size:28px;line-height:1.2;letter-spacing:-1px}h2{font-size:22px;line-height:1.25;letter-spacing:-.65px}h3{font-size:15px;letter-spacing:-.2px}p{margin-bottom:12px}a{color:var(--ink)}svg{max-width:100%}img{max-width:100%;display:block}fieldset{min-width:0;border:1px solid var(--line);border-radius:10px;padding:14px}legend{padding:0 6px}.btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;text-decoration:none;font-size:13px;font-weight:500;min-height:42px}.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}.btn-primary:hover{background:var(--accent);opacity:.9}[data-theme="dark"] .btn-primary{color:var(--bg)}.btn-small{padding:7px 10px;min-height:36px;font-size:12px}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:16px}.panel{padding:22px;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius)}.muted{color:var(--muted);font-size:12px}.eyebrow{font-size:11px;font-weight:500;letter-spacing:.04em;color:var(--muted)}.tag{display:inline-flex;align-items:center;padding:3px 7px;border-radius:4px;background:var(--surface-2);font-size:11px;font-weight:500}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}output{font-variant-numeric:tabular-nums}dialog{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;max-width:calc(100vw - 32px);box-shadow:0 20px 60px #0002}dialog::backdrop{background:#0005}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}[hidden]{display:none!important}[data-compact="true"]{font-size:14px;overflow:auto;scrollbar-width:thin}[data-compact="true"] #demo-root{padding:20px;max-width:100%;min-height:100vh;display:grid;align-content:center}[data-compact="true"] body{min-height:100vh;height:auto;overflow:visible}[data-compact="true"] .panel{padding:16px}[data-compact="true"] h1{font-size:22px}[data-compact="true"] h2{font-size:19px}[data-motion="reduce"] *,[data-motion="reduce"] *::before,[data-motion="reduce"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}[data-paused="true"] *,[data-paused="true"] *::before,[data-paused="true"] *::after{animation-play-state:paused!important}
 @media(max-width:420px){#demo-root{padding:20px}.panel{padding:16px}h1{font-size:24px}h2{font-size:20px}input:not([type="range"]),select,textarea{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:root[data-surface="transparent"],:root[data-surface="transparent"] body{background:transparent}
+#demo-root{min-width:0}button,a{ -webkit-tap-highlight-color:transparent }
+@media(pointer:coarse){button,.btn{min-height:44px}}
 @media(max-width:900px),(pointer:coarse){#demo-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="button"]):not([type="submit"]),#demo-root textarea,#demo-root select{font-size:16px!important;line-height:1.4}}
 
 `;
 export function buildDemoDocument(demo, options = {}) {
-  const settings = {theme:'light',motion:'system',speed:1,compact:false,...options};
+  const settings = {theme:'light',motion:'system',speed:1,compact:false,surface:'default',...options};
   const safeTitle = demo.title.replace(/[<>&"]/g, (char) => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[char]));
   const assetBase=settings.standalone&&['apps','studies'].includes(demo.category)?'<base href="https://palcchi.github.io/retouch-ui/">\n':'';
   const inlineIcons=settings.standalone&&['apps','studies'].includes(demo.category);
   const markup=inlineIcons?demo.html.replaceAll('/retouch-ui/assets/playground/phosphor-regular.svg#','#'):demo.html;
   const sprite=inlineIcons?'<!-- Phosphor Icons MIT; full notice included in the source module and repository licenses. -->\n'+playgroundSprite+'\n':'';
   const script = `(${demoRuntime.toString()})();\n(${demo.setup.toString()})();`.replace(/<\/script/gi,'<\\/script');
-  return `<!doctype html>\n<html lang="en" data-theme="${settings.theme}" data-motion="${settings.motion}" data-speed="${settings.speed}" data-compact="${settings.compact}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">\n<title>${safeTitle} — Retouch UI</title>\n${assetBase}<style>\n${demoBaseCSS}\n${demo.css}\n</style>\n</head>\n<body>\n${sprite}<main id="demo-root">\n${markup}\n</main>\n<div id="demo-announcement" class="sr-only" role="status" aria-live="polite"></div>\n<script>\n${script}\n</script>\n</body>\n</html>`;
+  return `<!doctype html>\n<html lang="en" data-theme="${settings.theme}" data-motion="${settings.motion}" data-speed="${settings.speed}" data-compact="${settings.compact}" data-surface="${settings.surface}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">\n<title>${safeTitle} — Retouch UI</title>\n${assetBase}<style>\n${demoBaseCSS}\n${demo.css}\n</style>\n</head>\n<body>\n${sprite}<main id="demo-root">\n${markup}\n</main>\n<div id="demo-announcement" class="sr-only" role="status" aria-live="polite"></div>\n<script>\n${script}\n</script>\n</body>\n</html>`;
 }

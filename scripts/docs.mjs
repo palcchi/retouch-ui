@@ -62,9 +62,9 @@ await writeFile(path.join(referenceRoot, 'examples.md'), [
     + appStudies.length + ' app widgets with ' + appVersionCount + ' switchable compositions. '
     + 'Versions belong to their existing examples; they do not inflate the example count. Existing example and handbook links remain available.',
   '',
-  'Use each pattern directly. Its dedicated Inspect action, or non-control card space, opens a shared view over the blurred board. '
+  'Use each pattern directly. Playground Inspect actions or non-control card space open a shared view over the blurred board. Across the full Library, each title or Inspect link opens its live iframe in place inside the same dialog, preserving the browsing context. '
     + 'A floating navbar switches Preview, Code, and Design guide. Preview keeps the live study itself as the active object; the guide explains anatomy, principles, adaptation, accessibility, performance, and scope. '
-    + 'Pip is an original CSS/HTML circle with capsule eyes, subtle blinks, bounded gaze, and brief reactions. '
+    + 'Pip is an original CSS/HTML circle with capsule eyes, subtle blinks, bounded gaze, and brief reactions. Its collapsed avatar can optionally follow a desktop mouse, then docks for reading, touch, editing, zoom, and reduced motion. '
     + 'Floating chat bubbles provide contextual guidance, while the optional lesson explains one observed interaction at a time.',
   '',
   'Choose one relevant example first. Adapt it to the product’s existing tokens and content. '
@@ -72,8 +72,8 @@ await writeFile(path.join(referenceRoot, 'examples.md'), [
     + 'and preserve keyboard, touch, interruption, and reduced-motion behavior. '
     + 'Use the experiential-library recipe only when the brief calls for this kind of playground; preserve other successful library layouts.',
   '',
-  'The Playground supports light and dark themes across its shell, pattern studies, and app widgets. '
-    + 'Mobile Playground text inputs use at least 16 CSS px, and the page preserves user pinch zoom. '
+  'The Playground and Library support light and dark themes across the shell, studies, previews, and floating help. '
+    + 'Mobile editable fields use at least 16 CSS px, and the page preserves user pinch zoom. '
     + 'The floating controls use visualViewport as a progressive enhancement for a reduced visible area during text entry; '
     + 'keep a usable CSS fallback, separate zoom from keyboard heuristics, and verify real-device behavior before claiming it. '
     + 'See DEVELOPMENT.md and the optional experiential recipe for theme, focus, and viewport checks.',
@@ -161,23 +161,15 @@ const readme = [
   '',
   '## What is new',
   '',
-  '- The ' + appStudies.length + ' app widgets offer ' + appVersionCount + ' named, switchable compositions in total. '
-    + 'Versions change the arrangement or focal visualization while sharing the same task state, controls, and lifecycle.',
-  '- Pip now blinks, follows the pointer with a bounded gaze, and gives brief reactions to interaction. '
-    + 'Its explanations live in floating chat bubbles with a minimize/reopen path, separate from the optional guided tour.',
-  '- All ten studies use a more deliberate composition, larger control labels, and clearer state feedback. The workbench adds specimen choices, a spring ruler, progress steps, a selected-tool preview, reverse stack navigation, and named semantic roles.',
-  '- The default App widgets collection opens on composed tasks. Switch to UI studies for ' + patternStudies.length
-    + ' library patterns: morph, spring, typography, layout, feedback, progress, glass, dock, stack, and tokens.',
-  '- Pip is an original CSS/HTML circle with two capsule eyes. The optional ' + playgroundLessons.length
-    + '-lesson tour teaches one interaction at a time and leaves advancement to the learner.',
-  '- A shared view brings the live study above the blurred board. A floating navbar switches **Preview**, **Code**, and **Design guide**, keeping the selected component as the visual focus.',
-  '- The expanded specimen uses its own shape over the blur. Pip pairs a short heading with one useful instruction; deeper explanation stays in the Design guide.',
-  '- Light and dark themes cover the shell, all pattern studies, app-widget versions, and floating help. Mobile editing keeps readable text, user pinch zoom, and keyboard-aware floating controls.',
-  '- The studies include a real editable morph, damped spring physics, size/weight controls, a Grid/List transition, local save feedback with Undo, a stepped progress ring, glass controls, a tool dock, a note stack, and semantic token choices.',
-  '- App widgets are part of the Playground and remain in the Library with their existing IDs, controls, public asset credits, and honest simulation boundaries.',
-  '- The catalogue now contains ' + demos.length + ' examples across ' + categories.length
-    + ' categories. All 43 handbook topics, mappings, coverage boundaries, and established example links are preserved.',
-  '- English remains consistent across the interface, examples, feedback, design guides, handbook, and reusable skill.',
+  '- The same inspection experience now covers foundations, layouts, components, motion, states, flows, accessibility, practice, and quality. Each Library iframe expands in place inside its existing native dialog, preserving its draft, selection, timer, and browsing context. Floating **Preview**, **Code**, and **Design guide** controls keep the specimen central.',
+  '- The new **Custom dropdown, complete** example includes keyboard exploration, typeahead, disabled choices, an unavailable-team state, cancellation, and a touch-friendly popup that follows the visible viewport. The searchable combobox and contextual menus also complete their keyboard, touch, and recovery paths.',
+  '- **Refractive glass**, the Glass study, and the visual-language lab now use a real SVG displacement map over a bounded authored scene. Clear/Frosted/Solid or independent material controls expose the mechanism. Foreground controls stay crisp, with an intentional blur/tint or solid fallback.',
+  '- Pip can optionally follow a desktop mouse while its bubble is minimized. The avatar settles beside the pointer and pauses near its control. Touch, tablet-sized views, keyboard navigation, editing, zoom, reading, and reduced motion keep help at a stable dock. The Follow cursor preference remains under your control.',
+  '- Foundations and layouts gain readable controls and real state: typography presets, surface boundaries, dashboard destinations, and settings Save/Revert. Workspace refinements preserve keyframe focus, canceled canvas moves, native browser zoom, and recovery context.',
+  '- Compact examples preserve real form submission, filtering, selection, reset, and feedback controls. Complex examples receive enough height; mobile text remains readable and pinch zoom stays available. Canceled drags restore their state and do not consume the next keyboard action.',
+  '- The ' + appStudies.length + ' app widgets retain ' + appVersionCount + ' named, switchable compositions. Versions share one state, working controls, and lifecycle. UI studies retains ' + patternStudies.length + ' focused mechanisms and the optional ' + playgroundLessons.length + '-lesson Pip tour.',
+  '- Light and dark themes cover the shell, studies, app-widget versions, floating navigation, and help. The code and design guide describe the actual mechanism, accessibility contract, and simulation boundaries.',
+  '- The catalogue contains ' + demos.length + ' examples across ' + categories.length + ' categories. All 43 handbook topics and established example IDs remain available. English remains consistent across the interface, examples, feedback, documentation, and reusable skill.',
   '',
   '## Start in the Playground',
   '',
@@ -208,7 +200,7 @@ const readme = [
   '|---|---|',
   variantMap,
   '',
-  'Pip’s floating help explains the selected widget and reacts to meaningful results. Minimize the bubble when you want more room, and reopen it when needed. '
+  'Pip’s floating help explains the selected widget and reacts to meaningful results. Minimize the bubble when you want more room, and reopen it when needed. On a suitable desktop mouse viewport, the minimized avatar can follow the cursor; turn Follow cursor off in its bubble for a stationary companion. '
     + 'This is authored local guidance, without a chat service, microphone, or remote assistant. Essential instructions and controls remain available with reduced motion.',
   '',
   '## Themes and mobile editing',
@@ -224,10 +216,10 @@ const readme = [
   '',
   '## Explore the full library',
   '',
-  'The [Library](' + live + '#/explore) retains directly interactive catalogue specimens, the '
+  'The [Library](' + live + '#/explore) provides directly interactive specimens across every category, the '
     + appStudies.length + ' app widgets with their version controls, and established example detail pages. '
-    + 'Click or drag inside a specimen. Open its title or **View code** for Preview, Code, and Design guide. '
-    + 'Adjust the iframe width, animation speed, or reduced-motion preference, and save useful examples locally.',
+    + 'Click or drag inside a specimen. Open its title or **Inspect** for a modal Preview, Code, and Design guide over the blurred catalogue. The same iframe stays attached to its original parent while the existing dialog enters the top layer. Closing returns to the catalogue context; tab changes do not add extra history entries. '
+    + 'Adjust the preview width, animation speed, or reduced-motion preference, and save useful examples locally. Restart is the explicit action that reloads an example.',
   '',
   '[Open the whole-site responsive preview](' + live + 'preview.html) to inspect the actual site at 320, 390, 768, 1024, 1200, and 1440 CSS pixels. '
     + 'This changes an iframe viewport rather than scaling a screenshot.',
@@ -278,7 +270,10 @@ const readme = [
   '',
   ticks + 'text',
   'src/app.js                         Main navigation, routes, preferences, library pages',
-  'src/playground.js                  Pattern/app collections, shared view, floating guidance',
+  'src/playground.js                  Pattern/app collections, native shared view, floating guidance',
+  'src/library-inspector.js           In-place iframe dialog, source, guide, history integration',
+  'src/ui-select.js                   Progressively enhanced shell selection controls',
+  'src/playground-follow.js           Optional mouse following and stable docking',
   'src/playground-companion.js         Contextual chat bubbles, tip controls, modal placement',
   'src/playground-mascot.js            Pip expressions, gaze, bounded reactions, cleanup',
   'src/playground-viewport.js         Progressive visual viewport and keyboard geometry',
@@ -320,6 +315,7 @@ const readme = [
   '- A contrast pair calculator is not a complete accessibility audit. A local frame interval measurement is not a field Core Web Vitals score. A checklist records the review actually performed.',
   '- Native haptics, voice/stylus hardware, multi-window features, provider collaboration, Lottie/Rive assets, and other platform integrations are identified in the handbook rather than presented as implemented services.',
   '- Visual-language presets are illustrative directions applied to one control group. They are not official replicas of entire design systems.',
+  '- Refractive glass displaces a known decorative SVG scene. It does not sample arbitrary HTML behind a surface or claim platform-identical Apple Liquid Glass. Unsupported enhancement retains a usable material and controls.',
   '',
   '## Credits and references',
   '',
@@ -337,6 +333,9 @@ const readme = [
   '- [WAI-ARIA patterns](https://www.w3.org/WAI/ARIA/apg/patterns/)',
   '- [MDN reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)',
   '- [MDN VisualViewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport)',
+  '- [APG select-only combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/)',
+  '- [MDN SVG displacement](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap)',
+  '- [Apple material guidance](https://developer.apple.com/design/human-interface-guidelines/materials)',
   '- [MDN viewport and user zoom](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport)',
   '- [Focus not obscured](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)',
   '- [Animation performance](https://web.dev/articles/animations-guide)',

@@ -5,6 +5,7 @@
 - [Choose a composition](#choose-a-composition)
 - [Make responsive behavior real](#make-responsive-behavior-real)
 - [Define component contracts](#define-component-contracts)
+- [Complete custom selection](#complete-custom-selection)
 - [Build forms and data views](#build-forms-and-data-views)
 - [Choose navigation and overlays](#choose-navigation-and-overlays)
 - [Avoid structural drift](#avoid-structural-drift)
@@ -76,6 +77,22 @@ Specify a component's purpose, semantics, values, states, events, and focus beha
 
 Prefer native controls and existing accessible primitives. A styled checkbox can retain its native input. A settings switch can remain a checkbox with appropriate labeling; its look does not require a custom keyboard implementation.
 
+## Complete custom selection
+
+Choose a native select for ordinary value selection. Use a custom select when meaningful option detail, a search task, or a required interaction justifies the extra contract. Keep any native form value synchronized and retain an operable fallback if enhancement fails. Do not treat an action menu as a value selector.
+
+For a select-only combobox:
+
+- Keep committed value and explored option separate. Expose the name, value, expanded state, controlled listbox, selected option, and active descendant. Keep DOM focus on the combobox while navigating options; keep the active option visible without scrolling the entire page.
+- Implement Arrow keys and Home/End, Enter/Space to open or commit, Escape to cancel, and Tab to commit and continue ordinary navigation when following that pattern. Match the documented pattern consistently. Do not accidentally trap Tab or close an outer inspector when Escape only dismissed the popup.
+- Provide bounded typeahead, including repeated-letter cycling. For an editable combobox, preserve ordinary text editing and use its input for search. Define what Escape and leaving the field do to an uncommitted query.
+- Expose unavailable choices with disabled semantics and skip them during selection. Provide a readable no-results or unavailable-list state and a recovery path; preserve the committed value when the list temporarily becomes empty.
+- Make one tap select an available option. Outside dismissal must not commit a merely highlighted choice. Return focus after an explicit close without stealing focus from a separately chosen outside control.
+- Use the popover top layer where suitable, with a positioned fallback. Measure the visible viewport and offsets when available; bound popup height, scroll its choices, and reposition only while open. A bottom panel can improve touch reachability without changing the task or pretending to be a modal.
+- Preserve browser zoom and readable mobile input sizing. Remove listeners, pending typeahead, and popup positioning work on teardown.
+
+Test selection, cancellation, disabled choices, no results, keyboard exit, first touch, short viewports, zoom, and fallback behavior. A DOM test does not establish VoiceOver or TalkBack behavior. Follow the [APG select-only example](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/), [editable combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/), and [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API) for the chosen mechanism.
+
 ## Build forms and data views
 
 Keep labels persistent. A placeholder can provide an example but should not replace the label. Put helper text and validation near the relevant field.
@@ -100,6 +117,8 @@ For a command palette or search dialog, make the result list and activation work
 ## Choose navigation and overlays
 
 Use tabs for switching peer content in one context, links for navigation, disclosure for supplementary detail, a popover for a short contextual task, and a modal only when the task requires focused attention.
+
+Keep tooltips available on focus and the first intentional touch. A focus event followed by a click must not open and immediately hide the explanation. Give contextual editing a defined commit/cancel boundary; reopening after Escape should agree with the committed value.
 
 Use a sheet for narrow-screen contextual work when it improves reachability, but preserve the same semantics as the equivalent dialog. A bottom-aligned rectangle alone is not a complete sheet pattern.
 

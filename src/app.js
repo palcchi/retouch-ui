@@ -5,6 +5,7 @@ import {renderSkill, renderTokens, renderGuide, bindContent} from './content.js'
 import {handbookTopics} from './handbook-data.js';
 import {formatHTML, formatCSS} from './code-format.js';
 import {mountPlayground} from './playground.js';
+import {mountLibraryInspector} from './library-inspector.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -22,20 +23,21 @@ const storedFavorites=readStore('favorites',[]);
 const favorites=new Set(Array.isArray(storedFavorites)?storedFavorites.filter(id=>byId.has(id)):[]);
 let query='',activeFilter='all',visibleCount=12,observer=null,currentDemo=null,detailTab='preview',codeTab='html';
 let previewSpeed=1,drawerOpen=false,toastTimer=null,lastExplore='#/explore',savedCatalog=null;
-let playground=null;
+let playground=null,libraryInspector=null,catalogTitle="Components, made tangible.";
 const categoryName=id=>categories.find(c=>c.id===id)?.title || id;
 const countFor=id=>demos.filter(d=>d.category===id).length;
 const compactTitle=demo=>demo.shortTitle || demo.title;
 
 export function notify(message) {
-  const target=$('#site-status');target.textContent=message;target.classList.add('visible');
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>target.classList.remove('visible'),3200);
+  const targets=[$('#site-status'),document.querySelector('dialog[data-inspecting="true"] [data-lib-status]')].filter(Boolean);
+  targets.forEach(target=>{target.textContent=message;target.classList.add('visible');});
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>targets.forEach(target=>target.classList.remove('visible')),3200);
 }
 export async function copyText(text) {
   try{await navigator.clipboard.writeText(text);notify('Copied to clipboard.');return true;}
   catch {
     const previousFocus=document.activeElement;
-    const input=document.createElement('textarea');input.value=text;input.setAttribute('aria-label','Code to copy');input.style.cssText='position:fixed;width:1px;height:1px;opacity:0';document.body.append(input);input.select();
+    const input=document.createElement('textarea');input.value=text;input.setAttribute('aria-label','Code to copy');input.style.cssText='position:fixed;width:1px;height:1px;opacity:0';(previousFocus?.closest?.('dialog[open]')||document.body).append(input);input.select();
     let ok=false;try{ok=document.execCommand('copy');}catch{}input.remove();if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
     notify(ok?'Copied to clipboard.':'Select the code and copy it manually.');return ok;
   }
@@ -48,7 +50,7 @@ function applySettings(){
   const reduced=motion==='reduce'||motionMedia.matches;
   $('#motion-toggle').setAttribute('aria-pressed',String(reduced));$('#motion-toggle').setAttribute('aria-label',reduced?'Reduced motion is on':'Reduce motion');
   $$('iframe[data-demo]').forEach(frame=>frame.contentWindow?.postMessage({type:'retouch-settings',...settings()},'*'));
-  playground?.updateSettings();
+  playground?.updateSettings();libraryInspector?.updateSettings();
 }
 function toggleTheme(){theme=theme==='dark'?'light':'dark';try{localStorage.setItem('retouch.v2.theme',theme);}catch{}applySettings();}
 function brand(){return '<a class="brand" href="#/playground" aria-label="Retouch UI, home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10a6 6 0 0 1 0 12H9l7 5h-6l-6-5V4Zm5 4v4h5a2 2 0 0 0 0-4H9Z" fill="currentColor"/></svg><span>retouch<span class="brand-ui">ui</span></span></a>';}
@@ -61,7 +63,7 @@ function shell(){
     '<div class="sidebar-section"><a class="side-link" href="#/playground" data-route="playground"><span>Interaction playground</span></a><a class="side-link" href="#/explore" data-route="explore">'+icon('grid')+'<span>All examples</span><span class="nav-count">'+demos.length+'</span></a><a class="side-link" href="#/favorites" data-route="favorites">'+icon('bookmark')+'<span>Saved</span><span class="nav-count" id="favorite-count">'+favorites.size+'</span></a></div>'+
     '<div class="sidebar-section"><p class="nav-label">Explore</p>'+categories.map(c=>'<a class="side-link" href="#/category/'+c.id+'" data-route="category/'+c.id+'"><span>'+c.title+'</span><span class="nav-count">'+countFor(c.id)+'</span></a>').join('')+'</div>'+
     '<div class="sidebar-section"><p class="nav-label">Resources</p><a class="side-link" href="#/handbook" data-route="handbook"><span>UI/UX handbook</span><span class="nav-count">43</span></a><a class="side-link" href="#/tokens" data-route="tokens"><span>Design tokens</span></a><a class="side-link" href="#/guide" data-route="guide"><span>Design guidelines</span></a><a class="side-link" href="#/skill" data-route="skill"><span>Agent skill</span>'+icon('arrow')+'</a></div></nav>'+
-    '<div class="sidebar-bottom"><button id="motion-toggle" class="motion-preference" aria-pressed="false">'+icon('motion')+'<span>Reduced motion</span><span class="mini-switch" aria-hidden="true"></span></button><span class="sidebar-version">Retouch UI · 3.1</span></div></aside>'+
+    '<div class="sidebar-bottom"><button id="motion-toggle" class="motion-preference" aria-pressed="false">'+icon('motion')+'<span>Reduced motion</span><span class="mini-switch" aria-hidden="true"></span></button><span class="sidebar-version">Retouch UI · 3.4</span></div></aside>'+
     '<button class="mobile-scrim" id="mobile-scrim" aria-label="Close navigation" tabindex="-1"></button><div class="site-area" id="site-area"><main class="content" id="main" tabindex="-1"></main></div></div>';
   $('#theme-toggle').onclick=toggleTheme;
   $('#motion-toggle').onclick=()=>{motion=motion==='reduce'?'system':'reduce';saveStore('v2.motion',motion);applySettings();notify(motionMedia.matches?'Motion follows your device preference.':motion==='reduce'?'Reduced motion is on.':'Motion follows your device preference.');};
@@ -93,14 +95,15 @@ function favoriteButton(demo,detail=false){
   return '<button class="'+(detail?'button detail-save':'icon-button demo-favorite')+'" data-favorite="'+demo.id+'" aria-label="'+(saved?'Remove ':'Save ')+esc(demo.title)+(saved?' from':' to')+' collection" aria-pressed="'+saved+'">'+icon('bookmark')+(detail?'<span>'+(saved?'Saved':'Save')+'</span>':'')+'</button>';
 }
 function card(demo){
-  return '<article class="demo-card"'+(demo.category==='apps'?' data-app-size="'+demo.size+'"':'')+'><div class="demo-cover"><iframe data-demo="'+demo.id+'" title="Try '+esc(demo.title)+'" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" allow="clipboard-write" loading="lazy"></iframe></div><div class="demo-meta"><div class="demo-title-row"><h3><a class="demo-open" href="#/example/'+demo.id+'">'+esc(compactTitle(demo))+'</a></h3>'+favoriteButton(demo)+'</div><div class="demo-meta-bottom"><span>'+categoryName(demo.category)+(demo.variants?' · '+demo.variants.length+' versions':'')+'</span><a href="#/example/'+demo.id+'" aria-label="Details and code for '+esc(demo.title)+'">View code '+icon('arrow')+'</a></div></div></article>';
+  const height=demo.cardHeight||(demo.category==='apps'?(demo.size==='large'?422:298):440);
+  return '<article class="demo-card" style="--demo-height:'+height+'px"'+(demo.category==='apps'?' data-app-size="'+demo.size+'"':'')+'><div class="demo-cover"><dialog open class="lib-preview-dialog" data-library-dialog="'+demo.id+'" aria-label="Try '+esc(demo.title)+'"><div class="lib-dialog-body"><section class="lib-live-panel"><div class="lib-frame-stage"><iframe data-demo="'+demo.id+'" title="Try '+esc(demo.title)+'" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" allow="clipboard-write" loading="lazy"></iframe></div></section></div></dialog></div><div class="demo-meta"><div class="demo-title-row"><h3><a class="demo-open" href="#/example/'+demo.id+'">'+esc(compactTitle(demo))+'</a></h3>'+favoriteButton(demo)+'</div><div class="demo-meta-bottom"><span>'+categoryName(demo.category)+(demo.variants?' · '+demo.variants.length+' versions':'')+'</span><a href="#/example/'+demo.id+'" aria-label="Inspect '+esc(demo.title)+'">Inspect '+icon('arrow')+'</a></div></div></article>';
 }
 function hydrateFrames(){
   observer?.disconnect();
   observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
     const frame=entry.target, demo=byId.get(frame.dataset.demo);
-    if(entry.isIntersecting&&demo&&!frame.srcdoc){frame.srcdoc=buildDemoDocument(demo,{...settings(),compact:true});frame.onload=()=>frame.contentWindow?.postMessage({type:'retouch-settings',...settings(),paused:false},'*');}
-    if(frame.srcdoc)frame.contentWindow?.postMessage({type:'retouch-settings',paused:!entry.isIntersecting},'*');
+    if(entry.isIntersecting&&demo&&!frame.srcdoc){frame.srcdoc=buildDemoDocument(demo,{...settings(),compact:true});frame.onload=()=>frame.contentWindow?.postMessage({type:'retouch-settings',...settings(),paused:!!libraryInspector?.isOpen()&&libraryInspector.activeId()!==demo.id},'*');}
+    if(frame.srcdoc&&frame.id!=='live-demo')frame.contentWindow?.postMessage({type:'retouch-settings',paused:libraryInspector?.isOpen()||!entry.isIntersecting},'*');
   }),{rootMargin:'160px'});
   $$('iframe[data-demo]:not(#live-demo)').forEach(frame=>observer.observe(frame));
   bindFavorites();
@@ -114,8 +117,8 @@ function bindFavorites(){
     if(location.hash==='#/favorites'){renderCatalogCards();($('#gallery a')||$('#catalog-search')).focus();}
   });
 }
-function renderExplore(category='all',savedOnly=false){
-  const route=location.hash||'#/explore';const restored=savedCatalog?.route===route;
+function renderExplore(category='all',savedOnly=false,routeOverride){
+  const route=routeOverride||location.hash||'#/explore';const restored=savedCatalog?.route===route;
   activeFilter=restored?savedCatalog.filter:category;query=restored?savedCatalog.query:'';visibleCount=restored?savedCatalog.visible:12;
   lastExplore=route;const info=categories.find(c=>c.id===category);
   const title=savedOnly?'Your saved collection':info?info.title:'Components, made tangible.';
@@ -127,7 +130,11 @@ function renderExplore(category='all',savedOnly=false){
     if(category!=='all'&&!savedOnly){savedCatalog=null;location.hash=button.dataset.filter==='all'?'#/explore':'#/category/'+button.dataset.filter;return;}
     activeFilter=button.dataset.filter;visibleCount=12;$$('[data-filter]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));renderCatalogCards();
   });
-  renderCatalogCards();
+  libraryInspector=mountLibraryInspector({home:$('#main'),byId,settings,notify,copyText,guideFor,categoryName,onToggleTheme:toggleTheme,onClose:()=>{
+    if(history.state?.retouchInspector?.returnTo===lastExplore)history.back();
+    else{history.replaceState(null,'',lastExplore);renderRoute({focus:true});}
+  },onTab:(id,tab)=>history.replaceState(history.state,'','#/example/'+id+(tab==='preview'?'':'?tab='+tab))});
+  catalogTitle=title;renderCatalogCards();
 }
 function renderCatalogCards(){
   const savedOnly=$('#catalog').dataset.saved==='true';
@@ -151,42 +158,10 @@ function renderCatalogCards(){
   };
   hydrateFrames();
 }
-function relatedFor(demo){
-  const chosen=(demo.related||[]).map(id=>byId.get(id)).filter(Boolean);
-  for(const item of orderedDemos(demos.filter(d=>d.id!==demo.id&&d.category===demo.category))){if(!chosen.includes(item))chosen.push(item);if(chosen.length>=3)break;}
-  return chosen.slice(0,3);
-}
-function renderExample(demo){
-  currentDemo=demo;detailTab='preview';codeTab='html';previewSpeed=1;
-  const topics=handbookTopics.filter(topic=>topic.demos?.includes(demo.id));
-  $('#main').innerHTML='<nav class="breadcrumb" aria-label="Breadcrumb"><a href="'+lastExplore+'">Components</a>'+icon('chevron')+'<a href="#/category/'+demo.category+'">'+categoryName(demo.category)+'</a>'+icon('chevron')+'<span>'+esc(demo.title)+'</span></nav>'+
-    '<header class="detail-head"><div><h1>'+esc(demo.title)+'</h1><p>'+esc(demo.summary)+'</p></div>'+favoriteButton(demo,true)+'</header>'+
-    '<div class="detail-tabs" role="tablist" aria-label="Example and code">'+[['preview','Preview'],['code','Code'],['guide','Design guide']].map(([id,title])=>'<button role="tab" id="tab-'+id+'" data-tab="'+id+'" aria-selected="'+(id==='preview')+'" aria-controls="panel-'+id+'" tabindex="'+(id==='preview'?'0':'-1')+'">'+title+'</button>').join('')+'</div>'+
-    '<section id="panel-preview" role="tabpanel" aria-labelledby="tab-preview"><div class="preview-shell"><div class="preview-toolbar"><span class="preview-label">'+icon('play')+' Interactive preview</span><div class="preview-controls"><label><span class="sr-only">Preview width</span><select id="preview-width"><option value="auto">Responsive</option><option value="390">Mobile · 390</option><option value="768">Tablet · 768</option><option value="1200">Desktop · 1200</option></select></label><label><span class="sr-only">Animation speed</span><select id="preview-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><button class="icon-button" id="reset-demo" aria-label="Restart example">'+icon('refresh')+'</button></div></div><div class="preview-viewport" id="preview-viewport"><iframe id="live-demo" data-demo="'+demo.id+'" title="'+esc(demo.title)+' interactive example" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" allow="clipboard-write"></iframe></div><div class="preview-caption"><span>Try the interaction above.</span><a href="./examples/'+demo.id+'.html" target="_blank" rel="noopener">Open standalone '+icon('external')+'</a></div></div>'+
-    '<div class="try-section"><div><h2>Try it out</h2><ol>'+demo.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></div><div><h2>When to use it</h2><p>'+esc(demo.usage)+'</p>'+(topics.length?'<div class="topic-links">'+topics.map(topic=>'<a href="#/handbook?topic='+topic.id+'">§'+topic.id+' '+esc(topic.title)+' '+icon('arrow')+'</a>').join('')+'</div>':'')+'</div></div></section>'+
-    '<section id="panel-code" role="tabpanel" aria-labelledby="tab-code" hidden><div class="code-toolbar"><div class="code-tabs">'+[['complete','Full example'],['html','HTML'],['css','CSS'],['js','JavaScript']].map(([id,label])=>'<button data-code="'+id+'" aria-pressed="'+(id==='html')+'">'+label+'</button>').join('')+'</div><div class="code-actions"><a class="button" href="./examples/'+demo.id+'.html" download="retouch-'+demo.id+'.html">'+icon('download')+' HTML</a><button class="button" id="copy-code">'+icon('copy')+' Copy</button></div></div><pre class="code-block" tabindex="0"><code id="code-content"></code></pre><p class="code-hint">The complete example runs the same interaction as the preview. <a href="'+repo+'/blob/main/src/demos/'+(demo.sourceModule||sourceModules[demo.category])+'.js" target="_blank" rel="noopener">Source on GitHub '+icon('external')+'</a></p></section>'+
-    '<section id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>'+guideFor(demo)+'</section>'+
-    '<section class="related-section"><div class="section-title"><h2>Pairs well with</h2><a href="#/category/'+demo.category+'">View '+categoryName(demo.category)+' '+icon('arrow')+'</a></div><div class="demo-grid">'+relatedFor(demo).map(card).join('')+'</div></section>'+footer();
-  $('#live-demo').srcdoc=buildDemoDocument(demo,settings());
-  $('#live-demo').style.height=(demo.previewHeight||(['layouts','flows'].includes(demo.category)?640:520))+'px';
-  $('#reset-demo').onclick=()=>{$('#live-demo').srcdoc=buildDemoDocument(demo,settings());notify('Preview restarted.');};
-  $('#preview-width').onchange=event=>{const value=event.target.value;$('#live-demo').style.width=value==='auto'?'100%':value+'px';$('#live-demo').style.maxWidth=value==='auto'?'100%':'none';};
-  $('#preview-speed').onchange=event=>{previewSpeed=Number(event.target.value);applySettings();};
-  const tabs=$$('[data-tab]');
-  tabs.forEach((tab,index)=>{tab.onclick=()=>setDetailTab(tab.dataset.tab);tab.onkeydown=event=>{if(!['ArrowRight','ArrowLeft','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].focus();setDetailTab(tabs[next].dataset.tab);};});
-  $$('[data-code]').forEach(button=>button.onclick=()=>{codeTab=button.dataset.code;$$('[data-code]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));$('#code-content').textContent=getCode();});
-  $('#copy-code').onclick=()=>copyText(getCode());$('#code-content').textContent=getCode();hydrateFrames();
-}
-function setDetailTab(tab){
-  detailTab=tab;$$('[data-tab]').forEach(button=>{const active=button.dataset.tab===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;});
-  ['preview','code','guide'].forEach(id=>$('#panel-'+id).hidden=id!==tab);
-  $('#live-demo').contentWindow?.postMessage({type:'retouch-settings',paused:tab!=='preview'},'*');
-}
-function getCode(){
-  if(codeTab==='html')return formatHTML(currentDemo.html);
-  if(codeTab==='css')return '/* Geist font and license are included in the complete HTML export. */\n'+formatCSS(demoBaseCSS.slice(demoBaseCSS.indexOf(':root'))+'\n\n'+currentDemo.css);
-  if(codeTab==='js')return '('+demoRuntime.toString()+')();\n\n('+currentDemo.setup.toString()+')();';
-  return buildDemoDocument(currentDemo,{theme:'light',motion:'system',speed:1,standalone:true});
+function renderExample(demo,tab='preview'){
+  renderExplore(demo.category,false,'#/category/'+demo.category);
+  if(!libraryInspector.has(demo.id)){query='';activeFilter=demo.category;$('#catalog-search').value='';visibleCount=demos.length;renderCatalogCards();}
+  currentDemo=demo;libraryInspector.open(demo,tab);
 }
 function guideFor(demo){
   return '<div class="guide-grid"><section class="guide-block"><h2>Design decisions</h2><p>'+esc(demo.usage)+'</p>'+demo.principles.map(p=>'<h3>'+esc(p.title)+'</h3><p>'+esc(p.body)+'</p>').join('')+'</section><div><section class="guide-block"><h2>Accessibility</h2><ul>'+demo.accessibility.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></section><section class="guide-block"><h2>Performance</h2><ul>'+demo.performance.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></section></div></div><div class="source-links"><h2>References</h2>'+demo.sources.map(url=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(new URL(url).hostname+new URL(url).pathname)+' '+icon('external')+'</a>').join('')+'</div>';
@@ -212,15 +187,25 @@ function renderRoute({focus=false}={}){
   const parts=route.split('?')[0].split('/').filter(Boolean),[page,id]=parts;
   const params=new URLSearchParams(route.split('?')[1]||'');
   if(page==='playground'&&playground){playground.syncRoute(params);return;}
+  if(libraryInspector&&$('#catalog')){
+    if(page==='example'&&byId.has(id)&&libraryInspector.has(id)){
+      if(!libraryInspector.isOpen())history.replaceState({...(history.state||{}),retouchInspector:{returnTo:lastExplore}},'',location.href);
+      currentDemo=byId.get(id);libraryInspector.open(currentDemo,params.get('tab')||'preview');
+      document.documentElement.dataset.page='example';document.title=currentDemo.title+' — Retouch UI';return;
+    }
+    if((location.hash||'#/explore')===lastExplore){
+      libraryInspector.close();currentDemo=null;document.documentElement.dataset.page=page;document.title=catalogTitle+' — Retouch UI';return;
+    }
+  }
   if($('#catalog'))savedCatalog={route:lastExplore,query,filter:activeFilter,visible:visibleCount,scroll:window.scrollY};
   observer?.disconnect();if(drawerOpen)toggleDrawer(false,false);
-  playground?.destroy();playground=null;currentDemo=null;
+  playground?.destroy();playground=null;libraryInspector?.destroy();libraryInspector=null;currentDemo=null;
   document.documentElement.dataset.page=page||'playground';
   $$('[data-route]').forEach(link=>{const active=link.dataset.route===parts.join('/')||(page==='example'&&link.dataset.route==='category/'+byId.get(id)?.category)||(!page&&link.dataset.route==='explore');link.classList.toggle('active',active);active?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
   $$('[data-top]').forEach(link=>link.classList.toggle('active',link.dataset.top===(page==='playground'?'playground':page==='skill'?'skill':['handbook','guide','tokens'].includes(page)?'handbook':'explore')));
   let title='Components, made tangible.';
   if(page==='playground'){playground=mountPlayground($('#main'),{notify,settings,totalExamples:demos.length,onToggleTheme:toggleTheme});title='Play with the building blocks.';}
-  else if(page==='example'&&byId.has(id)){renderExample(byId.get(id));title=byId.get(id).title;}
+  else if(page==='example'&&byId.has(id)){renderExample(byId.get(id),params.get('tab')||'preview');title=byId.get(id).title;}
   else if(page==='category'&&categories.some(c=>c.id===id)){renderExplore(id);title=categoryName(id);}
   else if(page==='favorites'){renderExplore('all',true);title='Saved collection';}
   else if(page==='handbook'){renderHandbook();title='UI/UX handbook';}
@@ -228,7 +213,7 @@ function renderRoute({focus=false}={}){
   else if(page==='explore'||!page)renderExplore();
   else{$('#main').innerHTML='<div class="empty-state"><h1>Example not found.</h1><a class="button" href="#/explore">Back to the library</a></div>'+footer();title='Not found';}
   document.title=title+' — Retouch UI';
-  if(focus){window.scrollTo({top:$('#catalog')&&savedCatalog?.route===(location.hash||'#/explore')?savedCatalog.scroll:0,behavior:'instant'});$('#main').focus({preventScroll:true});}
+  if(focus&&!libraryInspector?.isOpen()){window.scrollTo({top:$('#catalog')&&savedCatalog?.route===(location.hash||'#/explore')?savedCatalog.scroll:0,behavior:'instant'});$('#main').focus({preventScroll:true});}
   applySettings();
   if(page==='playground')playground.syncRoute(params,{initial:true});
   if(page==='guide'){
@@ -243,7 +228,7 @@ mobileMedia.addEventListener('change',()=>{if(drawerOpen&&!mobileMedia.matches)t
 addEventListener('hashchange',()=>renderRoute({focus:true}));
 addEventListener('keydown',event=>{
   if(event.key==='Escape'&&drawerOpen){toggleDrawer(false);return;}
-  if(playground?.isOpen())return;
+  if(playground?.isOpen()||libraryInspector?.isOpen())return;
   if(event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
   if(event.key==='/'||((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k')){event.preventDefault();focusSearch();}
 });

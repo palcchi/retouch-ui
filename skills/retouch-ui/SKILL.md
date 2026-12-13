@@ -1,6 +1,6 @@
 ---
 name: retouch-ui
-description: Design, implement, refine, and audit complete product UI/UX with modern minimalist and Swiss hierarchy, semantic tokens, responsive layouts, accessible components, purposeful motion, complete states and user flows, and evidence-based visual QA. Use for UI/UX requests, design systems, dashboards, landing pages, forms, app shells, mobile experiences, interaction examples, spring or morph animation, shared-element transitions, accessibility fixes, visual polish, and implementation matching a provided design. Apply the optional Moneta wallet recipe only when requested; do not impose one visual identity on every product.
+description: Design, implement, refine, and audit complete product UI/UX with modern minimalist and Swiss hierarchy, semantic tokens, responsive layouts, accessible components and custom dropdowns, purposeful motion, honest material effects, complete states and user flows, and evidence-based visual QA. Use for UI/UX requests, design systems, dashboards, landing pages, forms, app shells, mobile experiences, interaction examples, spring or morph animation, shared-element transitions, accessibility fixes, visual polish, and implementation matching a provided design. Apply the optional Moneta wallet recipe only when requested; do not impose one visual identity on every product.
 ---
 
 # Retouch UI
@@ -37,6 +37,7 @@ Build interfaces that communicate clearly, behave predictably, and remain usable
 - Use one dominant accent for action hierarchy unless the product needs additional semantic colors. Avoid decorative gradients, excessive pills, nested cards, and effects without a user purpose.
 - Use cards for distinct objects or comparable examples. Use sections, rows, separators, and typography for ordinary content grouping.
 - Design light and dark themes explicitly. Verify actual foreground/background pairings, borders, and focus treatment in each.
+- For requested refractive glass, distinguish displacement from blur and tint; use the [material contract](references/design-foundations.md#demonstrate-refractive-materials) and preserve a readable fallback.
 - Treat Apple-like or Framer-like as a quality aspiration: clear hierarchy, precise spacing, responsive behavior, purposeful motion, and complete states. Use relevant reference brands or familiar logos only when accurately labeled; avoid implying affiliation. Preserve the host product’s identity.
 - Match an explicit design reference faithfully before proposing stylistic alternatives.
 
@@ -58,7 +59,7 @@ For each feature, record its initial state, available actions, intermediate feed
 | Responsive behavior | Recompose controls and content at narrow widths; preserve task priority. |
 | Accessibility | Provide semantic controls, focus behavior, non-color feedback, and input alternatives. |
 
-Implement with native elements first. Use a custom widget only when its additional behavior is necessary and its keyboard semantics are implemented. Reuse existing accessible components when available.
+Implement with native elements first. Use a custom widget only when its additional behavior is necessary and its keyboard semantics are implemented. Reuse existing accessible components when available. For a custom dropdown, define exploration versus committed selection, keyboard navigation, disabled/empty results, outside dismissal, and visible-viewport placement; follow the [custom selection contract](references/layouts-components.md#complete-custom-selection).
 
 ## Add motion with a reason
 
@@ -107,7 +108,7 @@ For a component gallery or sample request:
 4. Combine compatible effects into a coherent interaction when that teaches more clearly: morph plus focus management, drag plus spring plus undo, or upload plus progress plus recovery.
 5. Use typography, whitespace, alignment, and restrained borders for the library shell. Keep optional visual effects inside their own samples.
 6. Pair each preview with runnable source, exact actions to try, usage guidance, accessibility behavior, performance notes, and honest limitations. Keep preview and export behavior aligned.
-7. Make compact previews useful, responsive, and independently resettable. Lazy-load offscreen examples and pause unnecessary work.
+7. Make compact previews useful, responsive, and independently resettable. Preserve the actual submit, reset, filter, choice, status, and recovery controls. Increase the allotted height, recompose, or allow deliberate internal scrolling when necessary; do not hide task-critical controls to make a card fit. Lazy-load offscreen examples and pause unnecessary work.
    When several versions are requested, vary composition, density, or visualization around the same task. Keep one underlying state and label each choice; a palette swap alone is not a meaningful new version. Use the [variant contract](references/experiential-library.md#offer-meaningful-versions) for interactive collections.
 8. Map the user’s requested topics to the actual implemented examples. Clearly distinguish a concept demonstration from a full taxonomy, provider integration, or native-platform feature.
 9. Verify the rendered gallery and at least one representative interactive detail before extending a visual direction across the collection. Link primary documentation when platform behavior matters.
@@ -120,9 +121,9 @@ For a requested guided playground, choose subjects from the learning goal: demon
 
 Provide a dedicated, accessible Inspect control. Non-control card space may open the same inspector when it excludes native controls, custom interactive descendants, editable content, labels, dragging, and text selection. Never cover a working widget with a navigation overlay or make its containing card a nested interactive control.
 
-Preserve the live study and its state across board and shared view, including motion, drafts, selections, media, and focus context. Match the requested visual enclosure: a component over a blurred board with floating navigation need not acquire an enclosing modal card. Preserve semantic modality and focus behavior independently of that visual choice. Keep lessons skippable and result-based. Let the brief determine original artwork versus licensed public assets, and record provenance where required. Distinguish actual mechanisms from fixed data, local controls, and simulations.
+Apply the requested inspection experience across the full library scope, including foundations, layouts, components, and flows. Preserve the live study and its state across board and shared view, including motion, drafts, selections, media, and focus context. For iframe specimens, retain the original frame in its original DOM parent: promote a dialog that already contains it instead of reparenting or rebuilding the browsing context. Reserve reload for an explicit Restart action. Native DOM widgets can retain their instance through a framework-supported move; distinguish that case from an iframe. Match the requested visual enclosure: a component over a blurred board with floating navigation need not acquire an enclosing modal card. Preserve semantic modality and focus behavior independently of that visual choice. Keep lessons skippable and result-based. Let the brief determine original artwork versus licensed public assets, and record provenance where required. Distinguish actual mechanisms from fixed data, local controls, and simulations.
 
-For a requested floating mascot, keep the explanation in a dismissible, reachable chat bubble and separate ambient help from a gated lesson. Use brief reactions to actual interaction; preserve the full message without motion, pause hidden work, and keep the coach clear of active fields, actions, and focus indicators. Follow the [floating-coach contract](references/experiential-library.md#keep-floating-guidance-optional).
+For a requested floating mascot, keep the explanation in a dismissible, reachable chat bubble and separate ambient help from a gated lesson. Make cursor following optional and restricted to a suitable fine-pointer desktop viewport. Move only the collapsed avatar; keep reading, keyboard focus, touch/tablet use, editing, zoom, and reduced motion at a stable dock. Use brief reactions to actual interaction; preserve the full message without motion, pause hidden work, and keep the coach clear of active fields, actions, and focus indicators. Follow the [floating-coach contract](references/experiential-library.md#keep-floating-guidance-optional).
 
 ## Completion criteria
 

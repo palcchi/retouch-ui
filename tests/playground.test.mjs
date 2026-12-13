@@ -5,6 +5,7 @@ import {JSDOM,VirtualConsole} from 'jsdom';
 import {playgroundLessons,widgetLessons} from '../src/playground-learning.js';
 import {pgIcon} from '../src/playground-assets.js';
 import {pipMarkup,bindPip} from '../src/playground-mascot.js';
+import {bindPipFollow} from '../src/playground-follow.js';
 import {buildDemoDocument,demoBaseCSS} from '../src/runtime.js';
 import {formatHTML,formatCSS} from '../src/code-format.js';
 
@@ -66,7 +67,7 @@ async function createPlayground({hash='#/playground',progress,initialTheme='ligh
   window.requestAnimationFrame=callback=>{const id=requestFrame(now=>{frames.delete(id);callback(now);});frames.add(id);return id;};
   window.cancelAnimationFrame=id=>{frames.delete(id);cancelFrame(id);};
   if(progress!==undefined)window.localStorage.setItem(progressKey,typeof progress==='string'?progress:JSON.stringify(progress));
-  Object.assign(window,{playgroundLessons,widgetLessons,pgIcon,pipMarkup,bindPip,buildDemoDocument,demoBaseCSS,formatHTML,formatCSS});
+  Object.assign(window,{playgroundLessons,widgetLessons,pgIcon,pipMarkup,bindPip,bindPipFollow,buildDemoDocument,demoBaseCSS,formatHTML,formatCSS});
   try{
     window.eval('(function(){'+plainModule(viewportSource)+'\nObject.assign(window,{bindPlaygroundViewport});})();');
     window.eval('(function(){'+plainModule(studySource)+'\nObject.assign(window,{interactionDemos});})();');

@@ -119,3 +119,17 @@ test('abort and repeated cleanup cancel pending frames and release listeners, va
     f.window.bindPlaygroundViewport({signal:alreadyAborted.signal})();assert.equal(f.frames.size,0);
   }finally{f.dispose();}
 });
+
+test('editable focus inside a known preview iframe gets keyboard geometry without reading or replacing its draft',()=>{
+  const f=fixture();
+  try{
+    f.flush();const frame=f.document.createElement('iframe');frame.dataset.demo='form-fields';f.$('#pg-inspector-body').append(frame);
+    const field=frame.contentDocument.createElement('textarea');field.value='A preserved draft';frame.contentDocument.body.append(field);
+    frame.getBoundingClientRect=()=>({top:100,bottom:700,left:0,right:390,width:390,height:600});field.getBoundingClientRect=()=>({top:500,bottom:550,width:200,height:50});
+    const scrolls=[];field.scrollIntoView=options=>scrolls.push(options);field.focus();field.setSelectionRange(2,5);
+    f.window.dispatchEvent(new f.window.MessageEvent('message',{source:frame.contentWindow,data:{type:'retouch-editor-focus',editing:true}}));f.flush();
+    f.resize({height:480});f.flush();assert.equal(f.root.classList.contains('pg-keyboard-open'),true);assert.equal(scrolls.length,1);
+    assert.equal(frame.contentDocument.activeElement,field);assert.equal(field.value,'A preserved draft');assert.equal(field.selectionStart,2);assert.equal(field.selectionEnd,5);
+    f.resize({scale:2,height:240});f.flush();assert.equal(scrolls.length,1);assert.equal(f.property('visual-height'),'480px');
+  }finally{f.dispose();}
+});

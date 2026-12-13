@@ -7,6 +7,7 @@ import {buildDemoDocument,demoBaseCSS,demoRuntime} from '../src/runtime.js';
 import {icon,categories} from '../src/icons.js';
 import {handbookTopics} from '../src/handbook-data.js';
 import {formatHTML,formatCSS} from '../src/code-format.js';
+import {mountLibraryInspector} from '../src/library-inspector.js';
 
 // These DOM checks catch initialization and host integration failures.
 // Layout, pointer physics, visual quality, and native browser accessibility
@@ -57,7 +58,7 @@ async function createHost(hash='#/explore',mobile=false){
   const [app,content]=await Promise.all(['app.js','content.js'].map(file=>readFile(new URL('../src/'+file,import.meta.url),'utf8')));
   const dom=new JSDOM('<a class="skip-link" href="#main">Skip navigation</a><div id="app"></div><div id="site-status" role="status"></div>',{url:'https://retouch.example/'+hash,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:consoleFor(errors)});
   const window=dom.window;shims(window,{mobile});
-  Object.assign(window,{demos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics,formatHTML,formatCSS});
+  Object.assign(window,{demos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics,formatHTML,formatCSS,mountLibraryInspector});
   window.eval('(function(){'+content.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,'')+'\nObject.assign(window,{renderSkill,renderTokens,renderGuide,bindContent});})();');
   window.eval(app.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,''));
   await tick();
@@ -131,5 +132,48 @@ test('code copy matches formatted snippets while complete exports and JavaScript
     }
     assert.equal(document.querySelector('.code-actions a[download]').getAttribute('href'),'./examples/shape-morph.html');
     assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
+
+test('library inspection preserves the iframe, local edits, scroll collection, and opener focus',async()=>{
+  const {dom,window,document,errors}=await createHost('#/category/foundations');
+  try{
+    const card=document.querySelector('.demo-card'),frame=card.querySelector('iframe'),opener=card.querySelector('.demo-meta-bottom a');
+    frame.srcdoc='<textarea>A draft</textarea>';
+    const child=frame.contentDocument,field=child.createElement('textarea');field.value='Keep this draft';child.body.append(field);
+    const context=frame.contentWindow,srcdoc=frame.srcdoc,id=frame.dataset.demo;
+    opener.focus();opener.click();await tick();
+    assert.equal(document.querySelector('#live-demo'),frame);assert.equal(frame.contentWindow,context);assert.equal(frame.contentDocument,child);assert.equal(field.value,'Keep this draft');
+    document.querySelector('#tab-code').click();document.querySelector('#tab-guide').click();document.querySelector('#tab-preview').click();
+    assert.equal(frame.srcdoc,srcdoc);assert.equal(frame.contentWindow,context);
+    window.location.hash='#/category/foundations';await tick();
+    assert.equal(document.querySelector('iframe[data-demo="'+id+'"]'),frame);assert.equal(field.value,'Keep this draft');assert.equal(document.activeElement,opener);
+    assert.equal(card.querySelector('dialog').open,true);assert.equal(card.querySelector('dialog').hasAttribute('data-inspecting'),false);assert.equal(document.body.style.overflow,'');
+    assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
+
+test('library coach navigation moves focus out of hidden content and preserves preview speed',async()=>{
+  const {dom,document,window,errors}=await createHost('#/example/shape-morph');
+  try{
+    const frame=document.querySelector('#live-demo'),sent=[];
+    frame.contentWindow.postMessage=message=>sent.push(message);
+    const speed=document.querySelector('#preview-speed');speed.value='0.5';speed.dispatchEvent(new window.Event('change',{bubbles:true}));
+    const guide=document.querySelector('[data-pip-guide]');guide.focus();guide.click();
+    assert.equal(document.activeElement.id,'tab-guide');assert.equal(document.querySelector('.pg-companion').hidden,true);
+    document.querySelector('#tab-preview').click();assert.equal(sent.at(-1).speed,.5);assert.equal(speed.value,'0.5');
+    let parent=null;document.execCommand=()=>{parent=document.activeElement.closest('dialog');return !!parent;};
+    document.querySelector('#tab-code').click();document.querySelector('#copy-code').focus();document.querySelector('#copy-code').click();await tick();
+    assert.equal(parent,document.querySelector('dialog[data-inspecting]'));assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
+
+test('direct example links are not excluded by a restored search query',async()=>{
+  const {dom,document,window,errors}=await createHost('#/category/foundations');
+  try{
+    const target=demos.find(d=>d.category==='foundations'&&!d.title.toLowerCase().includes('theme'));
+    const search=document.querySelector('#catalog-search');search.value='theme';search.dispatchEvent(new window.Event('input',{bubbles:true}));
+    window.location.hash='#/handbook';await tick();window.location.hash='#/example/'+target.id+'?tab=guide';await tick();
+    assert.equal(document.querySelector('#live-demo')?.dataset.demo,target.id);assert.equal(document.querySelector('#panel-guide').hidden,false);assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
 });

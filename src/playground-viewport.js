@@ -1,7 +1,12 @@
 const textInputTypes = new Set(['text','search','email','url','tel','password','number']);
 
 function focusedEditor(document) {
-  const element = document.activeElement;
+  let element = document.activeElement;
+  // Local examples live in same-origin srcdoc frames. Follow focus without
+  // reading or transmitting their values; stop safely at any foreign frame.
+  for(let depth=0;depth<4&&element?.tagName==='IFRAME';depth++){
+    try{const next=element.contentDocument?.activeElement;if(!next||next===element)break;element=next;}catch{break;}
+  }
   if (!element || element.disabled || element.readOnly) return null;
   if (element.tagName === 'TEXTAREA') return element;
   if (element.tagName === 'INPUT') return textInputTypes.has(element.type) ? element : null;
@@ -16,8 +21,7 @@ function focusedEditor(document) {
  * >= 110px loss from the unedited height at this layout width/orientation.
  * onKeyboardChange(open, {height, top, inset}) runs only when the state changes.
  */
-export function bindPlaygroundViewport({signal,onKeyboardChange}={}) {
-  const document = globalThis.document;
+export function bindPlaygroundViewport({document=globalThis.document,signal,onKeyboardChange}={}) {
   const view = document?.defaultView;
   if (!view || signal?.aborted) return () => {};
   const root = document.documentElement, viewport = view.visualViewport;
@@ -45,9 +49,18 @@ export function bindPlaygroundViewport({signal,onKeyboardChange}={}) {
   }
 
   function revealClippedEditor(editor,geometry) {
-    const body = editor?.closest('#pg-inspector-body');
+    let owner=editor,field=editor?.getBoundingClientRect();
+    if(!editor||!field)return;
+    try{
+      for(let depth=0;depth<4&&owner.ownerDocument!==document;depth++){
+        const frame=owner.ownerDocument.defaultView?.frameElement;if(!frame)break;
+        const bounds=frame.getBoundingClientRect();
+        field={top:field.top+bounds.top,bottom:field.bottom+bounds.top};owner=frame;
+      }
+    }catch{return;}
+    const body = owner?.closest('#pg-inspector-body,.pg-inspector-body');
     if (!body || !keyboardOpen || typeof editor.scrollIntoView !== 'function') return;
-    const bounds = body.getBoundingClientRect(), field = editor.getBoundingClientRect();
+    const bounds = body.getBoundingClientRect();
     const top = Math.max(bounds.top,geometry.top);
     const bottom = Math.min(bounds.bottom,geometry.top + geometry.height);
     if (bottom <= top || field.bottom <= field.top || (field.top >= top && field.bottom <= bottom)) return;
@@ -117,12 +130,17 @@ export function bindPlaygroundViewport({signal,onKeyboardChange}={}) {
   }
   const viewportChanged = () => schedule(true);
   const focusChanged = () => schedule(false);
+  const frameFocusChanged=event=>{
+    if(event.data?.type!=='retouch-editor-focus'||typeof event.data.editing!=='boolean')return;
+    if([...document.querySelectorAll('iframe[data-demo]')].some(frame=>frame.contentWindow===event.source))schedule(false);
+  };
   viewport?.addEventListener('resize',viewportChanged);
   viewport?.addEventListener('scroll',viewportChanged);
   view.addEventListener('resize',viewportChanged);
   view.addEventListener('orientationchange',viewportChanged);
   view.addEventListener('focusin',focusChanged);
   view.addEventListener('focusout',focusChanged);
+  view.addEventListener('message',frameFocusChanged);
 
   function cleanup() {
     if (disposed) return;
@@ -135,6 +153,7 @@ export function bindPlaygroundViewport({signal,onKeyboardChange}={}) {
     view.removeEventListener('orientationchange',viewportChanged);
     view.removeEventListener('focusin',focusChanged);
     view.removeEventListener('focusout',focusChanged);
+    view.removeEventListener('message',frameFocusChanged);
     signal?.removeEventListener('abort',cleanup);
     for (const property of properties) root.style.removeProperty(property);
     root.classList.remove('pg-keyboard-open');

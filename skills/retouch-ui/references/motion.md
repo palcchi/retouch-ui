@@ -96,6 +96,8 @@ async function showDetail(id) {
 
 The caller must implement `renderDetail`, URL/history changes, and focus strategy. Give the target heading `tabindex="-1"` if it is intentionally focused. Do not move focus on every minor visual update.
 
+For live iframe specimens, keep the frame attached to the same parent while promoting its existing dialog into a modal. Reparenting a frame can replace its browsing context even when the element identity appears unchanged; saving a draft back into a new frame is not equivalent to retaining its timer, media, focus, and listeners. Change size and presentation in place, and reload only on an explicit reset.
+
 For FLIP, measure old and new geometry once, calculate an inverse transform, then animate toward the final geometry. Batch layout reads before writes. Avoid continuously measuring every item each frame.
 
 When morphing SVG paths, use compatible path structures or a deliberate morph implementation. When only border radius and dimensions change, describe it as that transformation; avoid overstating the mechanism. Keep a static endpoint available when motion is reduced.
@@ -104,7 +106,7 @@ Use the [MDN View Transition API reference](https://developer.mozilla.org/en-US/
 
 ## Design gestures and microfeedback
 
-Use pointer events with appropriate pointer capture for a drag. Preserve ordinary page scrolling; apply restrictive `touch-action` only to the necessary drag surface. Let Escape cancel a drag when practical. Make committed position and temporary pointer position separate values.
+Use pointer events with appropriate pointer capture for a drag. Preserve ordinary page scrolling; apply restrictive `touch-action` only to the necessary drag surface. Let Escape cancel a drag when practical. Make committed position and temporary pointer position separate values. Release pointer capture deliberately and restore committed state on cancellation. Clear any drag-click suppression on pointercancel and Escape so the next keyboard or assistive activation is not swallowed. After reordering DOM nodes, preserve focus on the moved control; after advancing a focused card, move focus to the new active card without taking it from a separate Next button. Preserve pinch zoom on gesture surfaces when the interaction allows it.
 
 Provide Move up/Move down or destination buttons alongside reordering. Provide precise numeric controls when location/size matters. Keyboard equivalence and a non-drag single-pointer alternative address different needs; implement both. See [WCAG Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements).
 

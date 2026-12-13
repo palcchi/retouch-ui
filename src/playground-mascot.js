@@ -36,7 +36,7 @@ export function bindPip(scope,{signal}={}) {
   const controller = new view.AbortController();
   const motion = view.matchMedia?.('(prefers-reduced-motion: reduce)');
   const states = new Map();
-  let disposed = false;
+  let disposed = false,bridgedEditing = false;
   const faces = () => {
     const found = [...root.querySelectorAll('.pip-face')];
     if (root.matches?.('.pip-face')) found.unshift(root);
@@ -127,8 +127,9 @@ export function bindPip(scope,{signal}={}) {
     for (const face of current) if (root.contains(face) || root === face) react(face,mood);
   };
   const follow = event => {
-    if (disposed || event.pointerType === 'touch') return;
-    if (motion?.matches || document.visibilityState === 'hidden') { resetGaze(); return; }
+    if (disposed) return;
+    const editing = document.activeElement?.matches?.('textarea,select,[contenteditable]:not([contenteditable="false"]),input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"])');
+    if ((event.pointerType && event.pointerType !== 'mouse') || motion?.matches || document.visibilityState === 'hidden' || editing || bridgedEditing) { resetGaze(); return; }
     const current = faces(),present = new Set(current);
     for (const face of states.keys()) if (!present.has(face)) release(face);
     // Read every face before writing styles, keeping geometry reads together.
@@ -162,10 +163,17 @@ export function bindPip(scope,{signal}={}) {
   };
   const preferenceChanged = () => refresh();
   root.addEventListener('pointermove',follow,{passive:true,signal:controller.signal});
+  root.addEventListener('retouch:pip-pointer',event=>{
+    const detail=event.detail;
+    if(detail?.pointerType!=='mouse'||!Number.isFinite(detail.clientX)||!Number.isFinite(detail.clientY))return;
+    if(typeof detail.editing==='boolean')bridgedEditing=detail.editing;
+    follow(detail);
+  },{capture:true,signal:controller.signal});
+  root.addEventListener('retouch:pip-editing',event=>{if(typeof event.detail?.editing==='boolean'){bridgedEditing=event.detail.editing;if(bridgedEditing)resetGaze();}},{capture:true,signal:controller.signal});
   root.addEventListener('pointerout',leave,{passive:true,signal:controller.signal});
   root.addEventListener('pointercancel',resetGaze,{passive:true,signal:controller.signal});
   root.addEventListener('pointerover',engage,{passive:true,signal:controller.signal});
-  root.addEventListener('focusin',engage,{signal:controller.signal});
+  root.addEventListener('focusin',event=>{if(event.target?.tagName!=='IFRAME')bridgedEditing=false;engage(event);},{signal:controller.signal});
   root.addEventListener('click',engage,{signal:controller.signal});
   root.addEventListener('retouch:pip-react',reaction,{signal:controller.signal});
   document.addEventListener('visibilitychange',refresh,{signal:controller.signal});

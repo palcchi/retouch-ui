@@ -2,24 +2,21 @@
 
 **Patterns, app widgets, and the decisions behind them.**
 
-An original Playground with 10 interactive UI studies, 12 app widgets in 36 compositions, 9 optional lessons with Pip, and 111 working examples across 11 categories. Try a mechanism, inspect its source, and understand the design choice behind it.
+An original Playground with 10 interactive UI studies, 12 app widgets in 36 compositions, 9 optional lessons with Pip, and 112 working examples across 11 categories. Try a mechanism, inspect its source, and understand the design choice behind it.
 
 **[Open the Playground](https://palcchi.github.io/retouch-ui/#/playground) · [Explore the library](https://palcchi.github.io/retouch-ui/#/explore) · [43-topic handbook](https://palcchi.github.io/retouch-ui/#/handbook) · [The skill](https://palcchi.github.io/retouch-ui/#/skill)**
 
 ## What is new
 
-- The 12 app widgets offer 36 named, switchable compositions in total. Versions change the arrangement or focal visualization while sharing the same task state, controls, and lifecycle.
-- Pip now blinks, follows the pointer with a bounded gaze, and gives brief reactions to interaction. Its explanations live in floating chat bubbles with a minimize/reopen path, separate from the optional guided tour.
-- All ten studies use a more deliberate composition, larger control labels, and clearer state feedback. The workbench adds specimen choices, a spring ruler, progress steps, a selected-tool preview, reverse stack navigation, and named semantic roles.
-- The default App widgets collection opens on composed tasks. Switch to UI studies for 10 library patterns: morph, spring, typography, layout, feedback, progress, glass, dock, stack, and tokens.
-- Pip is an original CSS/HTML circle with two capsule eyes. The optional 9-lesson tour teaches one interaction at a time and leaves advancement to the learner.
-- A shared view brings the live study above the blurred board. A floating navbar switches **Preview**, **Code**, and **Design guide**, keeping the selected component as the visual focus.
-- The expanded specimen uses its own shape over the blur. Pip pairs a short heading with one useful instruction; deeper explanation stays in the Design guide.
-- Light and dark themes cover the shell, all pattern studies, app-widget versions, and floating help. Mobile editing keeps readable text, user pinch zoom, and keyboard-aware floating controls.
-- The studies include a real editable morph, damped spring physics, size/weight controls, a Grid/List transition, local save feedback with Undo, a stepped progress ring, glass controls, a tool dock, a note stack, and semantic token choices.
-- App widgets are part of the Playground and remain in the Library with their existing IDs, controls, public asset credits, and honest simulation boundaries.
-- The catalogue now contains 111 examples across 11 categories. All 43 handbook topics, mappings, coverage boundaries, and established example links are preserved.
-- English remains consistent across the interface, examples, feedback, design guides, handbook, and reusable skill.
+- The same inspection experience now covers foundations, layouts, components, motion, states, flows, accessibility, practice, and quality. Each Library iframe expands in place inside its existing native dialog, preserving its draft, selection, timer, and browsing context. Floating **Preview**, **Code**, and **Design guide** controls keep the specimen central.
+- The new **Custom dropdown, complete** example includes keyboard exploration, typeahead, disabled choices, an unavailable-team state, cancellation, and a touch-friendly popup that follows the visible viewport. The searchable combobox and contextual menus also complete their keyboard, touch, and recovery paths.
+- **Refractive glass**, the Glass study, and the visual-language lab now use a real SVG displacement map over a bounded authored scene. Clear/Frosted/Solid or independent material controls expose the mechanism. Foreground controls stay crisp, with an intentional blur/tint or solid fallback.
+- Pip can optionally follow a desktop mouse while its bubble is minimized. The avatar settles beside the pointer and pauses near its control. Touch, tablet-sized views, keyboard navigation, editing, zoom, reading, and reduced motion keep help at a stable dock. The Follow cursor preference remains under your control.
+- Foundations and layouts gain readable controls and real state: typography presets, surface boundaries, dashboard destinations, and settings Save/Revert. Workspace refinements preserve keyframe focus, canceled canvas moves, native browser zoom, and recovery context.
+- Compact examples preserve real form submission, filtering, selection, reset, and feedback controls. Complex examples receive enough height; mobile text remains readable and pinch zoom stays available. Canceled drags restore their state and do not consume the next keyboard action.
+- The 12 app widgets retain 36 named, switchable compositions. Versions share one state, working controls, and lifecycle. UI studies retains 10 focused mechanisms and the optional 9-lesson Pip tour.
+- Light and dark themes cover the shell, studies, app-widget versions, floating navigation, and help. The code and design guide describe the actual mechanism, accessibility contract, and simulation boundaries.
+- The catalogue contains 112 examples across 11 categories. All 43 handbook topics and established example IDs remain available. English remains consistent across the interface, examples, feedback, documentation, and reusable skill.
 
 ## Start in the Playground
 
@@ -62,7 +59,7 @@ Use the [App widgets collection](https://palcchi.github.io/retouch-ui/#/playgrou
 | [Charging control](https://palcchi.github.io/retouch-ui/#/playground?sample=app-charging) | **Gauge**: A calibrated arc makes current charge easy to scan.<br>**Cells**: Ten charge cells show a bounded charging simulation.<br>**Battery**: A large battery vessel pairs amount with remaining time. |
 | [Quick note](https://palcchi.github.io/retouch-ui/#/playground?sample=app-notes) | **Paper**: A ruled page turns a quick thought into a tangible note.<br>**Journal**: A calendar stamp and editorial text frame a daily entry.<br>**Index**: A numbered index card makes one small idea feel collected. |
 
-Pip’s floating help explains the selected widget and reacts to meaningful results. Minimize the bubble when you want more room, and reopen it when needed. This is authored local guidance, without a chat service, microphone, or remote assistant. Essential instructions and controls remain available with reduced motion.
+Pip’s floating help explains the selected widget and reacts to meaningful results. Minimize the bubble when you want more room, and reopen it when needed. On a suitable desktop mouse viewport, the minimized avatar can follow the cursor; turn Follow cursor off in its bubble for a stationary companion. This is authored local guidance, without a chat service, microphone, or remote assistant. Essential instructions and controls remain available with reduced motion.
 
 ## Themes and mobile editing
 
@@ -72,7 +69,7 @@ Mobile Playground text inputs use at least 16 CSS px to reduce unwanted focus zo
 
 ## Explore the full library
 
-The [Library](https://palcchi.github.io/retouch-ui/#/explore) retains directly interactive catalogue specimens, the 12 app widgets with their version controls, and established example detail pages. Click or drag inside a specimen. Open its title or **View code** for Preview, Code, and Design guide. Adjust the iframe width, animation speed, or reduced-motion preference, and save useful examples locally.
+The [Library](https://palcchi.github.io/retouch-ui/#/explore) provides directly interactive specimens across every category, the 12 app widgets with their version controls, and established example detail pages. Click or drag inside a specimen. Open its title or **Inspect** for a modal Preview, Code, and Design guide over the blurred catalogue. The same iframe stays attached to its original parent while the existing dialog enters the top layer. Closing returns to the catalogue context; tab changes do not add extra history entries. Adjust the preview width, animation speed, or reduced-motion preference, and save useful examples locally. Restart is the explicit action that reloads an example.
 
 [Open the whole-site responsive preview](https://palcchi.github.io/retouch-ui/preview.html) to inspect the actual site at 320, 390, 768, 1024, 1200, and 1440 CSS pixels. This changes an iframe viewport rather than scaling a screenshot.
 
@@ -84,7 +81,7 @@ The [Library](https://palcchi.github.io/retouch-ui/#/explore) retains directly i
 - [One set, two arrangements](https://palcchi.github.io/retouch-ui/#/playground?sample=study-layout) — Three persistent items move between Grid and List through measured layout animation.
 - [A save that answers](https://palcchi.github.io/retouch-ui/#/playground?sample=study-feedback) — An explicit local save moves through pending, success, error, and undo without losing its meaning.
 - [Progress you can read](https://palcchi.github.io/retouch-ui/#/playground?sample=study-progress) — A precise SVG ring, numeric value, and four markers advance from the same explicit progress state.
-- [A material with a purpose](https://palcchi.github.io/retouch-ui/#/playground?sample=study-glass) — Original geometric forms sit behind a real glass surface with blur and contrast controls.
+- [A material with a purpose](https://palcchi.github.io/retouch-ui/#/playground?sample=study-glass) — A rounded lens bends an original scene while foreground type stays sharp. Refraction, blur, and contrast are independent controls.
 - [A dock that responds](https://palcchi.github.io/retouch-ui/#/playground?sample=study-dock) — Four tools magnify near the pointer, keep a persistent selection, and change a live canvas specimen.
 - [A little more depth](https://palcchi.github.io/retouch-ui/#/playground?sample=study-stack) — A stack of original design notes supports next, previous, keyboard input, and horizontal swipes.
 - [One token, many roles](https://palcchi.github.io/retouch-ui/#/playground?sample=study-tokens) — Semantic color sets recolor a real miniature interface while preserving readable pairs.
@@ -127,11 +124,11 @@ The [Library](https://palcchi.github.io/retouch-ui/#/explore) retains directly i
 - [Animated mesh](https://palcchi.github.io/retouch-ui/#/example/mesh-gradient) — Four soft color fields move inside a bounded tile and stop after one short cycle.
 - [Light & shimmer](https://palcchi.github.io/retouch-ui/#/example/holographic-shimmer) — A restrained light band sweeps across a silver specimen while its content stays still.
 - [Magnetic app dock](https://palcchi.github.io/retouch-ui/#/example/dock-magnification) — Recognizable app marks magnify smoothly on proximity, with the same response on keyboard focus.
-- [Liquid response](https://palcchi.github.io/retouch-ui/#/example/liquid-distortion) — A brief SVG displacement bends the button surface while its text stays sharp.
+- [Refractive glass](https://palcchi.github.io/retouch-ui/#/example/liquid-distortion) — A real optical lens bends a controlled scene behind a crisp floating toolbar.
 - [Pull, release, refresh](https://palcchi.github.io/retouch-ui/#/example/pull-refresh) — A bounded pull gesture uses resistance, a release threshold, and an equivalent refresh button.
 - [Peel & place](https://palcchi.github.io/retouch-ui/#/example/sticker-attachment) — A simple sticker lifts, moves, and settles onto a flat card with a brief corner fold.
 
-### Components — 16
+### Components — 17
 
 - [Buttons with a clear job](https://palcchi.github.io/retouch-ui/#/example/button-family) — Compare action hierarchy, loading, disabled, destructive, and reversible button states.
 - [Forms that help you finish](https://palcchi.github.io/retouch-ui/#/example/form-fields) — Complete a labeled form, reveal a password, and recover from specific validation errors.
@@ -149,6 +146,7 @@ The [Library](https://palcchi.github.io/retouch-ui/#/explore) retains directly i
 - [Breadcrumb, tree & pagination](https://palcchi.github.io/retouch-ui/#/example/navigation-paths) — Browse folders, keep your location, and move through a paginated list.
 - [Avatars & identity](https://palcchi.github.io/retouch-ui/#/example/avatar-identity) — Test initials, presence, shape, and an expandable member group.
 - [Gallery & lightbox](https://palcchi.github.io/retouch-ui/#/example/carousel-lightbox) — Browse a small collection and inspect a selected illustration in a modal viewer.
+- [Custom dropdown, complete](https://palcchi.github.io/retouch-ui/#/example/custom-select) — Assign a task through a custom select with typeahead, disabled choices, an empty state, and a touch-friendly popup.
 
 ### Layouts — 11
 
@@ -254,7 +252,10 @@ Open http://localhost:4173/retouch-ui/. Use npm run dev for source editing. Stan
 
 ```text
 src/app.js                         Main navigation, routes, preferences, library pages
-src/playground.js                  Pattern/app collections, shared view, floating guidance
+src/playground.js                  Pattern/app collections, native shared view, floating guidance
+src/library-inspector.js           In-place iframe dialog, source, guide, history integration
+src/ui-select.js                   Progressively enhanced shell selection controls
+src/playground-follow.js           Optional mouse following and stable docking
 src/playground-companion.js         Contextual chat bubbles, tip controls, modal placement
 src/playground-mascot.js            Pip expressions, gaze, bounded reactions, cleanup
 src/playground-viewport.js         Progressive visual viewport and keyboard geometry
@@ -293,6 +294,7 @@ GitHub Pages uses the GitHub Actions workflow. Pushes to main check the source, 
 - A contrast pair calculator is not a complete accessibility audit. A local frame interval measurement is not a field Core Web Vitals score. A checklist records the review actually performed.
 - Native haptics, voice/stylus hardware, multi-window features, provider collaboration, Lottie/Rive assets, and other platform integrations are identified in the handbook rather than presented as implemented services.
 - Visual-language presets are illustrative directions applied to one control group. They are not official replicas of entire design systems.
+- Refractive glass displaces a known decorative SVG scene. It does not sample arbitrary HTML behind a surface or claim platform-identical Apple Liquid Glass. Unsupported enhancement retains a usable material and controls.
 
 ## Credits and references
 
@@ -304,6 +306,9 @@ Reference material includes [Magic UI’s focused composition](https://magicui.d
 - [WAI-ARIA patterns](https://www.w3.org/WAI/ARIA/apg/patterns/)
 - [MDN reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)
 - [MDN VisualViewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport)
+- [APG select-only combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/)
+- [MDN SVG displacement](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap)
+- [Apple material guidance](https://developer.apple.com/design/human-interface-guidelines/materials)
 - [MDN viewport and user zoom](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport)
 - [Focus not obscured](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
 - [Animation performance](https://web.dev/articles/animations-guide)

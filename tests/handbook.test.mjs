@@ -38,6 +38,8 @@ test('gallery controls remain directly interactive',async()=>{
   assert.doesNotMatch(css,/\.demo-cover iframe\s*\{[^}]*pointer-events\s*:\s*none/);
   assert.doesNotMatch(css,/\.demo-open\s*\{[^}]*position\s*:\s*absolute/);
   const script=await readFile(new URL('../src/app.js',import.meta.url),'utf8');
-  assert.ok(script.includes('sourceModule||sourceModules'));
-  assert.ok(script.includes('paused:!entry.isIntersecting'));
+  const inspector=await readFile(new URL('../src/library-inspector.js',import.meta.url),'utf8');
+  assert.ok(inspector.includes('sourceModule||sourceModules'));
+  assert.ok(script.includes('!entry.isIntersecting'));
+  assert.ok(inspector.includes('paused:true'));
 });

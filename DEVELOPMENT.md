@@ -1,6 +1,6 @@
 # Retouch UI authoring contract
 
-Retouch UI is a static ES-module site with no runtime package dependency. The Playground opens on twelve app widgets, each with three named compositions. A second collection contains ten UI-pattern studies and nine optional lessons with Pip. A shared view keeps the live widget over a blurred board, with floating Preview, Code, and Design guide navigation. Pip uses animated expressions and optional floating chat bubbles. The full library contains 111 examples across eleven categories; widget versions belong to their existing examples. Existing example and handbook routes remain available.
+Retouch UI is a static ES-module site with no runtime package dependency. The Playground opens on twelve app widgets, each with three named compositions. A second collection contains ten UI-pattern studies and nine optional lessons with Pip. A shared view keeps the live widget over a blurred board, with floating Preview, Code, and Design guide navigation. Pip uses animated expressions and optional floating chat bubbles. The full library contains 112 examples across eleven categories; widget versions belong to their existing examples. Existing example and handbook routes remain available.
 
 Use the current catalogue and lesson exports as the authority for counts. Documentation is generated from those sources; do not maintain a separate list of examples by hand.
 
@@ -20,7 +20,7 @@ Each example object contains:
 - `accessibility` and `performance`: implemented behavior, practical limits, and remaining checks.
 - `principles`: an array of `{title, body}` objects.
 - `sources`: primary documentation URLs.
-- Optional `featured`, `related` IDs, `previewHeight`, and `sourceModule`. Set `sourceModule` when the module differs from the category default.
+- Optional `featured`, `related` IDs, `cardHeight`, `previewHeight`, and `sourceModule`. Set `sourceModule` when the module differs from the category default.
 - Native-study composition may also use `size`, `rowSpan`, and `columnSpan`. Keep semantic reading order independent of visual spans.
 - App widgets expose `variants: [{id, label, description}]`. Derive composition counts and version documentation from this array; do not count versions as additional examples.
 
@@ -46,6 +46,26 @@ The shared iframe runtime provides:
 Built-in CSS roles are `--bg`, `--surface`, `--surface-2`, `--ink`, `--muted`, `--line`, `--accent`, `--accent-soft`, `--danger`, and `--radius`. Existing shared classes include `.btn`, `.btn-primary`, `.btn-small`, `.row`, `.stack`, `.panel`, `.muted`, `.eyebrow`, `.tag`, and `.sr-only`.
 
 Use explicit labels and native controls. Only trusted authored markup belongs in HTML strings; insert user text through text properties. Do not use custom `window.alert` or `window.prompt`. Keep compact previews useful at their actual allocated width, with their primary action visible.
+
+## Whole-library inspection
+
+`src/library-inspector.js` applies the same floating Preview / Code / Design guide flow to every category. Each catalogue iframe is mounted inside an open **nonmodal** dialog from the start. Inspect closes and immediately promotes that same dialog with `showModal()`. The iframe and its ancestors are never reparented: moving an iframe between containers can reload its browsing context and discard edits. The native Playground separately moves ordinary scoped DOM nodes, which has a different lifecycle contract.
+
+Set `cardHeight` for a useful compact preview and `previewHeight` for the expanded example. Compact previews may scroll vertically; never conceal a form action, error, result, search option, or recovery path to make a thumbnail fit. `retouch-settings` can change `compact` and `surface` without rerunning setup. Use `surface: 'transparent'` for the blurred inspector stage while retaining readable component surfaces.
+
+A catalog-origin inspector uses a tagged history entry, so Close follows Back instead of adding a second catalog entry. Direct example links build the relevant category and clear incompatible restored search filters. Code/Guide changes replace the current URL. Focus returns to the actual opening link, and switching away from a focused preview or Pip bubble moves focus to the visible tab. Clipboard fallback must be inserted inside the active native dialog because content outside it is inert.
+
+`src/ui-select.js` enhances the host width/speed settings while retaining the native select's value and change events. `custom-select` and `combobox-filter` are complete discoverable examples. Use named triggers, selected/disabled option state, keyboard movement, Enter/Space, Home/End, typeahead, Escape cancellation, Tab behavior, outside dismissal, and a bounded popup. A custom visual requires the complete interaction contract; use a native control when that contract is unnecessary.
+
+The shared runtime pauses CSS, tracked WAAPI work, and physical springs offscreen. It dispatches `retouch-visibility` with `{paused}` for example-owned work. A paused spring keeps its position and velocity without scheduling idle animation frames; it resumes from that state and settles exactly once under reduced motion. Timers, observers, downloads, and example-owned work still require explicit cleanup.
+
+The runtime's parent bridge sends pointer coordinates, mouse buttons, and a boolean editing state only. It never sends input values. The host accepts a message only when `event.source` is the current content window of a known mounted `iframe[data-demo]`, validates coordinates, and forwards a scoped `retouch:pip-pointer` or `retouch:pip-editing` event. The viewport helper follows same-origin iframe focus and translates field bounds without replacing focus, selection, draft content, or browser zoom.
+
+## Pointer-following Pip
+
+`src/playground-follow.js` gives a minimized Pip an optional, persisted Follow cursor setting on fine-pointer desktops. A near-critical spring keeps the avatar beside the cursor and within the viewport. The loop ends at rest. Approaching the avatar freezes its hit target; while moving it cannot steal page clicks. Open tips, keyboard focus, editable input, touch/coarse devices, zoom, reduced motion, background pages, and unrelated modal dialogs keep it docked. Nonmodal library cards must not be mistaken for a blocking modal.
+
+`mountPipCompanion().setDialog(nextDialog)` transfers the same companion to the active native dialog without losing user dismissal or context. Moving the mascot is safe; moving a preview iframe is not. Scoped pointer/focus bridges allow desktop response over embedded examples without collecting any field content. Authored tips describe how to try an interaction; generic clicks never claim task completion.
 
 ## Native study lifecycle
 
@@ -184,7 +204,7 @@ The ten UI studies are functional demonstrations of library mechanisms:
 | Layout | Three stable items rearranged between Grid and List with measured continuity. |
 | Feedback | A 700 ms pending phase followed by real browser-local save success/error and Undo. |
 | Progress | A manually advanced ring and four consistent steps with explicit percentages and reset, not a measured server operation. |
-| Glass | Original geometry, real backdrop filtering, Clear/Frosted comparison, and contrast control. |
+| Glass | An authored SVG scene is displaced inside a clipped lens. Clear/Frosted, refraction, and contrast controls retain legible content; opacity is the fallback. This does not sample arbitrary DOM pixels. |
 | Dock | Four named tools, a selected-tool preview, proximity/focus response, and browser-local selected-tool state; the canvas illustrates tool state rather than implementing a drawing editor. |
 | Stack | Three original notes with Previous/Next, left/right keys, Space, and horizontal swipes. |
 | Tokens | Graphite/Cobalt/Lime choices with named semantic roles applied to a working miniature UI. |

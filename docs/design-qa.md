@@ -1,6 +1,27 @@
-# Interaction studies: design and behavior review
+# Retouch UI: design and behavior review
 
-This report records implementation evidence for the [published Retouch UI Playground](https://palcchi.github.io/retouch-ui/#/playground). Results are tied to their build identifiers. The current App widgets and animated Pip source candidate, **`55957e091df8`**, passed **80/80 local tests**, catalogue validation, and build; its deployment and live review are pending. The earlier widget-refinement release **`dac8ff323eb8`** and preceding releases retain their own verified results below.
+This report records build-specific implementation and browser evidence for [Retouch UI](https://palcchi.github.io/retouch-ui/). The **v3.4 whole-library audit** is implemented and in final verification. It contains 112 examples across 11 categories, a shared Library inspector, custom select controls, authored optical refraction, mouse-following Pip, and mobile viewport refinements. The latest source candidate will be identified below after publication. Earlier results remain tied to their own builds and are not relabeled as new device coverage.
+
+The prior CSS build `d3a041f3bbb3` completed its [deployment workflow](https://github.com/palcchi/retouch-ui/actions/runs/49153116993) successfully. Its final affected-layout review was superseded by the broader v3.4 pass. Build `5fd048fad4ce` remains the last separately recorded 36-version phone sweep; that evidence is retained below.
+
+
+## Whole-library interaction audit — v3.4
+
+### Implemented scope
+
+- Every Library category opens the same floating Preview / Code / Design guide inspector over a blurred background. The existing iframe stays inside its original dialog and retains its browsing context; no iframe reparenting is used.
+- Catalogue controls, validation, recovery paths, manual QA content, and settings remain available in compact previews. Per-example card and expanded heights support vertical scrolling instead of hiding functional content.
+- Added the discoverable `custom-select` example and refined the editable combobox. Host width and speed controls use a consistent custom listbox. Keyboard selection, disabled and empty states, cancellation, and bounded popup placement have focused regressions.
+- Foundation typography presets, border control, theme lifecycle, purposeful dashboard datasets, settings Save/Revert, checkout validation, canvas cancellation/native zoom, timeline focus, and recovery flows received behavior changes as well as visual refinements.
+- Glass examples apply SVG displacement to their own authored scene. This is actual optical displacement within a bounded scene, with an explicit opaque/blur fallback; it does not claim arbitrary DOM refraction or identical native Apple rendering.
+- Collapsed Pip follows a fine-pointer desktop mouse with bounded, cancellable spring motion. It docks while reading, typing, navigating by keyboard, zooming, using touch, or requesting reduced motion. Nonmodal Library cards do not block following.
+- The viewport helper resolves editable focus inside same-origin previews, preserves draft/caret/zoom, and reveals clipped fields only after viewport changes. Pointer/focus bridges validate known iframe sources and transmit no field values.
+- Shared springs stop scheduling frames when paused; example-owned request timers, media listeners, observers, measurement work, and temporary export resources release their work on teardown.
+
+### Verification status
+
+The focused host, iframe viewport, custom-control, optical-state, pointer-follow, flow, recovery, and cleanup checks pass. The final aggregate, exact published build, rendered desktop/mobile observations, and captures will be appended after completion. Native screen-reader operation and physical iOS/Android keyboard/pinch behavior are not inferred from synthetic viewport tests.
+
 
 ## Reviewed implementation
 
@@ -18,7 +39,9 @@ The inspector moves the existing native study into Preview over the blurred boar
 | [Commit 7d5479a37144d47e734170988da9d13e31754e16](https://github.com/palcchi/retouch-ui/commit/7d5479a37144d47e734170988da9d13e31754e16), build `65b0de7f1cc1` | [Deployment run 49141134246](https://github.com/palcchi/retouch-ui/actions/runs/49141134246) succeeded. The preceding aggregate suite passed **66/66**, and the catalog check validated **111 examples across 11 categories**. Desktop light/dark interiors, 390px and 320px layouts, and rendered compact-height editing were checked live. This pass also found the nested-theme-icon dismissal defect recorded below. |
 | [Commit 7a7f7cf4c03d0a076367261ad97fb9b6591575b9](https://github.com/palcchi/retouch-ui/commit/7a7f7cf4c03d0a076367261ad97fb9b6591575b9), build `58a70b5a6b20` | [Actions run 49141692266](https://github.com/palcchi/retouch-ui/actions/runs/49141692266) passed the full **66-test gate** and completed build/deployment successfully. Exact nested-SVG theme clicks were rechecked live on desktop and at 320px; the inspector, route, active tab, and draft remained intact. |
 | [Commit 082bcbe6a9f3c33f1d79e3c486fdbb82046f6ebc](https://github.com/palcchi/retouch-ui/commit/082bcbe6a9f3c33f1d79e3c486fdbb82046f6ebc), build `dac8ff323eb8` | [Actions run 49146747102](https://github.com/palcchi/retouch-ui/actions/runs/49146747102) completed successfully. This refinement passed **66/66 tests** in approximately **20.2 seconds**, the **111-example / 11-category** check, and build. Live light/dark desktop, narrow board, richer study actions, transparent inspection, and compact-height editing were checked separately below. |
-| [Source commit 2d70679151d074cd486a7ae8f0bf0eb88fa03d83](https://github.com/palcchi/retouch-ui/commit/2d70679151d074cd486a7ae8f0bf0eb88fa03d83), candidate build `55957e091df8` | The local aggregate passed **80/80** in approximately **21.96 seconds**, and the **111-example / 11-category** check and build passed. Deployment and live App widgets/Pip evidence are pending. |
+| [Source commit 2d70679151d074cd486a7ae8f0bf0eb88fa03d83](https://github.com/palcchi/retouch-ui/commit/2d70679151d074cd486a7ae8f0bf0eb88fa03d83), initial feature build `55957e091df8` | The local aggregate passed **80/80** in approximately **21.96 seconds**. [Actions run 49150167744](https://github.com/palcchi/retouch-ui/actions/runs/49150167744) succeeded. Its live review established version/state behavior and exposed composition and chat-clearance defects; this evidence is separated from the corrected candidate below. |
+| [Corrected source commit fd5e55e70ff323eddd468140507659bb29a182fd](https://github.com/palcchi/retouch-ui/commit/fd5e55e70ff323eddd468140507659bb29a182fd), build `5fd048fad4ce` | **83/83 local tests passed** in approximately **26.37 seconds**, with **111 examples / 11 categories** validated and build passing. All **100 publication files** matched the created Git tree. [Actions run 49151603018](https://github.com/palcchi/retouch-ui/actions/runs/49151603018) succeeded, and the public build metadata was confirmed. Live rechecks verified the grid repair, measured phone-chat clearance, and all 36 app versions at 320px. Two further CSS refinements identified during this review remain pending publication. |
+| [CSS refinement source commit 0623d5ad2401c82c26201375352ad2bbe2dd8734](https://github.com/palcchi/retouch-ui/commit/0623d5ad2401c82c26201375352ad2bbe2dd8734), candidate build `d3a041f3bbb3` | Tablet inspector spacing and Landscape weather readability were refined in two source files, with no JavaScript behavior changes. The **111-example / 11-category** check and build passed, and all **100 publication files** again matched the created Git tree. [Actions run 49153116993](https://github.com/palcchi/retouch-ui/actions/runs/49153116993) succeeded. The final affected-layout review was incorporated into the later v3.4 pass. |
 | Screenshots | Five theme/mobile captures from `65b0de7f1cc1`, two inspector captures from `58a70b5a6b20`, and six widget-refinement captures from `dac8ff323eb8` are linked in their corresponding sections. |
 
 ## Live Chromium observations
@@ -221,11 +244,11 @@ The live evidence is from Chromium on desktop and responsive frames. It does not
 
 The skill trial supports transferability at the planning level. It does not establish the appearance, interaction performance, or accessibility of a separate implementation. No new production backend, network service, or native-platform integration is implied by the richer widget specimens.
 
-## Current App widgets and animated Pip pass: candidate `55957e091df8`
+## Current App widgets and animated Pip pass: candidate `d3a041f3bbb3`
 
 This pass restores the twelve composed app widgets as the default Playground collection and gives each three named visual versions. The ten UI studies remain a separate collection with their existing routes and learning sequence. All 22 live widget instances are retained while the host switches their visibility, so versions and task state can survive collection and inspector changes.
 
-The source is [commit `2d70679151d074cd486a7ae8f0bf0eb88fa03d83`](https://github.com/palcchi/retouch-ui/commit/2d70679151d074cd486a7ae8f0bf0eb88fa03d83). Build, local test, and skill evidence are available below. Deployment status, rendered measurements, and new screenshots have not yet been recorded for this candidate.
+The initial feature source was [commit `2d70679151d074cd486a7ae8f0bf0eb88fa03d83`](https://github.com/palcchi/retouch-ui/commit/2d70679151d074cd486a7ae8f0bf0eb88fa03d83), build `55957e091df8`. Its deployment succeeded and its live review identified the first three corrections recorded below. The corrected publication is [commit `fd5e55e70ff323eddd468140507659bb29a182fd`](https://github.com/palcchi/retouch-ui/commit/fd5e55e70ff323eddd468140507659bb29a182fd), build `5fd048fad4ce`. It passed local checks and [its publication workflow](https://github.com/palcchi/retouch-ui/actions/runs/49151603018); its public metadata was confirmed before the second live review. That review found two more CSS refinements, now published as source [commit `0623d5ad2401c82c26201375352ad2bbe2dd8734`](https://github.com/palcchi/retouch-ui/commit/0623d5ad2401c82c26201375352ad2bbe2dd8734), candidate build `d3a041f3bbb3`. The latest [publication workflow](https://github.com/palcchi/retouch-ui/actions/runs/49153116993), final affected-layout checks, and screenshot set remain pending.
 
 ### Version inventory
 
@@ -246,7 +269,7 @@ The names below come from the app-widget exports. They identify 36 compositions 
 | Charging control | Gauge, Cells, Battery |
 | Quick note | Paper, Journal, Index |
 
-Version controls update a scoped presentation attribute while retaining the existing content nodes and task lifecycle. Selected versions expose pressed state and keyboard selection. The guide describes the three versions and can return to the live Preview with a chosen version. These source contracts still require the rendered review below before claiming that every composition fits its viewport.
+Version controls update a scoped presentation attribute while retaining the existing content nodes and task lifecycle. Selected versions expose pressed state and keyboard selection. The guide describes the three versions and can return to the live Preview with a chosen version. All 36 versions were clicked and measured in the 320px frame on `5fd048fad4ce`; this establishes the narrow layout result recorded below, rather than a guarantee for every viewport or every content state.
 
 ### Pip and collection contracts
 
@@ -260,21 +283,55 @@ App task timers retain their underlying state across version and collection chan
 
 | Check | Recorded result and limit |
 | --- | --- |
-| Full local suite | **80/80 passed**, approximately **21.96 seconds**. |
+| Corrected full local suite | Build **`5fd048fad4ce`** passed **83/83** in **26,368ms** (approximately **26.37 seconds**). The initial feature build had passed 80/80 before the additional regression checks. This result is not relabeled as a new local suite run after the final CSS refinements. |
 | Source catalogue check | **111 examples / 11 categories** validated; the 43-topic handbook remains retained. |
-| Static build | Candidate **`55957e091df8`** built successfully. |
+| Static build and publication manifest | Both **`5fd048fad4ce`** and the latest CSS candidate **`d3a041f3bbb3`** passed catalogue validation and build; each had **100 publication files** verified against its created Git tree. The earlier deployment succeeded and was confirmed live. The latest CI/deployment workflow is running. |
 | App-version coverage | Tests exercise all twelve sets of version controls, selected state, keyboard changes, same-child retention, and disposal. Focus, note, Wi-Fi, audio, charging, and calendar tests verify shared task values across representative versions. |
-| Host coverage | Tests cover default App widgets, matching collection panels/routes, state retention through inspection and collection changes, minimized/contextual help, protected chat interactions, and pausing a tour before hiding its required collection. |
+| Host coverage | Tests cover default App widgets, matching collection panels/routes, state retention through inspection and collection changes, minimized/contextual help, protected chat interactions, and pausing a tour before hiding its required collection. The added background-completion regression verifies that a hidden collection or unrelated running app cannot replace the inspected Pip context. |
+| Companion clearance coverage | Two new tests verify reservation of the measured companion height, bottom offset, and gutter, including changed content, viewport changes, absent ResizeObserver, minimized/hidden/short-height states, and disposal. These use controlled geometry and do not establish the final rendered bounds. |
 | Mascot coverage | Focused tests cover scoped and replaceable reactions, motion preference changes, hidden/offscreen faces, dynamic registration/removal, abort cleanup, and mascot activation without unrelated bubble actions. |
 | Saved skill | Revision `8e67f24e8cefa72ccaacdd8a698a18f7790567e2` passed the official validator. All **15 authored files** matched the project copy, and the saved state was verified clean. |
 | Skill transferability trial | A fresh-context reading-app plan retained the separate product's teal identity and proposed three distinct progress presentations, shared state/draft/caret handling, optional dismissible help, and mobile/reduced-motion/lifecycle requirements. This was a **planning trial**, not an implemented or rendered reading app. |
 
-The app-only Library layout now uses two columns, and large app-widget covers have a 424px height. Those last gallery adjustments followed the recorded local aggregate run; the publication workflow will run the complete suite again. Their rendered fit remains part of the live review.
+The app-only Library layout uses two columns, and large app-widget covers have a 424px height. These gallery changes are included in the corrected build’s 83-test aggregate. The rendered Library dimensions below belong to the initial feature build; they have not been relabeled as a new measurement on `5fd048fad4ce`.
+
+### Initial feature-build observations and corrections
+
+The observations in this section belong to **`55957e091df8`**. They are not claimed as rechecks of the corrected build.
+
+At the **1363px desktop viewport**, all twelve app widgets were switched through their second and third versions using their actual controls. No horizontal overflow or controls outside their bounds was found in the third versions. This fit check did not guarantee correct composition: the live review also found that the Music and Activity art grids had collapsed.
+
+An unsaved Notes draft survived **Index → shared inspector → Code → Design guide’s Try Journal action → theme change → close → UI studies → App widgets**. Real audio reached `readyState: 4` with observed `currentTime: 0.545`, and playback survived Studio and Vinyl selection. The vinyl animation’s computed play state was running; Pip's happy/blink CSS animation was also observed running.
+
+The App widgets Library category rendered **two 505.5px columns**. Its large Meeting, Weather, and Calendar iframe previews measured **422px** high, while ordinary widget previews measured **298px**. These are measured iframe dimensions, distinct from the authored 424px large-cover height.
+
+Setting the interface's Reduced motion control applied `data-motion="reduce"`. Pip's face and eyes then had computed animation **none**, and the face exposed `data-pip-active="false"`. The session was restored to system motion afterward.
+
+A separate **320 × 667px → 320 × 360px** Notes check resized the live preview frame while its textarea remained focused. The `pg-keyboard-open` class was active; the inspector body occupied **45–284px**, the textarea occupied **95–267px** with **16px** text, and the navbar occupied **298–350px**. The companion's computed display was **none**. Document client width and scroll width were both **320px**. Returning to 667px cleared the keyboard class and retained the entered draft. This was a rendered iframe-height exercise, not a physical keyboard test.
+
+| Finding | Corrected source behavior | Current verification scope |
+| --- | --- | --- |
+| Repeated shared `.aw-widget .aw-body` defaults overrode Music and Activity’s grid composition, collapsing their artwork. | Shared descendant defaults now use the lower-specificity `:where(.aw-widget)` prefix. Widget-specific composition rules retain priority when all example styles are combined. | The full 83-test aggregate passed. Live on **`5fd048fad4ce`**, both compositions had computed display **grid**: Music’s visual measured **140.7 × 190px**, and Activity’s map measured **85 × 168.86px**, recovering from the earlier roughly 2px collapse. |
+| At **320 × 667px**, expanded Weather help began at **335.22px** while the inspector body extended to **347px**, an **11.78px overlap**. | The companion measures its actual height and resolved bottom offset, adds a **12px gutter**, and exposes that clearance to the inspector body. ResizeObserver and direct content/viewport updates keep the reservation current; minimized, short-height, keyboard, tour, and teardown states release it appropriately. | Two controlled-geometry regressions and the full aggregate passed. Live on **`5fd048fad4ce`**, the inspector body ended at **323.21875px** and the Weather bubble began at **335.21875px**, an exact **12px gap**. The resolved clearance was **343.79px**. This phone check does not cover every possible authored tip or the separate tablet issue below. |
+| A valid completion event from a hidden or unrelated app could replace the open inspector’s Pip explanation. | Context updates are now limited to the active collection and, while inspection is open, the inspected widget. Task state and its underlying completion are retained. | A focused background-event regression passes within the 83-test aggregate. This is automated context evidence, not a newly observed timed completion in the live browser. |
+
+### Corrected-build live review: `5fd048fad4ce`
+
+The public build identifier was confirmed before these rechecks. Music and Activity regained their intended grid composition, and expanded Weather help cleared the phone inspector by exactly **12px**, as measured in the correction table above.
+
+All **36 app versions** were selected through their actual controls in a **320px** Chromium frame. Document client width and scroll width were both **305px**, reflecting the frame’s classic 15px scrollbar. Every widget measured **279px wide**; ordinary widgets were **276px high**, and the large widgets were **400px high**. No version had horizontal widget overflow or a button, input, textarea, or select rectangle outside its widget bounds. This is a rendered fit sweep across every named version, not a formal accessibility audit or a physical-device test.
+
+The same review found two additional issues. Their CSS changes are published in the `d3a041f3bbb3` source candidate, affecting the app-widget stylesheet inside `src/demos/app-widgets.js` and the host’s `src/playground.css`. No new JavaScript behavior or test logic is part of these refinements. The latest full local **83/83** result remains attached to `5fd048fad4ce`; the new candidate passed catalogue validation and build, while its publication workflow is still running.
+
+| Finding on `5fd048fad4ce` | CSS refinement in `d3a041f3bbb3` | Verification still needed |
+| --- | --- | --- |
+| At **768 × 667px**, expanded Pip help overlapped the Weather inspector. The phone’s measured-clearance solution did not establish the tablet layout. | Keep the inspector and chat side by side from **701–900px**, preserving **280px** of right padding with full available width and no restrictive maximum. Stack the companion below the content only at **700px or less**. | Confirm the next published build and measure tablet content, bubble, and navbar separation with expanded help. |
+| Landscape weather’s condition text inherited a muted theme color, and its bright photograph weakened legibility. | Scope white condition text, a stronger photographic scrim, and text shadow to **Landscape**. Forecast and Climate remain separate presentations. | Review the next publication in both themes for readable weather text and balanced image contrast. No contrast-ratio claim has been measured. |
 
 ### Focused live-review priorities
 
 1. **All version compositions:** inspect the twelve widgets in their three versions on desktop and at narrow widths. Check the lower version controls, text wrapping, calendar date rows, meeting faces, and form actions. Confirm versions change composition or focal visualization while preserving one recognizable task.
-2. **Chat placement:** open the longest authored tips, particularly Weather, Flight, Notes, Connectivity, and Focus. At 320px and 390px widths, compare the full companion bounds with the inspector's scrollable content and floating navbar. The current narrow CSS reserves 320px below the body; a long tip may require more room. At heights of 600px or less, the inside companion is intentionally hidden and the body reservation changes. Record any correction and its actual geometry separately.
+2. **Chat placement:** recheck the prepared tablet fix at 768px, then compare expanded help with the scrollable content and floating navbar at phone widths. The corrected phone source reserves measured companion height plus its bottom offset and a 12px gutter; Weather’s exact 12px gap is verified on `5fd048fad4ce`. Other long authored tips and the tablet side-by-side layout still need their own evidence. At heights of 600px or less, the inside companion is intentionally hidden and the body reservation changes.
 3. **Editing and modal continuity:** retain an unsaved Notes draft through Paper, Journal, Index, inspection, reading tabs, theme changes, and collection switching. Check the 16px field text, visible save action, caret/selection, keyboard-height treatment, and correct focus return. Keep physical-device claims separate from responsive-frame evidence.
 4. **Running task continuity:** change versions while Focus is running or real audio is playing, then move between collections and the inspector. Verify one timer/media instance, consistent state, and truthful feedback. A hidden task's completion should not unexpectedly replace the explanation for an unrelated inspected widget.
 5. **Optional help:** minimize/reopen Pip, choose another tip, open its guide, and switch context. Confirm actual expanded state, no focus theft, and no unrequested re-expansion. The first Escape inside an expanded bubble should dismiss that help without accidentally dismissing the entire inspector.
@@ -284,4 +341,4 @@ The app-only Library layout now uses two columns, and large app-widget covers ha
 
 ### Pending evidence and limits
 
-CI/deployment status, live Apps/Pip observations, rendered geometry, and the new screenshot set are **pending**. The earlier build's passing visual checks are not reused as observations for these changes. No physical mobile keyboard, native iOS pinch, Safari rendering, or formal accessibility-conformance claim is made for this candidate. The skill transferability result is limited to the design plan.
+Build **`5fd048fad4ce`** has a successful deployment and the rendered correction rechecks described above. Candidate **`d3a041f3bbb3`** has passed catalogue validation and build; its **CI/deployment, tablet-chat and Landscape readability rechecks, and final screenshot set remain pending**. Initial feature-build observations remain explicitly tied to `55957e091df8`; they are not reused as measurements from a later build. No physical mobile keyboard, native iOS pinch, Safari rendering, or formal accessibility-conformance claim is made. The skill transferability result is limited to the design plan.
