@@ -24,6 +24,20 @@ export function mountImplementationLibrary(home,{settings,notify,copyText,onTogg
   const selectorUI=enhanceSelect(selector,{signal:abort.signal});
   const companion=mountPipCompanion({home,dialog:placeholder,signal:abort.signal,onGuide:()=>{if(active)setTab('guide');else view.location.hash='#/skill';},onTour:()=>{view.location.hash='#/skill';}});
   companion.setContext(introduction,{coachTitle:'Choose the stack you already use.'});
+  home.classList.add('impl-home');
+  // The floating board coach needs real scroll room below the final cards.
+  // Keep that room stable while it temporarily moves into an inspector.
+  const updateBoardClearance=()=>{
+    if(disposed||companion.element.parentElement!==home)return;
+    const bounds=companion.element.getBoundingClientRect();if(!bounds.height)return;
+    const resolvedBottom=Number.parseFloat(view.getComputedStyle(companion.element).bottom);
+    const bottom=Number.isFinite(resolvedBottom)?Math.max(0,resolvedBottom):Math.max(0,view.innerHeight-bounds.bottom);
+    const value=Math.ceil(bounds.height+bottom+24)+'px';
+    if(home.style.getPropertyValue('--impl-coach-clearance')!==value)home.style.setProperty('--impl-coach-clearance',value);
+  };
+  const coachResize=view.ResizeObserver?new view.ResizeObserver(updateBoardClearance):null;
+  coachResize?.observe(companion.element);on(view,'resize',updateBoardClearance);updateBoardClearance();
+  abort.signal.addEventListener('abort',()=>{coachResize?.disconnect();home.classList.remove('impl-home');home.style.removeProperty('--impl-coach-clearance');},{once:true});
   bindPip(home,{signal:abort.signal});bindPlaygroundViewport({document,signal:abort.signal});
   const send=(frame,extra={})=>frame?.contentWindow?.postMessage({type:'retouch-settings',...settings(),...extra},view.location.origin);
   const route=(id,tab='preview')=>implementationRoute(selected,id,tab);
@@ -78,6 +92,7 @@ export function mountImplementationLibrary(home,{settings,notify,copyText,onTogg
   function close({restoreFocus=true}={}){
     if(!active)return;const current=active;active=null;animation?.cancel();animation=null;current.abort.abort();
     companion.move(false);companion.setDialog(placeholder);companion.setContext(introduction);
+    updateBoardClearance();
     current.dialog.close();current.dialog.classList.remove('pg-inspector');delete current.dialog.dataset.inspecting;current.dialog.removeAttribute('aria-modal');current.dialog.removeAttribute('aria-labelledby');
     current.body.classList.remove('pg-inspector-body');current.preview.classList.remove('pg-preview-layout');current.preview.hidden=false;current.preview.removeAttribute('role');current.preview.removeAttribute('id');current.preview.removeAttribute('aria-labelledby');
     current.frame?.style.removeProperty('height');current.frame?.style.removeProperty('width');current.chrome.forEach(node=>node.remove());current.dialog.setAttribute('open','');

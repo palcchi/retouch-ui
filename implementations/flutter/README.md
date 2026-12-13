@@ -56,7 +56,7 @@ State remains in memory while the widget instance exists. Local save confirmatio
 
 ## Validation
 
-`test/state_test.dart` covers immutable selection, meaningful draft validation, and unavailable choices. `test/composer_test.dart` exercises draft retention across collapse/reopen and validation before saving. `test/reduced_motion_test.dart` covers grid/list changes while motion is reduced. Initial GitHub CI passed analysis and the three model tests, and exposed a zero-duration size-animation defect in the composer test. The static reduced-motion fix and its widget regressions await the next CI result; see `VALIDATION.md`. The source is not represented as device-tested.
+GitHub CI using **Flutter 3.35.7 / Dart 3.9.2** passed `flutter analyze` with no issues and **all five tests**. `test/state_test.dart` covers immutable selection, meaningful draft validation, and unavailable choices. `test/composer_test.dart` verifies draft retention across collapse/reopen and validation before saving. `test/reduced_motion_test.dart` verifies grid/list changes with selection retained while motion is reduced. The previously failing zero-duration size-animation regression now passes. See `VALIDATION.md` for the exact commit, job, and logs. These checks do not claim an Android/iOS/macOS binary build or device QA.
 
 ## Primary references
 

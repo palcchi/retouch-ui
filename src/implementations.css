@@ -6,3 +6,7 @@
 @media(max-width:700px){.impl-toolbar{gap:18px;align-items:stretch}.impl-toolbar>div{width:100%}.impl-toolbar>p{min-width:0;max-width:none;flex-basis:100%}.impl-toolbar .rt-select{flex:1;min-width:0}.impl-facts{gap:12px 18px;font-size:12px}.impl-native{padding:24px}.impl-grid .demo-cover{height:440px}.impl-file-select{flex-basis:100%;width:100%}.impl-file-select .rt-select{min-width:0;max-width:none}.impl-file-select .rt-select-trigger{font-size:12px}.impl-guide-intro h2{font-size:28px}.skill-install{padding:22px 18px}.skill-install-command{align-items:flex-start;padding:14px 12px;gap:8px}.skill-install-command code{font-size:12px}.skill-install-command .button{font-size:12px;min-height:44px;padding-inline:12px}.impl-dialog[data-inspecting] .lib-frame-stage{border-radius:18px}}
 
 .credits-frameworks{margin-top:38px}.credits-frameworks>p{font-size:14px;line-height:1.8}.credits-table-scroll{max-width:100%;overflow-x:auto}.credits-frameworks table{font-size:13px;min-width:480px}.credits-frameworks th,.credits-frameworks td{white-space:normal}.credits-frameworks .icon{width:13px;height:13px}
+
+/* Let the final Inspect and footer links scroll above the floating board tip. */
+.impl-home>.site-footer{padding-bottom:var(--impl-coach-clearance,0px)}
+.impl-home .impl-card .demo-meta a,.impl-home>.site-footer a{scroll-margin-bottom:var(--impl-coach-clearance,0px)}

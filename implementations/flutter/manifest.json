@@ -56,7 +56,7 @@
     "run": "flutter run"
   },
   "validation": {
-    "status": "analyzer-passed-widget-fix-awaiting-ci",
-    "details": "Initial Flutter 3.35.7 CI passed analysis and 3 model tests; a real reduced-motion widget failure was fixed with static sizing. The original composer test and new layout regression await the next CI run. No native/device build claim. See VALIDATION.md."
+    "status": "analyzer-and-five-tests-passed",
+    "details": "GitHub Actions run 49164317571 on commit 5f3d5b2 passed Flutter 3.35.7 / Dart 3.9.2 analysis and all 5 tests, including both reduced-motion widget regressions. Android/iOS/macOS binary builds and device/accessibility QA remain pending. See VALIDATION.md."
   }
 }

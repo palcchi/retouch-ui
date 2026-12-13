@@ -87,6 +87,24 @@ test('Inspect, Code, Guide, close, and target changes retain the exact iframe, d
   }finally{h.close();}
 });
 
+test('implementation board reserves the visible coach height and releases only its own clearance on teardown',()=>{
+  const h=host();try{
+    h.route();const coach=h.$('.pg-companion');
+    coach.getBoundingClientRect=()=>({left:700,top:506,right:1000,bottom:746,width:300,height:240});
+    h.event(h.view,'resize');
+    assert.equal(h.home.style.getPropertyValue('--impl-coach-clearance'),'286px');
+    assert.equal(h.home.classList.contains('impl-home'),true);
+    h.route('react-ts','theme-system');h.event(h.view,'resize');
+    assert.equal(h.home.style.getPropertyValue('--impl-coach-clearance'),'286px','Inspect must not collapse the board return position');
+    h.route();
+    coach.getBoundingClientRect=()=>({left:700,top:690,right:1000,bottom:746,width:300,height:56});
+    h.event(h.view,'resize');assert.equal(h.home.style.getPropertyValue('--impl-coach-clearance'),'102px');
+    h.controller.destroy();
+    assert.equal(h.home.style.getPropertyValue('--impl-coach-clearance'),'');
+    assert.equal(h.home.classList.contains('impl-home'),false);
+  }finally{h.close();}
+});
+
 test('Code displays and copies the actual selected source manifest file',async()=>{
   const record=sourceRecord();const h=host({fetcher:async()=>({ok:true,json:async()=>record})});try{
     h.route('react-ts','theme-system','code');await flush();

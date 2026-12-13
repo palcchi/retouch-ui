@@ -1,6 +1,6 @@
 # Dependency audit · React Native / Expo
 
-Observed **2026-12-13** for the isolated, locked Expo **54.0.38**, React **19.1.0**, and React Native **0.81.5** project. `npm audit --json` reported **22 affected package entries: 19 moderate and 3 high**, with no low or critical entries. The count includes packages that inherit findings through their dependencies; it is not a count of 22 independent flaws in the native UI.
+Recorded **14 December 2026 (Asia/Jakarta)** for the isolated, locked Expo **54.0.38**, React **19.1.0**, and React Native **0.81.5** project. `npm audit --json` reported **22 affected package entries: 19 moderate and 3 high**, with no low or critical entries. The count includes packages that inherit findings through their dependencies; it is not a count of 22 independent flaws in the native UI.
 
 ## Underlying package families
 
