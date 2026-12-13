@@ -1,12 +1,12 @@
 # Interaction studies: design and behavior review
 
-This report records implementation evidence for the [published Retouch UI Playground](https://palcchi.github.io/retouch-ui/#/playground). Results are tied to the build identifiers below. Current widget-refinement release **`dac8ff323eb8`** passed **66/66 tests**, catalogue validation, build, deployment, and the live desktop/mobile checks recorded at the end of this report. Earlier release evidence remains separately identified, including the nested-icon correction in **`58a70b5a6b20`**.
+This report records implementation evidence for the [published Retouch UI Playground](https://palcchi.github.io/retouch-ui/#/playground). Results are tied to their build identifiers. The current App widgets and animated Pip source candidate, **`55957e091df8`**, passed **80/80 local tests**, catalogue validation, and build; its deployment and live review are pending. The earlier widget-refinement release **`dac8ff323eb8`** and preceding releases retain their own verified results below.
 
 ## Reviewed implementation
 
-The default Playground contains ten original studies: morphing, variable type, springs, layout transitions, save feedback, a progress ring, glass surfaces, a dock, card stacks, and semantic tokens. The board uses a white/zinc composition, Geist typography, and restrained accents. Its guide, Pip, is original HTML/CSS: a dark circle with two white capsule eyes.
+The current source opens on **App widgets**, containing twelve composed interfaces with three named versions each. The **UI studies** collection retains ten original mechanisms: morphing, variable type, springs, layout transitions, save feedback, a progress ring, glass surfaces, a dock, card stacks, and semantic tokens. These are **36 app compositions across twelve existing examples**, not 36 additional catalogue entries. The shell uses a white/zinc composition, Geist typography, and restrained accents. Pip remains original HTML/CSS: a circle with two capsule eyes, now with bounded gaze, blinking, and brief state reactions.
 
-The inspector moves the existing native study into Preview over the blurred board. Preview, Code, and Design guide share a separate floating capsule navbar. This preserves the study's live state while exposing its behavior, source, and design reasoning. Earlier app-widget examples remain in the full Library. Authored interface and learning content is in English.
+The inspector moves the existing native study into Preview over the blurred board. Preview, Code, and Design guide share a separate floating capsule navbar. This preserves the study's live state while exposing its behavior, source, and design reasoning. Both collections also remain available through the full Library. Floating authored tips can be minimized, reopened, and advanced independently of the nine-step tour. They are local contextual guidance, not a remote chat service. Authored interface and learning content is in English.
 
 ## Published builds and evidence
 
@@ -18,6 +18,7 @@ The inspector moves the existing native study into Preview over the blurred boar
 | [Commit 7d5479a37144d47e734170988da9d13e31754e16](https://github.com/palcchi/retouch-ui/commit/7d5479a37144d47e734170988da9d13e31754e16), build `65b0de7f1cc1` | [Deployment run 49141134246](https://github.com/palcchi/retouch-ui/actions/runs/49141134246) succeeded. The preceding aggregate suite passed **66/66**, and the catalog check validated **111 examples across 11 categories**. Desktop light/dark interiors, 390px and 320px layouts, and rendered compact-height editing were checked live. This pass also found the nested-theme-icon dismissal defect recorded below. |
 | [Commit 7a7f7cf4c03d0a076367261ad97fb9b6591575b9](https://github.com/palcchi/retouch-ui/commit/7a7f7cf4c03d0a076367261ad97fb9b6591575b9), build `58a70b5a6b20` | [Actions run 49141692266](https://github.com/palcchi/retouch-ui/actions/runs/49141692266) passed the full **66-test gate** and completed build/deployment successfully. Exact nested-SVG theme clicks were rechecked live on desktop and at 320px; the inspector, route, active tab, and draft remained intact. |
 | [Commit 082bcbe6a9f3c33f1d79e3c486fdbb82046f6ebc](https://github.com/palcchi/retouch-ui/commit/082bcbe6a9f3c33f1d79e3c486fdbb82046f6ebc), build `dac8ff323eb8` | [Actions run 49146747102](https://github.com/palcchi/retouch-ui/actions/runs/49146747102) completed successfully. This refinement passed **66/66 tests** in approximately **20.2 seconds**, the **111-example / 11-category** check, and build. Live light/dark desktop, narrow board, richer study actions, transparent inspection, and compact-height editing were checked separately below. |
+| [Source commit 2d70679151d074cd486a7ae8f0bf0eb88fa03d83](https://github.com/palcchi/retouch-ui/commit/2d70679151d074cd486a7ae8f0bf0eb88fa03d83), candidate build `55957e091df8` | The local aggregate passed **80/80** in approximately **21.96 seconds**, and the **111-example / 11-category** check and build passed. Deployment and live App widgets/Pip evidence are pending. |
 | Screenshots | Five theme/mobile captures from `65b0de7f1cc1`, two inspector captures from `58a70b5a6b20`, and six widget-refinement captures from `dac8ff323eb8` are linked in their corresponding sections. |
 
 ## Live Chromium observations
@@ -141,7 +142,7 @@ The [preview harness](../preview.html) now provides height choices of **360, 480
 
 This evidence combines targeted automated regressions with actual published-page Chromium use. It is not a Safari rendering assessment or a formal WCAG conformance audit. The recorded accessibility evidence concerns the controls and flows exercised here: keyboard alternatives, named controls, focus return, exposed state, live feedback, and reduced-motion behavior. The visualViewport tests use controlled browser-realm events, and the live constrained-height test uses a rendered iframe resize; neither establishes physical mobile-keyboard or native iOS pinch behavior.
 
-## Current widget refinement: build `dac8ff323eb8`
+## Widget refinement: build `dac8ff323eb8`
 
 This pass improves the ten widgets as a compact design workbench. Larger specimens, more legible controls, and useful state details give each card a clearer purpose. The existing ten subjects, direct interaction, English content, light/dark themes, Pip, shared live DOM, and floating inspector remain intact.
 
@@ -219,3 +220,68 @@ These six captures were visually reviewed and correspond to the refinement build
 The live evidence is from Chromium on desktop and responsive frames. It does not establish physical iOS/Android keyboard behavior, native pinch handling, Safari rendering, or formal WCAG conformance. The full-width, narrow-width, and compact-height observations apply to the recorded states; additional viewport combinations are supported by the implementation but are not presented as new manual measurements here.
 
 The skill trial supports transferability at the planning level. It does not establish the appearance, interaction performance, or accessibility of a separate implementation. No new production backend, network service, or native-platform integration is implied by the richer widget specimens.
+
+## Current App widgets and animated Pip pass: candidate `55957e091df8`
+
+This pass restores the twelve composed app widgets as the default Playground collection and gives each three named visual versions. The ten UI studies remain a separate collection with their existing routes and learning sequence. All 22 live widget instances are retained while the host switches their visibility, so versions and task state can survive collection and inspector changes.
+
+The source is [commit `2d70679151d074cd486a7ae8f0bf0eb88fa03d83`](https://github.com/palcchi/retouch-ui/commit/2d70679151d074cd486a7ae8f0bf0eb88fa03d83). Build, local test, and skill evidence are available below. Deployment status, rendered measurements, and new screenshots have not yet been recorded for this candidate.
+
+### Version inventory
+
+The names below come from the app-widget exports. They identify 36 compositions within twelve existing catalogue entries.
+
+| App widget | Three named versions |
+| --- | --- |
+| Wi-Fi control | Signal, Radar, Panel |
+| Flight status | Boarding, Journey, Gate |
+| Walking activity | Route, Metrics, Trail |
+| Focus timer | Dial, Digits, Session |
+| Today’s tasks | Checklist, Board, Progress |
+| Meeting room | Stage, Tiles, Room |
+| Glass weather | Landscape, Forecast, Climate |
+| Activity calendar | Month, Heatmap, Planner |
+| Audio player | Vinyl, Studio, Wave |
+| Team profiles | People, List, Orbit |
+| Charging control | Gauge, Cells, Battery |
+| Quick note | Paper, Journal, Index |
+
+Version controls update a scoped presentation attribute while retaining the existing content nodes and task lifecycle. Selected versions expose pressed state and keyboard selection. The guide describes the three versions and can return to the live Preview with a chosen version. These source contracts still require the rendered review below before claiming that every composition fits its viewport.
+
+### Pip and collection contracts
+
+Pip's ambient help is separate from the guided tour. The companion moves into the active dialog's top layer, carries local authored context, offers another tip or the design guide, and preserves the user's minimized choice. Phones start with the companion minimized. Opening a tip, changing context, or showing a reaction must not take focus from an active task or silently reopen dismissed help.
+
+The mascot source uses CSS animation for breathing/blinking, event-driven bounded gaze, and finite reaction timers. Visibility, intersection, reduced-motion, dynamic-face, and teardown behavior have focused automated coverage. This does not establish how noticeable or comfortable the motion is in the rendered interface; the live review will assess that separately.
+
+App task timers retain their underlying state across version and collection changes. A timer continuing in a hidden collection is distinct from mascot animation being suspended. Do not describe all hidden task work as paused without evidence for that specific task.
+
+### Available automated and skill evidence
+
+| Check | Recorded result and limit |
+| --- | --- |
+| Full local suite | **80/80 passed**, approximately **21.96 seconds**. |
+| Source catalogue check | **111 examples / 11 categories** validated; the 43-topic handbook remains retained. |
+| Static build | Candidate **`55957e091df8`** built successfully. |
+| App-version coverage | Tests exercise all twelve sets of version controls, selected state, keyboard changes, same-child retention, and disposal. Focus, note, Wi-Fi, audio, charging, and calendar tests verify shared task values across representative versions. |
+| Host coverage | Tests cover default App widgets, matching collection panels/routes, state retention through inspection and collection changes, minimized/contextual help, protected chat interactions, and pausing a tour before hiding its required collection. |
+| Mascot coverage | Focused tests cover scoped and replaceable reactions, motion preference changes, hidden/offscreen faces, dynamic registration/removal, abort cleanup, and mascot activation without unrelated bubble actions. |
+| Saved skill | Revision `8e67f24e8cefa72ccaacdd8a698a18f7790567e2` passed the official validator. All **15 authored files** matched the project copy, and the saved state was verified clean. |
+| Skill transferability trial | A fresh-context reading-app plan retained the separate product's teal identity and proposed three distinct progress presentations, shared state/draft/caret handling, optional dismissible help, and mobile/reduced-motion/lifecycle requirements. This was a **planning trial**, not an implemented or rendered reading app. |
+
+The app-only Library layout now uses two columns, and large app-widget covers have a 424px height. Those last gallery adjustments followed the recorded local aggregate run; the publication workflow will run the complete suite again. Their rendered fit remains part of the live review.
+
+### Focused live-review priorities
+
+1. **All version compositions:** inspect the twelve widgets in their three versions on desktop and at narrow widths. Check the lower version controls, text wrapping, calendar date rows, meeting faces, and form actions. Confirm versions change composition or focal visualization while preserving one recognizable task.
+2. **Chat placement:** open the longest authored tips, particularly Weather, Flight, Notes, Connectivity, and Focus. At 320px and 390px widths, compare the full companion bounds with the inspector's scrollable content and floating navbar. The current narrow CSS reserves 320px below the body; a long tip may require more room. At heights of 600px or less, the inside companion is intentionally hidden and the body reservation changes. Record any correction and its actual geometry separately.
+3. **Editing and modal continuity:** retain an unsaved Notes draft through Paper, Journal, Index, inspection, reading tabs, theme changes, and collection switching. Check the 16px field text, visible save action, caret/selection, keyboard-height treatment, and correct focus return. Keep physical-device claims separate from responsive-frame evidence.
+4. **Running task continuity:** change versions while Focus is running or real audio is playing, then move between collections and the inspector. Verify one timer/media instance, consistent state, and truthful feedback. A hidden task's completion should not unexpectedly replace the explanation for an unrelated inspected widget.
+5. **Optional help:** minimize/reopen Pip, choose another tip, open its guide, and switch context. Confirm actual expanded state, no focus theft, and no unrequested re-expansion. The first Escape inside an expanded bubble should dismiss that help without accidentally dismissing the entire inspector.
+6. **Tour and collection recovery:** start the tour from App widgets, verify it selects UI studies, and pause it before hiding its required target. Preserve the prior widget version and task state on return. Hidden collections must not expose focusable controls in the rendered interface.
+7. **Motion and reduced motion:** visually inspect blinking, gaze, and finite reactions. Change motion preference during a reaction, move the face offscreen, and leave the route. Distinguish static acknowledgment from continuous activity and retained task timing.
+8. **Library and export:** inspect app-only Library columns and the enlarged large-widget covers. Confirm version controls remain reachable in full and compact exported examples; setup tests alone do not establish rendered fit or native media playback.
+
+### Pending evidence and limits
+
+CI/deployment status, live Apps/Pip observations, rendered geometry, and the new screenshot set are **pending**. The earlier build's passing visual checks are not reused as observations for these changes. No physical mobile keyboard, native iOS pinch, Safari rendering, or formal accessibility-conformance claim is made for this candidate. The skill transferability result is limited to the design plan.

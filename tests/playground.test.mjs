@@ -264,6 +264,37 @@ test('phone-sized companions start minimized and contextual updates do not take 
   }finally{host.dispose();}
 });
 
+test('background app completion preserves the inspected Pip context and the hidden collection stays quiet',async()=>{
+  const host=await createPlayground({hash:'#/playground?sample=app-notes'});
+  try{
+    const focus=host.root('app-focus'),notes=host.root('app-notes'),input=notes.querySelector('.aw-note-input');
+    const content=()=>({topic:host.$('[data-pip-topic]').textContent,title:host.$('[data-pip-title]').textContent,message:host.$('[data-pip-message]').textContent});
+    // Model the real timer's asynchronous completion event at the host boundary.
+    const completeFocus=()=>focus.dispatchEvent(new host.window.CustomEvent('retouch:widget-action',{
+      bubbles:true,detail:{id:'app-focus',action:'focus-complete',remaining:0}
+    }));
+    host.input('.aw-note-input','Keep this note and its explanation together.');input.focus();
+    const inspected=content(),route=host.window.location.hash;
+    completeFocus();
+    assert.deepEqual(content(),inspected);assert.equal(host.controller.isOpen(),true);
+    assert.equal(host.$('#pg-preview-slot .pg-widget'),notes);assert.equal(host.window.location.hash,route);
+    assert.equal(host.document.activeElement,input);assert.equal(input.value,'Keep this note and its explanation together.');
+
+    const choice=notes.querySelectorAll('[data-aw-variant-choice]')[1];choice.focus();choice.click();
+    const version=host.window.appWidgetDemos.find(demo=>demo.id==='app-notes').variants.find(variant=>variant.id===choice.dataset.awVariantChoice);
+    assert.equal(host.$('[data-pip-title]').textContent,version.label+' version');
+    assert.equal(host.$('[data-pip-message]').textContent,version.description);
+    assert.equal(host.document.activeElement,choice);assert.equal(host.controller.isOpen(),true);
+
+    host.$('[data-inspector-close]').click();await waitFor(()=>!host.controller.isOpen(),'Return to the collection before selecting studies.');
+    const studies=host.$('#pg-collection-studies');studies.focus();studies.click();
+    assert.equal(host.container.dataset.pgCollection,'studies');const introduction=content();
+    completeFocus();
+    assert.deepEqual(content(),introduction);assert.equal(host.controller.isOpen(),false);
+    assert.equal(host.document.activeElement,studies);assert.equal(host.window.location.hash,studyRoute);
+  }finally{host.dispose();}
+});
+
 test('inspecting and closing preserves the same morph editor, unsaved draft, other study state, and return focus',async()=>{
   const host=await createPlayground({hash:studyRoute});
   try{

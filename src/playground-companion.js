@@ -14,6 +14,24 @@ export function mountPipCompanion({home,dialog,signal,onGuide=()=>{},onTour=()=>
   const $=selector=>companion.querySelector(selector);
   const on=(node,event,fn)=>node.addEventListener(event,fn,{signal:abort.signal});
   const react=mood=>companion.dispatchEvent(new view.CustomEvent('retouch:pip-react',{bubbles:true,detail:{mood}}));
+  const clearanceProperty='--pg-companion-clearance';
+  function updateClearance() {
+    if(disposed)return;
+    // Reserve only the visible phone chat. Short-height and keyboard layouts
+    // hide it; desktop places it beside the preview instead of below it.
+    const reserve=inside&&expanded&&!touring&&!companion.hidden&&view.innerWidth<=700&&view.innerHeight>600&&
+      !document.documentElement.classList.contains('pg-keyboard-open');
+    if(!reserve){dialog.style.removeProperty(clearanceProperty);return;}
+    const bounds=companion.getBoundingClientRect();
+    if(!bounds.height){dialog.style.removeProperty(clearanceProperty);return;}
+    const resolvedBottom=Number.parseFloat(view.getComputedStyle(companion).bottom);
+    const bottom=Number.isFinite(resolvedBottom)?resolvedBottom:Math.max(0,dialog.getBoundingClientRect().bottom-bounds.bottom);
+    const value=(Math.ceil((bounds.height+Math.max(0,bottom)+12)*100)/100)+'px';
+    if(dialog.style.getPropertyValue(clearanceProperty)!==value)dialog.style.setProperty(clearanceProperty,value);
+  }
+  const resizeObserver=view.ResizeObserver?new view.ResizeObserver(updateClearance):null;
+  resizeObserver?.observe(companion);
+  on(view,'resize',updateClearance);
   const introductions={
     apps:[
       ['Small widgets. Big possibilities.','Pick a widget, try its controls, then switch between its three versions. Your choices stay with you.'],
@@ -33,6 +51,7 @@ export function mountPipCompanion({home,dialog,signal,onGuide=()=>{},onTour=()=>
     $('[data-pip-title]').textContent=entry[0];$('[data-pip-message]').textContent=entry[1];
     $('[data-pip-guide]').innerHTML=(demo?'Design guide':'Show me around')+' '+pgIcon('arrow-up-right');
     $('[data-pip-caption]').textContent=expanded?'Pip · your guide':'A tip from Pip';
+    updateClearance();
   }
   function setExpanded(value,{focus=false,user=false}={}) {
     expanded=value;
@@ -45,13 +64,14 @@ export function mountPipCompanion({home,dialog,signal,onGuide=()=>{},onTour=()=>
     dialog.classList.toggle('pg-chat-expanded',inside&&value&&!touring);
     if(focus)$('[data-pip-toggle]').focus({preventScroll:true});
     if(value)react('speaking');
+    updateClearance();
   }
   on($('[data-pip-toggle]'),'click',()=>setExpanded(!expanded,{user:true}));
   on($('[data-pip-hide]'),'click',()=>setExpanded(false,{focus:true,user:true}));
   on($('[data-pip-next]'),'click',()=>{tip++;render();react('curious');});
   on($('[data-pip-guide]'),'click',()=>{if(demo)onGuide(demo.id);else onTour();});
   on(companion,'keydown',event=>{if(event.key==='Escape'&&expanded){event.preventDefault();event.stopPropagation();setExpanded(false,{focus:true,user:true});}});
-  function cleanup(){if(disposed)return;disposed=true;abort.abort();signal?.removeEventListener('abort',cleanup);dialog.classList.remove('pg-chat-expanded');companion.remove();}
+  function cleanup(){if(disposed)return;disposed=true;abort.abort();resizeObserver?.disconnect();signal?.removeEventListener('abort',cleanup);dialog.classList.remove('pg-chat-expanded');dialog.style.removeProperty(clearanceProperty);companion.remove();}
   signal?.addEventListener('abort',cleanup,{once:true});
   render();setExpanded(expanded);
   return {
@@ -64,14 +84,16 @@ export function mountPipCompanion({home,dialog,signal,onGuide=()=>{},onTour=()=>
       companion.hidden=touring||(open&&tab!=='preview');
       if(changed&&open)setExpanded(view.innerWidth>700&&!userDismissed);
       dialog.classList.toggle('pg-chat-expanded',open&&expanded&&!touring&&tab==='preview');
+      updateClearance();
     },
-    setTour(active){touring=active;companion.hidden=active||(inside&&dialog.dataset.activeTab!=='preview');dialog.classList.toggle('pg-chat-expanded',inside&&expanded&&!active);},
+    setTour(active){touring=active;companion.hidden=active||(inside&&dialog.dataset.activeTab!=='preview');dialog.classList.toggle('pg-chat-expanded',inside&&expanded&&!active&&!companion.hidden);updateClearance();},
     action(detail){
       if(detail.action==='variant-change'){
         const variant=demo?.variants?.find(item=>item.id===detail.variant);
         if(variant){$('[data-pip-title]').textContent=variant.label+' version';$('[data-pip-message]').textContent=variant.description;$('[data-pip-topic]').textContent='A DIFFERENT POINT OF VIEW';}
         react('happy');
       }else react(/complete|saved|save-complete|morph-create/.test(detail.action||'')?'celebrate':'happy');
+      updateClearance();
     },
     destroy:cleanup
   };

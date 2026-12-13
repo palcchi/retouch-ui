@@ -472,7 +472,9 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     const detail=event.detail;if(!detail||!widgetMap.has(detail.id))return;
     if(!widgetMap.get(detail.id).root.contains(event.target)&&event.target!==widgetMap.get(detail.id).root)return;
     triedActions.add(detail.id+':'+detail.action);
-    if(!tourActive){const demo=widgetMap.get(detail.id).demo;companion.setContext(demo,widgetLessons[detail.id]||{});companion.action(detail);}
+    if(!tourActive&&(!currentId||currentId===detail.id)&&collectionFor(detail.id)===collection){
+      const demo=widgetMap.get(detail.id).demo;companion.setContext(demo,widgetLessons[detail.id]||{});companion.action(detail);
+    }
     completeFor({...detail,type:'widget'});
   });
   on(window,'resize',()=>{updateSpotlight();positionCoach();});
