@@ -246,7 +246,7 @@
   .topbar .top-actions>a.icon-button { display: none; }
   .topbar .topbar-inner .topnav {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .95fr) minmax(0, 1.2fr) minmax(44px, .7fr);
     justify-self: stretch;
     width: 100%;
     min-height: 48px;

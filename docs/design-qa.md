@@ -1,6 +1,6 @@
 # Retouch UI: design and behavior review
 
-This report records build-specific implementation and browser evidence for [Retouch UI](https://palcchi.github.io/retouch-ui/). The **v3.4 whole-library audit** is implemented and in final verification. It contains 112 examples across 11 categories, a shared Library inspector, custom select controls, authored optical refraction, mouse-following Pip, and mobile viewport refinements. The latest source candidate will be identified below after publication. Earlier results remain tied to their own builds and are not relabeled as new device coverage.
+This report records build-specific implementation and browser evidence for [Retouch UI](https://palcchi.github.io/retouch-ui/). The **v3.4 whole-library audit** is implemented and deployed, with a final narrow-navigation refinement recorded below. It contains 112 examples across 11 categories, a shared Library inspector, custom select controls, authored optical refraction, mouse-following Pip, and mobile viewport refinements. Exact source, build, CI, and rendered evidence are identified below. Earlier results remain tied to their own builds and are not relabeled as new device coverage.
 
 The prior CSS build `d3a041f3bbb3` completed its [deployment workflow](https://github.com/palcchi/retouch-ui/actions/runs/49153116993) successfully. Its final affected-layout review was superseded by the broader v3.4 pass. Build `5fd048fad4ce` remains the last separately recorded 36-version phone sweep; that evidence is retained below.
 
@@ -24,7 +24,38 @@ The website now uses a text-only wordmark and floating capsule navigation with f
 
 ### Verification status
 
-The initial whole-library source commit `96ae7e907dee05f687f08cad8dc11ead06279102`, build `862655437801`, passed **138/138 tests** in its GitHub build job. The subsequent navigation/attribution pass passed **145/145 local tests** in **25,052 ms**, plus catalogue validation for **112 examples / 11 categories**. The focused host, iframe viewport, custom-control, optical-state, pointer-follow, flow, recovery, and cleanup checks pass. The final aggregate, exact published build, rendered desktop/mobile observations, and captures will be appended after completion. Native screen-reader operation and physical iOS/Android keyboard/pinch behavior are not inferred from synthetic viewport tests.
+The initial whole-library source commit `96ae7e907dee05f687f08cad8dc11ead06279102`, build `862655437801`, passed **138/138 tests** and deployed successfully. The navigation/attribution candidate, commit `b7b1120c01df0c2bc3abd6bc99f1568974e2f661`, build `89d6bee43549`, passed **147/147 local tests** in **36,561 ms**, plus catalogue validation for **112 examples / 11 categories**. Its GitHub build job independently passed **147/147 tests** in **15.67 seconds** and emitted the same build hash. All **121 publication files** matched the created Git tree. Native screen-reader operation and physical iOS/Android keyboard/pinch behavior are not inferred from synthetic viewport tests.
+
+
+### Whole-library rendered checks: build `862655437801`
+
+These observations precede the final text-branding/navigation build and remain attributed to the build actually loaded.
+
+| Area | Observed result |
+| --- | --- |
+| Foundation state and continuity | Forest was selected and the local preference saved. Opening Inspect, visiting Code and Design guide, returning to Preview, and changing to dark mode retained Forest and the saved result. Closing returned focus to the original Inspect link and retained the same state in its gallery preview. |
+| Custom selection | End and Enter committed Jules Ford. The first Escape closed the popup and retained the outer inspector. The second Escape exposed an unconditional `preventDefault` defect; the final candidate corrects it and adds a regression that failed before the fix. Its final rendered recheck is recorded separately. |
+| Refractive glass | Increasing refraction to 42 and shifting the authored scene visibly bent grid segments at the lens edge. Text and toolbar controls remained sharp. This is bounded SVG scene displacement, not arbitrary web-page sampling. |
+| Desktop Pip | Minimizing the tip enabled physical avatar movement in response to pointer movement over the inspector and its live iframe. The open tip remained docked for reading. Lifecycle and reduced-motion behavior have separate automated coverage. |
+| 320 × 360 inspector | The host width dropdown fit inside the scrolling inspector: popup top 149px, height 102px, scroll height 186px. Hidden choices remained reachable by scrolling. |
+| 320px form | All three editable fields computed to 16px. The document measured 320px wide with 320px scroll width. A filled name survived changing the frame height from 667px to 360px. The viewport metadata preserved native zoom. This was an iframe resize, not an operating-system keyboard test. |
+| 768 × 667 weather inspector | Landscape weather remained readable in dark mode. The expanded Pip bubble occupied a separate column with about 31px between its edge and the widget, and the version buttons remained visible. |
+| 320px wallet flow | The inner document measured 280px width and 280px scroll width, with a 16px text field. The card and lower editor remained available through vertical scrolling. |
+
+The final source review also found and corrected a breakpoint focus handoff: entering closed mobile navigation moves focus out of the newly inert sidebar; returning to desktop moves focus off disappearing mobile controls. Visible content keeps focus. This has a behavioral regression covering both directions.
+
+
+### Published release checks: build `89d6bee43549`
+
+[Workflow 49158461429](https://github.com/palcchi/retouch-ui/actions/runs/49158461429) completed successfully for commit `b7b1120c01df0c2bc3abd6bc99f1568974e2f661`. The browser loaded the exact `89d6bee43549` build metadata.
+
+- Desktop light and dark modes showed the floating capsule, text-only `retouch ui` wordmark, and all four destinations. At the recorded desktop size, document client width and scroll width both measured **1348px**. The wordmark contained no SVG icon.
+- The fixed custom-select Escape path was verified in the actual browser: the first Escape closed the inner popup while keeping one modal inspector; the second Escape closed the inspector.
+- An open mobile drawer was resized to desktop and focus moved from its hidden mobile control to Playground in the primary navigation. A desktop Library sidebar link was focused before changing to 320px; focus moved to the now-visible menu button.
+- Copy HTML credit reported success, and the browser clipboard contained the exact linked attribution snippet. The published standalone custom-select page exposed a readable **Built with Retouch UI** link in a `position: static` footer, followed by Attribution & license.
+- At 320px, document client and scroll width were both **305px** (15px classic scrollbar). All four navigation targets remained in bounds, but equal-width columns broke Playground and Handbook across lines. The final CSS refinement allocates width according to label length while preserving the 44px minimum target. The automated gate remains unchanged, and build-specific measurements above are not reassigned to the CSS refinement.
+
+Release captures: [desktop light](screenshots/v34-desktop-light.jpg) and [desktop dark](screenshots/v34-desktop-dark.jpg). These captures precede the narrow-label-only refinement; its styles do not change this desktop view.
 
 
 ## Reviewed implementation
