@@ -1,17 +1,17 @@
 # Retouch UI authoring contract
 
-Retouch UI is a static ES-module site with no runtime package dependency. Version 3 opens on the guided Playground: twelve composed app studies, nine optional lessons, and a native inspector with Preview, Code, and Design guide capsule tabs. The full library contains 101 examples across ten categories. Existing example and handbook routes remain available.
+Retouch UI is a static ES-module site with no runtime package dependency. Version 3.1.0 opens on an original bento of ten UI-pattern studies, nine optional lessons with Pip, and a shared view over a blurred board. A floating navbar switches Preview, Code, and Design guide. The full library contains 111 examples across eleven categories, including the twelve retained app widgets. Existing example and handbook routes remain available.
 
 Use the current catalogue and lesson exports as the authority for counts. Documentation is generated from those sources; do not maintain a separate list of examples by hand.
 
 ## Source structure and example metadata
 
-Source modules live in `src/demos/*.js` and export named arrays, including `foundationDemos`, `layoutDemos`, `componentDemos`, `motionDemos`, `stateDemos`, `flowDemos`, `accessibilityDemos`, `qualityDemos`, `workspaceDemos`, `practiceDemos`, and `appWidgetDemos`.
+Source modules live in `src/demos/*.js` and export named arrays, including `foundationDemos`, `layoutDemos`, `componentDemos`, `motionDemos`, `stateDemos`, `flowDemos`, `accessibilityDemos`, `qualityDemos`, `workspaceDemos`, `practiceDemos`, `appWidgetDemos`, and `interactionDemos`.
 
 Each example object contains:
 
 - `id`: unique, stable kebab-case identifier.
-- `category`: `apps`, `foundations`, `layouts`, `components`, `motion`, `states`, `flows`, `accessibility`, `quality`, or `practice`.
+- `category`: `studies`, `apps`, `foundations`, `layouts`, `components`, `motion`, `states`, `flows`, `accessibility`, `quality`, or `practice`.
 - `title` and `summary`: short English title and one clear sentence.
 - `tags`: an array of useful discovery terms.
 - `html` and `css`: trusted authored markup and its styles.
@@ -21,13 +21,13 @@ Each example object contains:
 - `principles`: an array of `{title, body}` objects.
 - `sources`: primary documentation URLs.
 - Optional `featured`, `related` IDs, `previewHeight`, and `sourceModule`. Set `sourceModule` when the module differs from the category default.
-- App-study composition may also use `size`, `rowSpan`, and `columnSpan`. Keep semantic reading order independent of visual spans.
+- Native-study composition may also use `size`, `rowSpan`, and `columnSpan`. Keep semantic reading order independent of visual spans.
 
-Register arrays in `src/catalog.js` and categories in `src/icons.js`. Preserve stable IDs and existing deep links. The Playground uses `#/playground`, with inspector state such as `#/playground?sample=app-weather&tab=guide`. Established `#/example/<id>` and handbook links remain valid.
+Register arrays in `src/catalog.js` and categories in `src/icons.js`. Preserve stable IDs and existing deep links. The Playground uses `#/playground`, with shared-view state such as `#/playground?sample=study-glass&tab=guide`. Established `#/example/<id>` and handbook links remain valid, including the retained `app-…` examples.
 
 ## Serialized example contract
 
-Library previews run inside independent iframes. Full HTML exports contain the same markup, styles, setup, shared runtime, and licensed Geist font. Native app studies also run directly in the Playground.
+Library previews run inside independent iframes. Full HTML exports contain the same markup, styles, setup, shared runtime, and licensed Geist font. The ten native pattern studies also run directly in the Playground.
 
 A setup function is serialized with `.toString()`. It MUST NOT close over module variables or imported functions. Put required runtime behavior inside the serialized function or use the provided document helpers. Markup and CSS may be composed by module helpers before export because their resulting strings are included in the document.
 
@@ -46,45 +46,45 @@ Built-in CSS roles are `--bg`, `--surface`, `--surface-2`, `--ink`, `--muted`, `
 
 Use explicit labels and native controls. Only trusted authored markup belongs in HTML strings; insert user text through text properties. Do not use custom `window.alert` or `window.prompt`. Keep compact previews useful at their actual allocated width, with their primary action visible.
 
-## Native app-widget lifecycle
+## Native study lifecycle
 
-`src/demos/app-widgets.js` exports the twelve studies under category `apps`. Each setup supports `setup(context = {})` and returns a cleanup function.
+`src/demos/interaction-studies.js` exports `interactionDemos`: ten native patterns under category `studies`. The twelve retained examples in `src/demos/app-widgets.js` remain under category `apps`. Both use `setup(context = {})` and return a cleanup function.
 
 The host may provide:
 
-- `context.root`: the widget's native DOM root. Scope queries and updates to this root.
-- `context.signal`: an AbortSignal that ends the widget lifecycle.
+- `context.root`: the study's native DOM root. Scope queries and updates to this root.
+- `context.signal`: an AbortSignal that ends the study lifecycle.
 - `context.announce(text)`: the host announcement function.
 
-Without a context, initialize from `document.querySelector('#demo-root')` and the widget's own status region. This fallback is required for the standalone export. Avoid duplicate document IDs across widgets; use scoped relationships or unique IDs for disclosures.
+Without a context, initialize from `document.querySelector('#demo-root')` and the study's own status region. This fallback is required for the standalone export. Avoid duplicate document IDs across studies; use scoped relationships or unique IDs for disclosures.
 
-Keep one state model and one owner for timers, media, observers, and listeners. Opening an inspector moves the existing widget DOM between containers. It must not mount a second instance, reset the draft, restart playback, or duplicate the countdown. Reparenting is not disposal. Cleanup must release active work when the host actually destroys the widget, including any work started before an abort.
+Keep one state model and one owner for animation, timers, media, observers, and listeners. Opening the shared view moves existing study DOM between containers. It must not mount a second instance, reset a draft, lose a selected token, or duplicate a spring loop. Reparenting is not disposal. Cleanup must release active work when the host actually destroys the study, including work started before an abort.
 
-Emit meaningful transitions as a bubbling event from the widget root:
+Emit meaningful transitions as a bubbling event from the study root:
 
 ~~~js
 root.dispatchEvent(new CustomEvent('retouch:widget-action', {
   bubbles: true,
-  detail: { id: 'app-weather', action: 'unit-change', unit: 'F' }
+  detail: { id: 'study-tokens', action: 'token-change', token: 'cobalt' }
 }));
 ~~~
 
-Use the actual widget ID and action. Include the relevant state payload. Emit after the result is established: a request to play is not successful playback, and a requested save is not confirmed storage. The music study emits `play` from its media `playing` event.
+Use the actual study ID and action. Include the relevant state payload. Emit after the meaningful transition is established. A requested save is not confirmed storage; a pending animation must not fabricate a completion. Reduced motion must still reach the correct result and emit its meaningful action.
 
 Stable tutorial actions and targets are:
 
-| Widget | Actions used by the lesson | Target |
+| Study | Actions used by the lesson | Target |
 |---|---|---|
-| `app-connectivity` | `wifi-toggle {enabled}` | `[data-tour="wifi-toggle"]` |
-| `app-music` | `play` after real playback begins | `[data-tour="music-play"]` |
-| `app-calendar` | `completion-toggle {date, completed}` | `[data-tour="calendar-complete"]` |
-| `app-focus` | `focus-start {remaining}` | `[data-tour="focus-start"]` |
+| `study-morph` | `morph-open` | `[data-tour="morph-open"]` |
+| `study-spring` | `spring-release` | `[data-tour="spring-release"]` |
+| `study-layout` | `layout-change` | `[data-tour="layout-change"]` |
+| `study-tokens` | `token-change {token: 'cobalt'}` | `[data-tour="token-change"][data-token="cobalt"]` |
 
-Keep the initial lesson state deliberate: Wi-Fi off, the selected calendar day incomplete, audio paused, and Focus ready. Other controls can emit their own documented actions, such as network selection, pause, seek, reset, unit changes, date changes, profile selection, and note saving.
+Keep the initial lesson state deliberate: morph closed, spring pulled −60 px, Grid selected, and Graphite active. The host also observes opening Glass, selecting Code and Design guide, closing the shared view, and Finish. Other study controls may emit their own documented actions without completing an unrelated lesson.
 
 ## Lesson and guide content
 
-`src/playground-learning.js` exports `playgroundLessons` and `widgetLessons`. The nine lessons teach Wi-Fi, real audio, Weather inspection, Code, Design guide, return to board, calendar completion, Focus, and Finish.
+`src/playground-learning.js` exports `playgroundLessons` and `widgetLessons`. Pip's nine lessons teach morphing, spring response, layout change, Glass inspection, Code, Design guide, return to board, Cobalt tokens, and Finish.
 
 Each lesson uses:
 
@@ -97,31 +97,33 @@ Each lesson uses:
 }
 ~~~
 
-Keep instructions concise and English. Observe only the matching widget and action. A completed action unlocks Next; it does not advance the lesson automatically. Provide optional Start, Resume, Replay, Skip, and Finish behavior. Reconcile valid saved progress, preserve work when skipping, and keep tutorial reset separate from widget reset.
+Keep instructions concise and English. Observe only the matching study and action. A completed action unlocks Next; it does not advance the lesson automatically. Provide optional Start, Resume, Replay, Skip, and Finish behavior. Reconcile valid saved progress, preserve work when skipping, and keep tutorial reset separate from study reset. Pip uses `retouch.playground.tour.v2` and version 2 so a completed older tour does not skip this sequence.
 
-Every app-study ID has a `widgetLessons` entry with `eyebrow`, `summary`, `anatomy: [{label, detail}]`, `principles: [{title, body}]`, `application: {title, body}`, `accessibility`, `performance`, `challenge: {title, body}`, and `related` example IDs. Explain the actual composition, why it helps, when to use it, and how to adapt it. Related examples must resolve in the catalogue. Scope statements must agree with implementation.
+Every Playground study ID has a `widgetLessons` entry with `eyebrow`, `summary`, `anatomy: [{label, detail}]`, `principles: [{title, body}]`, `application: {title, body}`, `accessibility`, `performance`, `challenge: {title, body}`, and `related` original-library IDs. Keep each summary to one clear sentence of roughly 14–22 words. Explain the implemented mechanism, why it helps, when to use it, and how to adapt it. Detailed scope belongs in the guide rather than the preview introduction. The twelve app widgets retain their own Library metadata and Design guide.
 
 ## Presentation, inspection, and focus
 
-All authored copy is English, including metadata, controls, helper text, validation, status, ARIA labels, source notes, and documentation. Preserve a quiet white/zinc library shell. Rich material, imagery, and color belong inside app studies when they support the requested composition.
+All authored copy is English, including metadata, controls, helper text, validation, status, ARIA labels, source notes, and documentation. Preserve a quiet white/zinc library shell. Give the ten pattern studies original compositions that explain their mechanism; reserve material, color, and movement for a purpose inside each specimen.
 
 Ordinary gallery iframes remain directly interactive. Use caption links for their detail pages; never cover controls with a navigation overlay.
 
 In the native Playground, each `.pg-card[data-widget-id]` contains a live `.pg-widget` and a dedicated `[data-inspect-widget]` button. Non-control card space may open the same inspector. Exclude native controls, links, labels, summaries, editable content, explicit interactive descendants, opt-out surfaces, dragging, and text selection. One gesture must not both operate a control and open the inspector.
 
-Use a native dialog with an accessible title, an explicit Close control, Escape, inert background, and focus restoration. Blur is presentation and does not replace modality. Keep the mascot coach inside the active dialog's own accessible subtree while the inspector is open.
+Use a transparent full-viewport native dialog with an accessible title, an explicit Close control, Escape, inert background, and focus restoration. The visual presentation is the selected study over the blurred board, with a floating navbar. Preview must not acquire an extra enclosing modal card or dashboard window. Code and Design guide can use a readable bounded content area. Blur is presentation and does not replace modality. Keep Pip's coach inside the active dialog's own accessible subtree.
 
-The capsule tab IDs are `preview`, `code`, and `guide`, with `[data-inspector-tab]` selectors. Use tablist/tab/tabpanel semantics, a roving tab stop, arrow keys, Home/End, and visible selection. Keep Preview's live widget identity, source parity in Code, and the component-specific explanation in Design guide. Preserve meaningful URL, Back, reload, and return context.
+The floating capsule tab IDs are `preview`, `code`, and `guide`, with `[data-inspector-tab]` selectors. Use tablist/tab/tabpanel semantics, a roving tab stop, arrow keys, Home/End, and visible selection. Keep Preview's live study identity, source parity in Code, and the component-specific explanation in Design guide. Preserve meaningful URL, Back, reload, and return context.
 
 Use view transitions or an appropriate bounded fallback to connect the board and detail. Preserve the correct final state when motion is reduced, interrupted, or unsupported. No task completion, focus move, cleanup, or DOM placement may depend solely on an animation finishing. Avoid auto-running infinite decoration.
 
-## Public assets and standalone downloads
+## Original compositions, retained assets, and downloads
 
-The app studies intentionally use publicly licensed media. `src/playground-assets.js` provides project-local URLs and Phosphor sprite helpers; `assets/playground/` vendors the original or documented derivative files. Read [asset credits](docs/asset-credits.md) and the [manifest](assets/playground/manifest.json) for exact sources, versions, authors, licenses, hashes, and modifications.
+Pip is an original CSS/HTML circle with two capsule eyes, using `.pip-face` and two `.pip-eye` elements. The default guide uses no public mascot image. Keep it small, readable, and decorative alongside real instructional text; reduce or remove expression motion when requested.
 
-Retain required notices in `licenses/`. The guide uses Microsoft Fluent Emoji artwork; icons use Phosphor; Weather uses the credited Simon Joseph photograph; Music uses the original Samplelib melody. These source names identify provenance without implying endorsement. Do not invent a commercial album or artist for the sample audio.
+The pattern-study geometry uses original HTML/CSS/SVG; utility icons use licensed Phosphor symbols. The earlier app widgets retain their publicly licensed media. `src/playground-assets.js` provides project-local URLs and Phosphor helpers; `assets/playground/` retains the files. Read [asset credits](docs/asset-credits.md) and the [manifest](assets/playground/manifest.json) for exact sources, versions, authors, licenses, hashes, and modifications.
 
-App-study full HTML downloads embed the runtime, Geist, and the licensed Phosphor SVG symbol sprite with its MIT notice. Images and audio use the published library as their asset base and remain linked public assets. Those downloads therefore require network access for the media. Embedding the sprite avoids cross-origin SVG-use restrictions when an HTML file is opened locally. Document the linked-media boundary clearly in the UI and generated references.
+Retain required notices in `licenses/`. Fluent Emoji avatars, the credited Simon Joseph photograph, and the Samplelib melody belong to their existing app examples. The public Robot is retained as a legacy asset, not the active Pip guide. Phosphor utility icons retain their MIT notice. These source names identify provenance without implying endorsement.
+
+Native-study and app-widget full HTML downloads embed the runtime, Geist, and the licensed Phosphor symbol sprite with its MIT notice. Retained app images and audio use the published library as their asset base and remain linked public assets. Those media therefore require network access. Embedding the sprite avoids cross-origin SVG-use restrictions when an HTML file is opened locally. Document dependencies clearly.
 
 For an offline or independently hosted derivative, copy the credited assets, adjust their URLs or embed suitable resources, and retain required license notices. An exported font must retain its accompanying license. Raw HTML/CSS/JavaScript snippets may require the full document's styles or helpers; the Full example is the complete runtime integration.
 
@@ -130,6 +132,23 @@ Use native media state and deliberate loading. No audio starts on page load, ins
 Local asset loading is allowed. The sample widgets must not silently make provider/account requests or change device settings. Public asset fetching does not imply weather, airline, network, conferencing, sensor, or hardware integration.
 
 ## Sample scope and state boundaries
+
+The ten default studies are functional demonstrations of library mechanisms:
+
+| Pattern | Scope |
+|---|---|
+| Morph | Editable title/note composer with an in-memory draft and reversible shape change. |
+| Spring | Damped RAF physics, presets, pull/release, and keyboard alternatives. |
+| Type | Independent size and weight controls on a fixed Aa specimen. |
+| Layout | Three stable items rearranged between Grid and List with measured continuity. |
+| Feedback | A 700 ms pending phase followed by real browser-local save success/error and Undo. |
+| Progress | A manually advanced ring with explicit percentages and reset, not a measured server operation. |
+| Glass | Original geometry, real backdrop filtering, Clear/Frosted comparison, and contrast control. |
+| Dock | Four named tools with proximity/focus response and browser-local selected-tool state. |
+| Stack | Three original notes with Next, left/right keys, Space, and horizontal swipes. |
+| Tokens | Graphite/Cobalt/Lime semantic roles applied to a working miniature UI. |
+
+The twelve retained app widgets keep their existing boundaries:
 
 | Study | Scope |
 |---|---|
@@ -148,7 +167,7 @@ Local asset loading is allowed. The sample widgets must not silently make provid
 
 Report persistence only after the actual boundary succeeds. Use “Saved locally” after a successful browser-storage write; preserve the draft and explain session-only retention when storage is unavailable. Derive secondary values from source state so counts, progress, unit conversion, and selected-date details agree.
 
-The existing handbook remains a 43-topic taxonomy with explicit sample mappings and coverage boundaries. Adding app studies does not by itself make every subtechnique, platform API, research method, or named design system implemented.
+The existing handbook remains a 43-topic taxonomy with explicit sample mappings and coverage boundaries. Adding studies does not by itself make every subtechnique, platform API, research method, or named design system implemented.
 
 ## Documentation and verification
 

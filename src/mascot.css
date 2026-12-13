@@ -1,0 +1,60 @@
+/* Pip: original CSS geometry. Size inherits from --pip-size when supplied. */
+.pip-face {
+  display: inline-flex;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--pip-size, 44px) * .13);
+  inline-size: var(--pip-size, 44px);
+  block-size: var(--pip-size, 44px);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #171719;
+  vertical-align: middle;
+  line-height: 0;
+  user-select: none;
+}
+.pip-face > .pip-eye {
+  display: block;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  inline-size: calc(var(--pip-size, 44px) * .105);
+  block-size: calc(var(--pip-size, 44px) * .30);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  pointer-events: none;
+  transform: translate(var(--pip-look-x, 0px), var(--pip-look-y, 0px));
+  transform-origin: center;
+  transition: transform 130ms cubic-bezier(.2, .7, .3, 1);
+}
+.pip-face[data-pip-mood="happy"] > .pip-eye {
+  block-size: calc(var(--pip-size, 44px) * .21);
+}
+.pip-face[data-pip-mood="curious"] > .pip-eye-right {
+  block-size: calc(var(--pip-size, 44px) * .24);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pip-face:hover > .pip-eye { animation: pip-blink 260ms ease-out 1; }
+}
+@keyframes pip-blink {
+  0%, 100% { transform: translate(var(--pip-look-x, 0px), var(--pip-look-y, 0px)) scaleY(1); }
+  45% { transform: translate(var(--pip-look-x, 0px), var(--pip-look-y, 0px)) scaleY(.14); }
+}
+[data-motion="reduce"] .pip-face > .pip-eye,
+.pip-face[data-motion="reduce"] > .pip-eye {
+  animation: none;
+  transition: none;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pip-face > .pip-eye { animation: none; transition: none; transform: none; }
+}

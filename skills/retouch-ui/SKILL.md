@@ -25,7 +25,7 @@ Build interfaces that communicate clearly, behave predictably, and remain usable
 | Performance, responsive checks, visual review, acceptance evidence | [Performance and QA](references/performance-qa.md) |
 | Choosing a concrete pattern or finding the interactive example | [Examples](references/examples.md) |
 | Reviewing the full 43-topic baseline and its sample coverage | [Handbook map](references/handbook.md) |
-| A requested guided app-widget playground, mascot lesson, or shared inspector | [Experiential library](references/experiential-library.md) |
+| A requested guided pattern or app-widget playground, mascot lesson, or shared view | [Experiential library](references/experiential-library.md) |
 
 ## Establish a deliberate visual system
 
@@ -114,11 +114,11 @@ Use the repository's [interactive gallery](https://palcchi.github.io/retouch-ui/
 
 ## Apply the experiential-library recipe only when requested
 
-For a requested guided playground, use composed app widgets, an optional mascot coach, and one interaction explained at a time. Pair a working preview with its actual source and a design guide that explains anatomy, purpose, adaptation, accessibility, and scope. Read [Experiential library](references/experiential-library.md) for the full interaction contract. Do not impose a bento board, mascot, glass surface, or inspector on unrelated products.
+For a requested guided playground, choose subjects from the learning goal: demonstrate actual UI mechanisms for a pattern library, or composed app tasks when the brief calls for them. Explain one interaction at a time with an optional mascot coach. Pair the working preview with its actual source and a design guide covering anatomy, purpose, adaptation, accessibility, and scope. Read [Experiential library](references/experiential-library.md) for the full contract. Do not impose a bento board, mascot, glass surface, or inspector on unrelated products.
 
 Provide a dedicated, accessible Inspect control. Non-control card space may open the same inspector when it excludes native controls, custom interactive descendants, editable content, labels, dragging, and text selection. Never cover a working widget with a navigation overlay or make its containing card a nested interactive control.
 
-Preserve the live widget and its state across board and inspector, including timers, audio, drafts, and focus context. Keep an optional lesson skippable, gate progress on the observed result, and let the learner choose when to continue. Use licensed public assets with recorded provenance and required notices. Distinguish actual media and elapsed time from fixed data, local controls, and device or network simulations.
+Preserve the live study and its state across board and shared view, including motion, drafts, selections, media, and focus context. Match the requested visual enclosure: a component over a blurred board with floating navigation need not acquire an enclosing modal card. Preserve semantic modality and focus behavior independently of that visual choice. Keep lessons skippable and result-based. Let the brief determine original artwork versus licensed public assets, and record provenance where required. Distinguish actual mechanisms from fixed data, local controls, and simulations.
 
 ## Completion criteria
 

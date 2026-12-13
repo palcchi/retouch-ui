@@ -1,13 +1,14 @@
 # Working examples
 
-Open the [guided Playground](https://palcchi.github.io/retouch-ui/#/playground) to try 12 composed app studies and an optional 9-lesson tour. The full [catalogue](https://palcchi.github.io/retouch-ui/#/explore) contains 101 examples across 10 categories. The Playground is the default entry; existing example and handbook links remain available.
+Open the [guided Playground](https://palcchi.github.io/retouch-ui/#/playground) to try 10 UI-pattern studies and Pip’s optional 9-lesson tour. The full [catalogue](https://palcchi.github.io/retouch-ui/#/explore) contains 111 examples across 11 categories, including the retained 12 app widgets. Existing example and handbook links remain available.
 
-Use each widget directly. Its dedicated Inspect action, or non-control card space, opens a native inspector with Preview, Code, and Design guide capsule tabs. The guide explains anatomy, principles, adaptation, accessibility, performance, and sample scope. The optional mascot lesson teaches one observed interaction at a time and lets the learner continue or skip.
+Use each pattern directly. Its dedicated Inspect action, or non-control card space, opens a shared view over the blurred board. A floating navbar switches Preview, Code, and Design guide. Preview keeps the live study itself as the active object; the guide explains anatomy, principles, adaptation, accessibility, performance, and scope. Pip is an original CSS/HTML circle with capsule eyes, and the optional lesson explains one observed interaction at a time.
 
 Choose one relevant example first. Adapt it to the product’s existing tokens and content. Keep one coherent interaction in a focused stage, combine compatible patterns when they clarify the task, and preserve keyboard, touch, interruption, and reduced-motion behavior. Use the experiential-library recipe only when the brief calls for this kind of playground; preserve other successful library layouts.
 
 ## Contents
 
+- [Interaction studies](#interaction-studies--10)
 - [App widgets](#app-widgets--12)
 - [Motion](#motion--24)
 - [Components](#components--16)
@@ -18,23 +19,37 @@ Choose one relevant example first. Adapt it to the product’s existing tokens a
 - [Accessibility](#accessibility--4)
 - [UX practice](#ux-practice--8)
 - [Quality](#quality--5)
-- [App-study scope](#app-study-scope)
+- [Pattern-study scope](#pattern-study-scope)
+- [Retained app-widget scope](#retained-app-widget-scope)
 - [Source and asset contract](#source-and-asset-contract)
+
+### Interaction studies — 10
+
+- [An action becomes a space](https://palcchi.github.io/retouch-ui/#/playground?sample=study-morph) — The same Create capsule physically opens into an editable composer and returns to its original shape.
+- [Pull, then let go](https://palcchi.github.io/retouch-ui/#/playground?sample=study-spring) — A directly manipulated puck returns with a real spring, using two distinct damping presets.
+- [Type, with intention](https://palcchi.github.io/retouch-ui/#/playground?sample=study-type) — An expressive live Aa specimen responds directly to independent size and weight controls.
+- [One set, two arrangements](https://palcchi.github.io/retouch-ui/#/playground?sample=study-layout) — Three persistent items move between Grid and List through measured layout animation.
+- [A save that answers](https://palcchi.github.io/retouch-ui/#/playground?sample=study-feedback) — An explicit local save moves through pending, success, error, and undo without losing its meaning.
+- [Progress you can read](https://palcchi.github.io/retouch-ui/#/playground?sample=study-progress) — A precise SVG ring advances in explicit steps, with a numeric value and a real reset.
+- [A material with a purpose](https://palcchi.github.io/retouch-ui/#/playground?sample=study-glass) — Original geometric forms sit behind a real glass surface with blur and contrast controls.
+- [A dock that responds](https://palcchi.github.io/retouch-ui/#/playground?sample=study-dock) — Four design tools magnify near the pointer and keep a real, persistent selection.
+- [A little more depth](https://palcchi.github.io/retouch-ui/#/playground?sample=study-stack) — A stack of original design notes supports next, previous, keyboard input, and horizontal swipes.
+- [One token, many roles](https://palcchi.github.io/retouch-ui/#/playground?sample=study-tokens) — Semantic color sets recolor a real miniature interface while preserving readable pairs.
 
 ### App widgets — 12
 
-- [Wi-Fi control](https://palcchi.github.io/retouch-ui/#/playground?sample=app-connectivity) — A compact connectivity switch with a working sample-network disclosure.
-- [Flight status](https://palcchi.github.io/retouch-ui/#/playground?sample=app-flight) — A dark flight card that connects boarding state, timing, and progress.
-- [Walking activity](https://palcchi.github.io/retouch-ui/#/playground?sample=app-activity) — Walking statistics with an actual elapsed timer and an explicit sample route.
-- [Focus timer](https://palcchi.github.io/retouch-ui/#/playground?sample=app-focus) — A real countdown with pause, resume, duration selection, and reset.
-- [Today’s tasks](https://palcchi.github.io/retouch-ui/#/playground?sample=app-tasks) — A compact checklist with a real completion count and progress indicator.
-- [Meeting room](https://palcchi.github.io/retouch-ui/#/playground?sample=app-meeting) — A local meeting room with licensed 3D avatars and working join, mic, and camera states.
-- [Glass weather](https://palcchi.github.io/retouch-ui/#/playground?sample=app-weather) — A frosted forecast over a licensed Alpine landscape, with real day and temperature-unit controls.
-- [Activity calendar](https://palcchi.github.io/retouch-ui/#/playground?sample=app-calendar) — A dark monthly habit calendar with date selection, keyboard navigation, and completion states.
-- [Audio player](https://palcchi.github.io/retouch-ui/#/playground?sample=app-music) — A real local audio player with play, pause, restart, seek, and mute.
-- [Team profiles](https://palcchi.github.io/retouch-ui/#/playground?sample=app-team) — A small team roster with licensed 3D avatars and an inline profile view.
-- [Charging control](https://palcchi.github.io/retouch-ui/#/playground?sample=app-charging) — A bounded charging simulation with a working power switch and numeric progress.
-- [Quick note](https://palcchi.github.io/retouch-ui/#/playground?sample=app-notes) — A small editable note with explicit local saving and a recoverable storage error.
+- [Wi-Fi control](https://palcchi.github.io/retouch-ui/#/example/app-connectivity) — A compact connectivity switch with a working sample-network disclosure.
+- [Flight status](https://palcchi.github.io/retouch-ui/#/example/app-flight) — A dark flight card that connects boarding state, timing, and progress.
+- [Walking activity](https://palcchi.github.io/retouch-ui/#/example/app-activity) — Walking statistics with an actual elapsed timer and an explicit sample route.
+- [Focus timer](https://palcchi.github.io/retouch-ui/#/example/app-focus) — A real countdown with pause, resume, duration selection, and reset.
+- [Today’s tasks](https://palcchi.github.io/retouch-ui/#/example/app-tasks) — A compact checklist with a real completion count and progress indicator.
+- [Meeting room](https://palcchi.github.io/retouch-ui/#/example/app-meeting) — A local meeting room with licensed 3D avatars and working join, mic, and camera states.
+- [Glass weather](https://palcchi.github.io/retouch-ui/#/example/app-weather) — A frosted forecast over a licensed Alpine landscape, with real day and temperature-unit controls.
+- [Activity calendar](https://palcchi.github.io/retouch-ui/#/example/app-calendar) — A dark monthly habit calendar with date selection, keyboard navigation, and completion states.
+- [Audio player](https://palcchi.github.io/retouch-ui/#/example/app-music) — A real local audio player with play, pause, restart, seek, and mute.
+- [Team profiles](https://palcchi.github.io/retouch-ui/#/example/app-team) — A small team roster with licensed 3D avatars and an inline profile view.
+- [Charging control](https://palcchi.github.io/retouch-ui/#/example/app-charging) — A bounded charging simulation with a working power switch and numeric progress.
+- [Quick note](https://palcchi.github.io/retouch-ui/#/example/app-notes) — A small editable note with explicit local saving and a recoverable storage error.
 
 ### Motion — 24
 
@@ -152,14 +167,18 @@ Choose one relevant example first. Adapt it to the product’s existing tokens a
 - [Charts with a table](https://palcchi.github.io/retouch-ui/#/example/accessible-charts) — Compare bar, line, and area views of the same labeled dataset, with a complete table alternative.
 - [A window into a long list](https://palcchi.github.io/retouch-ui/#/example/virtualized-list) — Inspect a 2,000-item local dataset while rendering only the visible rows and a small buffer.
 
-## App-study scope
+## Pattern-study scope
 
-The focus countdown measures elapsed time and the music player plays a real licensed sample clip. Weather and flight details are fixed sample data. Connection and meeting controls update local interface state without changing the device network, starting a call, or accessing a microphone or camera. Activity and charging progress are labeled simulations. Tasks, calendar records, profiles, and notes are local examples with explicit save boundaries. Do not infer provider, account, sensor, or hardware integration from a convincing preview.
+The studies demonstrate morphing, physical springs, typography, layout, feedback, progress, glass, dock interaction, stacked cards, and semantic tokens. The morph draft is retained in the mounted instance; feedback and tool selection use browser-local storage. The progress ring advances through explicit local steps and does not claim to measure an upload or server job. Pip and the study geometry are original HTML/CSS/SVG; utility icons use licensed Phosphor symbols. Keep preview summaries concise and place detailed adaptation and scope guidance in the design guide.
+
+## Retained app-widget scope
+
+The 12 existing app widgets remain in the Library. The focus countdown measures elapsed time and the music player plays a real licensed sample clip. Weather and flight details are fixed sample data. Connection and meeting controls update local interface state without changing the device network, starting a call, or accessing a microphone or camera. Activity and charging progress are labeled simulations. Tasks, calendar records, profiles, and notes are local examples with explicit save boundaries. Do not infer provider, account, sensor, or hardware integration from a convincing preview.
 
 ## Source and asset contract
 
-Examples contain independent HTML, CSS, and a serialized setup function. Setup cannot close over module variables. Native app widgets accept a scoped root, abort signal, and announcement callback, return cleanup, and also initialize without arguments in standalone documents. Keep preview and export behavior aligned. Include the actual runtime helpers in standalone code. Use the repository’s DEVELOPMENT.md for the complete authoring contract.
+Examples contain independent HTML, CSS, and a serialized setup function. Setup cannot close over module variables. Native studies and app widgets accept a scoped root, abort signal, and announcement callback, return cleanup, and also initialize without arguments in standalone documents. Keep preview and export behavior aligned. Include the actual runtime helpers in standalone code. Use the repository’s DEVELOPMENT.md for the complete authoring contract.
 
-The full HTML export contains the example markup, styles, setup, shared runtime, and licensed Geist font. App-study downloads also embed the Phosphor icon sprite with its MIT notice; images and audio are linked from the published Retouch UI library and require network access. To make an offline bundle, vendor the credited assets, adjust their URLs, and retain the required notices.
+Full HTML exports include the markup, styles, setup, shared runtime, and licensed Geist font. Native study and app-widget exports also embed the Phosphor symbol sprite with its MIT notice. The retained app widgets link their image and audio media from the published Retouch UI library and require network access for those media. For an offline derivative, vendor or embed its required media, adjust URLs, and retain the required notices.
 
-Consult the [asset credits](https://palcchi.github.io/retouch-ui/docs/asset-credits.md) and [asset manifest](https://palcchi.github.io/retouch-ui/assets/playground/manifest.json) for original publishers, source URLs, licenses, and modifications. Use [Experiential library](experiential-library.md) for the optional board, inspector, and lesson contract. A font embedded in an export must retain its accompanying license.
+Consult the [asset credits](https://palcchi.github.io/retouch-ui/docs/asset-credits.md) and [asset manifest](https://palcchi.github.io/retouch-ui/assets/playground/manifest.json) for original publishers, source URLs, licenses, and modifications to the retained public assets. Pip does not use the retained legacy Robot image. Use [Experiential library](experiential-library.md) for the optional board, shared view, and lesson contract. A font embedded in an export must retain its accompanying license.

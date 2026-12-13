@@ -35,6 +35,7 @@ const paths={
 };
 export function icon(name,extra=''){return `<svg class="icon ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.grid}</svg>`;}
 export const categories=[
+{id:'studies',title:'Interaction studies',description:'Original experiments in motion, typography, layout, materials, and shared design decisions.'},
 {id:'apps',title:'App widgets',description:'Real controls, composed app studies, and a closer look at how each part works.'},
 {id:'motion',title:'Motion',description:'Responsive movement, tangible feedback, and transitions that keep the connection.'},
 {id:'components',title:'Components',description:'The everyday controls. Thoughtful states, clear behavior, and complete examples.'},

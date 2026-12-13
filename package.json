@@ -1,6 +1,6 @@
 {
   "name": "retouch-ui",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "description": "An interactive UI/UX pattern library and reusable design skill.",

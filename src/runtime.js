@@ -70,8 +70,8 @@ export const demoBaseCSS = fontFace + `
 export function buildDemoDocument(demo, options = {}) {
   const settings = {theme:'light',motion:'system',speed:1,compact:false,...options};
   const safeTitle = demo.title.replace(/[<>&"]/g, (char) => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[char]));
-  const assetBase=settings.standalone&&demo.category==='apps'?'<base href="https://palcchi.github.io/retouch-ui/">\n':'';
-  const inlineIcons=settings.standalone&&demo.category==='apps';
+  const assetBase=settings.standalone&&['apps','studies'].includes(demo.category)?'<base href="https://palcchi.github.io/retouch-ui/">\n':'';
+  const inlineIcons=settings.standalone&&['apps','studies'].includes(demo.category);
   const markup=inlineIcons?demo.html.replaceAll('/retouch-ui/assets/playground/phosphor-regular.svg#','#'):demo.html;
   const sprite=inlineIcons?'<!-- Phosphor Icons MIT; full notice included in the source module and repository licenses. -->\n'+playgroundSprite+'\n':'';
   const script = `(${demoRuntime.toString()})();\n(${demo.setup.toString()})();`.replace(/<\/script/gi,'<\\/script');

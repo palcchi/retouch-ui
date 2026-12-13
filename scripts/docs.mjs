@@ -15,11 +15,12 @@ const skillRoot = flag >= 0
   ? path.resolve(process.argv[flag + 1])
   : path.join(root, 'skills/retouch-ui');
 const live = 'https://palcchi.github.io/retouch-ui/';
+const patternStudies = demos.filter(demo => demo.category === 'studies');
 const appStudies = demos.filter(demo => demo.category === 'apps');
 const referenceRoot = path.join(skillRoot, 'references');
 const ticks = String.fromCharCode(96).repeat(3);
 const tableEscape = value => String(value).replace(/\|/g, '\\|').replace(/\n/g, ' ');
-const demoURL = demo => live + (demo.category === 'apps'
+const demoURL = demo => live + (demo.category === 'studies'
   ? '#/playground?sample=' + demo.id
   : '#/example/' + demo.id);
 const link = demo => '[' + demo.title + '](' + demoURL(demo) + ')';
@@ -29,7 +30,7 @@ const catalog = categories.map(category => {
     + examples.map(demo => '- ' + link(demo) + ' — ' + demo.summary).join('\n');
 }).join('\n\n');
 const catalogContents = categories.map(category => '- [' + category.title + ']('
-  + '#'+(category.title + ' — ' + demos.filter(demo => demo.category === category.id).length)
+  + '#' + (category.title + ' — ' + demos.filter(demo => demo.category === category.id).length)
     .toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s/g, '-')
   + ')').join('\n');
 const topicMap = handbookTopics.map(topic => '| ' + topic.id + ' | ['
@@ -39,23 +40,24 @@ const topicMap = handbookTopics.map(topic => '| ' + topic.id + ' | ['
 const lessonMap = playgroundLessons.map((lesson, index) => '| ' + (index + 1)
   + ' | ' + tableEscape(lesson.titleShort || lesson.title)
   + ' | ' + tableEscape(lesson.message) + ' |').join('\n');
-const exportContract = 'The full HTML export contains the example markup, styles, setup, '
-  + 'shared runtime, and licensed Geist font. App-study downloads also embed the Phosphor icon sprite '
-  + 'with its MIT notice; images and audio are linked from the published Retouch UI library and require network access. '
-  + 'To make an offline bundle, vendor the credited assets, adjust their URLs, and retain the required notices.';
+const exportContract = 'Full HTML exports include the markup, styles, setup, shared runtime, and licensed Geist font. '
+  + 'Native study and app-widget exports also embed the Phosphor symbol sprite with its MIT notice. '
+  + 'The retained app widgets link their image and audio media from the published Retouch UI library and require network access for those media. '
+  + 'For an offline derivative, vendor or embed its required media, adjust URLs, and retain the required notices.';
 
 await mkdir(referenceRoot, {recursive: true});
 await writeFile(path.join(referenceRoot, 'examples.md'), [
   '# Working examples',
   '',
-  'Open the [guided Playground](' + live + '#/playground) to try ' + appStudies.length
-    + ' composed app studies and an optional ' + playgroundLessons.length + '-lesson tour. '
+  'Open the [guided Playground](' + live + '#/playground) to try ' + patternStudies.length
+    + ' UI-pattern studies and Pip’s optional ' + playgroundLessons.length + '-lesson tour. '
     + 'The full [catalogue](' + live + '#/explore) contains ' + demos.length
-    + ' examples across ' + categories.length + ' categories. The Playground is the default entry; existing example and handbook links remain available.',
+    + ' examples across ' + categories.length + ' categories, including the retained '
+    + appStudies.length + ' app widgets. Existing example and handbook links remain available.',
   '',
-  'Use each widget directly. Its dedicated Inspect action, or non-control card space, opens a native inspector with Preview, Code, and Design guide capsule tabs. '
-    + 'The guide explains anatomy, principles, adaptation, accessibility, performance, and sample scope. '
-    + 'The optional mascot lesson teaches one observed interaction at a time and lets the learner continue or skip.',
+  'Use each pattern directly. Its dedicated Inspect action, or non-control card space, opens a shared view over the blurred board. '
+    + 'A floating navbar switches Preview, Code, and Design guide. Preview keeps the live study itself as the active object; the guide explains anatomy, principles, adaptation, accessibility, performance, and scope. '
+    + 'Pip is an original CSS/HTML circle with capsule eyes, and the optional lesson explains one observed interaction at a time.',
   '',
   'Choose one relevant example first. Adapt it to the product’s existing tokens and content. '
     + 'Keep one coherent interaction in a focused stage, combine compatible patterns when they clarify the task, '
@@ -65,14 +67,23 @@ await writeFile(path.join(referenceRoot, 'examples.md'), [
   '## Contents',
   '',
   catalogContents,
-  '- [App-study scope](#app-study-scope)',
+  '- [Pattern-study scope](#pattern-study-scope)',
+  '- [Retained app-widget scope](#retained-app-widget-scope)',
   '- [Source and asset contract](#source-and-asset-contract)',
   '',
   catalog,
   '',
-  '## App-study scope',
+  '## Pattern-study scope',
   '',
-  'The focus countdown measures elapsed time and the music player plays a real licensed sample clip. '
+  'The studies demonstrate morphing, physical springs, typography, layout, feedback, progress, glass, dock interaction, stacked cards, and semantic tokens. '
+    + 'The morph draft is retained in the mounted instance; feedback and tool selection use browser-local storage. '
+    + 'The progress ring advances through explicit local steps and does not claim to measure an upload or server job. '
+    + 'Pip and the study geometry are original HTML/CSS/SVG; utility icons use licensed Phosphor symbols. Keep preview summaries concise and place detailed adaptation and scope guidance in the design guide.',
+  '',
+  '## Retained app-widget scope',
+  '',
+  'The ' + appStudies.length + ' existing app widgets remain in the Library. '
+    + 'The focus countdown measures elapsed time and the music player plays a real licensed sample clip. '
     + 'Weather and flight details are fixed sample data. Connection and meeting controls update local interface state without changing the device network, starting a call, or accessing a microphone or camera. '
     + 'Activity and charging progress are labeled simulations. Tasks, calendar records, profiles, and notes are local examples with explicit save boundaries. '
     + 'Do not infer provider, account, sensor, or hardware integration from a convincing preview.',
@@ -80,15 +91,16 @@ await writeFile(path.join(referenceRoot, 'examples.md'), [
   '## Source and asset contract',
   '',
   'Examples contain independent HTML, CSS, and a serialized setup function. Setup cannot close over module variables. '
-    + 'Native app widgets accept a scoped root, abort signal, and announcement callback, return cleanup, and also initialize without arguments in standalone documents. '
+    + 'Native studies and app widgets accept a scoped root, abort signal, and announcement callback, return cleanup, and also initialize without arguments in standalone documents. '
     + 'Keep preview and export behavior aligned. Include the actual runtime helpers in standalone code. '
     + 'Use the repository’s DEVELOPMENT.md for the complete authoring contract.',
   '',
   exportContract,
   '',
   'Consult the [asset credits](' + live + 'docs/asset-credits.md) and [asset manifest]('
-    + live + 'assets/playground/manifest.json) for original publishers, source URLs, licenses, and modifications. '
-    + 'Use [Experiential library](experiential-library.md) for the optional board, inspector, and lesson contract. '
+    + live + 'assets/playground/manifest.json) for original publishers, source URLs, licenses, and modifications to the retained public assets. '
+    + 'Pip does not use the retained legacy Robot image. '
+    + 'Use [Experiential library](experiential-library.md) for the optional board, shared view, and lesson contract. '
     + 'A font embedded in an export must retain its accompanying license.',
   '',
 ].join('\n'));
@@ -109,51 +121,52 @@ const referenceCount = (await readdir(referenceRoot)).filter(name => name.endsWi
 const readme = [
   '# Retouch UI',
   '',
-  '**A little space to play.**',
+  '**Play with the building blocks.**',
   '',
-  'A guided UI/UX Playground with ' + appStudies.length + ' composed app studies, '
-    + playgroundLessons.length + ' optional mascot lessons, and ' + demos.length + ' working examples across '
-    + categories.length + ' categories. Try an interaction, inspect its source, and understand the design choice behind it.',
+  'An original UI-pattern Playground with ' + patternStudies.length + ' interactive studies, '
+    + playgroundLessons.length + ' optional lessons with Pip, and ' + demos.length + ' working examples across '
+    + categories.length + ' categories. Try a mechanism, inspect its source, and understand the design choice behind it.',
   '',
   '**[Open the Playground](' + live + '#/playground) · [Explore the library](' + live
     + '#/explore) · [43-topic handbook](' + live + '#/handbook) · [The skill](' + live + '#/skill)**',
   '',
-  '## What changed in 3.0',
+  '## What changed in 3.1.0',
   '',
-  '- The guided Playground is the default entry, with a responsive board of ' + appStudies.length
-    + ' app studies: connection, flight, activity, focus, tasks, meeting, weather, calendar, music, team, charging, and notes.',
-  '- Orbit’s optional ' + playgroundLessons.length
-    + '-lesson tour explains one interaction at a time. An observed result unlocks Next; learners choose when to continue, skip, resume, or replay.',
-  '- A native inspector keeps the working widget alive while the board blurs behind it. Capsule tabs switch between **Preview**, **Code**, and **Design guide**.',
-  '- Real audio playback and elapsed countdowns sit alongside clearly labeled local controls, fixed data, and simulations.',
-  '- Publicly licensed avatars, a mascot, icons, a photograph, and a sample melody are vendored with [asset credits](docs/asset-credits.md), notices, and a [source manifest](assets/playground/manifest.json).',
-  '- The full library now contains ' + demos.length + ' examples across ' + categories.length
-    + ' categories. The existing 43-topic handbook, mappings, coverage boundaries, and established deep links are preserved.',
+  '- The default board now showcases ' + patternStudies.length
+    + ' library patterns: morph, spring, typography, layout, feedback, progress, glass, dock, stack, and tokens.',
+  '- Pip is an original CSS/HTML circle with two capsule eyes. The optional ' + playgroundLessons.length
+    + '-lesson tour teaches one interaction at a time and leaves advancement to the learner.',
+  '- A shared view brings the live study above the blurred board. A floating navbar switches **Preview**, **Code**, and **Design guide**, keeping the selected component as the visual focus.',
+  '- The studies include a real editable morph, damped spring physics, size/weight controls, a Grid/List transition, local save feedback with Undo, a stepped progress ring, glass controls, a tool dock, a note stack, and semantic token choices.',
+  '- The earlier ' + appStudies.length + ' app widgets remain in the Library with their existing IDs, controls, public asset credits, and honest simulation boundaries.',
+  '- The catalogue now contains ' + demos.length + ' examples across ' + categories.length
+    + ' categories. All 43 handbook topics, mappings, coverage boundaries, and established example links are preserved.',
   '- English remains consistent across the interface, examples, feedback, design guides, handbook, and reusable skill.',
   '',
   '## Start in the Playground',
   '',
-  'Operate the controls directly. Use a card’s **Look inside** action, or click non-control card space, '
-    + 'to open its inspector. Preview holds the same live widget; Code exposes its implementation; Design guide explains its anatomy, principles, application, accessibility, performance, and a small challenge. '
-    + 'Close the inspector to return to the board with the widget state and context preserved.',
+  'Operate a study directly. Use its **Look inside** action, or click non-control card space, '
+    + 'to open the shared view. Preview keeps the same live object; Code exposes its implementation; Design guide explains anatomy, principles, application, accessibility, performance, and a small challenge. '
+    + 'The floating navigation stays separate from the active content. Close to return to the board with the study state and context preserved.',
   '',
-  'Choose **Show me around** for Orbit’s optional tour. It follows this sequence:',
+  'Choose **Learn with Pip** for the optional tour:',
   '',
   '| Step | Focus | Action |',
   '|---|---|---|',
   lessonMap,
   '',
-  'The lesson waits for the matching result and keeps advancement under your control. Audio starts only after Play. '
-    + 'Skipping preserves the board; replaying the lesson does not silently reset your widgets. '
-    + 'Read the [Playground design brief](docs/playground-design.md) for the interaction and acceptance contracts.',
+  'The lesson waits for the matching result and unlocks Next without advancing automatically. '
+    + 'Skipping preserves the board; replaying the lesson does not silently reset a study. '
+    + 'Read the [Playground design brief](docs/playground-design.md) for the shared-view, lesson, and acceptance contracts.',
   '',
-  '[Open Weather’s design guide](' + live + '#/playground?sample=app-weather&tab=guide) '
-    + 'for a direct link into a composed study.',
+  '[Open the Glass design guide](' + live + '#/playground?sample=study-glass&tab=guide) '
+    + 'for a direct link into a pattern study.',
   '',
   '## Explore the full library',
   '',
-  'The [Library](' + live + '#/explore) retains directly interactive catalogue specimens and the established example detail pages. '
-    + 'Click or drag inside a specimen. Open its title or **View code** for Preview, Code, and Usage & notes. '
+  'The [Library](' + live + '#/explore) retains directly interactive catalogue specimens, the '
+    + appStudies.length + ' app widgets, and established example detail pages. '
+    + 'Click or drag inside a specimen. Open its title or **View code** for Preview, Code, and Design guide. '
     + 'Adjust the iframe width, animation speed, or reduced-motion preference, and save useful examples locally.',
   '',
   '[Open the whole-site responsive preview](' + live + 'preview.html) to inspect the actual site at 320, 390, 768, 1024, 1200, and 1440 CSS pixels. '
@@ -165,9 +178,10 @@ const readme = [
   '',
   exportContract,
   '',
-  'Use [DEVELOPMENT.md](DEVELOPMENT.md) for both the iframe example contract and native app-widget lifecycle. '
-    + 'The [asset credits](docs/asset-credits.md) document Microsoft Fluent Emoji, Phosphor Icons, the Simon Joseph photograph, '
-    + 'and the Samplelib melody. Source snippets and full HTML begin from the initial example state.',
+  'Use [DEVELOPMENT.md](DEVELOPMENT.md) for the iframe example contract, native study lifecycle, lesson schema, and shared-view behavior. '
+    + 'The [asset credits](docs/asset-credits.md) retain the provenance of Microsoft Fluent Emoji, Phosphor Icons, the Simon Joseph photograph, '
+    + 'and the Samplelib melody used by existing examples. Pip is original CSS/HTML, separate from the retained legacy Robot image. '
+    + 'Source snippets and full HTML begin from the initial example state.',
   '',
   '## Use the skill',
   '',
@@ -177,7 +191,7 @@ const readme = [
   '',
   'The skill includes a workflow, ' + referenceCount
     + ' references, semantic starter tokens, cancellable spring/WAAPI utilities, and a focused source-review helper. '
-    + 'Its experiential-library recipe is optional; a bento board, mascot, glass surface, or inspector is applied only when the requested product calls for it. '
+    + 'Its experiential-library recipe is optional; the brief determines whether to use a pattern board, app fragments, a mascot, glass, or a shared view. '
     + 'The source helper does not render the page or certify accessibility.',
   '',
   '## Run locally',
@@ -193,30 +207,31 @@ const readme = [
   ticks,
   '',
   'Open http://localhost:4173/retouch-ui/. Use npm run dev for source editing. '
-    + 'Standalone exports are generated by the build and available with --dist; app-study exports use linked public assets as described above.',
+    + 'Standalone exports are generated by the build and available with --dist; retained app-widget exports use linked public media as described above.',
   '',
   '## Structure',
   '',
   ticks + 'text',
-  'src/app.js                 Main navigation, routes, preferences, library pages',
-  'src/playground.js          Native board, inspector, state-preserving transitions',
-  'src/playground-learning.js ' + playgroundLessons.length + ' lesson steps and ' + appStudies.length + ' widget design guides',
-  'src/playground-assets.js   Public asset URLs and Phosphor icon helpers',
-  'src/demos/app-widgets.js   ' + appStudies.length + ' composed app studies and scoped lifecycles',
-  'src/content.js             English guidelines, token and skill pages',
-  'src/handbook-data.js        43-topic map with coverage boundaries',
-  'src/runtime.js             Shared demo runtime and standalone exporter',
-  'src/demos/                 Focused library examples',
-  'assets/playground/         Vendored public media and asset manifest',
-  'docs/                      Playground brief, asset credits, handbook coverage',
-  'skills/retouch-ui/          Reusable agent skill',
-  'scripts/                   Check, build, documentation, local server',
-  'tests/                     Behavior, export, language, coverage regressions',
-  'licenses/                  Font and public asset licenses/notices',
-  '.github/workflows/         GitHub Pages checks and publishing',
+  'src/app.js                         Main navigation, routes, preferences, library pages',
+  'src/playground.js                  Pattern board, shared view, state-preserving transitions',
+  'src/playground-learning.js         ' + playgroundLessons.length + ' lessons and ' + patternStudies.length + ' pattern guides',
+  'src/demos/interaction-studies.js    ' + patternStudies.length + ' native UI-pattern studies',
+  'src/demos/app-widgets.js            ' + appStudies.length + ' retained app examples',
+  'src/playground-assets.js           Retained public asset URLs and icon helpers',
+  'src/content.js                     English guidelines, token and skill pages',
+  'src/handbook-data.js                43-topic map with coverage boundaries',
+  'src/runtime.js                     Shared demo runtime and standalone exporter',
+  'src/demos/                         Focused library examples',
+  'assets/playground/                 Retained public media and asset manifest',
+  'docs/                              Playground brief, asset credits, handbook coverage',
+  'skills/retouch-ui/                  Reusable agent skill',
+  'scripts/                           Check, build, documentation, local server',
+  'tests/                             Behavior, export, language, coverage regressions',
+  'licenses/                          Font and public asset licenses/notices',
+  '.github/workflows/                 GitHub Pages checks and publishing',
   ticks,
   '',
-  'See [handbook coverage](docs/handbook-coverage.md) for the complete unchanged chapter map. '
+  'See [handbook coverage](docs/handbook-coverage.md) for the unchanged chapter map. '
     + 'Run npm run docs to regenerate this README, handbook coverage, and project skill references from source.',
   '',
   '## Publishing',
@@ -227,9 +242,10 @@ const readme = [
   '',
   '## Scope',
   '',
-  '- Music plays a real licensed clip and Focus measures elapsed time. Playback errors, pause, completion, and reset have explicit UI states.',
-  '- Wi-Fi and meeting controls are local demonstrations. They do not change device networking, start a call, or access a microphone or camera. Weather and flight details are fixed sample data; activity and charging progress are labeled simulations.',
-  '- Tasks, calendar completion, profiles, and notes demonstrate local state. A save message must describe the actual storage outcome; these studies do not establish account synchronization or hardware/provider integration.',
+  '- The pattern studies demonstrate working UI mechanisms. The morph draft lasts in the mounted instance; feedback and tool selection use browser-local storage; progress advances by explicit input. These states do not imply server jobs or account synchronization.',
+  '- The retained Music example plays a real licensed clip and Focus measures elapsed time. Playback errors, pause, completion, and reset have explicit UI states.',
+  '- The retained Wi-Fi and meeting controls are local demonstrations. They do not change device networking, start a call, or access a microphone or camera. Weather and flight details are fixed sample data; activity and charging progress are labeled simulations.',
+  '- Retained tasks, calendar completion, profiles, and notes demonstrate local state. A save message must describe the actual storage outcome; these examples do not establish hardware/provider integration.',
   '- Forms, onboarding, checkout, recovery, research datasets, and collaboration specimens use local example data. They do not create real accounts, charge payments, or modify remote permissions.',
   '- Preferences and supported draft/card customizations are local to the browser. Storage failures have explicit feedback.',
   '- The Moneta example supports three flat cards and one sticker per card, validated PNG/JPG uploads, and simple color-key background removal. It does not segment arbitrary photographic backgrounds.',
@@ -239,14 +255,15 @@ const readme = [
   '',
   '## Credits and references',
   '',
-  'Geist is embedded under the SIL Open Font License; [the complete license](licenses/Geist.txt) also accompanies standalone exports. '
-    + 'The [public asset inventory](docs/asset-credits.md) records original publishers, authors, exact sources, modifications, and required notices. '
-    + 'Brand marks and source names identify example tools or asset provenance and do not imply affiliation.',
+  'Pip and the pattern-study geometry are original HTML/CSS/SVG; utility icons use licensed Phosphor symbols. Geist is embedded under the SIL Open Font License; '
+    + '[the complete license](licenses/Geist.txt) also accompanies standalone exports. '
+    + 'The [public asset inventory](docs/asset-credits.md) records original publishers, authors, exact sources, modifications, and required notices for retained assets and utility icons. '
+    + 'Brand marks and source names identify example tools or provenance and do not imply affiliation.',
   '',
-  'The original interaction implementation draws on [Magic UI’s focused composition](https://magicui.design/docs/components/bento-grid), '
+  'Reference material includes [Magic UI’s focused composition](https://magicui.design/docs/components/bento-grid), '
     + '[Motion’s layout guidance](https://motion.dev/docs/react-layout-animations), '
     + '[Driver.js tour examples](https://driverjs.com/docs/basic-usage), and '
-    + '[Intro.js tour examples](https://introjs.com/docs/tour/examples/hello-world). These are references, not installed dependencies.',
+    + '[Intro.js tour examples](https://introjs.com/docs/tour/examples/hello-world). These are references, not installed dependencies or replicas of the Playground.',
   '',
   '- [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/)',
   '- [WAI-ARIA patterns](https://www.w3.org/WAI/ARIA/apg/patterns/)',
@@ -257,5 +274,6 @@ const readme = [
 ].join('\n');
 await writeFile(path.join(root, 'README.md'), readme);
 console.log('Generated documentation for ' + demos.length + ' examples, ' + categories.length
-  + ' categories, ' + appStudies.length + ' app studies, ' + playgroundLessons.length
-  + ' lessons, and ' + handbookTopics.length + ' handbook topics. Skill references: ' + skillRoot);
+  + ' categories, ' + patternStudies.length + ' pattern studies, ' + appStudies.length
+  + ' retained app widgets, ' + playgroundLessons.length + ' lessons, and '
+  + handbookTopics.length + ' handbook topics. Skill references: ' + skillRoot);

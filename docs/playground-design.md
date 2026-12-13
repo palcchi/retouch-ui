@@ -1,142 +1,124 @@
-# Guided playground design brief
+# Guided pattern Playground — 3.1.0
 
-## Purpose and scope
+## Purpose and direction
 
-Let a developer learn a complete interaction by trying it, inspecting the exact component, and reading a short explanation of its design. The playground combines twelve composed app widgets with an optional mascot-led lesson. It extends the existing catalogue; established example, handbook, source, and export routes remain available.
+Open on **“Play with the building blocks.”** The default board presents ten actual UI-library studies: morph, spring, typography, layout, feedback, progress, glass, dock, stack, and tokens. Each study demonstrates a concrete mechanism that can be tried, inspected, and reused.
 
-Use the supplied IMG_6286 and IMG_6287 as composition references for a lively board, an approachable guide, and a focused inspector. Treat their visual direction as specific to this experience. Keep the surrounding library quiet and readable, with English used consistently in controls, instruction, status, accessible names, source notes, and documentation.
+Compose an original bento board around these patterns. Use deliberate proportions, varied spans, concise pattern labels, and sufficient space for the actual interaction. Let each specimen's content explain its shape. Keep the surrounding library restrained so the differences between specimens remain useful.
 
-The central loop is **try a control → inspect the component → understand the choice → return and try again**. Working widgets are the content. The mascot helps someone discover them without adding a second navigation system.
+The twelve earlier app widgets remain available in the Library. They retain their original IDs, licensed assets, working controls, and scope boundaries. They are no longer the default learning board. The complete catalogue contains 111 examples in eleven categories, with the existing 43-topic handbook and mappings preserved.
 
-## Hierarchy and board composition
+## Board hierarchy
 
-Use a restrained page heading, one sentence of orientation, and a visible way to start or resume the lesson. Give the board most of the available space. Keep lesson progress secondary to the active widget and its next action.
+Use a restrained heading, a short introduction, and the optional **Learn with Pip** action. Give the pattern board most of the space. Label the cards by the mechanism they demonstrate, rather than making the page resemble a personal dashboard.
 
-Build the bento board with CSS Grid, intrinsic minimums, and a coherent gap. Vary spans to fit content: weather, media, notes, and meeting context can use more room; connection, focus, and charging can remain compact. Avoid making every card the same miniature settings panel. Each should look and behave like a complete fragment of the relevant application.
+Build the bento with CSS Grid and intrinsic sizing. Use width and height to fit each interaction: the morph needs room to expand, the spring needs travel, type needs a readable specimen, and layout needs a useful comparison. Keep visual, reading, and keyboard order aligned. Recompose spans at narrower widths instead of scaling the whole board or clipping its controls.
 
-Group the twelve widgets into a readable visual rhythm:
+A card remains directly interactive. Its dedicated `[data-inspect-widget]` button provides a named keyboard and touch route to the shared view. Non-control card space may open the same destination. Exclude buttons, links, inputs, ranges, selects, text areas, labels, summaries, editable content, explicit interactive roles, opt-out surfaces, dragging, and text selection from that background action.
 
-| Group | Widgets | Composition purpose |
+Keep every preview introduction to one sentence of roughly 14–22 words. Explain the design or interaction first. Put implementation boundaries, persistence details, and reuse qualifications in the Design guide and appropriate state labels.
+
+## Shared view over the board
+
+The visual hierarchy is simple:
+
+1. The board remains in place behind a blur.
+2. The selected study is the active content above it.
+3. A floating navbar switches **Preview / Code / Design guide**, with an explicit Close action.
+4. Pip's compact coach appears only while the optional lesson is active.
+
+Keep the shared view visually transparent around its content. Preview shows the selected component itself, without an extra dashboard window, enclosing modal card, or duplicate title frame. Code and Design guide may use a readable, bounded content area; the floating navigation remains outside that content.
+
+Use a transparent, full-viewport native dialog for semantics. A visually minimal presentation still needs an accessible title, contained focus, Escape, inert background, and meaningful focus restoration. Background blur alone does not supply those behaviors. Keep the coach inside the active dialog's accessible subtree.
+
+Move the live `.pg-widget` between its board home and preview container, reserving its original place. Preserve the object and state through the shared transition. A draft, selected token, spring, or completed save must not be recreated when switching views. The usable result and DOM placement must not depend on an animation finishing.
+
+The capsule controls use real tab semantics: tablist, associated tabs and panels, a roving tab stop, arrow keys, Home/End, and visible selection. Stable selectors remain `[data-inspector-tab="preview"]`, `[data-inspector-tab="code"]`, `[data-inspector-tab="guide"]`, and `[data-inspector-close]`.
+
+Preserve meaningful URLs, Back, reload, selection, and return context. The study route is `#/playground?sample=study-glass&tab=guide`. Existing app examples use their Library detail routes, such as `#/example/app-weather`.
+
+## Ten study contracts
+
+`src/demos/interaction-studies.js` exports `interactionDemos` under category `studies`. The host mounts native study DOM through the same scoped lifecycle used by the existing examples.
+
+| Study | Controls and initial state | What it teaches and preserves |
 |---|---|---|
-| Connect and coordinate | Connectivity, flight, meeting, team | Mix concise status with recognizable people and travel context. |
-| Work and make progress | Focus, tasks, calendar, notes | Keep each primary action and its result visible together. |
-| Read and listen | Weather, music, activity, charging | Use image, sound, and quantitative change only where they explain the state. |
+| `study-morph` | A closed Create capsule opens an editable title/note composer, saves an in-memory draft, and reverses. | Actual shape change, useful revealed content, draft retention during the mounted lifecycle, and a clear focus/return path. |
+| `study-spring` | Initially pulled −60 px; Soft/Snappy presets; pointer or arrow-key pulling; Release or Space returns to rest. | Genuine damped RAF physics, momentum, overshoot, settling, interruption, and alternatives to dragging. |
+| `study-type` | Aa specimen; size 28–72 px, initially 56; weight 300–800, initially 500. | Independent typographic variables and readable numeric control values. |
+| `study-layout` | The same three items, Grid initially, with a List alternative. | Measured FLIP continuity through a real rearrangement, stable identity, and reading order. |
+| `study-feedback` | A local save with a 700 ms pending phase, actual browser-storage success/error, and Undo. | Acknowledgment, truthful persistence, completion, and recovery without a server claim. |
+| `study-progress` | A ring starts at 25%, advances through 50%, 75%, and 100%, then resets to 0%. | Consistent numeric, semantic, and visual progress through deliberate input; no background job is implied. |
+| `study-glass` | Original CSS geometry; Clear/Frosted, initially Frosted; Contrast initially on. | Real backdrop filtering, bounded material treatment, and foreground readability. |
+| `study-dock` | Select, Frame, Draw, and Style tools; proximity/focus response and a locally stored selected tool. | Attention versus selection, named tools, and equivalent pointer/keyboard discovery. |
+| `study-stack` | Three original notes, initially Structure; Next, left/right keys, Space, and horizontal swipes. | Layered order, active-card identity, repeated input, and alternatives to gestures. |
+| `study-tokens` | Graphite initially, with Cobalt and Lime semantic color sets. | Shared accent, surface, foreground, and selected-state roles across a real miniature interface. |
 
-These groups guide balance, not a compulsory desktop row order. Keep DOM, reading, and keyboard order aligned. Collapse spans as the viewport narrows and use one column when controls need the space. Do not scale a wide board down as an image, hide necessary actions, or mask overflow.
+Emit `retouch:widget-action` with `detail: {id, action, ...state}` after the meaningful transition. Keep one owner for every animation, timer, listener, and storage operation. Reparenting preserves the lifecycle; actual disposal cancels its work.
 
-Use color and material inside the widgets: glass belongs to Weather; an activity accent can explain progress; a note surface can suggest writing. The shell should support their comparison. Keep text readable against the actual image and surface in both themes.
+Native study setup accepts `{root, signal, announce}` and also initializes without arguments in a standalone document. Keep serialized setup independent of module closures. Code must match the behavior the learner can observe.
 
-## Inspect without breaking the widget
+## Pip and the optional lesson
 
-Each board article has `.pg-card[data-widget-id="app-…"]`. Its `.pg-widget` holds the working DOM. A dedicated `[data-inspect-widget="app-…"]` button is the keyboard and touch entry point. Clicking non-control card space may open the same inspector.
+Pip is an original CSS/HTML circle with two capsule eyes: `.pip-face` and two `.pip-eye` elements, approximately 44 px by default. Use a small set of expressions such as idle, curious, or happy. A short gaze or response can acknowledge an action; constant bobbing, compulsory sound, and repeated idle animation would distract from the study.
 
-Background inspection must exclude `button`, `a`, `input`, `select`, `textarea`, `label`, `summary`, editable content, explicit interactive roles, and `[data-no-inspect]`. A click that operates a control must perform that action once and leave the inspector closed. Ignore inspection after a drag or a text selection. Do not nest interactive controls inside a clickable button or link, and do not lay a transparent link over the card.
+Keep the mascot decorative when the adjacent text already supplies the instruction. All instruction, progress, and action controls remain real accessible text and native controls. Pip requires no public Robot image or other mascot asset.
 
-Open a native modal dialog with an accessible title. Blur or dim the board only while the dialog is active; preserve an adequate opaque fallback. The board is inert while the inspector is modal. Move the mascot coach into the dialog's own slot so its instruction and controls remain available within that focus boundary.
+The nine lessons in `playgroundLessons` teach the exploration model:
 
-Preserve the identity of the selected widget. Move the existing `.pg-widget` between board and preview containers, using a placeholder to reserve its board geometry. Do not serialize and remount a live music player, text editor, or countdown just to enlarge it. Animate the same recognizable object where supported, with an immediate or short opacity fallback. The final DOM placement and focus restoration must not depend on an animation ending.
-
-Close through the visible button, Escape, or the defined Back behavior. Restore the card to its placeholder and return focus to the original Inspect control, or to the next sensible control if that opener no longer exists. Preserve the board's scroll position and widget state.
-
-## Three capsule tabs
-
-Keep the inspector tabs visually grouped but implement their real semantics. Use one tablist, three tabs, and their associated tabpanels. Only the active tab belongs to the ordinary Tab sequence. Arrow keys move among tabs; Home and End reach the first and last. Keep automatic selection limited to panels that can appear without disruptive delay.
-
-| Tab | Stable selector | Content contract |
+| Step | Target | Completion |
 |---|---|---|
-| Preview | `[data-inspector-tab="preview"]` | The original working widget, with enough room for its useful state. |
-| Code | `[data-inspector-tab="code"]` | The actual markup, styles, setup, and required helpers used by that widget. Copy and export must preserve behavior. |
-| Design guide | `[data-inspector-tab="guide"]` | A summary, anatomy, principles, application context, accessibility, performance, and a small challenge. |
+| 1. Morph | `study-morph [data-tour="morph-open"]` | `widget / morph-open` |
+| 2. Spring | `study-spring [data-tour="spring-release"]` | `widget / spring-release` |
+| 3. Layout | `study-layout [data-tour="layout-change"]` | `widget / layout-change` |
+| 4. Inspect | `[data-inspect-widget="study-glass"]` | `inspector / study-glass` |
+| 5. Code | `[data-inspector-tab="code"]` | `tab / code` |
+| 6. Design | `[data-inspector-tab="guide"]` | `tab / guide` |
+| 7. Board | `[data-inspector-close]` | `close / inspector-close` |
+| 8. Tokens | `study-tokens [data-tour="token-change"][data-token="cobalt"]` | `widget / token-change` |
+| 9. Finish | `[data-tour-finish]` | `close / finish` |
 
-The guide uses `widgetLessons` from `src/playground-learning.js`. Principles use the existing `{title, body}` convention. Related IDs point to established library examples, allowing a learner to move from the composed widget to a focused mechanism.
+Show one instruction at a time. Match both study and action so an unrelated event cannot complete the step. Show concise success feedback, then unlock Next. Keep advancement under the learner's control.
 
-The shell owns the URL format for `{widgetId, tab}`. Direct links, refresh, Back, and closing must produce deliberate states. A tab change should not create another widget instance or discard the current draft. App-study HTML downloads embed the runtime, Geist, and licensed Phosphor sprite; images and audio remain linked from the published asset base and require network access. For an offline bundle, vendor those media, update the URLs, and retain their notices.
+Start, Resume, Replay, Skip, and Finish are optional learning controls, not a second navigation system. Preserve study state when skipping. Keep lesson reset separate from study reset, reconcile already-satisfied state, and use the new tutorial identity/version so old Orbit progress does not skip Pip's sequence. The host uses `retouch.playground.tour.v2` with version 2.
 
-## Models and truthful state
+Position the coach without covering the target or focus ring. Move it into the shared view's dialog subtree while that view is active. Scroll a target into view only when needed. Provide a useful recovery or Skip path when a target is unavailable.
 
-The widget owns its state and emits `retouch:widget-action` after a meaningful transition. At the shell boundary, identify both the widget and action; include the specific payload below. The tutorial observes these transitions. It does not replace the native widget handlers or manufacture their results.
+## Design-guide content
 
-| Widget | State and actions | Honest scope and recovery |
-|---|---|---|
-| `app-connectivity` | Availability and selected network; `wifi-toggle {enabled}`, `network-select {network}`. Start the lesson with Wi-Fi off. | Local UI state only. No device network, credentials, or operating-system setting is changed. |
-| `app-flight` | Local boarded state; `boarding-toggle`. | Fixed sample itinerary. No booking, live flight status, airline check-in, or passenger system is contacted. |
-| `app-activity` | Elapsed walk time, derived sample distance and steps, and running/paused state; `walk-start`, `walk-pause`. | A real elapsed timer with illustrative metrics, not sensor data or a measure of real physical activity. Preserve values when paused. |
-| `app-focus` | Initial duration, remaining time, running/paused/complete state; `focus-start`, `focus-pause`, `focus-reset {remaining}`. | Real elapsed countdown. Derive time from one clock or deadline; avoid drift from counting render ticks. |
-| `app-tasks` | Independent task completion; `task-toggle`. | Local task list. Derive progress from task states and keep completion reversible. |
-| `app-meeting` | Joined state, microphone intent, camera intent; `join-toggle`, `mic-toggle`, `camera-toggle`. | Local meeting controls. No call, permission request, microphone capture, camera capture, or participant notification. |
-| `app-weather` | Selected forecast day and displayed unit; `unit-change`, `day-select`. | Fixed sample data. Derive unit conversion from a stable value and retain the selected day. |
-| `app-calendar` | Selected date and a set of completed date identities; `date-select {date}`, `completion-toggle {date, completed}`. Start the selected day incomplete. | Local completion record. Selection and completion are distinct; date identity must survive changes of selection. |
-| `app-music` | Media readiness, playing/paused/ended, current time, duration, muted state; `play`, `pause`, `seek {seconds}`, `mute-toggle {muted}`. | Real local licensed audio. Emit `play` only when playback starts or `play()` succeeds. Handle blocked playback, loading failure, and end of track. |
-| `app-team` | Selected profile; `profile-select`. | Illustrative names, roles, availability, and licensed avatar images. No claim of real presence or affiliation. |
-| `app-charging` | Bounded simulated percentage and charging/paused/full state; `charge-toggle`. | Local simulation. No device battery reading or hardware control. Stop updates at full charge and when paused. |
-| `app-notes` | Draft, dirty state, saved snapshot, and save outcome; `note-save`. | Preserve text on failure. Say “saved locally” only after a successful browser-storage write; otherwise explain session-only retention. |
+`widgetLessons` contains exactly the ten study IDs. Every guide includes a concise preview summary, anatomy, principles, application context, accessibility, performance, a practical challenge, and related original-library IDs.
 
-Keep each timer, audio element, listener set, and storage boundary owned by one widget lifecycle. Moving into the inspector preserves that lifecycle. Destroying or replacing a widget cleans up its active work. Reload behavior must be explicit; do not imply account persistence for local state.
+Write about the implemented mechanism. For example: distinguish physical spring response from duration easing; distinguish a manually advanced progress value from measured upload progress; distinguish browser-local save confirmation from a server response. These explanations belong in the guide without turning the preview introduction into a disclaimer.
 
-## Mascot onboarding
+The existing app widgets retain their own Library metadata, Design guide, source, and scope. Removing them from the default board does not remove their example routes or assets.
 
-Use the licensed Fluent Emoji Robot artwork as the friendly guide named Orbit, without implying Microsoft endorsement. Keep its explanation in real text and allow the art to be decorative. A brief response to success is sufficient; avoid an idle loop, compulsory sound, or constant movement beside the active control.
+## Motion, input, and readability
 
-The optional lesson is exported as `playgroundLessons`. Every item has `id`, `title`, `message`, `widgetId`, `targetSelector`, `completion`, and `success`, with an optional `titleShort`. The completion type is `widget`, `inspector`, `tab`, or `close`.
+Use shared transitions to preserve object identity and small feedback to explain a result. Keep motion bounded and interruptible. Reduced motion must keep the correct state, every control, lesson completion, and focus behavior; read the preference at action time and settle cleanly if it changes during movement.
 
-| Step | Learner action | Completion contract |
-|---|---|---|
-| 1. Wi-Fi | Turn on the sample Wi-Fi control. | `widget` / `wifi-toggle` on `app-connectivity`. |
-| 2. Audio | Play the real sample clip. | `widget` / `play` on `app-music`, after successful playback. |
-| 3. Inspect | Open the Weather inspector. | `inspector` for `app-weather`. |
-| 4. Code | Select Code. | `tab` / `code` in that inspector. |
-| 5. Design | Select Design guide. | `tab` / `guide` in that inspector. |
-| 6. Board | Close the inspector. | `close` / `inspector-close`. |
-| 7. Calendar | Complete the selected day. | `widget` / `completion-toggle` on `app-calendar`. |
-| 8. Focus | Start the countdown. | `widget` / `focus-start` on `app-focus`. |
-| 9. Finish | Finish and continue exploring. | `close` / `finish` through `[data-tour-finish]`. |
+Use native buttons, ranges, text fields, and other controls where they fit. Expose expanded, selected, pressed, and progress state using the correct semantics. Support keyboard alternatives for the spring and stack gestures. Keep covered or inactive content out of the active keyboard sequence.
 
-Show one action at a time. Observe the current step's matching widget and action; unrelated events must not complete it. Reveal concise success feedback, then unlock Next. Do not advance automatically, start audio automatically, or turn an unrelated control into a tour button.
+Reserve live announcements for meaningful changes. Do not announce every spring frame, slider increment, or animation update. Keep labels, focus rings, and essential text readable over the actual backgrounds. Verify glass contrast independently from its visual effect.
 
-Provide Start, Resume, Replay, and Skip as appropriate. Skipping must leave the board usable and preserve work. Resume from a valid step and reconcile already-completed state instead of requiring an awkward reversal solely to trigger an event. A replay may reset lesson progress; make any reset of widget state explicit and separate. Keep completion acknowledgments out of repetitive live announcements.
+## Assets and export boundaries
 
-Position the coach beside the target without covering it. Scroll a target into view only when necessary and preserve a comfortable gap for focus rings. If a target is temporarily unavailable, provide a clear recovery or Skip path. Do not send the learner through nested dialogs or a sequence of confirmation screens.
+Pip and the new study geometry are original HTML/CSS/SVG; utility icons use licensed Phosphor symbols. Geist retains its existing font license. The active entry does not use the retained Fluent Robot image as its guide.
 
-## Motion and accessibility
+The existing app widgets keep their public licensed assets. [Asset credits](asset-credits.md) and the [manifest](../assets/playground/manifest.json) remain the authoritative provenance records. The retained Robot is identified as a legacy asset; the avatars, photograph, headphones, audio, and icons continue to follow their documented terms where used.
 
-Use motion to preserve card identity, acknowledge a state change, or explain the relation between board and inspector. Keep transitions interruptible. Read reduced-motion preference at the time of interaction; if it changes during motion, settle into the correct final state. Reduced motion retains every control, result, and lesson transition.
-
-Use native buttons, checkboxes, radios, selects, ranges, and text fields wherever they fit. Give icon-only actions explicit names; keep visible labels for unfamiliar actions. Provide a visible focus ring over glass, colored surfaces, and images. Maintain comfortable touch targets and a logical DOM order.
-
-Use the native dialog's focus containment and inert background. Do not implement a second competing focus trap for the mascot. Escape closes the inspector, and focus returns meaningfully. Where a calendar uses native date buttons, do not add a partial ARIA grid that promises unsupported keyboard behavior.
-
-Reserve polite live regions for concise state changes and lesson results. Do not announce every countdown second, media time update, or simulated percentage. Errors must remain visible and describe what can be done next. Audio begins only after user intent and remains pausable.
-
-Test actual foreground/background pairs rather than assuming glass, a dark theme, or an automated checker makes the result accessible. Check narrow reflow, text enlargement, forced colors, keyboard navigation, and a representative screen-reader path. Record untested conditions honestly.
-
-## Licensed assets and provenance
-
-Use the vendored files and retain their notices. The authoritative inventory is [asset credits](asset-credits.md) and the machine-readable [asset manifest](../assets/playground/manifest.json). Those files define exact source versions, authors, transformations, and local filenames.
-
-| Use | Vendored asset | Public source and license |
-|---|---|---|
-| Mascot, avatars, headphones | `robot-3d.png`, `avatar-woman.png`, `avatar-man.png`, `avatar-person.png`, `headphones-3d.png` | [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji), under the [MIT license](https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE). Preserve `licenses/Fluent-Emoji-MIT.txt`. |
-| Interface icons | `phosphor-regular.svg` | [Phosphor Core](https://github.com/phosphor-icons/core), version 2.1.1, under the [MIT license](https://github.com/phosphor-icons/core/blob/main/LICENSE). Preserve its vendored notice. |
-| Weather photograph | `weather-landscape.webp` | Simon Joseph, “A quiet morning in the French Alpes,” [source photograph](https://unsplash.com/photos/a-mountain-range-with-a-lake-in-the-foreground-cNdZ4S5O8A4), under the [Unsplash License](https://unsplash.com/license). Credit the photographer in the inventory; the local derivative is resized and cropped. |
-| Real audio preview | `audio-preview.mp3` | [Samplelib ten-second MP3 sample](https://samplelib.com/sample-mp3.html), under [Samplelib's license terms](https://samplelib.com/license.html). Present it as a sample melody, without a fictional commercial artist or album claim. |
-
-Load these files from the project, with correct dimensions and sensible loading behavior. Avoid hotlinked assets as hidden runtime dependencies. Keep license and attribution information with copied or exported materials when their terms require it.
-
-Useful external design references are [Magic UI's bento composition](https://magicui.design/docs/components/bento-grid), [Motion's layout animation guidance](https://motion.dev/docs/react-layout-animations), [Driver.js tour examples](https://driverjs.com/docs/basic-usage), and [Intro.js tour examples](https://introjs.com/docs/tour/examples/hello-world). These are references, not installed dependencies or affiliation claims.
+Full HTML includes the study markup, styles, setup, shared runtime, and embedded licensed font. Study and app-widget downloads also embed the Phosphor symbol sprite with its MIT notice. Retained app-widget image and audio media remain linked to the published asset base. Document that network requirement. An offline derivative must vendor or embed its required media, update URLs, and retain notices.
 
 ## QA acceptance
 
-Treat these as acceptance checks to execute, not as claims of a completed audit:
+Treat this as a checklist to execute, not a statement that every item has passed.
 
-1. All twelve cards expose useful controls and an independent Inspect action. Clicking a native control never opens the inspector as an accidental second action.
-2. Complete all nine lessons with pointer and keyboard. Next unlocks only after the matching result. Skip, Resume, Replay, and Finish behave predictably without forced playback or automatic advancement.
-3. Open Weather, switch Preview → Code → Design guide, close, and use Back. Verify focus, route, scroll position, selected day, and unit survive the expected transitions.
-4. Start audio and the focus timer, edit a note, then inspect and close those cards repeatedly. Check DOM identity, single playback, single timer ownership, and retained text.
-5. Exercise play rejection or missing audio, note storage failure, timer completion, all tasks complete, charging paused/full, Wi-Fi off, and calendar completion on two different dates. Preserve useful state and offer recovery.
-6. Inspect approximately 320, 390, 768, 1024, and 1440 CSS px widths with text enlargement. The active target, coach, inspector controls, and tab captions remain reachable without page-level horizontal overflow.
-7. Check light and dark surfaces, actual image contrast, reduced motion before and during an action, keyboard focus, and representative screen-reader announcements. Record any condition not exercised.
-8. Verify the audio is audible after Play and controllable through pause, seek, mute, and end-of-track. Verify no audio starts on page load, inspector open, tab selection, or tutorial replay.
-9. Compare the code/export with the working widget. Open an export in a fresh document and verify its helpers, embedded icons, linked media, controls, and required license notices. Confirm the network requirement for image and audio assets is disclosed.
-10. Confirm all local asset URLs succeed, the credit inventory matches shipped files, and repeated inspection does not accumulate listeners, timers, audio elements, or unbounded animation work.
-
-Report observed results and remaining limitations. A complete local sample is not a claim of a production weather provider, network manager, airline system, meeting service, fitness tracker, or hardware integration.
+1. The entry names and demonstrates the ten library patterns, uses Pip's original CSS face, and keeps the twelve app widgets reachable in the Library.
+2. Every study is directly interactive. Clicking native controls, dragging, or selecting text never accidentally opens the shared view.
+3. Complete all nine lessons with the agreed selectors and events. Next gates on the correct result; Skip, Resume, Replay, and Finish preserve control and work.
+4. Inspect Glass, switch Preview → Code → Design guide, close, and use Back. Verify the transparent shared view, blurred board, floating navbar, focus, route, and return position.
+5. Repeatedly move the morph draft, spring, layout, selected token, and feedback state between board and shared view. Preserve one live instance and no accumulated animation work.
+6. Test spring interruption, reduced motion during a transition, both type sliders, Grid/List switching, local-storage failure and Undo, progress completion/reset, glass contrast, dock keyboard discovery, and stack gesture alternatives.
+7. Inspect approximately 320, 390, 768, 1024, 1200, and 1440 CSS px widths with enlarged text. The study, coach, floating navigation, and Close action remain reachable without page-level overflow.
+8. Check actual text/surface contrast, focus visibility, tab behavior, screen-reader announcements, and reduced motion. Record untested conditions honestly.
+9. Compare source and export with the working study. Verify helpers and declared asset dependencies in a fresh document.
+10. Preserve the 43 handbook mappings and existing app-study simulation boundaries. No new provider, network-device, media-service, or hardware integration is implied by this redesign.

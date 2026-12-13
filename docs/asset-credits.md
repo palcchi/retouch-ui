@@ -1,6 +1,6 @@
 # Playground asset credits
 
-The guided playground uses locally vendored public assets. The artwork comes from the original publishers listed below. No custom illustrations, generated artwork, traced replacement icons, or commercial album covers are included.
+The current pattern Playground uses Pip, an original CSS/HTML circle with two capsule eyes, and original HTML/CSS/SVG study geometry. Utility icons use licensed Phosphor symbols. Pip does not use a public mascot image. The earlier app examples retain the locally vendored public assets listed below, with their original provenance and license notices.
 
 Sources and license statements were checked on **December 13, 2026**. The complete machine-readable inventory, per-file SHA-256 hashes, source blob hashes, and individual icon source URLs are in [the asset manifest](../assets/playground/manifest.json).
 
@@ -25,7 +25,7 @@ The eight media files total **444,674 bytes**. Every raster image is below 100 K
 
 ### Fluent Emoji
 
-The five PNGs retain their original bytes, dimensions, transparency, colors, and artwork. Only their local filenames changed. The Robot is used as a guide character; the other characters are example avatars. The Headphone is a generic music-widget image, not an album cover.
+The five PNGs retain their original bytes, dimensions, transparency, colors, and artwork. Only their local filenames changed. The Robot is retained as a legacy guide asset and is not the current Pip mascot. The other characters remain example avatars in the Library. The Headphone is a generic music-widget image, not an album cover.
 
 The MIT copyright and permission notice is retained in [Fluent-Emoji-MIT.txt](../licenses/Fluent-Emoji-MIT.txt). Preserve that notice when redistributing these assets. The collection name identifies the source; it does not identify the example interface as a Microsoft product.
 

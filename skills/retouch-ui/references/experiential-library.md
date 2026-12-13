@@ -4,11 +4,12 @@ Apply this recipe when the user requests a playful, guided component playground 
 
 ## Start with a complete interaction
 
-- Choose recognizable app tasks: a media player, focus timer, calendar, meeting preview, travel pass, short note, or connection setting.
-- Give each widget enough context, real controls, meaningful state, and recovery to behave as a coherent product fragment. Avoid decorating twelve copies of the same switch.
-- Keep the shell quiet and the primary actions visible. Put material, color, imagery, and animation inside widgets where they explain the task or fulfill the supplied reference.
+- Choose subjects from the learning goal. For a UI-pattern library, demonstrate mechanisms such as morphing, springs, type, layout, feedback, progress, surfaces, stacks, and tokens. Use composed app tasks when the brief asks for them.
+- Give each study enough context, real controls, meaningful state, and recovery to teach one coherent mechanism. Vary its composition according to that mechanism and the actual content.
+- Keep the shell quiet and the primary actions visible. Put material, color, imagery, and animation inside studies where they explain the task or fulfill the supplied reference. Create original compositions when requested; do not substitute an unrelated app dashboard for a pattern showcase.
 - Compose the board with intrinsic CSS Grid sizing. Vary spans to fit content, preserve DOM order, and collapse to a readable narrow layout. Do not scale a desktop board down as a thumbnail.
 - Let the learner try the task before opening its implementation details. Keep source and design reasoning one deliberate action away.
+- Keep the preview introduction short and useful. Place detailed implementation limits, storage boundaries, and adaptation advice in the guide instead of making the preview read like a disclaimer.
 
 ## Open detail without blocking controls
 
@@ -16,9 +17,11 @@ Provide a named Inspect button for every widget. Optional pointer inspection fro
 
 Exclude buttons, links, inputs, selects, text areas, labels, summaries, editable content, media controls, explicit interactive roles, gesture surfaces, and opt-out descendants from the card inspection handler. Check the composed event path when shadow DOM is involved. Ignore navigation after a drag or text selection. Do not put a transparent link over the widget, nest its controls inside a button, or let one action both operate a control and open the inspector.
 
-Use a native dialog or an existing accessible modal primitive when the inspector is modal. Keep a clear title, Close control, contained focus, Escape, inert background, and reliable focus restoration. Background blur is presentation; it does not provide modality by itself. Keep a sufficiently opaque fallback and measure actual foreground/background contrast.
+Use a native dialog or an existing accessible modal primitive when the shared view is modal. Keep a clear title, Close control, contained focus, Escape, inert background, and reliable focus restoration. Background blur is presentation; it does not provide modality by itself. Measure actual foreground/background contrast and provide a legible fallback when filtering is unavailable.
 
-Preserve the selected widget's identity. Move or otherwise retain its live instance across preview containers instead of reconstructing the timer, audio element, editor, or connection state. Reserve its place on the board. Animate the relationship where supported, and finish with the same usable state when motion is reduced or the transition API is unavailable. Never depend on an animation-end event for DOM placement, cleanup, or focus.
+Match the visual enclosure to the brief. For a requested component-only shared view, use a transparent full-viewport modal layer, the selected study over the blurred board, and floating Preview/Code/Design guide navigation. Do not automatically add an enclosing white modal card, dashboard window, or duplicate title frame. Code and guide content may need a bounded readable surface; keep that separate from the navigation and modal semantics.
+
+Preserve the selected study's identity. Move or otherwise retain its live instance across preview containers instead of reconstructing its draft, spring, selected token, timer, or media state. Reserve its place on the board. Animate the relationship where supported, and finish with the same usable state when motion is reduced or the transition API is unavailable. Never depend on an animation-end event for DOM placement, cleanup, or focus.
 
 ## Give the inspector three clear jobs
 
@@ -30,11 +33,13 @@ Preserve the selected widget's identity. Move or otherwise retain its live insta
 
 Capsule styling does not replace tab semantics. Implement a tablist, associated tabs and panels, roving focus, appropriate arrow keys, and visible selection. Choose automatic activation only when the next panel can appear promptly. Preserve meaningful URL, Back, reload, selection, and return context.
 
-Keep the guide specific to the widget. For example, explain why a calendar separates selected and completed dates; why a player listens to media state; or why a timer derives its display from elapsed time. Link related focused examples when they teach the underlying mechanism more clearly.
+Keep the guide specific to the mechanism. Explain physical spring response versus duration easing, item identity through layout change, semantic color roles, or a local save's real outcome. For app studies, explain the relevant calendar, player, or timer state contract. Link related focused examples when they teach the mechanism more clearly.
 
 ## Teach one action at a time
 
 Use an optional mascot coach to direct attention, not to create another modal sequence. Keep instructions in readable text; decorative art must not carry the only explanation. Give every step a short task, a target, an observable completion condition, and useful feedback.
+
+Match the mascot's origin and complexity to the brief. An original circle with a few CSS/SVG features may be sufficient for a requested simple character. Do not introduce public mascot artwork when the user asks for an original identity. Keep expressions brief and optional, and preserve the complete instruction without animation.
 
 Gate Next on the matching result, then let the learner advance. A click request is not always a result: complete a Play lesson only after real audio starts, and complete a save lesson only after the documented save boundary succeeds. Filter by widget and action so unrelated events cannot satisfy the step.
 
@@ -46,6 +51,8 @@ Place the coach near its target without covering the control or focus ring. Scro
 
 | Pattern | Useful sample scope | Production boundary |
 |---|---|---|
+| UI mechanism | Real shape change, spring physics, layout, selection, material, or semantic token updates | A focused mechanism is not a complete application or every possible variant of the pattern. |
+| Progress and feedback | Explicit local progress steps or a confirmed browser-local save | Do not imply measured upload progress, server jobs, or account persistence without those actual sources. |
 | Audio | Play, pause, seek, mute, and end-of-track for a real licensed clip | Streaming services, catalog rights, accounts, and provider integration are separate. |
 | Focus timer | A real elapsed countdown with pause, reset, and completion | Cross-device persistence, alerts, and background guarantees need an explicit design. |
 | Weather or travel | Fixed sample data with useful selection or formatting controls | Live providers, freshness, authorization, and booking actions require integration. |
@@ -67,7 +74,7 @@ Treat outside design libraries and tour tools as references unless they are actu
 
 1. Operate every native control and confirm it does not also open the inspector. Check the dedicated Inspect path with keyboard and touch.
 2. Complete one full lesson path, including Code, Design guide, close, and Finish. Verify gating, feedback, Skip, Resume, and Replay without automatic media playback.
-3. Start audio or a timer, edit a draft, and repeatedly inspect and close. Confirm preserved state, one live instance, focus restoration, and no accumulating work.
+3. Change a draft or selected token, release a spring, or start available media, then repeatedly inspect and close. Confirm preserved state, one live instance, focus restoration, and no accumulating work.
 4. Test the actual error boundaries: blocked playback, unavailable storage, empty choices, completion, paused progress, and interrupted transitions.
 5. Inspect narrow layout, enlarged text, light/dark surfaces, actual photo contrast, reduced motion before and during an action, and representative screen-reader announcements.
 6. Open the exported code independently and exercise a meaningful control. Verify helpers, assets, license notices, route behavior, and source/preview parity.
