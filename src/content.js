@@ -16,6 +16,9 @@ export function renderSkill(){
     ['references/examples.md','A linked index of the working examples.'],
     ['references/handbook.md','A map of all 43 handbook topics.'],
     ['references/experiential-library.md','Live inspection, optional Pip guidance, variants, and mobile behavior.'],
+    ['references/attribution.md','Original-material reuse and the separate project acknowledgement workflow.'],
+    ['LICENSE','Retouch UI Attribution License 1.0: complete original-material terms.'],
+    ['NOTICE','Portable copyright and credit wording.'],
     ['assets/tokens.css','Neutral semantic tokens, ready to adapt.'],
     ['assets/motion.js','Cancellable spring and motion utilities.'],
     ['scripts/audit_source.py','Focused source checks with explicit limitations.']
@@ -28,6 +31,7 @@ export function renderSkill(){
     ].map(([i,title,body])=>'<article class="feature-item">'+icon(i)+'<h3>'+title+'</h3><p>'+body+'</p></article>').join('')+'</div>'+
     '<div class="section-title"><h2>Start with a real task.</h2></div><div class="prompt-box"><header><h3>A prompt to build with</h3><button class="icon-button" id="copy-prompt" aria-label="Copy example prompt">'+icon('copy')+'</button></header><p>'+prompt+'</p></div>'+
     '<div class="guide-grid" style="margin-top:30px"><section class="guide-block"><h3>1. Add the complete skill</h3><p>Copy the full <a href="'+repo+'/tree/main/skills/retouch-ui" target="_blank" rel="noopener">skills/retouch-ui</a> folder into your agent’s supported skill directory. Keep its references, assets, and scripts together.</p><p>Repository access follows the owner’s GitHub settings. The authored skill files are also available individually below.</p></section><section class="guide-block"><h3>2. Give it product context</h3><p>Describe the audience, task, stack, existing design, and constraints. Ask for concrete behavior and verification. The skill preserves an existing identity; the gallery’s monochrome style is a starting point for this site.</p><p>For example: “Use $retouch-ui for the Fishform insights page. Keep its existing palette, add empty and error states, and verify mobile and keyboard navigation.”</p></section></div>'+
+    '<section class="guide-block" style="margin-top:30px"><h2>Keep the credit clear.</h2><p>When this skill materially contributes to your project, keep one Retouch UI acknowledgement in its README or Credits documentation. Preserve your own product identity.</p><p>Copied or adapted original Retouch UI material follows the <a href="./LICENSE">Retouch UI Attribution License 1.0</a>: retain its copyright and full license, and add one readable linked <a href="https://palcchi.github.io/retouch-ui/">Built with Retouch UI</a> credit in a public product’s footer, About, or Credits page. Packages and redistributed skills carry a documentation credit. Third-party terms remain separate. <a href="./ATTRIBUTION.md">Read the credit examples</a>.</p><p>The skill acknowledgement is a workflow convention. It does not license independently authored output merely because you followed general guidance.</p></section>'+
     '<div class="section-title"><h2>Inside the skill</h2>'+ref(repo+'/tree/main/skills/retouch-ui','View source')+'</div><div class="file-list">'+files.map(([file,description])=>'<a class="file-row" href="./skills/retouch-ui/'+file+'" target="_blank" rel="noopener"><div>'+icon('file')+'<div><code>'+file+'</code><p>'+description+'</p></div></div>'+icon('external')+'</a>').join('')+'</div>';
 }
 

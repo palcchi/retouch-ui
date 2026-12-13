@@ -42,6 +42,18 @@ test('custom select separates keyboard exploration from commit and skips unavail
   }finally{t.close();}
 });
 
+test('custom select consumes Escape only while its popup is open',()=>{
+  const t=mount('custom-select');try{
+    const trigger=t.$('#cs-trigger'),propagated=[];trigger.focus();
+    t.d.addEventListener('keydown',event=>{if(event.key==='Escape')propagated.push(event);});
+    const closed=t.key(trigger,'Escape');assert.equal(closed.defaultPrevented,false);assert.deepEqual(propagated,[closed]);
+    trigger.click();assert.equal(trigger.getAttribute('aria-expanded'),'true');
+    const open=t.key(trigger,'Escape');assert.equal(open.defaultPrevented,true);assert.deepEqual(propagated,[closed]);
+    assert.equal(trigger.getAttribute('aria-expanded'),'false');assert.equal(t.d.activeElement,trigger);
+    const next=t.key(trigger,'Escape');assert.equal(next.defaultPrevented,false);assert.deepEqual(propagated,[closed,next]);assert.deepEqual(t.errors,[]);
+  }finally{t.close();}
+});
+
 test('custom select empty state preserves its owner and cleanup cancels typeahead',()=>{
   const t=mount('custom-select',{touch:true});try{
     const empty=t.$('#cs-empty'),trigger=t.$('#cs-trigger');empty.checked=true;empty.dispatchEvent(new t.w.Event('change',{bubbles:true}));trigger.click();

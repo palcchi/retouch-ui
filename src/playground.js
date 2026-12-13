@@ -5,8 +5,9 @@ import {pgIcon} from './playground-assets.js';
 import {pipMarkup, bindPip} from './playground-mascot.js';
 import {bindPlaygroundViewport} from './playground-viewport.js';
 import {mountPipCompanion} from './playground-companion.js';
-import {buildDemoDocument, demoBaseCSS} from './runtime.js';
+import {buildDemoDocument, demoBaseCSS, sourceAttributionHeader} from './runtime.js';
 import {formatHTML, formatCSS} from './code-format.js';
+import {attributionText,attributionUrl} from './attribution.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const progressKey = 'retouch.playground.tour.v2';
@@ -65,7 +66,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     '<div class="pg-collection-bar"><div class="pg-collections" role="tablist" aria-label="Playground collections"><button type="button" role="tab" id="pg-collection-apps" data-collection="apps" aria-controls="pg-app-board" aria-selected="true">App widgets <span>12</span></button><button type="button" role="tab" id="pg-collection-studies" data-collection="studies" aria-controls="pg-study-board" aria-selected="false" tabindex="-1">UI studies <span>10</span></button></div><p id="pg-collection-note">Same purpose. A different point of view.</p></div>'+
     '<section class="pg-app-board" id="pg-app-board" role="tabpanel" aria-labelledby="pg-collection-apps">'+orderedApps.map(card).join('')+'</section>'+
     '<section class="pg-board" id="pg-study-board" role="tabpanel" aria-labelledby="pg-collection-studies" hidden>'+ordered.map(card).join('')+'</section>'+
-    '<footer class="pg-footer"><span>'+pgIcon('hand-tap')+' Try a control. Open a study. Make it yours.</span><div><a href="#/explore">Explore all '+totalExamples+' examples '+pgIcon('arrow-up-right')+'</a><a href="#/handbook">Read the handbook</a></div></footer>'+
+    '<footer class="pg-footer"><span>'+pgIcon('hand-tap')+' Try a control. Open a study. Make it yours.</span><div><a href="#/explore">Explore all '+totalExamples+' examples '+pgIcon('arrow-up-right')+'</a><a href="#/handbook">Read the handbook</a><a href="#/credits">Attribution &amp; licenses</a></div></footer>'+
     '<div id="pg-coach-home"></div><div id="pg-announcement" class="sr-only" role="status" aria-live="polite"></div>';
 
   const style = document.createElement('style');
@@ -177,7 +178,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
       '<div class="pg-challenge"><span>'+pgIcon('sparkle')+' Try a variation</span><h4>'+escape(lesson?.challenge?.title||'Make it your own')+'</h4><p>'+escape(lesson?.challenge?.body||'Adjust one property at a time and compare the result.')+'</p></div></section>'+
       '<section><h4>Accessible by design</h4><ul>'+(lesson?.accessibility||demo.accessibility).map(v=>'<li>'+escape(v)+'</li>').join('')+'</ul><h4>Keep it responsive</h4><ul>'+(lesson?.performance||demo.performance).map(v=>'<li>'+escape(v)+'</li>').join('')+'</ul>'+
       '<h4>Explore the building blocks</h4><div class="pg-related-links">'+(lesson?.related||demo.related||[]).map(id=>'<a href="#/example/'+escape(id)+'">'+escape(id.replaceAll('-',' '))+pgIcon('arrow-up-right')+'</a>').join('')+'</div></section></div>'+
-      '<div class="pg-guide-sources"><a href="./docs/asset-credits.md" target="_blank" rel="noopener">Public assets and licenses '+pgIcon('arrow-up-right')+'</a><a href="https://github.com/palcchi/retouch-ui/blob/main/src/demos/'+(demo.category==='apps'?'app-widgets':'interaction-studies')+'.js" target="_blank" rel="noopener">Source on GitHub '+pgIcon('arrow-up-right')+'</a></div>';
+      '<div class="pg-guide-sources"><a href="'+escape(attributionUrl)+'" target="_blank" rel="noopener noreferrer">'+escape(attributionText)+' '+pgIcon('arrow-up-right')+'</a><a href="#/credits">Attribution &amp; licenses</a><a href="./docs/asset-credits.md" target="_blank" rel="noopener">Public assets and licenses '+pgIcon('arrow-up-right')+'</a><a href="https://github.com/palcchi/retouch-ui/blob/main/src/demos/'+(demo.category==='apps'?'app-widgets':'interaction-studies')+'.js" target="_blank" rel="noopener">Source on GitHub '+pgIcon('arrow-up-right')+'</a></div>';
   }
   function renderInspector(demo) {
     const lesson=widgetLessons[demo.id]||{};
@@ -186,7 +187,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     dialog.querySelector('#pg-inspector-body').innerHTML=
       '<section id="pg-panel-preview" role="tabpanel" aria-labelledby="pg-tab-preview"><div class="pg-preview-layout"><div class="pg-preview-stage" data-preview-kind="'+(demo.category==='apps'?'app':'study')+'" data-preview-size="'+sizeFor(demo)+'"><div id="pg-preview-slot"></div></div></div></section>'+
       '<section id="pg-panel-code" role="tabpanel" aria-labelledby="pg-tab-code" hidden><div class="pg-code-toolbar"><div class="pg-code-tabs" aria-label="Source format">'+[['html','HTML'],['css','CSS'],['js','JavaScript'],['complete','Full example']].map(([id,label])=>'<button type="button" data-pg-code="'+id+'" aria-pressed="'+(id===codeTab)+'">'+label+'</button>').join('')+'</div><div class="pg-code-actions"><button type="button" data-pg-download>'+pgIcon('download-simple')+'<span>Download</span></button><button type="button" data-pg-copy>'+pgIcon('copy')+'<span>Copy</span></button></div></div>'+
-      '<pre class="pg-code-block" tabindex="0" aria-label="Example source"><code id="pg-code-source"></code></pre><p class="pg-code-note"><span id="pg-copy-status" role="status">The source starts from the initial example state.</span> The full example includes its behavior, typography, and icons.</p></section>'+
+      '<pre class="pg-code-block" tabindex="0" aria-label="Example source"><code id="pg-code-source"></code></pre><p class="pg-code-note"><span id="pg-copy-status" role="status">The source starts from the initial example state.</span> The full example includes its behavior, typography, icons, and license. <a href="#/credits">Reuse with attribution</a>.</p></section>'+
       '<section id="pg-panel-guide" role="tabpanel" aria-labelledby="pg-tab-guide" hidden>'+renderGuide(demo,lesson)+'</section>';
     companion.setContext(demo,lesson);
     for(const button of dialog.querySelectorAll('[data-guide-variant]'))on(button,'click',()=>{
@@ -203,9 +204,9 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     updateCode();
   }
   function sourceFor(demo, kind=codeTab) {
-    if(kind==='html')return formatHTML(demo.html);
-    if(kind==='css')return '/* Geist is embedded in the complete example. Public assets: docs/asset-credits.md. */\n'+formatCSS(demoBaseCSS.slice(demoBaseCSS.indexOf(':root'))+'\n'+demo.css);
-    if(kind==='js')return '('+demo.setup.toString()+')();';
+    if(kind==='html')return sourceAttributionHeader('html')+'\n'+formatHTML(demo.html);
+    if(kind==='css')return sourceAttributionHeader('css')+'\n/* Geist is embedded in the complete example. Public assets: docs/asset-credits.md. */\n'+formatCSS(demoBaseCSS.slice(demoBaseCSS.indexOf(':root'))+'\n'+demo.css);
+    if(kind==='js')return sourceAttributionHeader('js')+'\n('+demo.setup.toString()+')();';
     return buildDemoDocument(demo,{standalone:true,...settings()});
   }
   function updateCode() {

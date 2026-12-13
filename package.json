@@ -16,5 +16,6 @@
   },
   "devDependencies": {
     "jsdom": "27.4.0"
-  }
+  },
+  "license": "SEE LICENSE IN LICENSE"
 }

@@ -18,9 +18,13 @@ The prior CSS build `d3a041f3bbb3` completed its [deployment workflow](https://g
 - The viewport helper resolves editable focus inside same-origin previews, preserves draft/caret/zoom, and reveals clipped fields only after viewport changes. Pointer/focus bridges validate known iframe sources and transmit no field values.
 - Shared springs stop scheduling frames when paused; example-owned request timers, media listeners, observers, measurement work, and temporary export resources release their work on teardown.
 
+### Navigation and attribution additions
+
+The website now uses a text-only wordmark and floating capsule navigation with four primary destinations visible on phones. A Credits & reuse page supplies HTML/Markdown credit, bundled original-material terms, and third-party notices. Standalone exports retain the full original-material license and one readable linked footer; copied source formats retain valid comment headers. The custom license and the skill acknowledgement workflow explicitly preserve third-party rights and do not claim ownership of generic techniques or independently created work.
+
 ### Verification status
 
-The focused host, iframe viewport, custom-control, optical-state, pointer-follow, flow, recovery, and cleanup checks pass. The final aggregate, exact published build, rendered desktop/mobile observations, and captures will be appended after completion. Native screen-reader operation and physical iOS/Android keyboard/pinch behavior are not inferred from synthetic viewport tests.
+The initial whole-library source commit `96ae7e907dee05f687f08cad8dc11ead06279102`, build `862655437801`, passed **138/138 tests** in its GitHub build job. The subsequent navigation/attribution pass passed **145/145 local tests** in **25,052 ms**, plus catalogue validation for **112 examples / 11 categories**. The focused host, iframe viewport, custom-control, optical-state, pointer-follow, flow, recovery, and cleanup checks pass. The final aggregate, exact published build, rendered desktop/mobile observations, and captures will be appended after completion. Native screen-reader operation and physical iOS/Android keyboard/pinch behavior are not inferred from synthetic viewport tests.
 
 
 ## Reviewed implementation

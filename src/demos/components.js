@@ -1183,9 +1183,9 @@ componentDemos.push({
     }
     on(trigger,'click',()=>opened?close():open());
     on(trigger,'keydown',event=>{
-      const keys=['ArrowDown','ArrowUp','Home','End','Enter',' ','Escape'];
+      const keys=['ArrowDown','ArrowUp','Home','End','Enter',' '];
       if(keys.includes(event.key))event.preventDefault();
-      if(event.key==='Escape'){if(opened){event.stopPropagation();close();}return;}
+      if(event.key==='Escape'){if(opened){event.preventDefault();event.stopPropagation();close();}return;}
       if(event.key==='Tab'){if(opened&&active>=0)commit(active);else close();return;}
       if(event.key==='Enter'||event.key===' '){if(opened)commit(active);else open();return;}
       if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){

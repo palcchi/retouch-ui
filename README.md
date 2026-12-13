@@ -16,6 +16,7 @@ An original Playground with 10 interactive UI studies, 12 app widgets in 36 comp
 - Compact examples preserve real form submission, filtering, selection, reset, and feedback controls. Complex examples receive enough height; mobile text remains readable and pinch zoom stays available. Canceled drags restore their state and do not consume the next keyboard action.
 - The 12 app widgets retain 36 named, switchable compositions. Versions share one state, working controls, and lifecycle. UI studies retains 10 focused mechanisms and the optional 9-lesson Pip tour.
 - Light and dark themes cover the shell, studies, app-widget versions, floating navigation, and help. The code and design guide describe the actual mechanism, accessibility contract, and simulation boundaries.
+- Reuse now has explicit original-material terms: Retouch UI Attribution License 1.0. Public products retain one readable linked credit; packages and skills keep a documentation credit and the license. Third-party licenses remain separate.
 - The catalogue contains 112 examples across 11 categories. All 43 handbook topics and established example IDs remain available. English remains consistent across the interface, examples, feedback, documentation, and reusable skill.
 
 ## Start in the Playground
@@ -218,9 +219,17 @@ The [Library](https://palcchi.github.io/retouch-ui/#/explore) provides directly 
 - [Charts with a table](https://palcchi.github.io/retouch-ui/#/example/accessible-charts) — Compare bar, line, and area views of the same labeled dataset, with a complete table alternative.
 - [A window into a long list](https://palcchi.github.io/retouch-ui/#/example/virtualized-list) — Inspect a 2,000-item local dataset while rendering only the visible rows and a small buffer.
 
+## License and credit
+
+Original project code, components, examples, documentation, skill files, and artwork released with this project use the **[Retouch UI Attribution License 1.0](LICENSE)**. It permits commercial and noncommercial reuse, modification, distribution, sublicensing, and sale subject to its notice and attribution conditions. This is a custom license; it is not MIT and is not represented as OSI-approved.
+
+Retain the copyright and complete license with distributed copies or substantial portions. A public product incorporating copied or adapted original material includes one readable **[Built with Retouch UI](https://palcchi.github.io/retouch-ui/)** credit in a reachable footer, About, or Credits location. Libraries, packages, templates, and redistributed skills carry the linked credit in README or user documentation. No logo, per-component badge, or replacement of your product branding is required.
+
+Read [ATTRIBUTION.md](ATTRIBUTION.md) for HTML and Markdown snippets and [NOTICE](NOTICE) for portable wording. Third-party material retains its separate [licenses and notices](licenses/). These terms do not revoke an earlier grant under another license, claim ownership of general techniques or independent work, or imply endorsement.
+
 ## Reuse the code and assets
 
-Full HTML exports include the markup, styles, setup, shared runtime, and licensed Geist font. Native study and app-widget exports also embed the Phosphor symbol sprite with its MIT notice. The retained app widgets link their image and audio media from the published Retouch UI library and require network access for those media. For an offline derivative, vendor or embed its required media, adjust URLs, and retain the required notices.
+Full HTML exports include the markup, styles, setup, shared runtime, and licensed Geist font. Native study and app-widget exports also embed the Phosphor symbol sprite with its MIT notice. The retained app widgets link their image and audio media from the published Retouch UI library and require network access for those media. For an offline derivative, vendor or embed its required media, adjust URLs, and retain the required notices. Original Retouch UI material is provided under the custom Retouch UI Attribution License 1.0. Keep its copyright and full license notice; public products include one readable linked Built with Retouch UI credit. Third-party terms continue to apply separately.
 
 Use [DEVELOPMENT.md](DEVELOPMENT.md) for the iframe example contract, native study lifecycle, lesson schema, and shared-view behavior. The [asset credits](docs/asset-credits.md) retain the provenance of Microsoft Fluent Emoji, Phosphor Icons, the Simon Joseph photograph, and the Samplelib melody used by existing examples. Pip is original CSS/HTML, separate from the retained legacy Robot image. Source snippets and full HTML begin from the initial example state.
 
@@ -230,7 +239,9 @@ The complete package is in [skills/retouch-ui](skills/retouch-ui). Copy the enti
 
 > Use $retouch-ui to build this interface. Preserve the product identity, refine typography and hierarchy, complete loading/empty/error/success states, add motion with a purpose, and verify mobile, keyboard, and reduced-motion behavior.
 
-The skill includes a workflow, 9 references, semantic starter tokens, cancellable spring/WAAPI utilities, and a focused source-review helper. Its experiential-library recipe is optional; the brief determines whether to use a pattern board, app fragments, a mascot, glass, or a shared view. The source helper does not render the page or certify accessibility.
+The skill includes a workflow, 10 references, semantic starter tokens, cancellable spring/WAAPI utilities, and a focused source-review helper. Its experiential-library recipe is optional; the brief determines whether to use a pattern board, app fragments, a mascot, glass, or a shared view. The source helper does not render the page or certify accessibility.
+
+When the Retouch UI skill materially contributes to a project, its workflow adds one acknowledgement to the project README or existing Credits documentation. This guidance is separate from the license on actual copied or adapted material: using general ideas does not place independently authored output under the Retouch UI license. Preserve the host product identity and reuse an existing equivalent acknowledgement.
 
 The compact-component procedure connects visual refinement to the focal object, control area, state feedback, and actual display budget. It also checks nested-icon clicks, preserves live interaction state, and compares compact and expanded layouts. The optional recipe explains meaningful versions and floating coaching that preserves focus, respects dismissal, and stays clear of the task. These are reusable design decisions; they do not impose this Playground’s layout or identity on another product.
 
@@ -251,6 +262,8 @@ Open http://localhost:4173/retouch-ui/. Use npm run dev for source editing. Stan
 ## Structure
 
 ```text
+LICENSE / NOTICE / ATTRIBUTION.md   Original-material terms and reusable credit wording
+src/attribution.js                 Exact license and credit text for code exports
 src/app.js                         Main navigation, routes, preferences, library pages
 src/playground.js                  Pattern/app collections, native shared view, floating guidance
 src/library-inspector.js           In-place iframe dialog, source, guide, history integration

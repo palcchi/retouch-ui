@@ -6,7 +6,8 @@ import {playgroundLessons,widgetLessons} from '../src/playground-learning.js';
 import {pgIcon} from '../src/playground-assets.js';
 import {pipMarkup,bindPip} from '../src/playground-mascot.js';
 import {bindPipFollow} from '../src/playground-follow.js';
-import {buildDemoDocument,demoBaseCSS} from '../src/runtime.js';
+import {buildDemoDocument,demoBaseCSS,sourceAttributionHeader} from '../src/runtime.js';
+import {attributionText,attributionUrl,projectLicenseText} from '../src/attribution.js';
 import {formatHTML,formatCSS} from '../src/code-format.js';
 
 const progressKey='retouch.playground.tour.v2';
@@ -67,7 +68,7 @@ async function createPlayground({hash='#/playground',progress,initialTheme='ligh
   window.requestAnimationFrame=callback=>{const id=requestFrame(now=>{frames.delete(id);callback(now);});frames.add(id);return id;};
   window.cancelAnimationFrame=id=>{frames.delete(id);cancelFrame(id);};
   if(progress!==undefined)window.localStorage.setItem(progressKey,typeof progress==='string'?progress:JSON.stringify(progress));
-  Object.assign(window,{playgroundLessons,widgetLessons,pgIcon,pipMarkup,bindPip,bindPipFollow,buildDemoDocument,demoBaseCSS,formatHTML,formatCSS});
+  Object.assign(window,{playgroundLessons,widgetLessons,pgIcon,pipMarkup,bindPip,bindPipFollow,buildDemoDocument,demoBaseCSS,sourceAttributionHeader,attributionText,attributionUrl,formatHTML,formatCSS});
   try{
     window.eval('(function(){'+plainModule(viewportSource)+'\nObject.assign(window,{bindPlaygroundViewport});})();');
     window.eval('(function(){'+plainModule(studySource)+'\nObject.assign(window,{interactionDemos});})();');
@@ -564,5 +565,32 @@ test('tour hydration handles malformed, blocked, outdated, and out-of-range prog
     assert.deepEqual(read(JSON.stringify({version:2,index:-2,done:1,visited:'yes'})),empty);
     assert.deepEqual(read(JSON.stringify({version:2,index:999,done:true,visited:true})),{index:8,done:true,visited:true});
     assert.deepEqual(JSON.parse(JSON.stringify(host.window.readTourProgress({getItem(){throw new Error('Blocked');}}))),empty);
+  }finally{host.dispose();}
+});
+
+test('Playground copy and download source retain attribution across every format',async()=>{
+  const host=await createPlayground({hash:studyRoute}),copied=[];
+  try{
+    host.window.navigator.clipboard.writeText=async text=>copied.push(text);
+    host.$('[data-inspect-widget="study-morph"]').click();
+    await waitFor(()=>host.$('#pg-inspector').open,'The component inspector should open.');
+    host.$('#pg-tab-code').click();
+    const demo=host.window.interactionDemos.find(item=>item.id==='study-morph');
+    const expected={
+      html:sourceAttributionHeader('html')+'\n'+formatHTML(demo.html),
+      css:sourceAttributionHeader('css')+'\n/* Geist is embedded in the complete example. Public assets: docs/asset-credits.md. */\n'+formatCSS(demoBaseCSS.slice(demoBaseCSS.indexOf(':root'))+'\n'+demo.css),
+      js:sourceAttributionHeader('js')+'\n('+demo.setup.toString()+')();',
+      complete:buildDemoDocument(demo,{standalone:true,...host.settings})
+    };
+    for(const format of ['html','css','js','complete']){
+      host.$('[data-pg-code="'+format+'"]').click();assert.equal(host.$('#pg-code-source').textContent,expected[format]);
+      host.$('[data-pg-copy]').click();await tick();assert.equal(copied.at(-1),expected[format]);
+    }
+    assert.ok(copied.at(-1).includes(projectLicenseText));assert.match(copied.at(-1),/<footer class="retouch-attribution"/);
+    let downloaded;
+    host.window.Blob=Blob;host.window.URL.createObjectURL=blob=>{downloaded=blob;return 'blob:attributed-export';};host.window.HTMLAnchorElement.prototype.click=function(){};
+    host.$('[data-pg-download]').click();assert.equal(await downloaded.text(),expected.complete,'Download and Full example carry identical attributed source.');
+    host.$('#pg-tab-guide').click();assert.equal(host.$('.pg-guide-sources a[href="'+attributionUrl+'"]').textContent.trim().startsWith(attributionText),true);
+    assert.ok(host.$('.pg-guide-sources a[href="#/credits"]'));assert.ok(host.$('.pg-footer a[href="#/credits"]'));assert.deepEqual(host.errors,[]);
   }finally{host.dispose();}
 });

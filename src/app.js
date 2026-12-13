@@ -6,6 +6,7 @@ import {handbookTopics} from './handbook-data.js';
 import {formatHTML, formatCSS} from './code-format.js';
 import {mountPlayground} from './playground.js';
 import {mountLibraryInspector} from './library-inspector.js';
+import {renderCredits} from './credits.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -53,7 +54,7 @@ function applySettings(){
   playground?.updateSettings();libraryInspector?.updateSettings();
 }
 function toggleTheme(){theme=theme==='dark'?'light':'dark';try{localStorage.setItem('retouch.v2.theme',theme);}catch{}applySettings();}
-function brand(){return '<a class="brand" href="#/playground" aria-label="Retouch UI, home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10a6 6 0 0 1 0 12H9l7 5h-6l-6-5V4Zm5 4v4h5a2 2 0 0 0 0-4H9Z" fill="currentColor"/></svg><span>retouch<span class="brand-ui">ui</span></span></a>';}
+function brand(){return '<a class="brand" href="#/playground" aria-label="Retouch UI, home"><span>retouch<span class="brand-ui"> ui</span></span></a>';}
 function shell(){
   $('#app').innerHTML=
     '<header class="topbar"><div class="topbar-inner"><button class="icon-button menu-button" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">'+icon('menu')+'</button>'+brand()+
@@ -62,7 +63,7 @@ function shell(){
     '<div class="workspace"><aside class="sidebar" id="sidebar"><div class="mobile-sidebar-head">'+brand()+'<button class="icon-button" id="close-menu" aria-label="Close navigation">'+icon('close')+'</button></div><nav aria-label="Library navigation">'+
     '<div class="sidebar-section"><a class="side-link" href="#/playground" data-route="playground"><span>Interaction playground</span></a><a class="side-link" href="#/explore" data-route="explore">'+icon('grid')+'<span>All examples</span><span class="nav-count">'+demos.length+'</span></a><a class="side-link" href="#/favorites" data-route="favorites">'+icon('bookmark')+'<span>Saved</span><span class="nav-count" id="favorite-count">'+favorites.size+'</span></a></div>'+
     '<div class="sidebar-section"><p class="nav-label">Explore</p>'+categories.map(c=>'<a class="side-link" href="#/category/'+c.id+'" data-route="category/'+c.id+'"><span>'+c.title+'</span><span class="nav-count">'+countFor(c.id)+'</span></a>').join('')+'</div>'+
-    '<div class="sidebar-section"><p class="nav-label">Resources</p><a class="side-link" href="#/handbook" data-route="handbook"><span>UI/UX handbook</span><span class="nav-count">43</span></a><a class="side-link" href="#/tokens" data-route="tokens"><span>Design tokens</span></a><a class="side-link" href="#/guide" data-route="guide"><span>Design guidelines</span></a><a class="side-link" href="#/skill" data-route="skill"><span>Agent skill</span>'+icon('arrow')+'</a></div></nav>'+
+    '<div class="sidebar-section"><p class="nav-label">Resources</p><a class="side-link" href="#/handbook" data-route="handbook"><span>UI/UX handbook</span><span class="nav-count">43</span></a><a class="side-link" href="#/tokens" data-route="tokens"><span>Design tokens</span></a><a class="side-link" href="#/guide" data-route="guide"><span>Design guidelines</span></a><a class="side-link" href="#/skill" data-route="skill"><span>Agent skill</span>'+icon('arrow')+'</a><a class="side-link" href="#/credits" data-route="credits"><span>Credits & reuse</span></a></div></nav>'+
     '<div class="sidebar-bottom"><button id="motion-toggle" class="motion-preference" aria-pressed="false">'+icon('motion')+'<span>Reduced motion</span><span class="mini-switch" aria-hidden="true"></span></button><span class="sidebar-version">Retouch UI · 3.4</span></div></aside>'+
     '<button class="mobile-scrim" id="mobile-scrim" aria-label="Close navigation" tabindex="-1"></button><div class="site-area" id="site-area"><main class="content" id="main" tabindex="-1"></main></div></div>';
   $('#theme-toggle').onclick=toggleTheme;
@@ -89,7 +90,7 @@ function focusSearch(){
   if(!$('#catalog-search')){location.hash='#/explore';setTimeout(()=>$('#catalog-search')?.focus(),0);}
   else{$('#catalog-search').scrollIntoView({block:'center',behavior:'instant'});$('#catalog-search').focus();}
 }
-function footer(){return '<footer class="site-footer"><span>Built for the details.</span><div><a href="#/handbook">Handbook</a><a href="'+repo+'" target="_blank" rel="noopener">GitHub '+icon('external')+'</a></div></footer>';}
+function footer(){return '<footer class="site-footer"><span>Built with <a href="#/credits">Retouch UI</a></span><div><a href="#/credits">Credits & reuse</a><a href="#/handbook">Handbook</a><a href="'+repo+'" target="_blank" rel="noopener">GitHub '+icon('external')+'</a></div></footer>';}
 function favoriteButton(demo,detail=false){
   const saved=favorites.has(demo.id);
   return '<button class="'+(detail?'button detail-save':'icon-button demo-favorite')+'" data-favorite="'+demo.id+'" aria-label="'+(saved?'Remove ':'Save ')+esc(demo.title)+(saved?' from':' to')+' collection" aria-pressed="'+saved+'">'+icon('bookmark')+(detail?'<span>'+(saved?'Saved':'Save')+'</span>':'')+'</button>';
@@ -202,13 +203,14 @@ function renderRoute({focus=false}={}){
   playground?.destroy();playground=null;libraryInspector?.destroy();libraryInspector=null;currentDemo=null;
   document.documentElement.dataset.page=page||'playground';
   $$('[data-route]').forEach(link=>{const active=link.dataset.route===parts.join('/')||(page==='example'&&link.dataset.route==='category/'+byId.get(id)?.category)||(!page&&link.dataset.route==='explore');link.classList.toggle('active',active);active?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
-  $$('[data-top]').forEach(link=>link.classList.toggle('active',link.dataset.top===(page==='playground'?'playground':page==='skill'?'skill':['handbook','guide','tokens'].includes(page)?'handbook':'explore')));
+  $$('[data-top]').forEach(link=>{const selected=link.dataset.top===(page==='playground'?'playground':page==='skill'?'skill':['handbook','guide','tokens','credits'].includes(page)?'handbook':'explore');link.classList.toggle('active',selected);selected?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
   let title='Components, made tangible.';
   if(page==='playground'){playground=mountPlayground($('#main'),{notify,settings,totalExamples:demos.length,onToggleTheme:toggleTheme});title='Play with the building blocks.';}
   else if(page==='example'&&byId.has(id)){renderExample(byId.get(id),params.get('tab')||'preview');title=byId.get(id).title;}
   else if(page==='category'&&categories.some(c=>c.id===id)){renderExplore(id);title=categoryName(id);}
   else if(page==='favorites'){renderExplore('all',true);title='Saved collection';}
   else if(page==='handbook'){renderHandbook();title='UI/UX handbook';}
+  else if(page==='credits'){$('#main').innerHTML=renderCredits()+footer();bindContent({copyText,notify});title='Credits & reuse';}
   else if(['skill','tokens','guide'].includes(page)){$('#main').innerHTML=({skill:renderSkill,tokens:renderTokens,guide:renderGuide}[page])()+footer();bindContent({copyText,notify});title={skill:'Retouch UI skill',tokens:'Design tokens',guide:'Design guidelines'}[page];}
   else if(page==='explore'||!page)renderExplore();
   else{$('#main').innerHTML='<div class="empty-state"><h1>Example not found.</h1><a class="button" href="#/explore">Back to the library</a></div>'+footer();title='Not found';}
@@ -224,7 +226,15 @@ function renderRoute({focus=false}={}){
 }
 shell();$('#sidebar').inert=mobileMedia.matches;renderRoute();
 $('.skip-link').onclick=event=>{event.preventDefault();$('#main').focus();$('#main').scrollIntoView({behavior:'instant'});};
-mobileMedia.addEventListener('change',()=>{if(drawerOpen&&!mobileMedia.matches)toggleDrawer(false,false);$('#sidebar').inert=mobileMedia.matches&&!drawerOpen;});
+mobileMedia.addEventListener('change',()=>{
+  const focused=document.activeElement,sidebar=$('#sidebar'),focusInSidebar=sidebar.contains(focused);
+  const mobile=mobileMedia.matches;
+  const desktopHidesFocus=!mobile&&(focused===$('#menu-toggle')||focused?.closest?.('.mobile-sidebar-head')||(focusInSidebar&&document.documentElement.dataset.page==='playground'));
+  if(drawerOpen&&!mobile)toggleDrawer(false,false);
+  sidebar.inert=mobile&&!drawerOpen;
+  if(sidebar.inert&&focusInSidebar)$('#menu-toggle').focus({preventScroll:true});
+  else if(desktopHidesFocus)($('.topnav [aria-current="page"]')||$('.topnav a.active')||$('#main')).focus({preventScroll:true});
+});
 addEventListener('hashchange',()=>renderRoute({focus:true}));
 addEventListener('keydown',event=>{
   if(event.key==='Escape'&&drawerOpen){toggleDrawer(false);return;}

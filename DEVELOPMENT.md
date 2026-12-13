@@ -230,6 +230,16 @@ Report persistence only after the actual boundary succeeds. Use “Saved locally
 
 The existing handbook remains a 43-topic taxonomy with explicit sample mappings and coverage boundaries. Adding studies does not by itself make every subtechnique, platform API, research method, or named design system implemented.
 
+## Navigation and attribution
+
+The website uses a text-only `retouch ui` wordmark and a shared floating navigation capsule from `src/navigation.css`. All four primary destinations stay visible at phone widths. `--site-header-height` drives sticky offsets and scroll padding, with safe areas and a compact two-row phone layout. Keep search, theme, and the navigation drawer keyboard reachable. Inspector navigation stays inside its native dialog and is independent from the inert website header.
+
+Original material released with this version uses the custom **Retouch UI Attribution License 1.0** in `LICENSE`. It is not labeled MIT or OSI-approved. `ATTRIBUTION.md` and `NOTICE` give the project credit contract; separately identified public assets retain their own licenses and notices. `src/attribution.js` contains the exact original-material license text and canonical credit values; keep that text synchronized with the root license.
+
+Full standalone exports retain the complete license and one linked, readable credit in ordinary document flow. Branded host previews omit the extra footer. Copied HTML/CSS/JavaScript snippets retain valid comment headers; headers must not corrupt SVG, strings, executable functions, or complete exports. One reachable product-level credit covers reused components. Packages and redistributed skills credit the source in their README or documentation. The skill's project acknowledgement workflow does not relicense independently created work or generic techniques.
+
+`#/credits` provides reusable HTML/Markdown credit text, original-material terms, and links to every bundled third-party notice. `scripts/build.mjs` must copy the license, notice, and attribution guide into the published site along with the skill and asset notices. Preserve the host product's own branding when applying the reusable skill.
+
 ## Documentation and verification
 
 `scripts/docs.mjs` imports the catalogue, category metadata, lessons, and handbook map. It generates:

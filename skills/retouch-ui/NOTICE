@@ -1,0 +1,21 @@
+Retouch UI skill
+Copyright (c) 2026 Retouch UI contributors
+
+Original skill content, starter assets, and scripts are provided under the
+Retouch UI Attribution License 1.0. Read LICENSE for the complete terms.
+This custom license is not MIT and is not represented as OSI-approved.
+
+Reuse credit:
+Built with Retouch UI — https://palcchi.github.io/retouch-ui/
+
+Markdown:
+[Built with Retouch UI](https://palcchi.github.io/retouch-ui/)
+
+For skill-guided work without copying original material, follow the separate
+acknowledgement workflow in references/attribution.md. That workflow does not
+license independently created output or claim ownership of general ideas.
+
+Referenced third-party documentation, libraries, fonts, icons, and media keep
+their respective rights and terms. If you reuse those materials, preserve
+their applicable notices. The parent project's asset provenance is recorded
+at https://github.com/palcchi/retouch-ui/blob/main/docs/asset-credits.md.

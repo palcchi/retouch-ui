@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import {demos,byId,orderedDemos,sourceModules} from '../src/catalog.js';
-import {buildDemoDocument,demoBaseCSS,demoRuntime} from '../src/runtime.js';
+import {buildDemoDocument,demoBaseCSS,demoRuntime,sourceAttributionHeader} from '../src/runtime.js';
+import {renderCredits} from '../src/credits.js';
 import {icon,categories} from '../src/icons.js';
 import {handbookTopics} from '../src/handbook-data.js';
 import {formatHTML,formatCSS} from '../src/code-format.js';
@@ -13,7 +14,19 @@ import {mountLibraryInspector} from '../src/library-inspector.js';
 // Layout, pointer physics, visual quality, and native browser accessibility
 // still require rendered browser checks; unsupported APIs below are test shims.
 function shims(window,{mobile=false}={}){
-  window.matchMedia=query=>({matches:query.includes('reduced-motion')||(query.includes('max-width')&&mobile),media:query,addEventListener(){},removeEventListener(){}});
+  const mediaQueries=new Map();
+  window.matchMedia=query=>{
+    if(!mediaQueries.has(query)){
+      const media=new window.EventTarget();
+      Object.assign(media,{matches:query.includes('reduced-motion')||(query.includes('max-width')&&mobile),media:query,setMatches(value){
+        if(this.matches===value)return;
+        this.matches=value;
+        const event=new window.Event('change');Object.assign(event,{matches:value,media:query});this.dispatchEvent(event);
+      }});
+      mediaQueries.set(query,media);
+    }
+    return mediaQueries.get(query);
+  };
   window.ResizeObserver=class{constructor(callback){this.callback=callback;}observe(target){queueMicrotask(()=>this.callback([{target,contentRect:{width:400,height:300}}]));}disconnect(){}unobserve(){}};
   window.IntersectionObserver=class{observe(){}disconnect(){}unobserve(){}};
   window.CSS={supports:()=>true,escape:value=>String(value).replace(/[^a-z0-9_-]/gi,'\\$&')};
@@ -58,7 +71,7 @@ async function createHost(hash='#/explore',mobile=false){
   const [app,content]=await Promise.all(['app.js','content.js'].map(file=>readFile(new URL('../src/'+file,import.meta.url),'utf8')));
   const dom=new JSDOM('<a class="skip-link" href="#main">Skip navigation</a><div id="app"></div><div id="site-status" role="status"></div>',{url:'https://retouch.example/'+hash,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:consoleFor(errors)});
   const window=dom.window;shims(window,{mobile});
-  Object.assign(window,{demos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics,formatHTML,formatCSS,mountLibraryInspector});
+  Object.assign(window,{demos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics,formatHTML,formatCSS,mountLibraryInspector,renderCredits});
   window.eval('(function(){'+content.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,'')+'\nObject.assign(window,{renderSkill,renderTokens,renderGuide,bindContent});})();');
   window.eval(app.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,''));
   await tick();
@@ -92,6 +105,29 @@ test('mobile navigation hands focus back on the current route and search shortcu
     assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
 });
+test('navigation breakpoint changes transfer only focus that would become hidden or inert',async()=>{
+  const {dom,window,document,errors}=await createHost('#/explore');
+  try{
+    const media=window.matchMedia('(max-width:900px)'),menu=document.querySelector('#menu-toggle'),sidebar=document.querySelector('#sidebar'),link=sidebar.querySelector('a[href="#/explore"]'),primary=document.querySelector('.topnav [aria-current="page"]'),search=document.querySelector('#catalog-search');
+    link.focus();media.setMatches(true);
+    assert.equal(sidebar.inert,true);assert.equal(document.activeElement,menu);
+    media.setMatches(false);assert.equal(document.activeElement,primary);
+
+    search.focus();media.setMatches(true);assert.equal(document.activeElement,search);media.setMatches(false);assert.equal(document.activeElement,search);
+    for(const selector of ['#close-menu','.mobile-sidebar-head .brand']){
+      media.setMatches(true);menu.click();document.querySelector(selector).focus();media.setMatches(false);
+      assert.equal(document.activeElement,primary,selector+' transfers to the active primary destination');
+      assert.equal(sidebar.classList.contains('open'),false);assert.equal(sidebar.inert,false);assert.equal(document.querySelector('.topbar').inert,false);
+    }
+    media.setMatches(true);menu.click();link.focus();media.setMatches(false);
+    assert.equal(document.activeElement,link,'A sidebar link remains usable in the desktop library.');
+
+    // Playground deliberately hides the desktop sidebar, unlike library pages.
+    document.documentElement.dataset.page='playground';media.setMatches(true);menu.click();link.focus();media.setMatches(false);
+    assert.equal(document.activeElement,primary,'The hidden Playground sidebar hands focus to the primary navigation.');
+    assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
 test('shared guideline sections resolve without relying on an intercepted click',async()=>{
   const {dom,document,errors}=await createHost('#/guide?section=motion');
   try{
@@ -111,7 +147,7 @@ test('clipboard fallback returns focus and reports the actual copy result',async
     assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
 });
-test('code copy matches formatted snippets while complete exports and JavaScript stay unchanged',async()=>{
+test('code copy matches attributed snippets and the complete standalone export',async()=>{
   const {dom,window,document,errors}=await createHost('#/example/shape-morph');
   const demo=byId.get('shape-morph');
   const copied=[];
@@ -119,10 +155,10 @@ test('code copy matches formatted snippets while complete exports and JavaScript
   try{
     document.querySelector('#tab-code').click();
     const expected={
-      html:formatHTML(demo.html),
-      css:'/* Geist font and license are included in the complete HTML export. */\n'+formatCSS(demoBaseCSS.slice(demoBaseCSS.indexOf(':root'))+'\n\n'+demo.css),
-      js:'('+demoRuntime.toString()+')();\n\n('+demo.setup.toString()+')();',
-      complete:buildDemoDocument(demo,{theme:'light',motion:'system',speed:1})
+      html:sourceAttributionHeader('html')+'\n'+formatHTML(demo.html),
+      css:sourceAttributionHeader('css')+'\n/* Geist font and license are included in the complete HTML export. */\n'+formatCSS(demoBaseCSS.slice(demoBaseCSS.indexOf(':root'))+'\n\n'+demo.css),
+      js:sourceAttributionHeader('js')+'\n('+demoRuntime.toString()+')();\n\n('+demo.setup.toString()+')();',
+      complete:buildDemoDocument(demo,{theme:'light',motion:'system',speed:1,standalone:true})
     };
     for(const tab of ['html','css','js','complete']){
       document.querySelector('[data-code="'+tab+'"]').click();
