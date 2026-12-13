@@ -1,0 +1,14 @@
+{
+  "name": "retouch-ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An interactive UI/UX pattern library and reusable design skill.",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

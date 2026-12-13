@@ -1,0 +1,4 @@
+interface:
+  display_name: "Retouch UI"
+  short_description: "Polished interfaces, motion, and complete UX patterns"
+  default_prompt: "Use $retouch-ui to design and implement a complete, accessible interface with purposeful motion."

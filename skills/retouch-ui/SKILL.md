@@ -1,0 +1,109 @@
+---
+name: retouch-ui
+description: Design, implement, refine, and audit complete product UI/UX with modern minimalist and Swiss hierarchy, semantic tokens, responsive layouts, accessible components, purposeful motion, complete states and user flows, and evidence-based visual QA. Use for UI/UX requests, design systems, dashboards, landing pages, forms, app shells, mobile experiences, interaction examples, spring or morph animation, shared-element transitions, accessibility fixes, visual polish, and implementation matching a provided design. Apply the optional Moneta wallet recipe only when requested; do not impose one visual identity on every product.
+---
+
+# Retouch UI
+
+Build interfaces that communicate clearly, behave predictably, and remain usable across devices and input methods. Apply the user's current brief and existing product conventions before these defaults.
+
+## Start from the actual product
+
+1. Read repository instructions, relevant source, existing tokens, dependencies, and the requested design reference. Inspect the current UI when available.
+2. State the user task, audience, important data, primary action, and requested scope in a short working brief. Resolve routine choices from context.
+3. Identify the highest-impact problem: hierarchy, flow, layout, interaction, missing states, accessibility, or implementation fidelity. Avoid redesigning unrelated areas.
+4. Preserve successful conventions and working behavior. Introduce new primitives only where existing ones cannot express the requirement.
+5. Select the references below for the work at hand. Load only the relevant sections; the references are not a mandatory reading queue.
+
+| Work | Read |
+|---|---|
+| Visual direction, tokens, typography, spacing, color, surfaces, icons | [Design foundations](references/design-foundations.md) |
+| Responsive composition, app shells, forms, tables, navigation, overlays | [Layouts and components](references/layouts-components.md) |
+| Spring, easing, morph, shared elements, gestures, reduced motion | [Motion](references/motion.md) |
+| Keyboard, focus, names, contrast, touch, assistive technology | [Accessibility](references/accessibility.md) |
+| Loading/error/empty/success, validation, undo, onboarding, checkout, wallet | [States and flows](references/states-flows.md) |
+| Performance, responsive checks, visual review, acceptance evidence | [Performance and QA](references/performance-qa.md) |
+| Choosing a concrete pattern or finding the interactive example | [Examples](references/examples.md) |
+
+## Establish a deliberate visual system
+
+- Choose a small set of semantic roles for background, surface, text, muted text, border, accent, danger, success, and focus. Reuse the host system's names.
+- Set a coherent type scale, readable line lengths, consistent spacing, and a limited radius/elevation vocabulary. Use alignment and negative space to explain structure.
+- Prefer modern minimalist and Swiss hierarchy as the default. Adapt the expression to the product's audience, density, and brand.
+- Use one dominant accent for action hierarchy unless the product needs additional semantic colors. Avoid decorative gradients, excessive pills, nested cards, and effects without a user purpose.
+- Use cards for distinct objects or comparable examples. Use sections, rows, separators, and typography for ordinary content grouping.
+- Design light and dark themes explicitly. Verify actual foreground/background pairings, borders, and focus treatment in each.
+- Treat Apple-like or Framer-like as a quality aspiration: clear hierarchy, precise spacing, responsive behavior, purposeful motion, and complete states. Do not copy a brand's assets or force its visual language onto unrelated products.
+- Match an explicit design reference faithfully before proposing stylistic alternatives.
+
+Use [assets/tokens.css](assets/tokens.css) as an adaptable starter, not a replacement for an established design system. Its colors and timing values are project choices, not universal standards.
+
+## Design the complete interaction
+
+For each feature, record its initial state, available actions, intermediate feedback, resulting state, recovery, and persistence rules. Make the primary task clear before adding transitions.
+
+| Concern | Required decision |
+|---|---|
+| Navigation | Preserve meaningful URL, Back behavior, selection, and return context. |
+| Input | Provide visible labels, constraints, useful errors, and preserved values. |
+| Async work | Reserve layout space, prevent duplicate submission, show completion or recovery. |
+| Empty content | Explain the condition and offer an appropriate next step. |
+| Destructive action | Use proportional confirmation or an undo path; retain focus context. |
+| Progressive disclosure | Keep frequent actions visible; reveal secondary complexity in context. |
+| Persistence | Define what survives reload; handle missing, invalid, or unavailable storage. |
+| Responsive behavior | Recompose controls and content at narrow widths; preserve task priority. |
+| Accessibility | Provide semantic controls, focus behavior, non-color feedback, and input alternatives. |
+
+Implement with native elements first. Use a custom widget only when its additional behavior is necessary and its keyboard semantics are implemented. Reuse existing accessible components when available.
+
+## Add motion with a reason
+
+1. Name the purpose: acknowledge an action, preserve object continuity, show hierarchy, guide attention, or communicate progress.
+2. Choose the simplest mechanism that expresses it: CSS transition, WAAPI, physical spring, or progressively enhanced view transition.
+3. Define entry, exit, interruption, cancellation, and reduced-motion behavior.
+4. Prefer transform/opacity for frequent movement; measure layout or paint animation before retaining it.
+5. Keep content and controls usable while movement happens. Avoid long stagger chains and indefinite decorative loops.
+6. Cancel timers, listeners, and animation frames when replacing or removing a view.
+7. Test repeated input and dynamic reduced-motion changes. Do not make state completion depend on an animation-end event that may never fire.
+
+Use [assets/motion.js](assets/motion.js) for a portable cancellable spring, WAAPI wrapper, motion preference check, and view-transition fallback. Preserve the framework's lifecycle and animation facilities if they already solve the problem well. Do not call a cubic-bezier transition a physical spring.
+
+## Build and verify in useful slices
+
+1. Implement one representative path with real content and real controls.
+2. Verify hierarchy, behavior, keyboard use, narrow layout, and reduced motion.
+3. Extend the established pattern across the requested scope.
+4. Run relevant existing checks. Add focused tests for meaningful failure risks, such as validation, state transitions, focus restoration, persistence, or deep-link deployment.
+5. Inspect rendered output at narrow and wide widths, light/dark themes, and long-content cases.
+6. Correct visible and functional defects before reporting completion.
+7. Report what changed, why, what was actually verified, and any material limitation. Distinguish design targets from measured outcomes.
+
+Use the optional source-inspection helper to find a small set of review candidates:
+
+```bash
+python3 scripts/audit_source.py /absolute/path/to/source
+python3 scripts/audit_source.py /absolute/path/to/index.html --format text
+```
+
+Resolve the script relative to this skill directory. Read its JSON findings as hypotheses requiring context. It does not render a page, calculate computed contrast, operate a keyboard, or certify accessibility. Follow with browser checks from the QA reference. Use `--fail-on-warning` only when intentionally treating these narrow heuristics as a local gate.
+
+## Apply the Moneta recipe only when relevant
+
+For a requested Moneta-style wallet, use flat cards, the coin-orbit mark with the Moneta wordmark, and a restrained card stack. Choose a gradient once per stable card ID and persist it. Support local PNG/JPG stickers with validated uploads and reversible placement. Use a brief placement fold and subtle card scale response; avoid imposing holograms, permanent 3D tilt, or ornamental effects. Provide non-drag placement controls.
+
+Implement background removal only if a real removal method is available. Describe a plain-color removal tool accurately; do not claim it can segment arbitrary photographs. Keep wallet branding and gradients out of unrelated projects.
+
+## Deliver usable examples
+
+For a component gallery or sample request, make each preview interactive and pair it with runnable source, a usage explanation, precise actions to try, accessibility behavior, performance notes, and honest limitations. Make examples responsive and independently resettable. Link official documentation where a platform requirement or API behavior matters.
+
+Use the repository's [interactive gallery](https://palcchi.github.io/retouch-ui/) and [source](https://github.com/palcchi/retouch-ui) as references. Inspect their current contents before claiming a specific example or deployment exists. Do not present simulated checkout, storage, or network states as a production backend.
+
+## Completion criteria
+
+- Complete the user's requested scope and important recovery paths.
+- Keep the implementation consistent with the chosen tokens and reference.
+- Ensure every visible action has a meaningful result.
+- Verify responsive layout, keyboard/focus behavior, motion preferences, and representative states.
+- Include evidence for claims about tests, performance, deployment, and conformance.
+- Preserve clear distinctions between a working sample, a reusable pattern, and production integration.

@@ -1,0 +1,130 @@
+# Design foundations
+
+## Contents
+
+- [Choose a visual direction](#choose-a-visual-direction)
+- [Define semantic tokens](#define-semantic-tokens)
+- [Set typography and spacing](#set-typography-and-spacing)
+- [Use color and surfaces deliberately](#use-color-and-surfaces-deliberately)
+- [Design both themes](#design-both-themes)
+- [Review an actual screen](#review-an-actual-screen)
+
+## Choose a visual direction
+
+Start with the user's task and the information structure. For a dashboard, prioritize comparison and scanning. For an editorial page, prioritize reading sequence and line length. For a mobile wallet, prioritize recognition, reachability, and a clear selected object.
+
+Use modern minimalist/Swiss defaults when no specific direction is supplied:
+
+- Establish a clear grid and common alignment edges.
+- Give the primary heading, current task, and main action distinct levels.
+- Use negative space to separate meaningful groups.
+- Keep ornamental treatments subordinate to content.
+- Use a restrained accent; let semantic state colors retain their meaning.
+
+Read an existing design before changing it. If a reference has a compact toolbar, do not inflate it into a large card. If the user asks for exact fidelity, preserve composition, proportions, and density before interpreting style.
+
+## Define semantic tokens
+
+Separate primitive colors from their role in the interface. A component should request `--color-text-muted`, not an arbitrary gray number. This allows themes and accessibility improvements without rewriting every component.
+
+```css
+:root {
+  --neutral-950: #18211e;
+  --neutral-600: #53615a;
+  --green-700: #176448;
+  --color-bg: #f7f8fa;
+  --color-surface: #fff;
+  --color-text: var(--neutral-950);
+  --color-text-muted: var(--neutral-600);
+  --color-action: var(--green-700);
+  --color-on-action: #fff;
+  --color-focus: #12684a;
+}
+.primary-button {
+  color: var(--color-on-action);
+  background: var(--color-action);
+}
+```
+
+Keep names compatible with the host codebase. Add separate tokens for danger, warning, success, selected, and disabled states when their behavior is meaningful. Avoid making every component expose a different brand color.
+
+Use the bundled `assets/tokens.css` for a small complete starter: surfaces, text, borders, semantic status, spacing, typography, radii, size, and motion. Treat values as starting decisions to verify in the actual product.
+
+## Set typography and spacing
+
+Choose a readable body size and line height first. A practical starting point is 16 CSS px body text with line-height around 1.5–1.7, then a limited scale for labels, headings, and display text. These are design defaults rather than WCAG mandates.
+
+Use `rem` for text and spacing that should scale with user settings. Let display text respond with a bounded `clamp()`. Avoid relying only on viewport units for font sizing.
+
+```css
+.page-title {
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 4.5rem);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+.article {
+  max-width: 68ch;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.field-group { display: grid; gap: .5rem; }
+.section { display: grid; gap: 1.5rem; }
+```
+
+Do not spread letter spacing over paragraph text for a fashionable effect. Reserve tabular numerals for aligned measurements, balances, and tables. Use consistent weight and size roles instead of assigning a custom font size to every line.
+
+Build spacing from a limited scale, for example 4, 8, 12, 16, 24, 32, 48, and 64 px. Make related items closer than separate groups. Optical correction is acceptable when documented by the visual result; a spacing scale should support judgment rather than prevent it.
+
+## Use color and surfaces deliberately
+
+Choose a surface treatment according to the relationship:
+
+| Relationship | Useful treatment |
+|---|---|
+| Ordinary section in a document | Heading, whitespace, optional separator |
+| Repeated distinct object | Card or list row |
+| Dense comparison | Table with aligned columns |
+| Temporary elevated control | Popover, dialog, or sheet with deliberate elevation |
+| Selected object | Semantic selected style plus shape/text cue |
+| Critical state | Specific text and icon plus semantic color |
+
+Use a border or shadow to explain separation, not automatically both. Avoid stacking multiple shadows, blurs, glows, gradients, and outlines on an ordinary control.
+
+Use icon families with consistent stroke and optical weight. Align to an intentional size scale. Hide purely decorative icons from assistive technology; give icon-only actions an accessible name. Keep visible text for unfamiliar or consequential actions.
+
+Use gradients where they help recognition or communicate the product's identity. A wallet card can use a gradient without making every surface in the site a gradient. Verify text against the least favorable region behind it.
+
+## Design both themes
+
+Define dark surfaces and foregrounds explicitly. Check these pairs independently: body text/background, muted text/surface, action text/action fill, danger text/danger surface, borders/adjacent surfaces, focus ring/background.
+
+Honor system preference until the user makes a choice. Persist only a valid choice and recover from unavailable storage:
+
+```js
+const modes = new Set(['system', 'light', 'dark']);
+function setTheme(mode) {
+  if (!modes.has(mode)) mode = 'system';
+  const root = document.documentElement;
+  if (mode === 'system') delete root.dataset.theme;
+  else root.dataset.theme = mode;
+  try { localStorage.setItem('theme', mode); } catch {}
+}
+try { setTheme(localStorage.getItem('theme') || 'system'); }
+catch { setTheme('system'); }
+```
+
+Do not use unavailable storage as a reason to fail rendering. Avoid a large flash of the wrong theme by applying a small initial theme selection early, within the project's content-security policy.
+
+## Review an actual screen
+
+Use realistic labels and long content. Compare the most common, empty, loading, and error screen. Ask:
+
+1. Can a first-time user identify the page's purpose and primary action?
+2. Do alignment, spacing, and typography make grouping clear without extra containers?
+3. Does the primary action remain distinct when several controls appear together?
+4. Does muted text remain readable in both themes?
+5. Does the layout still work when text is larger or translated?
+
+For measurable accessibility requirements, use [WCAG 2.2 Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/). The typography scale, accent color, spacing values, and stylistic direction above are project conventions, not requirements from that standard.
