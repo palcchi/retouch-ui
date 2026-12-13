@@ -6,8 +6,10 @@
 - [Define semantic tokens](#define-semantic-tokens)
 - [Set typography and spacing](#set-typography-and-spacing)
 - [Use color and surfaces deliberately](#use-color-and-surfaces-deliberately)
+- [Refine compact components](#refine-compact-components)
 - [Design both themes](#design-both-themes)
 - [Review an actual screen](#review-an-actual-screen)
+- [Component-library presentation](#component-library-presentation)
 
 ## Choose a visual direction
 
@@ -95,6 +97,19 @@ Use a border or shadow to explain separation, not automatically both. Avoid stac
 Use icon families with consistent stroke and optical weight. Align to an intentional size scale. Hide purely decorative icons from assistive technology; give icon-only actions an accessible name. Keep visible text for unfamiliar or consequential actions.
 
 Use gradients where they help recognition or communicate the product's identity. A wallet card can use a gradient without making every surface in the site a gradient. Verify text against the least favorable region behind it.
+
+## Refine compact components
+
+Give each widget three clear roles: a focal object, a usable control area, and feedback derived from the current state. Allocate space to those roles before refining decoration. Let the mechanism determine the composition: a spring needs travel, typography needs a readable specimen, a stack needs distinguishable layers, and a composer needs room for its actual fields and errors.
+
+1. Inspect the smallest allocated footprint and the expanded state. Budget for labels, controls, focus rings, and the longest expected result. Recompose or remove secondary detail before shrinking essential text or targets.
+2. Establish one strong silhouette and a few shared alignment edges. Keep an outer card only when it explains grouping; avoid repeating a border, shadow, and title at every nested level.
+3. Separate the specimen from its controls with spacing and alignment. Keep button weight, icon size, labels, numeric values, and units consistent across related controls. Preserve the product's type scale and brand.
+4. Add detail that helps the user understand a real change: a selected glyph, a position marker, a completed step, a selected tool preview, or a named semantic role. Derive related visuals and text from the same state; omit invented metrics and ornamental status badges.
+5. Make initial, active, completed, and recovery states feel like the same object. Keep action labels specific, feedback adjacent, repeated use predictable, and motion interruptible.
+6. Compare before and after at the same viewport, theme, and interaction state. Verify the normal compact view as carefully as the enlarged presentation. Retain an embellishment only when it improves clarity, recognition, or feedback.
+
+Use these decisions for dashboards, controls, previews, and other compact interfaces without imposing a bento layout or this library's visual identity.
 
 ## Design both themes
 

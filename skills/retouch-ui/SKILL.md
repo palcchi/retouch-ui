@@ -31,6 +31,7 @@ Build interfaces that communicate clearly, behave predictably, and remain usable
 
 - Choose a small set of semantic roles for background, surface, text, muted text, border, accent, danger, success, and focus. Reuse the host system's names.
 - Set a coherent type scale, readable line lengths, consistent spacing, and a limited radius/elevation vocabulary. Use alignment and negative space to explain structure.
+- For refinement work, define the focal object, usable control area, and meaningful feedback at the component's actual size. Improve this composition before adding effects; use the compact-component procedure in [Design foundations](references/design-foundations.md#refine-compact-components).
 - For a library or tool, prefer restrained headings and readable labels over oversized marketing typography. Verify the actual font is loaded, licensed, and legible at the intended sizes. Use the user’s requested language consistently across copy, errors, ARIA names, examples, and documentation.
 - Prefer modern minimalist and Swiss hierarchy as the default. Adapt the expression to the product's audience, density, and brand.
 - Use one dominant accent for action hierarchy unless the product needs additional semantic colors. Avoid decorative gradients, excessive pills, nested cards, and effects without a user purpose.

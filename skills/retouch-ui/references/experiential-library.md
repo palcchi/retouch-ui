@@ -2,6 +2,18 @@
 
 Apply this recipe when the user requests a playful, guided component playground or a similar learning experience. Preserve an existing product's conventions. Do not turn every documentation library, dashboard, or settings page into a bento board with a mascot.
 
+## Contents
+
+- [Start with a complete interaction](#start-with-a-complete-interaction)
+- [Compose useful specimens](#compose-useful-specimens)
+- [Open detail without blocking controls](#open-detail-without-blocking-controls)
+- [Give the inspector three clear jobs](#give-the-inspector-three-clear-jobs)
+- [Complete the requested themes and mobile editing](#complete-the-requested-themes-and-mobile-editing)
+- [Teach one action at a time](#teach-one-action-at-a-time)
+- [Define what is real](#define-what-is-real)
+- [Use real assets with provenance](#use-real-assets-with-provenance)
+- [Verify the composed experience](#verify-the-composed-experience)
+
 ## Start with a complete interaction
 
 - Choose subjects from the learning goal. For a UI-pattern library, demonstrate mechanisms such as morphing, springs, type, layout, feedback, progress, surfaces, stacks, and tokens. Use composed app tasks when the brief asks for them.
@@ -11,11 +23,19 @@ Apply this recipe when the user requests a playful, guided component playground 
 - Let the learner try the task before opening its implementation details. Keep source and design reasoning one deliberate action away.
 - Keep the preview introduction short and useful. Place detailed implementation limits, storage boundaries, and adaptation advice in the guide instead of making the preview read like a disclaimer.
 
+## Compose useful specimens
+
+Start each study with a recognizable working object and a small, legible control area. Refine the actual compact composition before its expanded presentation. Preserve enough room for a visible action, state feedback, focus indication, and any error. Increase or redistribute the allotted space when the interaction needs it; do not solve density by making essential labels miniature.
+
+Make added richness explain the mechanism. A typography selector must change the specimen; a spring ruler must agree with displacement; progress steps must agree with the value; a dock preview must follow the chosen tool. Use the same state model for every related representation. Keep optional explanatory detail in the guide so the specimen remains an interface the learner can operate.
+
+In a component-only inspector, let the component's own shape and surface carry the presentation over the blurred board. Avoid retaining a square preview background merely because the card used one. Give Pip a short heading and one actionable sentence; reserve deeper reasoning for the Design guide. Apply these presentation choices only when the brief requests them.
+
 ## Open detail without blocking controls
 
 Provide a named Inspect button for every widget. Optional pointer inspection from non-control card space must use the same destination and preserve the same state.
 
-Exclude buttons, links, inputs, selects, text areas, labels, summaries, editable content, media controls, explicit interactive roles, gesture surfaces, and opt-out descendants from the card inspection handler. Check the composed event path when shadow DOM is involved. Ignore navigation after a drag or text selection. Do not put a transparent link over the widget, nest its controls inside a button, or let one action both operate a control and open the inspector.
+Exclude buttons, links, inputs, selects, text areas, labels, summaries, editable content, media controls, explicit interactive roles, gesture surfaces, and opt-out descendants from the card inspection handler. Inspect the original [composed event path](https://developer.mozilla.org/en-US/docs/Web/API/Event/composedPath) when controls replace nested icons during dispatch or shadow DOM is involved; a detached click target must not become an outside click. Ignore navigation after a drag or text selection. Do not put a transparent link over the widget, nest its controls inside a button, or let one action both operate a control and open the inspector.
 
 Use a native dialog or an existing accessible modal primitive when the shared view is modal. Keep a clear title, Close control, contained focus, Escape, inert background, and reliable focus restoration. Background blur is presentation; it does not provide modality by itself. Measure actual foreground/background contrast and provide a legible fallback when filtering is unavailable.
 
@@ -84,7 +104,7 @@ Treat outside design libraries and tour tools as references unless they are actu
 
 ## Verify the composed experience
 
-1. Operate every native control and confirm it does not also open the inspector. Check the dedicated Inspect path with keyboard and touch.
+1. Operate every native control and confirm it does not also open or dismiss the inspector. Click nested icon elements as well as button backgrounds when the control replaces its content. Check the dedicated Inspect path with keyboard and touch.
 2. Complete one full lesson path, including Code, Design guide, close, and Finish. Verify gating, feedback, Skip, Resume, and Replay without automatic media playback.
 3. Change a draft or selected token, release a spring, or start available media, then repeatedly inspect and close. Confirm preserved state, one live instance, focus restoration, and no accumulating work.
 4. Test the actual error boundaries: blocked playback, unavailable storage, empty choices, completion, paused progress, and interrupted transitions.

@@ -99,17 +99,25 @@ Each lesson uses:
 
 Keep instructions concise and English. Observe only the matching study and action. A completed action unlocks Next; it does not advance the lesson automatically. Provide optional Start, Resume, Replay, Skip, and Finish behavior. Reconcile valid saved progress, preserve work when skipping, and keep tutorial reset separate from study reset. Pip uses `retouch.playground.tour.v2` and version 2 so a completed older tour does not skip this sequence.
 
-Every Playground study ID has a `widgetLessons` entry with `eyebrow`, `summary`, `anatomy: [{label, detail}]`, `principles: [{title, body}]`, `application: {title, body}`, `accessibility`, `performance`, `challenge: {title, body}`, and `related` original-library IDs. Keep each summary to one clear sentence of roughly 14–22 words. Explain the implemented mechanism, why it helps, when to use it, and how to adapt it. Detailed scope belongs in the guide rather than the preview introduction. The twelve app widgets retain their own Library metadata and Design guide.
+Every Playground study ID has a `widgetLessons` entry with `eyebrow`, `coachTitle`, `tryThis`, `summary`, `anatomy: [{label, detail}]`, `principles: [{title, body}]`, `application: {title, body}`, `accessibility`, `performance`, `challenge: {title, body}`, and `related` original-library IDs. Keep `coachTitle` to roughly two to six words and `tryThis` to one actionable sentence. Keep each summary to one clear sentence of roughly 14–22 words. Explain the implemented mechanism, why it helps, when to use it, and how to adapt it. Detailed scope belongs in the guide rather than the preview introduction. The twelve app widgets retain their own Library metadata and Design guide.
 
 ## Presentation, inspection, and focus
 
 All authored copy is English, including metadata, controls, helper text, validation, status, ARIA labels, source notes, and documentation. Preserve a quiet neutral library shell: white/zinc in light mode and corresponding dark surfaces in dark mode. Give the ten pattern studies original compositions that explain their mechanism; reserve material, color, and movement for a purpose inside each specimen.
 
+Compose each study around a focal object, a usable control area, and feedback derived from the same state model. Budget its smallest card before refining the expanded view. Use consistent 11–12 px compact labels and roughly 34–40 px controls where the specimen allows them; these are project sizing choices, not universal accessibility guarantees. Mobile editable text retains its separate 16 px minimum. Recompose or enlarge a specimen before shrinking essential text, focus rings, or controls.
+
+Keep added details functional: the Aa/Ag/Rr choices change the type specimen, the spring ruler explains displacement, the four progress steps agree with the percentage, the dock preview follows the selected tool, Previous reverses stack navigation, and semantic-role labels describe the selected token set. Preserve the existing event, tutorial, source/export, reduced-motion, and lifecycle contracts while refining presentation. Keep utility icons from the licensed Phosphor family and avoid unrelated decorative metrics.
+
 Ordinary gallery iframes remain directly interactive. Use caption links for their detail pages; never cover controls with a navigation overlay.
 
 In the native Playground, each `.pg-card[data-widget-id]` contains a live `.pg-widget` and a dedicated `[data-inspect-widget]` button. Non-control card space may open the same inspector. Exclude native controls, links, labels, summaries, editable content, explicit interactive descendants, opt-out surfaces, dragging, and text selection. One gesture must not both operate a control and open the inspector.
 
+Inspect protected nodes along `event.composedPath()` when testing outside clicks. A control may replace its nested SVG before the event reaches the dialog, so relying only on the mutated target's ancestors can dismiss a view after a legitimate action. Exercise nested SVG/use elements in the theme-control regression.
+
 Use a transparent full-viewport native dialog with an accessible title, an explicit Close control, Escape, inert background, and focus restoration. The visual presentation is the selected study over the blurred board, with a floating navbar. Preview must not acquire an extra enclosing modal card or dashboard window. Code and Design guide can use a readable bounded content area. Blur is presentation and does not replace modality. Keep Pip's coach inside the active dialog's own accessible subtree.
+
+Let the study's own silhouette define the expanded presentation. Remove a redundant outer stage fill when the component already supplies its visual boundary. Give Pip a short heading and one concise instruction; detailed anatomy, reasoning, constraints, and adaptation belong in Design guide.
 
 The floating capsule tab IDs are `preview`, `code`, and `guide`, with `[data-inspector-tab]` selectors. Use tablist/tab/tabpanel semantics, a roving tab stop, arrow keys, Home/End, and visible selection. Keep Preview's live study identity, source parity in Code, and the component-specific explanation in Design guide. Preserve meaningful URL, Back, reload, and return context.
 
@@ -149,16 +157,16 @@ The ten default studies are functional demonstrations of library mechanisms:
 
 | Pattern | Scope |
 |---|---|
-| Morph | Editable title/note composer with an in-memory draft and reversible shape change. |
-| Spring | Damped RAF physics, presets, pull/release, and keyboard alternatives. |
-| Type | Independent size and weight controls on a fixed Aa specimen. |
+| Morph | Editable title/note composer with an in-memory draft, derived Start/Compose/Ready state, and reversible shape change. |
+| Spring | Damped RAF physics, presets, pull/release, a displacement rail, and keyboard alternatives. |
+| Type | Aa/Ag/Rr specimen choices with independent size and weight controls. |
 | Layout | Three stable items rearranged between Grid and List with measured continuity. |
 | Feedback | A 700 ms pending phase followed by real browser-local save success/error and Undo. |
-| Progress | A manually advanced ring with explicit percentages and reset, not a measured server operation. |
+| Progress | A manually advanced ring and four consistent steps with explicit percentages and reset, not a measured server operation. |
 | Glass | Original geometry, real backdrop filtering, Clear/Frosted comparison, and contrast control. |
-| Dock | Four named tools with proximity/focus response and browser-local selected-tool state. |
-| Stack | Three original notes with Next, left/right keys, Space, and horizontal swipes. |
-| Tokens | Graphite/Cobalt/Lime semantic roles applied to a working miniature UI. |
+| Dock | Four named tools, a selected-tool preview, proximity/focus response, and browser-local selected-tool state; the canvas illustrates tool state rather than implementing a drawing editor. |
+| Stack | Three original notes with Previous/Next, left/right keys, Space, and horizontal swipes. |
+| Tokens | Graphite/Cobalt/Lime choices with named semantic roles applied to a working miniature UI. |
 
 The twelve retained app widgets keep their existing boundaries:
 

@@ -86,6 +86,10 @@ await writeFile(path.join(referenceRoot, 'examples.md'), [
     + 'The progress ring advances through explicit local steps and does not claim to measure an upload or server job. '
     + 'Pip and the study geometry are original HTML/CSS/SVG; utility icons use licensed Phosphor symbols. Keep preview summaries concise and place detailed adaptation and scope guidance in the design guide.',
   '',
+  'Refine compact studies around one focal object, a usable control area, and feedback tied to actual state. '
+    + 'The type specimen, spring ruler, progress steps, selected-tool preview, and named token roles make their mechanisms easier to inspect. '
+    + 'Keep the small board view useful as well as the expanded view; fit labels, controls, focus, and recovery before adding detail.',
+  '',
   '## Retained app-widget scope',
   '',
   'The ' + appStudies.length + ' existing app widgets remain in the Library. '
@@ -138,11 +142,13 @@ const readme = [
   '',
   '## What changed in 3.1.0',
   '',
+  '- All ten studies use a more deliberate composition, larger control labels, and clearer state feedback. The workbench adds specimen choices, a spring ruler, progress steps, a selected-tool preview, reverse stack navigation, and named semantic roles.',
   '- The default board now showcases ' + patternStudies.length
     + ' library patterns: morph, spring, typography, layout, feedback, progress, glass, dock, stack, and tokens.',
   '- Pip is an original CSS/HTML circle with two capsule eyes. The optional ' + playgroundLessons.length
     + '-lesson tour teaches one interaction at a time and leaves advancement to the learner.',
   '- A shared view brings the live study above the blurred board. A floating navbar switches **Preview**, **Code**, and **Design guide**, keeping the selected component as the visual focus.',
+  '- The expanded specimen uses its own shape over the blur. Pip pairs a short heading with one useful instruction; deeper explanation stays in the Design guide.',
   '- Light and dark themes cover the shell and all ten study interiors. Mobile editing keeps readable text, user pinch zoom, and keyboard-aware floating controls.',
   '- The studies include a real editable morph, damped spring physics, size/weight controls, a Grid/List transition, local save feedback with Undo, a stepped progress ring, glass controls, a tool dock, a note stack, and semantic token choices.',
   '- The earlier ' + appStudies.length + ' app widgets remain in the Library with their existing IDs, controls, public asset credits, and honest simulation boundaries.',
@@ -211,6 +217,10 @@ const readme = [
     + ' references, semantic starter tokens, cancellable spring/WAAPI utilities, and a focused source-review helper. '
     + 'Its experiential-library recipe is optional; the brief determines whether to use a pattern board, app fragments, a mascot, glass, or a shared view. '
     + 'The source helper does not render the page or certify accessibility.',
+  '',
+  'The compact-component procedure connects visual refinement to the focal object, control area, state feedback, and actual display budget. '
+    + 'It also checks nested-icon clicks, preserves live interaction state, and compares compact and expanded layouts. '
+    + 'These are reusable design decisions; they do not impose this Playground’s layout or identity on another product.',
   '',
   '## Run locally',
   '',

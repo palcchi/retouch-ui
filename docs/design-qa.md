@@ -1,6 +1,6 @@
 # Interaction studies: design and behavior review
 
-This report records implementation evidence for the [published Retouch UI Playground](https://palcchi.github.io/retouch-ui/#/playground). Results are tied to the build identifiers below. Final release **`58a70b5a6b20`** passed its **66-test build/deploy gate** and the live desktop and 320px rechecks of the nested-icon dismissal fix. Earlier passes provide the broader study, theme, layout, and compact-height editing evidence.
+This report records implementation evidence for the [published Retouch UI Playground](https://palcchi.github.io/retouch-ui/#/playground). Results are tied to the build identifiers below. Previously verified release **`58a70b5a6b20`** passed its **66-test build/deploy gate** and the live desktop and 320px rechecks of the nested-icon dismissal fix. Earlier passes provide the broader study, theme, layout, and compact-height editing evidence. The new widget-refinement criteria at the end of this report are design targets awaiting their own source and browser evidence.
 
 ## Reviewed implementation
 
@@ -139,3 +139,32 @@ The [preview harness](../preview.html) now provides height choices of **360, 480
 ## Scope of the result
 
 This evidence combines targeted automated regressions with actual published-page Chromium use. It is not a Safari rendering assessment or a formal WCAG conformance audit. The recorded accessibility evidence concerns the controls and flows exercised here: keyboard alternatives, named controls, focus return, exposed state, live feedback, and reduced-motion behavior. The visualViewport tests use controlled browser-realm events, and the live constrained-height test uses a rendered iframe resize; neither establishes physical mobile-keyboard or native iOS pinch behavior.
+
+## Current widget refinement: criteria awaiting verification
+
+This pass responds to the request to improve the widgets and update the reusable skill. The accepted direction is a compact design workbench: each study has one clear specimen, legible controls, and feedback tied to its actual state. The existing ten subjects, direct interaction, English content, both themes, Pip, and floating inspector remain the product contract. The observations above describe earlier builds and do not establish that this pass has passed QA.
+
+### Visual targets
+
+| Area | Intended improvement | Acceptance evidence needed |
+| --- | --- | --- |
+| Board composition | Increase the available specimen space with **210px desktop/tablet rows**, **200px mobile rows**, **42px captions**, and a **1178px maximum content width**. Preserve reading and keyboard order. | Render the six-, four-, and two-column layouts. Confirm useful specimen proportions, readable captions, and no horizontal overflow at narrow widths. |
+| Typography and controls | Use approximately **11–12px** for compact control labels and stronger specimen hierarchy. Keep mobile editable fields at **16px or larger**. Relate border, track, thumb, pressed, and focus treatments across the set. | Inspect actual computed text sizes, clipping, focus outlines, and default/selected/disabled/error states in light and dark. Small measurement annotations must not become the only way to identify a control. |
+| Shared preview | Use a transparent stage so the actual widget's surfaces establish contrast. Remove the visual impression of an unnecessary white enclosure around the Morph form. | Inspect every study over both blurred themes. Confirm actual component boundaries remain understandable and each foreground remains readable. Native modality, focus return, and pointer protection must remain unchanged. |
+| Pip explanation | Use a concise **two- to six-word concept heading** and one practical instruction. Give the component more visual priority and reduce the explanation's height on a phone. | Compare the explanation against the visible interaction. Confirm it teaches the implemented result and does not cover controls or compete with the lesson coach. |
+| Widget substance | Give the ten studies useful visual and state detail: a clearer Morph composition, a richer type specimen, readable spring travel, identifiable layout items, save context, progress steps, material comparison, a tool-dependent dock specimen, explicit stack navigation, and coordinated semantic-token roles. | Operate each added control and compare its resulting state with labels, ARIA, guide text, and exported source. Decorative changes must not imply unsupported application or network behavior. |
+
+### Focused regression risks
+
+1. **Height budgets:** larger labels and richer specimens must fit both host cards and standalone exports. The earlier standalone wide/square stages use independent fixed heights; host row changes alone do not enlarge them. Test compact and full examples, the Morph validation state, and the narrow inspector before assuming they agree.
+2. **Editing space:** extra Morph context must not push the error, submit action, or focused field outside the scrollable area. Recheck the 667px-to-360px rendered editing exercise, retained draft and selection, and restoration. Keep native-device claims separate from this simulation.
+3. **Object continuity:** new specimen choices, dock content, progress steps, and stack navigation must preserve the same live study through Preview, Code, Guide, theme changes, and return to the board. Do not reinitialize a study to produce a cosmetic reset.
+4. **Interaction ancestry:** keep the original composed-path protection for nested icons whose parent control changes during dispatch. New icon actions must not dismiss or open the inspector accidentally.
+5. **Input alternatives:** new controls need visible names, meaningful selected state, and keyboard operation. Stack and spring gestures must retain `pan-y pinch-zoom`, cancellation handling, and button/key alternatives. Tool proximity must remain distinct from selected-tool state.
+6. **Motion and lifecycle:** any added feedback must be finite, interruptible, and reduced-motion aware. Preserve spring settling, layout identity, pending-save cleanup, and listener/frame disposal. No additional idle animation is needed for the new visual treatment.
+7. **Contrast and glass:** inspect both themes after removing the inspector's visual enclosure. A transparent stage does not remove the need for readable component surfaces. Check glass foregrounds against the actual composed background and include the no-blur fallback.
+8. **Learning and exports:** keep tour targets and action events compatible, including Cobalt gating, preplayed-state recovery, and Replay. Keep the 111-example catalogue, 43-topic mappings, standalone source, and reusable skill documentation consistent with the implemented controls.
+
+### Evidence status for this pass
+
+Implementation, automated checks, new captures, live geometry, publication, and reusable-skill validation are **pending**. Record their actual results here after the source is frozen and the relevant checks run; do not carry the earlier release's passing counts forward as new results.

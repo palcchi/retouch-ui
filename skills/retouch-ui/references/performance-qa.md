@@ -39,6 +39,7 @@ Select tests from concrete remaining risks. Do not add large suites that merely 
 | Risk | Useful check |
 |---|---|
 | Broken keyboard overlay | Open by keyboard; Tab/Shift+Tab; Escape; confirm restored focus |
+| Control click becomes outside click | Click the nested icon in a control that replaces its children; confirm the containing overlay and route remain correct |
 | Invalid form states | Submit empty/invalid; correct; retry; confirm values retained |
 | Request race | Trigger a slow request followed by a fast one; latest intent wins |
 | Unstable persistence | Edit; reload; corrupt/miss/block storage; confirm graceful behavior |
@@ -79,6 +80,8 @@ The default exit code is zero after a completed inspection, even with findings. 
 ## Review visual consistency
 
 Inspect the rendered page, not only source. Use realistic content and compare screens at the same viewport and state. When matching a design, compare key edges, spacing, typography, proportions, component states, and responsive behavior.
+
+For compact components, compare the resting, active, and recovery states at the smallest allocated specimen size as well as the expanded view. Check that added rulers, tool previews, selected glyphs, progress steps, and role labels agree with the actual state. A more elaborate screenshot does not establish a more usable control.
 
 Review in this order:
 

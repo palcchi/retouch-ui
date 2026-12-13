@@ -8,9 +8,11 @@ An original UI-pattern Playground with 10 interactive studies, 9 optional lesson
 
 ## What changed in 3.1.0
 
+- All ten studies use a more deliberate composition, larger control labels, and clearer state feedback. The workbench adds specimen choices, a spring ruler, progress steps, a selected-tool preview, reverse stack navigation, and named semantic roles.
 - The default board now showcases 10 library patterns: morph, spring, typography, layout, feedback, progress, glass, dock, stack, and tokens.
 - Pip is an original CSS/HTML circle with two capsule eyes. The optional 9-lesson tour teaches one interaction at a time and leaves advancement to the learner.
 - A shared view brings the live study above the blurred board. A floating navbar switches **Preview**, **Code**, and **Design guide**, keeping the selected component as the visual focus.
+- The expanded specimen uses its own shape over the blur. Pip pairs a short heading with one useful instruction; deeper explanation stays in the Design guide.
 - Light and dark themes cover the shell and all ten study interiors. Mobile editing keeps readable text, user pinch zoom, and keyboard-aware floating controls.
 - The studies include a real editable morph, damped spring physics, size/weight controls, a Grid/List transition, local save feedback with Undo, a stepped progress ring, glass controls, a tool dock, a note stack, and semantic token choices.
 - The earlier 12 app widgets remain in the Library with their existing IDs, controls, public asset credits, and honest simulation boundaries.
@@ -55,12 +57,12 @@ The [Library](https://palcchi.github.io/retouch-ui/#/explore) retains directly i
 
 - [An action becomes a space](https://palcchi.github.io/retouch-ui/#/playground?sample=study-morph) — The same Create capsule physically opens into an editable composer and returns to its original shape.
 - [Pull, then let go](https://palcchi.github.io/retouch-ui/#/playground?sample=study-spring) — A directly manipulated puck returns with a real spring, using two distinct damping presets.
-- [Type, with intention](https://palcchi.github.io/retouch-ui/#/playground?sample=study-type) — An expressive live Aa specimen responds directly to independent size and weight controls.
+- [Type, with intention](https://palcchi.github.io/retouch-ui/#/playground?sample=study-type) — Choose Aa, Ag, or Rr and tune a live type specimen with independent size and weight controls.
 - [One set, two arrangements](https://palcchi.github.io/retouch-ui/#/playground?sample=study-layout) — Three persistent items move between Grid and List through measured layout animation.
 - [A save that answers](https://palcchi.github.io/retouch-ui/#/playground?sample=study-feedback) — An explicit local save moves through pending, success, error, and undo without losing its meaning.
-- [Progress you can read](https://palcchi.github.io/retouch-ui/#/playground?sample=study-progress) — A precise SVG ring advances in explicit steps, with a numeric value and a real reset.
+- [Progress you can read](https://palcchi.github.io/retouch-ui/#/playground?sample=study-progress) — A precise SVG ring, numeric value, and four markers advance from the same explicit progress state.
 - [A material with a purpose](https://palcchi.github.io/retouch-ui/#/playground?sample=study-glass) — Original geometric forms sit behind a real glass surface with blur and contrast controls.
-- [A dock that responds](https://palcchi.github.io/retouch-ui/#/playground?sample=study-dock) — Four design tools magnify near the pointer and keep a real, persistent selection.
+- [A dock that responds](https://palcchi.github.io/retouch-ui/#/playground?sample=study-dock) — Four tools magnify near the pointer, keep a persistent selection, and change a live canvas specimen.
 - [A little more depth](https://palcchi.github.io/retouch-ui/#/playground?sample=study-stack) — A stack of original design notes supports next, previous, keyboard input, and horizontal swipes.
 - [One token, many roles](https://palcchi.github.io/retouch-ui/#/playground?sample=study-tokens) — Semantic color sets recolor a real miniature interface while preserving readable pairs.
 
@@ -208,6 +210,8 @@ The complete package is in [skills/retouch-ui](skills/retouch-ui). Copy the enti
 > Use $retouch-ui to build this interface. Preserve the product identity, refine typography and hierarchy, complete loading/empty/error/success states, add motion with a purpose, and verify mobile, keyboard, and reduced-motion behavior.
 
 The skill includes a workflow, 9 references, semantic starter tokens, cancellable spring/WAAPI utilities, and a focused source-review helper. Its experiential-library recipe is optional; the brief determines whether to use a pattern board, app fragments, a mascot, glass, or a shared view. The source helper does not render the page or certify accessibility.
+
+The compact-component procedure connects visual refinement to the focal object, control area, state feedback, and actual display budget. It also checks nested-icon clicks, preserves live interaction state, and compares compact and expanded layouts. These are reusable design decisions; they do not impose this Playground’s layout or identity on another product.
 
 ## Run locally
 

@@ -29,12 +29,12 @@ The Playground supports light and dark themes across its shell and all ten study
 
 - [An action becomes a space](https://palcchi.github.io/retouch-ui/#/playground?sample=study-morph) — The same Create capsule physically opens into an editable composer and returns to its original shape.
 - [Pull, then let go](https://palcchi.github.io/retouch-ui/#/playground?sample=study-spring) — A directly manipulated puck returns with a real spring, using two distinct damping presets.
-- [Type, with intention](https://palcchi.github.io/retouch-ui/#/playground?sample=study-type) — An expressive live Aa specimen responds directly to independent size and weight controls.
+- [Type, with intention](https://palcchi.github.io/retouch-ui/#/playground?sample=study-type) — Choose Aa, Ag, or Rr and tune a live type specimen with independent size and weight controls.
 - [One set, two arrangements](https://palcchi.github.io/retouch-ui/#/playground?sample=study-layout) — Three persistent items move between Grid and List through measured layout animation.
 - [A save that answers](https://palcchi.github.io/retouch-ui/#/playground?sample=study-feedback) — An explicit local save moves through pending, success, error, and undo without losing its meaning.
-- [Progress you can read](https://palcchi.github.io/retouch-ui/#/playground?sample=study-progress) — A precise SVG ring advances in explicit steps, with a numeric value and a real reset.
+- [Progress you can read](https://palcchi.github.io/retouch-ui/#/playground?sample=study-progress) — A precise SVG ring, numeric value, and four markers advance from the same explicit progress state.
 - [A material with a purpose](https://palcchi.github.io/retouch-ui/#/playground?sample=study-glass) — Original geometric forms sit behind a real glass surface with blur and contrast controls.
-- [A dock that responds](https://palcchi.github.io/retouch-ui/#/playground?sample=study-dock) — Four design tools magnify near the pointer and keep a real, persistent selection.
+- [A dock that responds](https://palcchi.github.io/retouch-ui/#/playground?sample=study-dock) — Four tools magnify near the pointer, keep a persistent selection, and change a live canvas specimen.
 - [A little more depth](https://palcchi.github.io/retouch-ui/#/playground?sample=study-stack) — A stack of original design notes supports next, previous, keyboard input, and horizontal swipes.
 - [One token, many roles](https://palcchi.github.io/retouch-ui/#/playground?sample=study-tokens) — Semantic color sets recolor a real miniature interface while preserving readable pairs.
 
@@ -172,6 +172,8 @@ The Playground supports light and dark themes across its shell and all ten study
 ## Pattern-study scope
 
 The studies demonstrate morphing, physical springs, typography, layout, feedback, progress, glass, dock interaction, stacked cards, and semantic tokens. The morph draft is retained in the mounted instance; feedback and tool selection use browser-local storage. The progress ring advances through explicit local steps and does not claim to measure an upload or server job. Pip and the study geometry are original HTML/CSS/SVG; utility icons use licensed Phosphor symbols. Keep preview summaries concise and place detailed adaptation and scope guidance in the design guide.
+
+Refine compact studies around one focal object, a usable control area, and feedback tied to actual state. The type specimen, spring ruler, progress steps, selected-tool preview, and named token roles make their mechanisms easier to inspect. Keep the small board view useful as well as the expanded view; fit labels, controls, focus, and recovery before adding detail.
 
 ## Retained app-widget scope
 

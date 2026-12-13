@@ -98,13 +98,15 @@ export const playgroundLessons = [
 
 export const widgetLessons = {
   'study-morph': {
+    coachTitle: "One object, two roles.",
+    tryThis: "Press Create. The same surface opens into a draft. Add a title, then create it.",
     eyebrow: 'Motion / Shape and purpose',
     summary: 'Open a compact control into a useful panel and see how shape, hierarchy, and focus work together.',
     anatomy: [
-      { label: 'Create capsule', detail: 'A compact starting control gives the creation action a clear identity.' },
+      { label: 'Create capsule', detail: 'A compact action sits beside the draft context; its own surface expands into the form.' },
       { label: 'Draft fields', detail: 'The expanded surface provides a required title and an editable note in the same context.' },
       { label: 'Transition', detail: 'Changing geometry connects the starting control with the opened state.' },
-      { label: 'Create draft and return', detail: 'The local action retains the draft in this mounted study; Done or Close reverses the expansion.' },
+      { label: 'Created receipt', detail: 'The result shows the entered title. Done or Close returns the same surface while the mounted study retains its draft.' },
     ],
     principles: [
       { title: 'Preserve object identity', body: 'Keep enough of the starting shape, position, and content recognizable that the opened panel feels like the result of the same action.' },
@@ -123,14 +125,16 @@ export const widgetLessons = {
     related: ['shape-morph', 'shared-element', 'disclosure'],
   },
   'study-spring': {
+    coachTitle: "Give motion a destination.",
+    tryThis: "Pull the handle, then release it. Compare Soft and Snappy as the position returns to zero.",
     eyebrow: 'Motion / Momentum and rest',
     summary: 'Release an object and feel how a spring carries momentum, overshoots, and settles into its resting position.',
     anatomy: [
       { label: 'Moving object', detail: 'A simple shape makes displacement and settling easy to observe.' },
-      { label: 'Resting position', detail: 'A stable destination provides a reference for the motion.' },
+      { label: 'Displacement ruler', detail: 'Ticks, a center mark, and a measured span make the current distance from rest visible.' },
       { label: 'Pull and release', detail: 'Pointer dragging or arrow keys change displacement; Release or Space returns the object toward rest.' },
       { label: 'Spring presets', detail: 'Soft and Snappy provide two physical responses to compare on the same object.' },
-      { label: 'Settling motion', detail: 'The object approaches rest through a bounded physical spring response.' },
+      { label: 'Motion state', detail: 'Ready, Dragging, Settling, and At rest describe the actual response without relying on movement alone.' },
     ],
     principles: [
       { title: 'Model the response honestly', body: 'A physical spring evolves position and velocity. Its overshoot and damping explain a different behavior from a fixed-duration easing curve.' },
@@ -149,16 +153,18 @@ export const widgetLessons = {
     related: ['spring-lab', 'easing-lab', 'reduced-motion'],
   },
   'study-type': {
+    coachTitle: "Make type do the work.",
+    tryThis: "Choose a pair of letters. Adjust size and weight independently to find their character.",
     eyebrow: 'Foundations / A reading order',
     summary: 'Adjust type size and weight to see how a single specimen changes emphasis without losing its recognizable identity.',
     anatomy: [
-      { label: 'Aa specimen', detail: 'A stable pair of letterforms makes size and weight changes easy to compare.' },
+      { label: 'Letterform specimen', detail: 'Aa, Ag, and Rr reveal different details while the same size and weight controls remain available.' },
       { label: 'Size control', detail: 'A labeled range adjusts the specimen from 28 to 72 pixels.' },
       { label: 'Weight control', detail: 'A second range adjusts font weight from 300 to 800 independently of size.' },
       { label: 'Value readouts', detail: 'Readable values connect the visual result with the selected type settings.' },
     ],
     principles: [
-      { title: 'Compare with constant content', body: 'Keep the same letterforms while size and weight change. Independent controls make the effect of each variable easier to evaluate.' },
+      { title: 'Compare one variable at a time', body: 'Keep one pair of letterforms selected while size or weight changes. Then compare another pair at the same settings to inspect its shape.' },
       { title: 'Let hierarchy serve reading', body: 'Large text is useful when it establishes priority. Supporting labels and body copy still need a comfortable size and clear contrast.' },
     ],
     application: { title: 'Headings, labels, and editorial components', body: 'Use the specimen to decide a small, coherent type scale. Verify the actual font, longer content, and enlarged text in the intended product.' },
@@ -174,10 +180,12 @@ export const widgetLessons = {
     related: ['type-scale', 'editorial-layout', 'kinetic-type'],
   },
   'study-layout': {
+    coachTitle: "Same objects. New rhythm.",
+    tryThis: "Switch between Grid and List. Follow one item as its position changes.",
     eyebrow: 'Layout / Rhythm and grouping',
     summary: 'Change a small composition and watch the same content establish a different rhythm, grouping, and visual priority.',
     anatomy: [
-      { label: 'Shared items', detail: 'The same content remains present while its arrangement changes.' },
+      { label: 'Shared items', detail: 'Layers, Motion, and Tokens retain their icon, label, and supporting detail as their arrangement changes.' },
       { label: 'Grid and List', detail: 'Two named choices rearrange the same three items for direct comparison.' },
       { label: 'Grid and spacing', detail: 'Alignment, gaps, and proportion explain which items belong together.' },
       { label: 'Rearrangement', detail: 'A bounded transition helps you follow an item into its new position.' },
@@ -199,10 +207,12 @@ export const widgetLessons = {
     related: ['bento-grid', 'spacing-grid', 'responsive-lab'],
   },
   'study-feedback': {
+    coachTitle: "Make the result visible.",
+    tryThis: "Save this local preference, then undo it. Each state tells you what happened.",
     eyebrow: 'Interaction / A result you can read',
     summary: 'Try a local save and see how pending feedback, confirmation, and undo make its result easy to understand.',
     anatomy: [
-      { label: 'Save action', detail: 'A named control starts a browser-local save without implying a server request.' },
+      { label: 'Preference context', detail: 'A small document cue identifies the local preference before the named Save control is activated.' },
       { label: 'Pending response', detail: 'A short 700-millisecond pending phase makes the in-progress state observable.' },
       { label: 'Save result', detail: 'Confirmation follows a successful storage write; unavailable storage produces an honest error.' },
       { label: 'Undo', detail: 'A clear reverse action lets the learner recover from the completed local save.' },
@@ -224,11 +234,13 @@ export const widgetLessons = {
     related: ['micro-feedback', 'press-ripple', 'button-family'],
   },
   'study-progress': {
+    coachTitle: "Every step counts.",
+    tryThis: "Advance through four steps. The ring, number, and step markers share one value.",
     eyebrow: 'States / Progress with a boundary',
     summary: 'Advance a progress ring in deliberate steps and see how its value, shape, and completion state stay connected.',
     anatomy: [
       { label: 'Advance action', detail: 'Each activation adds 25 percentage points to the local value until it reaches 100 percent.' },
-      { label: 'Progress display', detail: 'A visible proportion shows how far the current sequence has advanced.' },
+      { label: 'Ring and step markers', detail: 'The ring and four markers derive their completion state from the same current value.' },
       { label: 'Status and value', detail: 'Readable text provides precision and explains the current phase.' },
       { label: 'Completed state', detail: 'The ring reaches 100 percent, then the next reset returns it to zero.' },
     ],
@@ -249,6 +261,8 @@ export const widgetLessons = {
     related: ['async-states', 'upload-progress', 'rolling-numbers'],
   },
   'study-glass': {
+    coachTitle: "Depth you can read.",
+    tryThis: "Compare Clear and Frosted, then toggle contrast. Watch the surface and its text.",
     eyebrow: 'Surface / Readable depth',
     summary: 'Compare clear and frosted glass over original shapes, then adjust contrast to keep the component readable and distinct.',
     anatomy: [
@@ -274,19 +288,21 @@ export const widgetLessons = {
     related: ['surface-hierarchy', 'contrast-lab', 'visual-language-lab'],
   },
   'study-dock': {
+    coachTitle: "A tool with a purpose.",
+    tryThis: "Choose a tool to change the canvas preview. Move across the dock to compare focus and selection.",
     eyebrow: 'Navigation / Proximity and attention',
     summary: 'Explore a four-tool dock where proximity guides attention and selection keeps the chosen tool visibly distinct from its neighbors.',
     anatomy: [
       { label: 'Tool choices', detail: 'Select, Frame, Draw, and Style form one compact group with readable names.' },
       { label: 'Proximity response', detail: 'A bounded size change helps identify the item near the pointer or keyboard focus.' },
-      { label: 'Labels', detail: 'Names explain the controls instead of leaving recognition entirely to their icons.' },
+      { label: 'Canvas preview', detail: 'The selected tool changes the miniature canvas, connecting the control with a visible result.' },
       { label: 'Active treatment', detail: 'The chosen tool is stored locally and remains distinct from temporary hover or focus.' },
     ],
     principles: [
       { title: 'Separate attention from selection', body: 'The item under a pointer is not automatically the selected destination. Give those states different meanings and keep the selected state stable.' },
       { title: 'Offer equivalent discovery', body: 'A proximity effect should respond to keyboard focus as well as a pointer. The navigation remains understandable without magnification.' },
     ],
-    application: { title: 'Compact tool palettes', body: 'Use this pattern for a small group of tools. This study retains the selected tool in browser storage; a real editor must connect that selection to its actual editing behavior.' },
+    application: { title: 'Compact tool palettes', body: 'Use this pattern for a small group of tools. The selected tool changes a miniature canvas preview and stays in browser storage. A production editor must also connect that selection to its editing behavior.' },
     accessibility: [
       'Give every item a name and preserve a visible focus indicator.',
       'Expose selection separately and keep the controls usable at normal size with reduced motion.',
@@ -299,12 +315,14 @@ export const widgetLessons = {
     related: ['dock-magnification', 'icon-language', 'keyboard-focus'],
   },
   'study-stack': {
+    coachTitle: "One idea at a time.",
+    tryThis: "Browse the three design notes with Previous or Next. The stack keeps your place.",
     eyebrow: 'Composition / Depth and sequence',
     summary: 'Step through a layered card stack and see how motion makes the active card and next action clear.',
     anatomy: [
       { label: 'Active card', detail: 'The front card carries the main content and strongest visual priority.' },
       { label: 'Following cards', detail: 'Two decorative backing layers suggest the three-note sequence without showing every note at once.' },
-      { label: 'Sequence controls', detail: 'Next advances; left/right keys and horizontal swipes move in either direction.' },
+      { label: 'Sequence controls', detail: 'Previous and Next move through the notes; left/right keys and horizontal swipes provide the same choices.' },
       { label: 'Position cue', detail: 'A visible cue explains where the current card belongs in the sequence.' },
     ],
     principles: [
@@ -324,6 +342,8 @@ export const widgetLessons = {
     related: ['card-stack', 'drag-reorder', 'surface-hierarchy'],
   },
   'study-tokens': {
+    coachTitle: "One value, many roles.",
+    tryThis: "Choose a color set and apply it. Watch the accent, border, and surface change together.",
     eyebrow: 'Foundations / Shared values',
     summary: 'Choose a semantic color set and watch related controls stay consistent across accents, surfaces, and selected states.',
     anatomy: [

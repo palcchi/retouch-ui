@@ -6,6 +6,8 @@ Open on **“Play with the building blocks.”** The default board presents ten 
 
 Compose an original bento board around these patterns. Use deliberate proportions, varied spans, concise pattern labels, and sufficient space for the actual interaction. Let each specimen's content explain its shape. Keep the surrounding library restrained so the differences between specimens remain useful.
 
+Refine the board as a compact design workbench: each study has one strong specimen silhouette, a usable control area, and visible feedback tied to its actual state. Keep meaningful details, such as a glyph choice, position ruler, completed step, tool preview, or semantic-role label, close to the mechanism they explain. Avoid ornamental data and repeated nested framing.
+
 The twelve earlier app widgets remain available in the Library. They retain their original IDs, licensed assets, working controls, and scope boundaries. They are no longer the default learning board. The complete catalogue contains 111 examples in eleven categories, with the existing 43-topic handbook and mappings preserved.
 
 ## Board hierarchy
@@ -14,9 +16,11 @@ Use a restrained heading, a short introduction, and the optional **Learn with Pi
 
 Build the bento with CSS Grid and intrinsic sizing. Use width and height to fit each interaction: the morph needs room to expand, the spring needs travel, type needs a readable specimen, and layout needs a useful comparison. Keep visual, reading, and keyboard order aligned. Recompose spans at narrower widths instead of scaling the whole board or clipping its controls.
 
+Budget the normal board view before the inspector. Compact labels target 11–12 px and controls roughly 34–40 px where they fit, with 16 px editable text on mobile. Those values describe this composition, not a universal accessibility standard. Give rows, captions, and control groups enough room instead of shrinking the whole specimen.
+
 A card remains directly interactive. Its dedicated `[data-inspect-widget]` button provides a named keyboard and touch route to the shared view. Non-control card space may open the same destination. Exclude buttons, links, inputs, ranges, selects, text areas, labels, summaries, editable content, explicit interactive roles, opt-out surfaces, dragging, and text selection from that background action.
 
-Keep every preview introduction to one sentence of roughly 14–22 words. Explain the design or interaction first. Put implementation boundaries, persistence details, and reuse qualifications in the Design guide and appropriate state labels.
+Give Pip a two-to-six-word heading and one concise preview instruction. Explain the action or design mechanism first. Put implementation boundaries, persistence details, and reuse qualifications in the Design guide and appropriate state labels.
 
 The header theme control and shared-view theme button switch the complete Playground between light and dark. Keep the restrained neutral shell in both modes, with theme-aware study interiors, guide/code surfaces, floating controls, and Pip's coach. Changing theme preserves live interaction state.
 
@@ -30,6 +34,8 @@ The visual hierarchy is simple:
 4. Pip's compact coach appears only while the optional lesson is active.
 
 Keep the shared view visually transparent around its content. Preview shows the selected component itself, without an extra dashboard window, enclosing modal card, or duplicate title frame. Code and Design guide may use a readable, bounded content area; the floating navigation remains outside that content.
+
+Remove the redundant outer stage fill in the inspector so the component's own silhouette sits over the blur. Preserve the actual component's material, inner controls, and readable text; this change concerns the surrounding presentation.
 
 Use a transparent, full-viewport native dialog for semantics. A visually minimal presentation still needs an accessible title, contained focus, Escape, inert background, and meaningful focus restoration. Background blur alone does not supply those behaviors. Keep the coach inside the active dialog's accessible subtree.
 
@@ -45,16 +51,16 @@ Preserve meaningful URLs, Back, reload, selection, and return context. The study
 
 | Study | Controls and initial state | What it teaches and preserves |
 |---|---|---|
-| `study-morph` | A closed Create capsule opens an editable title/note composer, saves an in-memory draft, and reverses. | Actual shape change, useful revealed content, draft retention during the mounted lifecycle, and a clear focus/return path. |
-| `study-spring` | Initially pulled −60 px; Soft/Snappy presets; pointer or arrow-key pulling; Release or Space returns to rest. | Genuine damped RAF physics, momentum, overshoot, settling, interruption, and alternatives to dragging. |
-| `study-type` | Aa specimen; size 28–72 px, initially 56; weight 300–800, initially 500. | Independent typographic variables and readable numeric control values. |
+| `study-morph` | A closed Create capsule opens an editable title/note composer, saves an in-memory draft, and reverses. Its Start/Compose/Ready rail follows the actual state; surrounding context hides while editing. | Actual shape change, useful revealed content, draft retention during the mounted lifecycle, and a clear focus/return path. |
+| `study-spring` | Initially pulled −60 px; Soft/Snappy presets; pointer or arrow-key pulling; Release or Space returns to rest. A displacement rail and Ready/Dragging/Settling/At rest labels follow the same physics state. | Genuine damped RAF physics, momentum, overshoot, settling, interruption, and alternatives to dragging. |
+| `study-type` | Aa/Ag/Rr specimen choices; size 28–72 px, initially 56; weight 300–800, initially 500. | Independent typographic variables, different letterforms, and readable numeric control values. |
 | `study-layout` | The same three items, Grid initially, with a List alternative. | Measured FLIP continuity through a real rearrangement, stable identity, and reading order. |
 | `study-feedback` | A local save with a 700 ms pending phase, actual browser-storage success/error, and Undo. | Acknowledgment, truthful persistence, completion, and recovery without a server claim. |
-| `study-progress` | A ring starts at 25%, advances through 50%, 75%, and 100%, then resets to 0%. | Consistent numeric, semantic, and visual progress through deliberate input; no background job is implied. |
+| `study-progress` | A ring and four steps start at 25%, advance through 50%, 75%, and 100%, then reset to 0%. | Consistent numeric, semantic, and visual progress through deliberate input; no background job is implied. |
 | `study-glass` | Original CSS geometry; Clear/Frosted, initially Frosted; Contrast initially on. | Real backdrop filtering, bounded material treatment, and foreground readability. |
-| `study-dock` | Select, Frame, Draw, and Style tools; proximity/focus response and a locally stored selected tool. | Attention versus selection, named tools, and equivalent pointer/keyboard discovery. |
-| `study-stack` | Three original notes, initially Structure; Next, left/right keys, Space, and horizontal swipes. | Layered order, active-card identity, repeated input, and alternatives to gestures. |
-| `study-tokens` | Graphite initially, with Cobalt and Lime semantic color sets. | Shared accent, surface, foreground, and selected-state roles across a real miniature interface. |
+| `study-dock` | Select, Frame, Draw, and Style tools; a live tool-state preview, proximity/focus response, and a locally stored selected tool. | Attention versus selection, named tools, and equivalent pointer/keyboard discovery. The preview illustrates tool state and is not a complete drawing editor. |
+| `study-stack` | Three original notes, initially Structure; Previous/Next, left/right keys, Space, and horizontal swipes. | Layered order, active-card identity, repeated input, and alternatives to gestures. |
+| `study-tokens` | Graphite initially, with Cobalt and Lime semantic color sets and named role samples. | Shared accent, surface, foreground, and selected-state roles across a real miniature interface. |
 
 Emit `retouch:widget-action` with `detail: {id, action, ...state}` after the meaningful transition. Keep one owner for every animation, timer, listener, and storage operation. Reparenting preserves the lifecycle; actual disposal cancels its work.
 
@@ -88,7 +94,7 @@ Position the coach without covering the target or focus ring. Move it into the s
 
 ## Design-guide content
 
-`widgetLessons` contains exactly the ten study IDs. Every guide includes a concise preview summary, anatomy, principles, application context, accessibility, performance, a practical challenge, and related original-library IDs.
+`widgetLessons` contains exactly the ten study IDs. Every guide includes a short `coachTitle`, an actionable `tryThis`, a concise summary, anatomy, principles, application context, accessibility, performance, a practical challenge, and related original-library IDs.
 
 Write about the implemented mechanism. For example: distinguish physical spring response from duration easing; distinguish a manually advanced progress value from measured upload progress; distinguish browser-local save confirmation from a server response. These explanations belong in the guide without turning the preview introduction into a disclaimer.
 
