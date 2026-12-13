@@ -1,18 +1,18 @@
-# Guided pattern Playground — 3.1.0
+# Guided pattern and app Playground
 
 ## Purpose and direction
 
-Open on **“Play with the building blocks.”** The default board presents ten actual UI-library studies: morph, spring, typography, layout, feedback, progress, glass, dock, stack, and tokens. Each study demonstrates a concrete mechanism that can be tried, inspected, and reused.
+Open on the **App widgets** collection: twelve composed interfaces, each with three named versions. Keep **UI studies** one collection switch away, with ten library mechanisms: morph, spring, typography, layout, feedback, progress, glass, dock, stack, and tokens. Each widget can be tried, inspected, and reused.
 
-Compose an original bento board around these patterns. Use deliberate proportions, varied spans, concise pattern labels, and sufficient space for the actual interaction. Let each specimen's content explain its shape. Keep the surrounding library restrained so the differences between specimens remain useful.
+Compose original boards around their content. Use deliberate proportions, concise labels, and sufficient space for the actual interaction. Let each specimen's content explain its shape. Keep the surrounding library restrained so the differences between specimens remain useful.
 
 Refine the board as a compact design workbench: each study has one strong specimen silhouette, a usable control area, and visible feedback tied to its actual state. Keep meaningful details, such as a glyph choice, position ruler, completed step, tool preview, or semantic-role label, close to the mechanism they explain. Avoid ornamental data and repeated nested framing.
 
-The twelve earlier app widgets remain available in the Library. They retain their original IDs, licensed assets, working controls, and scope boundaries. They are no longer the default learning board. The complete catalogue contains 111 examples in eleven categories, with the existing 43-topic handbook and mappings preserved.
+The twelve app widgets retain their original IDs, licensed assets, working controls, and scope boundaries in both Playground and Library. Their 36 compositions are versions of those examples, not 36 additional catalogue entries. The complete catalogue contains 111 examples in eleven categories, with the existing 43-topic handbook and mappings preserved.
 
 ## Board hierarchy
 
-Use a restrained heading, a short introduction, and the optional **Learn with Pip** action. Give the pattern board most of the space. Label the cards by the mechanism they demonstrate, rather than making the page resemble a personal dashboard.
+Use a restrained heading, a short introduction, collection controls, and the optional **Learn with Pip** action. Give the active board most of the space. Label pattern cards by their mechanism and app widgets by their task. Keep sample data inside the relevant widget instead of implying a connected personal dashboard.
 
 Build the bento with CSS Grid and intrinsic sizing. Use width and height to fit each interaction: the morph needs room to expand, the spring needs travel, type needs a readable specimen, and layout needs a useful comparison. Keep visual, reading, and keyboard order aligned. Recompose spans at narrower widths instead of scaling the whole board or clipping its controls.
 
@@ -20,7 +20,7 @@ Budget the normal board view before the inspector. Compact labels target 11–12
 
 A card remains directly interactive. Its dedicated `[data-inspect-widget]` button provides a named keyboard and touch route to the shared view. Non-control card space may open the same destination. Exclude buttons, links, inputs, ranges, selects, text areas, labels, summaries, editable content, explicit interactive roles, opt-out surfaces, dragging, and text selection from that background action.
 
-Give Pip a two-to-six-word heading and one concise preview instruction. Explain the action or design mechanism first. Put implementation boundaries, persistence details, and reuse qualifications in the Design guide and appropriate state labels.
+Give Pip a two-to-six-word heading and one concise instruction in a floating chat bubble. Explain the action or design mechanism first. Let the learner minimize and reopen the bubble and request another authored tip. Put implementation boundaries, persistence details, and reuse qualifications in the Design guide and appropriate state labels.
 
 The header theme control and shared-view theme button switch the complete Playground between light and dark. Keep the restrained neutral shell in both modes, with theme-aware study interiors, guide/code surfaces, floating controls, and Pip's coach. Changing theme preserves live interaction state.
 
@@ -31,7 +31,7 @@ The visual hierarchy is simple:
 1. The board remains in place behind a blur.
 2. The selected study is the active content above it.
 3. A floating navbar switches **Preview / Code / Design guide**, with an explicit Close action.
-4. Pip's compact coach appears only while the optional lesson is active.
+4. Pip provides optional floating context, or the active tour instruction when a lesson is running.
 
 Keep the shared view visually transparent around its content. Preview shows the selected component itself, without an extra dashboard window, enclosing modal card, or duplicate title frame. Code and Design guide may use a readable, bounded content area; the floating navigation remains outside that content.
 
@@ -43,7 +43,19 @@ Move the live `.pg-widget` between its board home and preview container, reservi
 
 The capsule controls use real tab semantics: tablist, associated tabs and panels, a roving tab stop, arrow keys, Home/End, and visible selection. Stable selectors remain `[data-inspector-tab="preview"]`, `[data-inspector-tab="code"]`, `[data-inspector-tab="guide"]`, and `[data-inspector-close]`.
 
-Preserve meaningful URLs, Back, reload, selection, and return context. The study route is `#/playground?sample=study-glass&tab=guide`. Existing app examples use their Library detail routes, such as `#/example/app-weather`.
+Preserve meaningful URLs, Back, reload, selection, and return context. `#/playground` opens App widgets, `#/playground?collection=apps` selects it explicitly, and `#/playground?collection=studies` opens UI studies. A sample route such as `#/playground?sample=study-glass&tab=guide` or `#/playground?sample=app-weather` selects its matching collection automatically. Closing returns to the matching board. Existing Library detail routes such as `#/example/app-weather` remain valid.
+
+Keep all 22 widget instances mounted while switching collections. A hidden collection must not expose its controls to keyboard or accessibility navigation, and inactive visual work should pause. Retain task state, the selected version, drafts, and the single underlying lifecycle when returning.
+
+## App-widget version contract
+
+`src/demos/app-widgets.js` exports twelve examples under category `apps`. Each has three `variants: [{id, label, description}]` entries. Derive the version list and composition count from those exports; the generated README contains the current names and descriptions.
+
+Give each version a different composition, density, or focal visualization. Keep the task recognizable across versions, with one strong focal element and usable controls. A new accent color by itself is not a complete version. Keep public assets credited and make additional graphics explain actual sample state.
+
+Use named buttons with `[data-aw-variant-choice]` and an accurate `aria-pressed` state. Record the active choice on the widget's `data-aw-variant` attribute. A deliberate version change emits `retouch:widget-action` with `{id, action: 'variant-change', variant}`. The event must not also open or dismiss the inspector.
+
+Switch presentation without resetting the underlying task, remounting the setup, duplicating audio, restarting a timer, or committing a draft. Retain edited values and the correct selected, paused, playing, joined, completed, or saved state. Keep the versions useful in the native board, expanded inspector, Library iframe, and full HTML export. Exported source starts from the initial state and includes the complete version controls.
 
 ## Ten study contracts
 
@@ -68,9 +80,13 @@ Native study setup accepts `{root, signal, announce}` and also initializes witho
 
 ## Pip and the optional lesson
 
-Pip is an original CSS/HTML circle with two capsule eyes: `.pip-face` and two `.pip-eye` elements, approximately 44 px by default. Use a small set of expressions such as idle, curious, or happy. A short gaze or response can acknowledge an action; constant bobbing, compulsory sound, and repeated idle animation would distract from the study.
+Pip is an original CSS/HTML circle with two capsule eyes: `.pip-face` and two `.pip-eye` elements, approximately 44 px by default. Use subtle blinks, bounded pointer gaze, and brief expressions to acknowledge actual interaction. The host can request a reaction with a bubbling `retouch:pip-react` event whose detail contains a `mood`, such as `speaking`, `happy`, `celebrate`, `curious`, or `blink`.
 
 Keep the mascot decorative when the adjacent text already supplies the instruction. All instruction, progress, and action controls remain real accessible text and native controls. Pip requires no public Robot image or other mascot asset.
+
+Keep ambient help separate from the tour. The floating bubble carries authored local context and optional additional tips; it is not a remote chat service. Provide named minimize/reopen controls with an accurate expanded state. Do not steal focus, announce character animation, or reopen a dismissed bubble on every action. Briefly react to a meaningful result without interfering with the widget's own status feedback.
+
+Pause character work when hidden or inactive, respect reduced motion before and during a reaction, and release owned timers, frames, observers, and listeners on disposal. The full message remains usable without movement. On narrow screens or during editing, collapse or hide secondary tips before they cover the active field, creation action, Close control, floating navigation, or focus indicator. Keep an obvious way to reopen guidance.
 
 The nine lessons in `playgroundLessons` teach the exploration model:
 
@@ -88,17 +104,17 @@ The nine lessons in `playgroundLessons` teach the exploration model:
 
 Show one instruction at a time. Match both study and action so an unrelated event cannot complete the step. Show concise success feedback, then unlock Next. Keep advancement under the learner's control.
 
-Start, Resume, Replay, Skip, and Finish are optional learning controls, not a second navigation system. Preserve study state when skipping. Keep lesson reset separate from study reset, reconcile already-satisfied state, and use the new tutorial identity/version so old Orbit progress does not skip Pip's sequence. The host uses `retouch.playground.tour.v2` with version 2.
+Start, Resume, Replay, Skip, and Finish are optional learning controls, not a second navigation system. Starting the tour switches to UI studies. Preserve study state when skipping. Keep lesson reset separate from study reset, reconcile already-satisfied state, and use the tutorial identity/version so old Orbit progress does not skip Pip's sequence. The host uses `retouch.playground.tour.v2` with version 2.
 
 Position the coach without covering the target or focus ring. Move it into the shared view's dialog subtree while that view is active. Scroll a target into view only when needed. Provide a useful recovery or Skip path when a target is unavailable.
 
 ## Design-guide content
 
-`widgetLessons` contains exactly the ten study IDs. Every guide includes a short `coachTitle`, an actionable `tryThis`, a concise summary, anatomy, principles, application context, accessibility, performance, a practical challenge, and related original-library IDs.
+`widgetLessons` covers all 22 pattern and app IDs. Every guide includes a short `coachTitle`, an actionable `tryThis`, a concise summary, anatomy, principles, application context, accessibility, performance, a practical challenge, and related original-library IDs. App guidance combines curated coaching and anatomy with the example's existing usage, principles, accessibility, performance, and version metadata.
 
 Write about the implemented mechanism. For example: distinguish physical spring response from duration easing; distinguish a manually advanced progress value from measured upload progress; distinguish browser-local save confirmation from a server response. These explanations belong in the guide without turning the preview introduction into a disclaimer.
 
-The existing app widgets retain their own Library metadata, Design guide, source, and scope. Removing them from the default board does not remove their example routes or assets.
+The app widgets retain their Library metadata, source, and scope alongside their shared Playground guide. Their established example routes and licensed assets remain available.
 
 ## Motion, input, and readability
 
@@ -132,15 +148,17 @@ Full HTML includes the study markup, styles, setup, shared runtime, and embedded
 
 Treat this as a checklist to execute, not a statement that every item has passed.
 
-1. The entry names and demonstrates the ten library patterns, uses Pip's original CSS face, and keeps the twelve app widgets reachable in the Library.
-2. Every study is directly interactive. Clicking native controls, dragging, or selecting text never accidentally opens the shared view.
+1. The entry opens App widgets with twelve interfaces and three versions each. UI studies retains ten library patterns, and the nine-step tour switches to that collection. Both collections use Pip's original CSS face and remain reachable through stable routes.
+2. Every study is directly interactive. Clicking native controls or version choices, dragging, or selecting text never accidentally opens the shared view.
 3. Complete all nine lessons with the agreed selectors and events. Next gates on the correct result; Skip, Resume, Replay, and Finish preserve control and work.
 4. Inspect Glass, switch Preview → Code → Design guide, close, and use Back. Verify the transparent shared view, blurred board, floating navbar, focus, route, and return position.
 5. Repeatedly move the morph draft, spring, layout, selected token, and feedback state between board and shared view. Preserve one live instance and no accumulated animation work.
 6. Test spring interruption, reduced motion during a transition, both type sliders, Grid/List switching, local-storage failure and Undo, progress completion/reset, glass contrast, dock keyboard discovery, and stack gesture alternatives.
 7. Inspect approximately 320, 390, 768, 1024, 1200, and 1440 CSS px widths with enlarged text. The study, coach, floating navigation, and Close action remain reachable without page-level overflow.
-8. Inspect the complete board and all ten interiors in light and dark, including active, disabled, error, and focus states. Check actual text/surface contrast, glass fallback, tab behavior, screen-reader announcements, and reduced motion before and during an interaction.
+8. Inspect both boards, the ten study interiors, and all app-widget versions in light and dark, including active, disabled, error, and focus states. Check actual text/surface contrast, glass fallback, tab behavior, screen-reader announcements, and reduced motion before and during an interaction.
 9. Check mobile editable controls at 16 CSS px or larger. Open the morph editor on the board and in the shared view; exercise focus, typing, keyboard dismissal, orientation changes, and zoom. Confirm visible actions, preserved drafts, no forced zoom reset, and a usable no-VisualViewport fallback. Verify the native keyboard on actual target devices before claiming device coverage.
 10. Record representative light/dark desktop and narrow captures, plus keyboard-open captures only when that state was actually observed. Label simulated viewport evidence separately from real-device results, and name untested conditions.
 11. Compare source and export with the working study. Verify both themes, helpers, declared asset dependencies, and editable-control sizing in a fresh document.
 12. Preserve the 43 handbook mappings and existing app-study simulation boundaries. No new provider, network-device, media-service, or hardware integration is implied by this redesign.
+13. Switch versions while a timer, media, or edited draft is active; move between collections and shared-view tabs, then return. Confirm preserved task and version state, one instance, and no duplicate work or hidden focus targets.
+14. Minimize and reopen Pip, rotate authored tips, trigger a reaction, and open a modal. Confirm focus stays with the task and guidance does not obscure essential controls. Check visibility cleanup and reduced motion before and during reactions.

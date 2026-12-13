@@ -1,29 +1,31 @@
 # Retouch UI
 
-**Play with the building blocks.**
+**Patterns, app widgets, and the decisions behind them.**
 
-An original UI-pattern Playground with 10 interactive studies, 9 optional lessons with Pip, and 111 working examples across 11 categories. Try a mechanism, inspect its source, and understand the design choice behind it.
+An original Playground with 10 interactive UI studies, 12 app widgets in 36 compositions, 9 optional lessons with Pip, and 111 working examples across 11 categories. Try a mechanism, inspect its source, and understand the design choice behind it.
 
 **[Open the Playground](https://palcchi.github.io/retouch-ui/#/playground) · [Explore the library](https://palcchi.github.io/retouch-ui/#/explore) · [43-topic handbook](https://palcchi.github.io/retouch-ui/#/handbook) · [The skill](https://palcchi.github.io/retouch-ui/#/skill)**
 
-## What changed in 3.1.0
+## What is new
 
+- The 12 app widgets offer 36 named, switchable compositions in total. Versions change the arrangement or focal visualization while sharing the same task state, controls, and lifecycle.
+- Pip now blinks, follows the pointer with a bounded gaze, and gives brief reactions to interaction. Its explanations live in floating chat bubbles with a minimize/reopen path, separate from the optional guided tour.
 - All ten studies use a more deliberate composition, larger control labels, and clearer state feedback. The workbench adds specimen choices, a spring ruler, progress steps, a selected-tool preview, reverse stack navigation, and named semantic roles.
-- The default board now showcases 10 library patterns: morph, spring, typography, layout, feedback, progress, glass, dock, stack, and tokens.
+- The default App widgets collection opens on composed tasks. Switch to UI studies for 10 library patterns: morph, spring, typography, layout, feedback, progress, glass, dock, stack, and tokens.
 - Pip is an original CSS/HTML circle with two capsule eyes. The optional 9-lesson tour teaches one interaction at a time and leaves advancement to the learner.
 - A shared view brings the live study above the blurred board. A floating navbar switches **Preview**, **Code**, and **Design guide**, keeping the selected component as the visual focus.
 - The expanded specimen uses its own shape over the blur. Pip pairs a short heading with one useful instruction; deeper explanation stays in the Design guide.
-- Light and dark themes cover the shell and all ten study interiors. Mobile editing keeps readable text, user pinch zoom, and keyboard-aware floating controls.
+- Light and dark themes cover the shell, all pattern studies, app-widget versions, and floating help. Mobile editing keeps readable text, user pinch zoom, and keyboard-aware floating controls.
 - The studies include a real editable morph, damped spring physics, size/weight controls, a Grid/List transition, local save feedback with Undo, a stepped progress ring, glass controls, a tool dock, a note stack, and semantic token choices.
-- The earlier 12 app widgets remain in the Library with their existing IDs, controls, public asset credits, and honest simulation boundaries.
+- App widgets are part of the Playground and remain in the Library with their existing IDs, controls, public asset credits, and honest simulation boundaries.
 - The catalogue now contains 111 examples across 11 categories. All 43 handbook topics, mappings, coverage boundaries, and established example links are preserved.
 - English remains consistent across the interface, examples, feedback, design guides, handbook, and reusable skill.
 
 ## Start in the Playground
 
-Operate a study directly. Use its **Look inside** action, or click non-control card space, to open the shared view. Preview keeps the same live object; Code exposes its implementation; Design guide explains anatomy, principles, application, accessibility, performance, and a small challenge. The floating navigation stays separate from the active content. Close to return to the board with the study state and context preserved.
+Start with **App widgets**, or switch to **UI studies**. Operate a widget directly. Use its **Look inside** action, or click non-control card space, to open the shared view. Preview keeps the same live object; Code exposes its implementation; Design guide explains anatomy, principles, application, accessibility, performance, and a small challenge. The floating navigation stays separate from the active content. Close to return to the board with the study state and context preserved.
 
-Choose **Learn with Pip** for the optional tour:
+Choose **Learn with Pip** for the optional tour. It opens the UI studies collection:
 
 | Step | Focus | Action |
 |---|---|---|
@@ -41,15 +43,36 @@ The lesson waits for the matching result and unlocks Next without advancing auto
 
 [Open the Glass design guide](https://palcchi.github.io/retouch-ui/#/playground?sample=study-glass&tab=guide) for a direct link into a pattern study.
 
+## App widgets and versions
+
+Use the [App widgets collection](https://palcchi.github.io/retouch-ui/#/playground?collection=apps) to compare complete compact interfaces. Each version has a named choice; switching presentation preserves the current task state. The 36 compositions belong to the same 12 examples and are included in their reusable code.
+
+| Widget | Versions |
+|---|---|
+| [Wi-Fi control](https://palcchi.github.io/retouch-ui/#/playground?sample=app-connectivity) | **Signal**: A large connection symbol and direct power control.<br>**Radar**: Concentric signal rings make the connection the focal point.<br>**Panel**: A split control-panel composition keeps status beside the switch. |
+| [Flight status](https://palcchi.github.io/retouch-ui/#/playground?sample=app-flight) | **Boarding**: A compact boarding pass with a perforated route divider.<br>**Journey**: A route-first view connects departure, destination, and progress.<br>**Gate**: An oversized gate marker makes the next step unmistakable. |
+| [Walking activity](https://palcchi.github.io/retouch-ui/#/playground?sample=app-activity) | **Route**: A schematic route and live sample walking controls.<br>**Metrics**: Distance and supporting metrics lead a clean performance layout.<br>**Trail**: A trail-card composition pairs the route with a dark data panel. |
+| [Focus timer](https://palcchi.github.io/retouch-ui/#/playground?sample=app-focus) | **Dial**: A circular countdown puts remaining time at the center.<br>**Digits**: Large numerals lead a stripped-back timer.<br>**Session**: A segmented session strip makes elapsed time tangible. |
+| [Today’s tasks](https://palcchi.github.io/retouch-ui/#/playground?sample=app-tasks) | **Checklist**: A familiar checklist keeps every action within reach.<br>**Board**: Three individual task tiles form a miniature task board.<br>**Progress**: A completion dial pairs an overall result with editable tasks. |
+| [Meeting room](https://palcchi.github.io/retouch-ui/#/playground?sample=app-meeting) | **Stage**: Three faces share a calm, centered meeting stage.<br>**Tiles**: Individual participant tiles make each person distinct.<br>**Room**: An audio-room composition groups the conversation around one speaker. |
+| [Glass weather](https://palcchi.github.io/retouch-ui/#/playground?sample=app-weather) | **Landscape**: A licensed Alpine photograph frames a readable forecast.<br>**Forecast**: Large temperature and a four-day strip on a neutral surface.<br>**Climate**: A split weather console emphasizes wind, humidity, and conditions. |
+| [Activity calendar](https://palcchi.github.io/retouch-ui/#/playground?sample=app-calendar) | **Month**: A complete month with selected and completed activity dates.<br>**Heatmap**: A compact activity matrix leads with completed days.<br>**Planner**: A selected-day focus and one-week strip support the next action. |
+| [Audio player](https://palcchi.github.io/retouch-ui/#/playground?sample=app-music) | **Vinyl**: A tactile record presentation around a real audio preview.<br>**Studio**: Album art and controls form a compact player console.<br>**Wave**: A waveform-shaped progress display puts playback first. |
+| [Team profiles](https://palcchi.github.io/retouch-ui/#/playground?sample=app-team) | **People**: Three face-forward profiles invite a closer look.<br>**List**: An efficient directory shows role and availability together.<br>**Orbit**: An informal group composition makes the people the focal point. |
+| [Charging control](https://palcchi.github.io/retouch-ui/#/playground?sample=app-charging) | **Gauge**: A calibrated arc makes current charge easy to scan.<br>**Cells**: Ten charge cells show a bounded charging simulation.<br>**Battery**: A large battery vessel pairs amount with remaining time. |
+| [Quick note](https://palcchi.github.io/retouch-ui/#/playground?sample=app-notes) | **Paper**: A ruled page turns a quick thought into a tangible note.<br>**Journal**: A calendar stamp and editorial text frame a daily entry.<br>**Index**: A numbered index card makes one small idea feel collected. |
+
+Pip’s floating help explains the selected widget and reacts to meaningful results. Minimize the bubble when you want more room, and reopen it when needed. This is authored local guidance, without a chat service, microphone, or remote assistant. Essential instructions and controls remain available with reduced motion.
+
 ## Themes and mobile editing
 
-Use the header theme control or the shared-view theme button to switch between light and dark. Both themes apply to the board, shared view, floating navigation, Pip’s coach, and all ten study interiors while preserving the current draft, selection, and interaction state.
+Use the header theme control or the shared-view theme button to switch between light and dark. Both themes apply to the board, shared view, floating navigation, Pip’s coach, and every study and app-widget version while preserving the current draft, selection, and interaction state.
 
 Mobile Playground text inputs use at least 16 CSS px to reduce unwanted focus zoom. User pinch zoom stays available. Where supported, visualViewport helps floating controls adapt to the visible area during text entry; CSS remains the fallback. Read [DEVELOPMENT.md](DEVELOPMENT.md) for the theme and viewport contract, and the [design brief](docs/playground-design.md#qa-acceptance) for keyboard, zoom, contrast, and reduced-motion checks. Responsive previews and simulated viewport tests do not establish real iOS or Android keyboard behavior.
 
 ## Explore the full library
 
-The [Library](https://palcchi.github.io/retouch-ui/#/explore) retains directly interactive catalogue specimens, the 12 app widgets, and established example detail pages. Click or drag inside a specimen. Open its title or **View code** for Preview, Code, and Design guide. Adjust the iframe width, animation speed, or reduced-motion preference, and save useful examples locally.
+The [Library](https://palcchi.github.io/retouch-ui/#/explore) retains directly interactive catalogue specimens, the 12 app widgets with their version controls, and established example detail pages. Click or drag inside a specimen. Open its title or **View code** for Preview, Code, and Design guide. Adjust the iframe width, animation speed, or reduced-motion preference, and save useful examples locally.
 
 [Open the whole-site responsive preview](https://palcchi.github.io/retouch-ui/preview.html) to inspect the actual site at 320, 390, 768, 1024, 1200, and 1440 CSS pixels. This changes an iframe viewport rather than scaling a screenshot.
 
@@ -68,18 +91,18 @@ The [Library](https://palcchi.github.io/retouch-ui/#/explore) retains directly i
 
 ### App widgets — 12
 
-- [Wi-Fi control](https://palcchi.github.io/retouch-ui/#/example/app-connectivity) — A compact connectivity switch with a working sample-network disclosure.
-- [Flight status](https://palcchi.github.io/retouch-ui/#/example/app-flight) — A dark flight card that connects boarding state, timing, and progress.
-- [Walking activity](https://palcchi.github.io/retouch-ui/#/example/app-activity) — Walking statistics with an actual elapsed timer and an explicit sample route.
-- [Focus timer](https://palcchi.github.io/retouch-ui/#/example/app-focus) — A real countdown with pause, resume, duration selection, and reset.
-- [Today’s tasks](https://palcchi.github.io/retouch-ui/#/example/app-tasks) — A compact checklist with a real completion count and progress indicator.
-- [Meeting room](https://palcchi.github.io/retouch-ui/#/example/app-meeting) — A local meeting room with licensed 3D avatars and working join, mic, and camera states.
-- [Glass weather](https://palcchi.github.io/retouch-ui/#/example/app-weather) — A frosted forecast over a licensed Alpine landscape, with real day and temperature-unit controls.
-- [Activity calendar](https://palcchi.github.io/retouch-ui/#/example/app-calendar) — A dark monthly habit calendar with date selection, keyboard navigation, and completion states.
-- [Audio player](https://palcchi.github.io/retouch-ui/#/example/app-music) — A real local audio player with play, pause, restart, seek, and mute.
-- [Team profiles](https://palcchi.github.io/retouch-ui/#/example/app-team) — A small team roster with licensed 3D avatars and an inline profile view.
-- [Charging control](https://palcchi.github.io/retouch-ui/#/example/app-charging) — A bounded charging simulation with a working power switch and numeric progress.
-- [Quick note](https://palcchi.github.io/retouch-ui/#/example/app-notes) — A small editable note with explicit local saving and a recoverable storage error.
+- [Wi-Fi control](https://palcchi.github.io/retouch-ui/#/playground?sample=app-connectivity) — A compact connectivity switch with a working sample-network disclosure. Three compositions preserve the same working state.
+- [Flight status](https://palcchi.github.io/retouch-ui/#/playground?sample=app-flight) — A dark flight card that connects boarding state, timing, and progress. Three compositions preserve the same working state.
+- [Walking activity](https://palcchi.github.io/retouch-ui/#/playground?sample=app-activity) — Walking statistics with an actual elapsed timer and an explicit sample route. Three compositions preserve the same working state.
+- [Focus timer](https://palcchi.github.io/retouch-ui/#/playground?sample=app-focus) — A real countdown with pause, resume, duration selection, and reset. Three compositions preserve the same working state.
+- [Today’s tasks](https://palcchi.github.io/retouch-ui/#/playground?sample=app-tasks) — A compact checklist with a real completion count and progress indicator. Three compositions preserve the same working state.
+- [Meeting room](https://palcchi.github.io/retouch-ui/#/playground?sample=app-meeting) — A local meeting room with licensed 3D avatars and working join, mic, and camera states. Three compositions preserve the same working state.
+- [Glass weather](https://palcchi.github.io/retouch-ui/#/playground?sample=app-weather) — A frosted forecast over a licensed Alpine landscape, with real day and temperature-unit controls. Three compositions preserve the same working state.
+- [Activity calendar](https://palcchi.github.io/retouch-ui/#/playground?sample=app-calendar) — A dark monthly habit calendar with date selection, keyboard navigation, and completion states. Three compositions preserve the same working state.
+- [Audio player](https://palcchi.github.io/retouch-ui/#/playground?sample=app-music) — A real local audio player with play, pause, restart, seek, and mute. Three compositions preserve the same working state.
+- [Team profiles](https://palcchi.github.io/retouch-ui/#/playground?sample=app-team) — A small team roster with licensed 3D avatars and an inline profile view. Three compositions preserve the same working state.
+- [Charging control](https://palcchi.github.io/retouch-ui/#/playground?sample=app-charging) — A bounded charging simulation with a working power switch and numeric progress. Three compositions preserve the same working state.
+- [Quick note](https://palcchi.github.io/retouch-ui/#/playground?sample=app-notes) — A small editable note with explicit local saving and a recoverable storage error. Three compositions preserve the same working state.
 
 ### Motion — 24
 
@@ -211,7 +234,7 @@ The complete package is in [skills/retouch-ui](skills/retouch-ui). Copy the enti
 
 The skill includes a workflow, 9 references, semantic starter tokens, cancellable spring/WAAPI utilities, and a focused source-review helper. Its experiential-library recipe is optional; the brief determines whether to use a pattern board, app fragments, a mascot, glass, or a shared view. The source helper does not render the page or certify accessibility.
 
-The compact-component procedure connects visual refinement to the focal object, control area, state feedback, and actual display budget. It also checks nested-icon clicks, preserves live interaction state, and compares compact and expanded layouts. These are reusable design decisions; they do not impose this Playground’s layout or identity on another product.
+The compact-component procedure connects visual refinement to the focal object, control area, state feedback, and actual display budget. It also checks nested-icon clicks, preserves live interaction state, and compares compact and expanded layouts. The optional recipe explains meaningful versions and floating coaching that preserves focus, respects dismissal, and stays clear of the task. These are reusable design decisions; they do not impose this Playground’s layout or identity on another product.
 
 ## Run locally
 
@@ -231,11 +254,13 @@ Open http://localhost:4173/retouch-ui/. Use npm run dev for source editing. Stan
 
 ```text
 src/app.js                         Main navigation, routes, preferences, library pages
-src/playground.js                  Pattern board, shared view, state-preserving transitions
+src/playground.js                  Pattern/app collections, shared view, floating guidance
+src/playground-companion.js         Contextual chat bubbles, tip controls, modal placement
+src/playground-mascot.js            Pip expressions, gaze, bounded reactions, cleanup
 src/playground-viewport.js         Progressive visual viewport and keyboard geometry
-src/playground-learning.js         9 lessons and 10 pattern guides
+src/playground-learning.js         9 lessons and 22 widget guides
 src/demos/interaction-studies.js    10 native UI-pattern studies
-src/demos/app-widgets.js            12 retained app examples
+src/demos/app-widgets.js            12 app examples and 36 compositions
 src/playground-assets.js           Retained public asset URLs and icon helpers
 src/content.js                     English guidelines, token and skill pages
 src/handbook-data.js                43-topic map with coverage boundaries

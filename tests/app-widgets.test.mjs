@@ -116,3 +116,79 @@ test('notes restore saved text and preserve edits after a failed save',()=>{
   const saved=mount('app-notes',{savedNote:'A note from yesterday.'});try{assert.equal(saved.$('textarea').value,'A note from yesterday.');saved.$('textarea').value='Ready for tomorrow.';saved.$('textarea').dispatchEvent(new saved.w.Event('input'));saved.$('.aw-note-save').click();assert.equal(saved.w.localStorage.getItem('retouch.app.notes.v1'),'Ready for tomorrow.');assert.equal(saved.$('.aw-note-status').textContent,'Saved locally');}finally{saved.close();}
   const failed=mount('app-notes',{storageFailure:true});try{failed.$('textarea').value='Do not lose this work.';failed.$('textarea').dispatchEvent(new failed.w.Event('input'));failed.$('.aw-note-save').click();assert.equal(failed.$('textarea').value,'Do not lose this work.');assert.equal(failed.$('.aw-note-save').disabled,false);assert.equal(failed.$('.aw-note-status').textContent,'Could not save');assert.equal(failed.actions.at(-1).success,false);}finally{failed.close();}
 });
+
+test('all widget versions use live content, expose selection, and stop reacting after disposal',()=>{
+  for(const demo of appWidgetDemos){
+    const t=mount(demo.id);try{
+      assert.equal(demo.variants.length,3,demo.id);
+      const card=t.$('[data-app-widget]'),body=t.$('.aw-body'),originalChildren=[...body.children];
+      const controls=[...t.root.querySelectorAll('[data-aw-variant-choice]')];
+      for(const control of controls){
+        control.click();
+        assert.equal(card.dataset.awVariant,control.dataset.awVariantChoice);
+        assert.equal(control.getAttribute('aria-pressed'),'true');
+        assert.equal(controls.filter(button=>button.getAttribute('aria-pressed')==='true').length,1);
+        assert.deepEqual([...body.children],originalChildren,'version changes preserve the live child nodes');
+      }
+      assert.equal(t.actions.at(-1).action,'variant-change');
+      assert.equal(t.actions.at(-1).id,demo.id);
+      controls[2].dispatchEvent(new t.w.KeyboardEvent('keydown',{key:'Home',bubbles:true,cancelable:true}));
+      assert.equal(t.d.activeElement,controls[0]);assert.equal(card.dataset.awVariant,controls[0].dataset.awVariantChoice);
+      t.parent.abort();controls[1].click();
+      assert.equal(card.dataset.awVariant,controls[0].dataset.awVariantChoice,'disposed versions cannot mutate the view');
+      assert.deepEqual(t.errors,[]);
+    }finally{t.close();}
+  }
+});
+
+test('changing versions keeps an edited note, selected network, and active countdown',()=>{
+  const note=mount('app-notes');try{
+    const input=note.$('textarea');input.value='One idea, three useful compositions.';input.dispatchEvent(new note.w.Event('input'));
+    note.$('[data-aw-variant-choice="journal"]').click();note.$('[data-aw-variant-choice="index"]').click();
+    assert.equal(note.$('textarea'),input);assert.equal(input.value,'One idea, three useful compositions.');
+    note.$('.aw-note-save').click();assert.equal(note.w.localStorage.getItem('retouch.app.notes.v1'),input.value);
+  }finally{note.close();}
+  const wifi=mount('app-connectivity');try{
+    wifi.$('.aw-wifi-open').click();wifi.$('[data-network="Guest"]').click();wifi.$('[data-aw-variant-choice="radar"]').click();
+    assert.equal(wifi.$('.aw-wifi-status').textContent,'On · Guest');assert.equal(wifi.$('[role="switch"]').getAttribute('aria-checked'),'true');
+  }finally{wifi.close();}
+  const focus=mount('app-focus');try{
+    focus.$('.aw-focus-duration').value='1';focus.$('.aw-focus-duration').dispatchEvent(new focus.w.Event('change'));
+    const timer=focus.$('[role="timer"]');focus.$('[data-tour="focus-start"]').click();focus.advance(10000);
+    focus.$('[data-aw-variant-choice="session"]').click();focus.advance(5000);
+    assert.equal(focus.$('[role="timer"]'),timer);assert.equal(timer.textContent,'00:45');assert.equal(focus.timers.size,1);
+    assert.equal(focus.root.querySelectorAll('.aw-focus-segments [data-elapsed="true"]').length,5);
+    focus.$('[data-aw-variant-choice="dial"]').click();assert.equal(focus.$('[data-app-widget]').style.getPropertyValue('--aw-focus-value'),'75');
+  }finally{focus.close();}
+});
+
+test('audio and charging visual versions follow the same media position and battery value',async()=>{
+  const music=mount('app-music');try{
+    const audio=music.$('audio');audio.__duration=10;audio.dispatchEvent(new music.w.Event('loadedmetadata'));
+    music.$('.aw-audio-play').click();await microtask();music.$('[data-aw-variant-choice="wave"]').click();
+    music.$('.aw-audio-seek').value='5';music.$('.aw-audio-seek').dispatchEvent(new music.w.Event('input'));
+    assert.equal(music.$('audio'),audio);assert.equal(audio.paused,false);assert.equal(audio.currentTime,5);
+    assert.equal(music.root.querySelectorAll('.aw-music-wave [data-played="true"]').length,16);
+    music.$('[data-aw-variant-choice="studio"]').click();assert.equal(audio.currentTime,5);assert.equal(audio.paused,false);
+  }finally{music.close();}
+  const charging=mount('app-charging');try{
+    charging.$('[role="switch"]').click();charging.advance(5000);charging.$('[data-aw-variant-choice="cells"]').click();
+    assert.equal(charging.root.querySelectorAll('[data-charge-cell][data-filled="true"]').length,7);
+    assert.equal(charging.$('[role="progressbar"]').getAttribute('aria-valuenow'),'73');assert.equal(charging.timers.size,1);
+    charging.$('[data-aw-variant-choice="battery"]').click();assert.equal(charging.$('.aw-charge-fill').style.width,'73%');
+  }finally{charging.close();}
+});
+
+test('calendar planner retains completion and keeps the selected week available to keyboard navigation',()=>{
+  const t=mount('app-calendar');try{
+    t.$('[data-tour="calendar-complete"]').click();const date=t.$('[data-date][aria-pressed="true"]').dataset.date;
+    t.$('[data-aw-variant-choice="planner"]').click();
+    assert.equal(t.$('[data-date="'+date+'"]').dataset.complete,'true');
+    assert.equal(t.$('[data-date="'+date+'"]').closest('[role="row"]').dataset.currentWeek,'true');
+    t.$('[data-calendar-week="1"]').click();const next=t.$('[data-date][aria-pressed="true"]');
+    assert.notEqual(next.dataset.date,date);assert.equal(next.closest('[role="row"]').dataset.currentWeek,'true');
+    next.focus();next.dispatchEvent(new t.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
+    assert.equal(t.d.activeElement.getAttribute('aria-pressed'),'true');assert.equal(t.d.activeElement.closest('[role="row"]').dataset.currentWeek,'true');
+    t.$('[data-aw-variant-choice="heatmap"]').click();assert.ok(Number(t.$('.aw-calendar-total').textContent)>=1);
+  }finally{t.close();}
+});

@@ -93,7 +93,7 @@ function favoriteButton(demo,detail=false){
   return '<button class="'+(detail?'button detail-save':'icon-button demo-favorite')+'" data-favorite="'+demo.id+'" aria-label="'+(saved?'Remove ':'Save ')+esc(demo.title)+(saved?' from':' to')+' collection" aria-pressed="'+saved+'">'+icon('bookmark')+(detail?'<span>'+(saved?'Saved':'Save')+'</span>':'')+'</button>';
 }
 function card(demo){
-  return '<article class="demo-card"><div class="demo-cover"><iframe data-demo="'+demo.id+'" title="Try '+esc(demo.title)+'" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" allow="clipboard-write" loading="lazy"></iframe></div><div class="demo-meta"><div class="demo-title-row"><h3><a class="demo-open" href="#/example/'+demo.id+'">'+esc(compactTitle(demo))+'</a></h3>'+favoriteButton(demo)+'</div><div class="demo-meta-bottom"><span>'+categoryName(demo.category)+'</span><a href="#/example/'+demo.id+'" aria-label="Details and code for '+esc(demo.title)+'">View code '+icon('arrow')+'</a></div></div></article>';
+  return '<article class="demo-card"'+(demo.category==='apps'?' data-app-size="'+demo.size+'"':'')+'><div class="demo-cover"><iframe data-demo="'+demo.id+'" title="Try '+esc(demo.title)+'" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" allow="clipboard-write" loading="lazy"></iframe></div><div class="demo-meta"><div class="demo-title-row"><h3><a class="demo-open" href="#/example/'+demo.id+'">'+esc(compactTitle(demo))+'</a></h3>'+favoriteButton(demo)+'</div><div class="demo-meta-bottom"><span>'+categoryName(demo.category)+(demo.variants?' · '+demo.variants.length+' versions':'')+'</span><a href="#/example/'+demo.id+'" aria-label="Details and code for '+esc(demo.title)+'">View code '+icon('arrow')+'</a></div></div></article>';
 }
 function hydrateFrames(){
   observer?.disconnect();
@@ -133,6 +133,7 @@ function renderCatalogCards(){
   const savedOnly=$('#catalog').dataset.saved==='true';
   const lower=query.trim().toLowerCase();
   const list=orderedDemos(demos.filter(d=>(activeFilter==='all'||d.category===activeFilter)&&(!savedOnly||favorites.has(d.id))&&(!lower||[d.title,d.summary,d.category,...d.tags].join(' ').toLowerCase().includes(lower))));
+  $('#gallery').dataset.appsOnly=String(list.length>0&&list.every(d=>d.category==='apps'));
   $('#result-count').textContent=list.length+' example'+(list.length===1?'':'s');
   if(!list.length){
     $('#gallery').classList.add('empty-gallery');

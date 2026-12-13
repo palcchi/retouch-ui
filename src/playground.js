@@ -1,8 +1,10 @@
 import {interactionDemos} from './demos/interaction-studies.js';
+import {appWidgetDemos} from './demos/app-widgets.js';
 import {playgroundLessons, widgetLessons} from './playground-learning.js';
 import {pgIcon} from './playground-assets.js';
 import {pipMarkup, bindPip} from './playground-mascot.js';
 import {bindPlaygroundViewport} from './playground-viewport.js';
+import {mountPipCompanion} from './playground-companion.js';
 import {buildDemoDocument, demoBaseCSS} from './runtime.js';
 import {formatHTML, formatCSS} from './code-format.js';
 
@@ -12,6 +14,11 @@ const large = new Set(['study-morph']);
 const wide = new Set(['study-type','study-spring','study-layout','study-glass','study-dock']);
 const boardOrder = ['study-morph','study-type','study-spring','study-layout','study-feedback','study-progress','study-glass','study-dock','study-stack','study-tokens'];
 const ordered = [...interactionDemos].sort((a,b)=>boardOrder.indexOf(a.id)-boardOrder.indexOf(b.id));
+const appOrder=['app-music','app-focus','app-activity','app-weather','app-calendar','app-meeting','app-flight','app-charging','app-connectivity','app-tasks','app-notes','app-team'];
+const orderedApps=[...appWidgetDemos].sort((a,b)=>appOrder.indexOf(a.id)-appOrder.indexOf(b.id));
+const allWidgets=[...ordered,...orderedApps];
+const collectionFor=id=>id?.startsWith('app-')?'apps':'studies';
+const sizeFor=demo=>demo.category==='apps'?demo.size:large.has(demo.id)?'large':wide.has(demo.id)?'wide':'square';
 
 export function readTourProgress(storage) {
   try {
@@ -37,6 +44,8 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
   let returnFocus = null, transition = null, moveSequence = 0, destroyed = false;
   let tourActive = false, lessonComplete = false, lessonTarget = null, coachTimer = 0;
   let closingRequested = false;
+  let collection='apps';
+  let companion;
   const reduced = () => settings().motion==='reduce' || matchMedia('(prefers-reduced-motion:reduce)').matches;
   const titleFor = id => widgetMap.get(id)?.demo.title || 'Component';
   const say = text => {const live=document.querySelector('#pg-inspector[open] #pg-dialog-announcement')||$('#pg-announcement');if(live)live.textContent=text;};
@@ -46,22 +55,24 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
   };
   const introLabel = () => progress.done?'Replay the tour':progress.visited?'Continue the tour':'Show me around';
   const iconButton = (name,label,attr) => '<button class="pg-icon-button" type="button" aria-label="'+escape(label)+'" '+attr+'>'+pgIcon(name)+'</button>';
-  const card = (demo,index) => '<article class="pg-card'+(large.has(demo.id)?' pg-card-large':wide.has(demo.id)?' pg-card-wide':'')+'" data-widget-id="'+demo.id+'" aria-label="'+escape(demo.title)+'">'+
+  const card = (demo,index) => '<article class="pg-card'+(demo.category==='apps'?' pg-card-app pg-app-'+demo.size:large.has(demo.id)?' pg-card-large':wide.has(demo.id)?' pg-card-wide':'')+'" data-widget-id="'+demo.id+'" aria-label="'+escape(demo.title)+'">'+
     '<div class="pg-home-slot"><div class="pg-widget" data-app-widget="'+demo.id+'"></div></div>'+
-    '<button class="pg-card-caption" type="button" data-inspect-widget="'+demo.id+'" aria-label="Look inside '+escape(demo.title)+'"><span class="pg-card-number">'+String(index+1).padStart(2,'0')+'</span><span class="pg-card-name">'+escape(demo.shortTitle||demo.title)+'</span>'+pgIcon('arrow-up-right')+'</button></article>';
+    '<button class="pg-card-caption" type="button" data-inspect-widget="'+demo.id+'" aria-label="Look inside '+escape(demo.title)+'"><span class="pg-card-number">'+String(index+1).padStart(2,'0')+'</span><span class="pg-card-name">'+escape(demo.shortTitle||demo.title)+'</span>'+(demo.category==='apps'?'<span class="pg-version-count">'+(demo.variants?.length||3)+' versions</span>':'')+pgIcon('arrow-up-right')+'</button></article>';
 
   container.innerHTML =
-    '<section class="pg-intro" aria-labelledby="pg-title"><div><div class="pg-eyebrow">INTERACTIVE UI STUDIES</div><h1 id="pg-title">Play with the building blocks.</h1><p>Ten small experiments in motion, type, layout, and feedback.</p></div>'+
+    '<section class="pg-intro" aria-labelledby="pg-title"><div><div class="pg-eyebrow" id="pg-intro-eyebrow">THE WIDGET COLLECTION</div><h1 id="pg-title">Small interfaces. Many possibilities.</h1><p id="pg-intro-description">Twelve useful widgets. Three ways to make each one yours.</p></div>'+
     '<button class="pg-tour-start" id="pg-start-tour" type="button">'+pipMarkup({className:'pg-intro-pip'})+'<span><strong>'+introLabel()+'</strong><small>Learn with Pip · '+playgroundLessons.length+' little lessons</small></span>'+pgIcon('arrow-right')+'</button></section>'+
-    '<section class="pg-board" aria-label="Interactive UI studies">'+ordered.map(card).join('')+'</section>'+
+    '<div class="pg-collection-bar"><div class="pg-collections" role="tablist" aria-label="Playground collections"><button type="button" role="tab" id="pg-collection-apps" data-collection="apps" aria-controls="pg-app-board" aria-selected="true">App widgets <span>12</span></button><button type="button" role="tab" id="pg-collection-studies" data-collection="studies" aria-controls="pg-study-board" aria-selected="false" tabindex="-1">UI studies <span>10</span></button></div><p id="pg-collection-note">Same purpose. A different point of view.</p></div>'+
+    '<section class="pg-app-board" id="pg-app-board" role="tabpanel" aria-labelledby="pg-collection-apps">'+orderedApps.map(card).join('')+'</section>'+
+    '<section class="pg-board" id="pg-study-board" role="tabpanel" aria-labelledby="pg-collection-studies" hidden>'+ordered.map(card).join('')+'</section>'+
     '<footer class="pg-footer"><span>'+pgIcon('hand-tap')+' Try a control. Open a study. Make it yours.</span><div><a href="#/explore">Explore all '+totalExamples+' examples '+pgIcon('arrow-up-right')+'</a><a href="#/handbook">Read the handbook</a></div></footer>'+
     '<div id="pg-coach-home"></div><div id="pg-announcement" class="sr-only" role="status" aria-live="polite"></div>';
 
   const style = document.createElement('style');
   style.id = 'pg-widget-styles';
-  style.textContent = ordered.map(d=>d.css).join('\n');
+  style.textContent = allWidgets.map(d=>d.css).join('\n');
   container.prepend(style);
-  for(const demo of ordered) {
+  for(const demo of allWidgets) {
     const home = $('[data-widget-id="'+demo.id+'"] .pg-home-slot');
     const root = home.querySelector('.pg-widget');
     root.innerHTML = demo.html;
@@ -88,11 +99,39 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
   coach.hidden = true;
   coach.setAttribute('aria-label','Pip’s guided tour');
   $('#pg-coach-home').append(coach);
+  companion=mountPipCompanion({home:container,dialog,signal,onTour:startTour,onGuide:id=>{
+    if(currentId===id)setTab('guide');else requestOpen(id,companion.element.querySelector('[data-pip-toggle]'),'guide');
+    dialog.querySelector('#pg-tab-guide')?.focus({preventScroll:true});
+  }});
+  cleanups.push(()=>companion.destroy());
   const unbindPip=bindPip(document,{signal});if(typeof unbindPip==='function')cleanups.push(unbindPip);
   const unbindViewport=bindPlaygroundViewport({signal});if(typeof unbindViewport==='function')cleanups.push(unbindViewport);
 
   function setTitle(id) {
-    document.title = (id ? titleFor(id) : 'Play with the building blocks.')+' — Retouch UI';
+    document.title = (id ? titleFor(id) : collection==='apps'?'Small interfaces. Many possibilities.':'Play with the building blocks.')+' — Retouch UI';
+  }
+  const collectionURL=()=>collection==='apps'?'#/playground':'#/playground?collection=studies';
+  function setCollection(next,{writeURL=false}={}) {
+    collection=next==='studies'?'studies':'apps';
+    container.dataset.pgCollection=collection;
+    $('#pg-app-board').hidden=collection!=='apps';$('#pg-study-board').hidden=collection!=='studies';
+    for(const button of all('[data-collection]')){const selected=button.dataset.collection===collection;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;}
+    $('#pg-intro-eyebrow').textContent=collection==='apps'?'THE WIDGET COLLECTION':'INTERACTIVE UI STUDIES';
+    $('#pg-title').textContent=collection==='apps'?'Small interfaces. Many possibilities.':'Play with the building blocks.';
+    $('#pg-intro-description').textContent=collection==='apps'?'Twelve useful widgets. Three ways to make each one yours.':'Ten small experiments in motion, type, layout, and feedback.';
+    $('#pg-collection-note').textContent=collection==='apps'?'Same purpose. A different point of view.':'Try the mechanism. Learn the thinking.';
+    companion?.setCollection(collection);
+    if(writeURL)history.replaceState(null,'',collectionURL());
+    if(!currentId)setTitle(null);
+  }
+  for(const button of all('[data-collection]')) {
+    on(button,'click',()=>{if(tourActive)stopTour(false);setCollection(button.dataset.collection,{writeURL:true});});
+    on(button,'keydown',event=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+      event.preventDefault();const next=event.key==='Home'?'apps':event.key==='End'?'studies':collection==='apps'?'studies':'apps';
+      if(tourActive)stopTour(false);
+      setCollection(next,{writeURL:true});$('#pg-collection-'+next).focus();
+    });
   }
   function finishTransition(node, sequence) {
     if(sequence!==moveSequence) return;
@@ -133,24 +172,26 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
   function renderGuide(demo, lesson) {
     const principles=lesson?.principles||demo.principles||[];
     return '<div class="pg-guide-intro"><span class="pg-eyebrow">THE DESIGN DECISIONS</span><h3>'+escape(lesson?.application?.title||'A small part of a real product')+'</h3><p>'+escape(lesson?.application?.body||demo.usage)+'</p></div>'+
+      (demo.variants?.length?'<section class="pg-guide-versions"><h4>One widget, '+demo.variants.length+' points of view</h4><div>'+demo.variants.map(variant=>'<article><strong>'+escape(variant.label)+'</strong><p>'+escape(variant.description)+'</p><button type="button" data-guide-variant="'+escape(variant.id)+'">Try '+escape(variant.label)+' '+pgIcon('arrow-up-right')+'</button></article>').join('')+'</div></section>':'')+
       '<div class="pg-guide-anatomy"><h4>Inside the component</h4>'+renderAnatomy(lesson)+'</div><div class="pg-guide-columns"><section><h4>What makes it work</h4>'+principles.map(p=>typeof p==='string'?'<p>'+escape(p)+'</p>':'<div class="pg-principle"><strong>'+escape(p.title)+'</strong><p>'+escape(p.body)+'</p></div>').join('')+
       '<div class="pg-challenge"><span>'+pgIcon('sparkle')+' Try a variation</span><h4>'+escape(lesson?.challenge?.title||'Make it your own')+'</h4><p>'+escape(lesson?.challenge?.body||'Adjust one property at a time and compare the result.')+'</p></div></section>'+
       '<section><h4>Accessible by design</h4><ul>'+(lesson?.accessibility||demo.accessibility).map(v=>'<li>'+escape(v)+'</li>').join('')+'</ul><h4>Keep it responsive</h4><ul>'+(lesson?.performance||demo.performance).map(v=>'<li>'+escape(v)+'</li>').join('')+'</ul>'+
       '<h4>Explore the building blocks</h4><div class="pg-related-links">'+(lesson?.related||demo.related||[]).map(id=>'<a href="#/example/'+escape(id)+'">'+escape(id.replaceAll('-',' '))+pgIcon('arrow-up-right')+'</a>').join('')+'</div></section></div>'+
-      '<div class="pg-guide-sources"><a href="./docs/asset-credits.md" target="_blank" rel="noopener">Public assets and licenses '+pgIcon('arrow-up-right')+'</a><a href="https://github.com/palcchi/retouch-ui/blob/main/src/demos/interaction-studies.js" target="_blank" rel="noopener">Source on GitHub '+pgIcon('arrow-up-right')+'</a></div>';
+      '<div class="pg-guide-sources"><a href="./docs/asset-credits.md" target="_blank" rel="noopener">Public assets and licenses '+pgIcon('arrow-up-right')+'</a><a href="https://github.com/palcchi/retouch-ui/blob/main/src/demos/'+(demo.category==='apps'?'app-widgets':'interaction-studies')+'.js" target="_blank" rel="noopener">Source on GitHub '+pgIcon('arrow-up-right')+'</a></div>';
   }
   function renderInspector(demo) {
     const lesson=widgetLessons[demo.id]||{};
     dialog.querySelector('#pg-inspector-title').textContent=demo.title;
     dialog.querySelector('#pg-inspector-eyebrow').textContent=lesson.eyebrow||'Inside the component';
     dialog.querySelector('#pg-inspector-body').innerHTML=
-      '<section id="pg-panel-preview" role="tabpanel" aria-labelledby="pg-tab-preview"><div class="pg-preview-layout"><div class="pg-preview-stage" data-preview-size="'+(large.has(demo.id)?'large':wide.has(demo.id)?'wide':'square')+'"><div id="pg-preview-slot"></div></div>'+
-      '<aside class="pg-explainer" aria-label="Pip explains this study">'+pipMarkup({className:'pg-explainer-pip',label:'Pip'})+'<div class="pg-explainer-bubble"><span class="pg-eyebrow">A NOTE FROM PIP</span><h3>'+escape(lesson.coachTitle||demo.shortTitle||demo.title)+'</h3><p>'+escape(lesson.tryThis||lesson.summary||demo.summary)+'</p><button type="button" class="pg-text-button" data-show-guide>Why it works '+pgIcon('arrow-right')+'</button></div></aside></div></section>'+
+      '<section id="pg-panel-preview" role="tabpanel" aria-labelledby="pg-tab-preview"><div class="pg-preview-layout"><div class="pg-preview-stage" data-preview-kind="'+(demo.category==='apps'?'app':'study')+'" data-preview-size="'+sizeFor(demo)+'"><div id="pg-preview-slot"></div></div></div></section>'+
       '<section id="pg-panel-code" role="tabpanel" aria-labelledby="pg-tab-code" hidden><div class="pg-code-toolbar"><div class="pg-code-tabs" aria-label="Source format">'+[['html','HTML'],['css','CSS'],['js','JavaScript'],['complete','Full example']].map(([id,label])=>'<button type="button" data-pg-code="'+id+'" aria-pressed="'+(id===codeTab)+'">'+label+'</button>').join('')+'</div><div class="pg-code-actions"><button type="button" data-pg-download>'+pgIcon('download-simple')+'<span>Download</span></button><button type="button" data-pg-copy>'+pgIcon('copy')+'<span>Copy</span></button></div></div>'+
       '<pre class="pg-code-block" tabindex="0" aria-label="Example source"><code id="pg-code-source"></code></pre><p class="pg-code-note"><span id="pg-copy-status" role="status">The source starts from the initial example state.</span> The full example includes its behavior, typography, and icons.</p></section>'+
       '<section id="pg-panel-guide" role="tabpanel" aria-labelledby="pg-tab-guide" hidden>'+renderGuide(demo,lesson)+'</section>';
-    on(dialog.querySelector('[data-show-guide]'),'click',()=>{
-      setTab('guide');dialog.querySelector('#pg-tab-guide')?.focus({preventScroll:true});
+    companion.setContext(demo,lesson);
+    for(const button of dialog.querySelectorAll('[data-guide-variant]'))on(button,'click',()=>{
+      const choice=widgetMap.get(demo.id)?.root.querySelector('[data-aw-variant-choice="'+button.dataset.guideVariant+'"]');
+      choice?.click();setTab('preview');choice?.focus({preventScroll:true});
     });
     for(const button of dialog.querySelectorAll('[data-pg-code]')) on(button,'click',()=>{
       codeTab=button.dataset.pgCode;
@@ -200,11 +241,13 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     }
     if(writeURL&&currentId)history.replaceState(history.state,'','#/playground?sample='+encodeURIComponent(currentId)+(next==='preview'?'':'&tab='+next));
     if(next==='code')updateCode();
+    companion?.move(dialog.open,next);
     if(learning)completeFor({type:'tab',tab:next,id:currentId});
     if(tourActive)positionCoach();
   }
   function open(id,{initial=false,tab='preview'}={}) {
     const item=widgetMap.get(id);if(!item)return;
+    if(collection!==collectionFor(id))setCollection(collectionFor(id));
     wantedId=id;closingRequested=false;
     if(currentId===id&&dialog.open){setTab(tab,{writeURL:false,learning:false});return;}
     if(currentId) {
@@ -238,29 +281,29 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
       item.article.classList.remove('pg-open');
       currentId=null;if(dialog.open)dialog.close();
       document.documentElement.classList.remove('pg-inspecting');
-      setTitle(null);moveCoach();
+      setTitle(null);moveCoach();companion.setCollection(collection);
     },()=>{
       if(restoreFocus)(returnFocus?.isConnected?returnFocus:$('[data-inspect-widget="'+previousId+'"]'))?.focus({preventScroll:true});
       completeFor({type:'close',action:'inspector-close',id:previousId});
       positionCoach();
     },animate);
   }
-  function requestOpen(id,opener) {
+  function requestOpen(id,opener,tab='preview') {
     if(!widgetMap.has(id))return;
     returnFocus=opener||$('[data-inspect-widget="'+id+'"]');
     if(currentId===id)return;
-    history.pushState({retouchPlayground:true,retouchSample:id},'','#/playground?sample='+encodeURIComponent(id));
-    open(id);
+    history.pushState({retouchPlayground:true,retouchSample:id},'','#/playground?sample='+encodeURIComponent(id)+(tab==='preview'?'':'&tab='+tab));
+    open(id,{tab});
   }
   function requestClose() {
     if(closingRequested)return;closingRequested=true;
     if(history.state?.retouchPlayground&&history.state?.retouchSample===currentId)history.back();
-    else {history.replaceState(null,'','#/playground');close();}
+    else {history.replaceState(null,'',collectionURL());close();}
   }
 
   on(dialog,'cancel',event=>{event.preventDefault();requestClose();});
   on(dialog,'click',event=>{
-    const protectedArea='a,button,input,textarea,select,.pg-widget,.pg-explainer,.pg-floating-nav,.pg-inspector-heading,.pg-coach,#pg-panel-code,#pg-panel-guide';
+    const protectedArea='a,button,input,textarea,select,.pg-widget,.pg-companion,.pg-floating-nav,.pg-inspector-heading,.pg-coach,#pg-panel-code,#pg-panel-guide';
     // A control can replace its icon before this event reaches the dialog.
     // The original dispatch path still identifies that click as inside it.
     if(event.composedPath?.().some(node=>node?.matches?.(protectedArea))||event.target?.closest?.(protectedArea))return;
@@ -296,6 +339,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
   function moveCoach() {
     (dialog.open?dialog.querySelector('#pg-inspector-coach'):$('#pg-coach-home')).append(coach);
     coach.classList.toggle('pg-coach-inside',dialog.open);
+    companion?.move(dialog.open,activeTab);
   }
   function lessonNow(){return playgroundLessons[progress.index];}
   function resolveTarget(step=lessonNow()) {
@@ -354,6 +398,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     on(coach.querySelector('[data-tour-next]'),'click',nextLesson);
     on(coach.querySelector('[data-tour-finish]'),'click',()=>stopTour(true));
     coach.hidden=!tourActive;moveCoach();
+    coach.dispatchEvent(new CustomEvent('retouch:pip-react',{bubbles:true,detail:{mood:lessonComplete?'celebrate':'speaking'}}));
   }
   function completeFor(event) {
     if(!tourActive||lessonComplete)return;
@@ -372,7 +417,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     const step=lessonNow();
     // Keep the next action reachable even if the learner inspected an earlier widget.
     if(currentId&&['widget','inspector'].includes(step.completion?.type)&&currentId!==step.widgetId){
-      history.replaceState(null,'','#/playground');close({animate:false,restoreFocus:false});
+      history.replaceState(null,'',collectionURL());close({animate:false,restoreFocus:false});
     }
     if(['tab','close'].includes(step.completion?.type)&&step.completion?.action!=='finish'&&step.widgetId&&currentId!==step.widgetId){
       history.replaceState({retouchPlayground:true,retouchSample:step.widgetId},'','#/playground?sample='+step.widgetId);
@@ -395,8 +440,10 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
   }
   function startTour() {
     if(progress.done)progress={index:0,done:false,visited:true};
+    setCollection('studies',{writeURL:!currentId});
     // Resume a lesson that uses the inspector in its required context.
     tourActive=true;container.classList.add('pg-touring');document.documentElement.classList.add('pg-touring-active');
+    companion.setTour(true);
     const step=lessonNow();
     if(['tab','close'].includes(step.completion?.type)&&step.completion?.action!=='finish'&&step.widgetId&&!currentId){
       history.pushState({retouchPlayground:true,retouchSample:step.widgetId},'','#/playground?sample='+step.widgetId);
@@ -412,6 +459,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
   function stopTour(done=false) {
     tourActive=false;lessonComplete=false;progress.done=done;progress.visited=true;saveProgress();
     coach.hidden=true;container.classList.remove('pg-touring');updateSpotlight();
+    companion.setTour(false);
     document.documentElement.classList.remove('pg-touring-active');
     $('#pg-start-tour strong').textContent=introLabel();
     if(done){say('Tour complete. You’re ready to explore.');notify('Nine little discoveries. Keep exploring.');}
@@ -424,6 +472,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     const detail=event.detail;if(!detail||!widgetMap.has(detail.id))return;
     if(!widgetMap.get(detail.id).root.contains(event.target)&&event.target!==widgetMap.get(detail.id).root)return;
     triedActions.add(detail.id+':'+detail.action);
+    if(!tourActive){const demo=widgetMap.get(detail.id).demo;companion.setContext(demo,widgetLessons[detail.id]||{});companion.action(detail);}
     completeFor({...detail,type:'widget'});
   });
   on(window,'resize',()=>{updateSpotlight();positionCoach();});
@@ -433,10 +482,12 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     const id=params.get('sample');
     if(id&&widgetMap.has(id))open(id,{initial,tab:params.get('tab')||'preview'});
     else {
-      if(id){history.replaceState(null,'','#/playground');notify('That component is not in this playground.');}
+      setCollection(params.get('collection'));
+      if(id){history.replaceState(null,'',collectionURL());notify('That component is not in this playground.');}
       if(currentId||wantedId)close({animate:!initial});
     }
   }
+  setCollection('apps');
   return {
     syncRoute,
     isOpen:()=>dialog.open,

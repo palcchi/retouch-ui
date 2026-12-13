@@ -26,3 +26,7 @@
   .preview-controls select{max-width:145px}
   .preview-toolbar{padding:10px}
 }
+/* App widgets keep their working controls visible in the catalogue too. */
+.demo-grid[data-apps-only="true"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.demo-card[data-app-size="large"] .demo-cover{height:424px}
+@media(max-width:700px){.demo-grid[data-apps-only="true"]{grid-template-columns:minmax(0,1fr)}}

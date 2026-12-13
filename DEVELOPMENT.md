@@ -1,6 +1,6 @@
 # Retouch UI authoring contract
 
-Retouch UI is a static ES-module site with no runtime package dependency. Version 3.1.0 opens on an original bento of ten UI-pattern studies, nine optional lessons with Pip, and a shared view over a blurred board. A floating navbar switches Preview, Code, and Design guide. The full library contains 111 examples across eleven categories, including the twelve retained app widgets. Existing example and handbook routes remain available.
+Retouch UI is a static ES-module site with no runtime package dependency. The Playground opens on twelve app widgets, each with three named compositions. A second collection contains ten UI-pattern studies and nine optional lessons with Pip. A shared view keeps the live widget over a blurred board, with floating Preview, Code, and Design guide navigation. Pip uses animated expressions and optional floating chat bubbles. The full library contains 111 examples across eleven categories; widget versions belong to their existing examples. Existing example and handbook routes remain available.
 
 Use the current catalogue and lesson exports as the authority for counts. Documentation is generated from those sources; do not maintain a separate list of examples by hand.
 
@@ -22,12 +22,13 @@ Each example object contains:
 - `sources`: primary documentation URLs.
 - Optional `featured`, `related` IDs, `previewHeight`, and `sourceModule`. Set `sourceModule` when the module differs from the category default.
 - Native-study composition may also use `size`, `rowSpan`, and `columnSpan`. Keep semantic reading order independent of visual spans.
+- App widgets expose `variants: [{id, label, description}]`. Derive composition counts and version documentation from this array; do not count versions as additional examples.
 
-Register arrays in `src/catalog.js` and categories in `src/icons.js`. Preserve stable IDs and existing deep links. The Playground uses `#/playground`, with shared-view state such as `#/playground?sample=study-glass&tab=guide`. Established `#/example/<id>` and handbook links remain valid, including the retained `app-…` examples.
+Register arrays in `src/catalog.js` and categories in `src/icons.js`. Preserve stable IDs and existing deep links. `#/playground` defaults to App widgets; `?collection=apps` selects it explicitly, and `?collection=studies` selects UI studies. Shared-view links such as `#/playground?sample=study-glass&tab=guide` or `#/playground?sample=app-weather` select the matching collection automatically. Closing returns to that collection. Established `#/example/<id>` and handbook links remain valid.
 
 ## Serialized example contract
 
-Library previews run inside independent iframes. Full HTML exports contain the same markup, styles, setup, shared runtime, and licensed Geist font. The ten native pattern studies also run directly in the Playground.
+Library previews run inside independent iframes. Full HTML exports contain the same markup, styles, setup, shared runtime, and licensed Geist font. All ten pattern studies and twelve app widgets also run directly in the Playground. App-widget exports contain their complete version controls and begin from the initial example state.
 
 A setup function is serialized with `.toString()`. It MUST NOT close over module variables or imported functions. Put required runtime behavior inside the serialized function or use the provided document helpers. Markup and CSS may be composed by module helpers before export because their resulting strings are included in the document.
 
@@ -48,7 +49,7 @@ Use explicit labels and native controls. Only trusted authored markup belongs in
 
 ## Native study lifecycle
 
-`src/demos/interaction-studies.js` exports `interactionDemos`: ten native patterns under category `studies`. The twelve retained examples in `src/demos/app-widgets.js` remain under category `apps`. Both use `setup(context = {})` and return a cleanup function.
+`src/demos/interaction-studies.js` exports `interactionDemos`: ten native patterns under category `studies`. The twelve examples in `src/demos/app-widgets.js` remain under category `apps`. Both use `setup(context = {})` and return a cleanup function. All 22 native instances stay mounted when changing Playground collections; inactive collections must not expose their controls to keyboard or accessibility navigation.
 
 The host may provide:
 
@@ -59,6 +60,16 @@ The host may provide:
 Without a context, initialize from `document.querySelector('#demo-root')` and the study's own status region. This fallback is required for the standalone export. Avoid duplicate document IDs across studies; use scoped relationships or unique IDs for disclosures.
 
 Keep one state model and one owner for animation, timers, media, observers, and listeners. Opening the shared view moves existing study DOM between containers. It must not mount a second instance, reset a draft, lose a selected token, or duplicate a spring loop. Reparenting is not disposal. Cleanup must release active work when the host actually destroys the study, including work started before an abort.
+
+## App-widget versions
+
+Keep each widget's three compositions meaningfully different in arrangement, density, or focal visualization. Preserve the same task contract, selected values, draft, timing, media, and local save state across versions. Do not remount setup or duplicate lifecycle owners just to change presentation. Retain useful controls at the compact size, in the inspector, and in standalone exports.
+
+Use `[data-aw-variant-choice]` buttons with descriptive accessible names and accurate `aria-pressed` state. Set `data-aw-variant` on the widget root and emit a bubbling `retouch:widget-action` event with `{id, action: 'variant-change', variant}` after a deliberate choice. A version selector is a widget control, not an Inspect shortcut. Keep hidden alternatives out of focus and accessibility navigation; derive repeated visual representations from the same state.
+
+The generated README and skill example reference derive every version name and description from `variants`. Preserve the existing twelve app IDs and their honest local/sample integration boundaries.
+
+## Meaningful widget events
 
 Emit meaningful transitions as a bubbling event from the study root:
 
@@ -99,7 +110,17 @@ Each lesson uses:
 
 Keep instructions concise and English. Observe only the matching study and action. A completed action unlocks Next; it does not advance the lesson automatically. Provide optional Start, Resume, Replay, Skip, and Finish behavior. Reconcile valid saved progress, preserve work when skipping, and keep tutorial reset separate from study reset. Pip uses `retouch.playground.tour.v2` and version 2 so a completed older tour does not skip this sequence.
 
-Every Playground study ID has a `widgetLessons` entry with `eyebrow`, `coachTitle`, `tryThis`, `summary`, `anatomy: [{label, detail}]`, `principles: [{title, body}]`, `application: {title, body}`, `accessibility`, `performance`, `challenge: {title, body}`, and `related` original-library IDs. Keep `coachTitle` to roughly two to six words and `tryThis` to one actionable sentence. Keep each summary to one clear sentence of roughly 14–22 words. Explain the implemented mechanism, why it helps, when to use it, and how to adapt it. Detailed scope belongs in the guide rather than the preview introduction. The twelve app widgets retain their own Library metadata and Design guide.
+Every Playground ID has a `widgetLessons` entry: 22 guides with `eyebrow`, `coachTitle`, `tryThis`, `summary`, `anatomy: [{label, detail}]`, `principles: [{title, body}]`, `application: {title, body}`, `accessibility`, `performance`, `challenge: {title, body}`, and `related` original-library IDs. Keep `coachTitle` to roughly two to six words and `tryThis` to one actionable sentence. Keep each summary to one clear sentence of roughly 14–22 words. Explain the implemented mechanism, why it helps, when to use it, and how to adapt it. App guidance combines curated coaching/anatomy with the demo's usage, principles, accessibility, performance, and version metadata. Detailed scope belongs in the guide rather than the preview introduction.
+
+## Floating Pip guidance
+
+Keep ambient coaching separate from the optional nine-step tour. Starting the tour selects UI studies. Ambient chat bubbles provide authored local explanations and additional tips for the current context; they do not call a remote chat service or listen to a microphone. Use named minimize/reopen controls with an accurate expanded state. Preserve dismissal until a deliberate reopen, avoid focus theft, and announce meaningful new guidance without repeating the widget's status on every frame.
+
+`src/playground-companion.js` owns one floating companion and reparents it into the dialog when needed. It displays a context heading, one tip, a Next tip action, and either Design guide or Show me around. Tips start collapsed at widths of 700 px or less. The companion yields to an active tour, hides outside the Preview tab, and reduces competing guidance during mobile editing or a short inspector. Its authored messages do not require timers or a network service.
+
+`src/playground-mascot.js` retains `pipMarkup({className, label, mood})` and `bindPip(scope, {signal})`. Request a brief reaction through a bubbling `retouch:pip-react` event with `detail: {mood}`. Supported host moods include `speaking`, `happy`, `celebrate`, `curious`, and `blink`. Use real completion events for success reactions. Keep gaze bounded, pause hidden or inactive work, and release timers, animation frames, observers, and listeners when disposed. Reduce or settle motion on dynamic preference changes without hiding the instructional text.
+
+Keep floating bubbles inside the visible viewport and the active modal's accessible subtree. Reserve room for persistent navigation, inputs, submission actions, Close, and focus indicators. On small screens and during editing, minimize or hide secondary tips before they obscure the task, retaining a clear reopen path. An animated face must never be the only carrier of an instruction or status.
 
 ## Presentation, inspection, and focus
 
@@ -125,7 +146,7 @@ Use view transitions or an appropriate bounded fallback to connect the board and
 
 ## Themes and mobile viewport contract
 
-The header theme control and shared-view theme button set `data-theme` on the document root. All ten studies inherit theme through embedded CSS and semantic `--is-*` tokens for surfaces, text, borders, focus, and materials. Use the same study styling in native previews and standalone documents; do not add a theme listener or remount just to recolor a study. Preserve state across theme changes and inspect selected, disabled, error, and focus styles in both light and dark. Check translucent glass against its actual background, including its filtering fallback.
+The header theme control and shared-view theme button set `data-theme` on the document root. All ten studies inherit theme through embedded CSS and semantic `--is-*` tokens, and app widgets use corresponding `--aw-*` roles. Cover surfaces, text, borders, focus, materials, every version, and floating help. Use the same styling in native previews and standalone documents; do not add a theme listener or remount just to recolor a widget. Preserve state across theme changes and inspect selected, disabled, error, and focus styles in both light and dark. Check translucent glass against its actual background, including its filtering fallback.
 
 Mobile editable text must compute to at least 16 CSS px. The morph Title and Note controls need this size on narrow or coarse-pointer layouts; use spacing and wrapping to make them fit. Retain the ordinary `width=device-width, initial-scale=1` viewport and user pinch zoom. Do not add `user-scalable=no`, `maximum-scale=1`, artificial font scaling, or gesture interception as a focus-zoom fix.
 
@@ -153,7 +174,7 @@ Local asset loading is allowed. The sample widgets must not silently make provid
 
 ## Sample scope and state boundaries
 
-The ten default studies are functional demonstrations of library mechanisms:
+The ten UI studies are functional demonstrations of library mechanisms:
 
 | Pattern | Scope |
 |---|---|
@@ -168,7 +189,7 @@ The ten default studies are functional demonstrations of library mechanisms:
 | Stack | Three original notes with Previous/Next, left/right keys, Space, and horizontal swipes. |
 | Tokens | Graphite/Cobalt/Lime choices with named semantic roles applied to a working miniature UI. |
 
-The twelve retained app widgets keep their existing boundaries:
+The twelve app widgets and their versions keep their existing boundaries:
 
 | Study | Scope |
 |---|---|

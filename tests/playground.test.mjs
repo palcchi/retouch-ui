@@ -10,10 +10,14 @@ import {formatHTML,formatCSS} from '../src/code-format.js';
 
 const progressKey='retouch.playground.tour.v2';
 const studyIds=['study-morph','study-type','study-spring','study-layout','study-feedback','study-progress','study-glass','study-dock','study-stack','study-tokens'];
-const [studySource,playgroundSource,viewportSource]=await Promise.all([
+const appIds=['app-music','app-focus','app-activity','app-weather','app-calendar','app-meeting','app-flight','app-charging','app-connectivity','app-tasks','app-notes','app-team'];
+const studyRoute='#/playground?collection=studies';
+const [studySource,appSource,playgroundSource,viewportSource,companionSource]=await Promise.all([
   readFile(new URL('../src/demos/interaction-studies.js',import.meta.url),'utf8'),
+  readFile(new URL('../src/demos/app-widgets.js',import.meta.url),'utf8'),
   readFile(new URL('../src/playground.js',import.meta.url),'utf8'),
-  readFile(new URL('../src/playground-viewport.js',import.meta.url),'utf8')
+  readFile(new URL('../src/playground-viewport.js',import.meta.url),'utf8'),
+  readFile(new URL('../src/playground-companion.js',import.meta.url),'utf8')
 ]);
 const plainModule=source=>source.replace(/^import [^\n]+;[\t ]*$/gm,'').replace(/^export (?=(?:const|function|class)\b)/gm,'');
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
@@ -24,7 +28,7 @@ async function waitFor(predicate,message){
 
 // Evaluate setups and the host in the browser realm so AbortSignal, events,
 // DOM globals, and listeners are compatible. Shims cover rendering APIs only.
-async function createPlayground({hash='#/playground',progress,initialTheme='light'}={}){
+async function createPlayground({hash='#/playground',progress,initialTheme='light',width=1024}={}){
   const errors=[],notifications=[],intervals=new Set(),timeouts=new Set(),frames=new Set();
   const virtualConsole=new VirtualConsole();
   virtualConsole.on('jsdomError',error=>{if(error.type!=='not-implemented')errors.push(error.cause?.stack||error.message);});
@@ -32,6 +36,7 @@ async function createPlayground({hash='#/playground',progress,initialTheme='ligh
     url:'https://retouch.example/retouch-ui/'+hash,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole
   });
   const window=dom.window,document=window.document,container=document.querySelector('#main');
+  Object.defineProperty(window,'innerWidth',{configurable:true,writable:true,value:width});
   const settings={motion:'reduce',theme:initialTheme},themeChanges=[];
   document.documentElement.dataset.theme=settings.theme;
   window.matchMedia=query=>({matches:query.includes('prefers-reduced-motion'),media:query,addEventListener(){},removeEventListener(){}});
@@ -65,6 +70,8 @@ async function createPlayground({hash='#/playground',progress,initialTheme='ligh
   try{
     window.eval('(function(){'+plainModule(viewportSource)+'\nObject.assign(window,{bindPlaygroundViewport});})();');
     window.eval('(function(){'+plainModule(studySource)+'\nObject.assign(window,{interactionDemos});})();');
+    window.eval('(function(){'+plainModule(appSource)+'\nObject.assign(window,{appWidgetDemos});})();');
+    window.eval('(function(){'+plainModule(companionSource)+'\nObject.assign(window,{mountPipCompanion});})();');
     window.eval('(function(){'+plainModule(playgroundSource)+'\nObject.assign(window,{mountPlayground,readTourProgress});})();');
     const controller=window.mountPlayground(container,{
       notify:message=>notifications.push(message),settings:()=>settings,
@@ -139,23 +146,126 @@ test('Pip gaze is bounded and event-driven, honors reduced motion, and cleans up
   }finally{cleanup();window.close();}
 });
 
-test('the pattern board uses ten native studies, Pip, footer inspect controls, and a floating dialog navbar',async()=>{
+test('the playground defaults to twelve app widgets while retaining ten native studies and a floating inspector',async()=>{
   const host=await createPlayground();
   try{
-    assert.deepEqual(host.$$('[data-widget-id]').map(article=>article.dataset.widgetId),studyIds);
+    assert.deepEqual(host.$$('#pg-app-board [data-widget-id]').map(article=>article.dataset.widgetId),appIds);
+    assert.deepEqual(host.$$('#pg-study-board [data-widget-id]').map(article=>article.dataset.widgetId),studyIds);
+    assert.equal(host.$$('[data-widget-id]').length,22);
+    assert.equal(host.$('#pg-app-board').hidden,false);assert.equal(host.$('#pg-study-board').hidden,true);
     assert.equal(host.$$('iframe').length,0);assert.ok(host.$('.pg-intro .pip-face'));assert.equal(host.$('.pg-intro img'),null);
-    for(const id of studyIds)assert.equal(host.$('[data-inspect-widget="'+id+'"]').classList.contains('pg-card-caption'),true);
+    for(const id of [...studyIds,...appIds])assert.equal(host.$('[data-inspect-widget="'+id+'"]').classList.contains('pg-card-caption'),true);
+    const companion=host.$('.pg-companion');assert.equal(companion.parentElement,host.container);
+    host.$('#pg-collection-studies').click();
     host.$('[data-inspect-widget="study-glass"]').click();
     const dialog=host.$('#pg-inspector'),nav=host.$('.pg-floating-nav');
     assert.equal(dialog.tagName,'DIALOG');assert.equal(dialog.open,true);assert.equal(nav.closest('dialog'),dialog);
     assert.equal(nav.closest('#pg-inspector-body'),null);assert.ok(nav.querySelector('[data-inspector-close]'));
     assert.deepEqual([...nav.querySelectorAll('[role="tab"]')].map(tab=>tab.textContent.trim()),['Preview','Code','Design guide']);
-    assert.ok(host.$('#pg-panel-preview .pg-explainer .pip-face'));assertActiveTab(host,'preview');
+    assert.equal(host.$('#pg-inspector .pg-companion'),companion);assert.ok(companion.querySelector('.pip-face'));assertActiveTab(host,'preview');
+  }finally{host.dispose();}
+});
+
+test('collection tabs expose matching panels, keyboard selection, and replace-only routes',async()=>{
+  const host=await createPlayground();
+  try{
+    const length=host.window.history.length;
+    function assertCollection(name){
+      assert.equal(host.container.dataset.pgCollection,name);
+      assert.equal(host.$('#pg-app-board').hidden,name!=='apps');
+      assert.equal(host.$('#pg-study-board').hidden,name!=='studies');
+      for(const tab of host.$$('[data-collection]')){
+        const selected=tab.dataset.collection===name,panel=host.document.getElementById(tab.getAttribute('aria-controls'));
+        assert.equal(tab.getAttribute('aria-selected'),String(selected));assert.equal(tab.tabIndex,selected?0:-1);
+        assert.equal(panel.getAttribute('role'),'tabpanel');assert.equal(panel.getAttribute('aria-labelledby'),tab.id);
+      }
+    }
+    assertCollection('apps');
+    assert.equal(host.key('#pg-collection-apps','ArrowRight').defaultPrevented,true);assertCollection('studies');
+    assert.equal(host.window.location.hash,studyRoute);assert.equal(host.document.activeElement.id,'pg-collection-studies');
+    host.key('#pg-collection-studies','Home');assertCollection('apps');assert.equal(host.window.location.hash,'#/playground');
+    host.key('#pg-collection-apps','End');assertCollection('studies');
+    host.key('#pg-collection-studies','ArrowLeft');assertCollection('apps');
+    assert.equal(host.key('#pg-collection-apps','a').defaultPrevented,false);
+    assert.equal(host.window.history.length,length);
+    host.route('collection=studies');assertCollection('studies');assert.match(host.document.title,/Play with the building blocks/);
+    host.route('collection=unknown');assertCollection('apps');
+  }finally{host.dispose();}
+});
+
+test('app versions retain note drafts and task state across inspection, code, guide, theme, and collection changes',async()=>{
+  const host=await createPlayground();
+  try{
+    const note=host.root('app-notes'),noteHome=note.parentElement,input=note.querySelector('.aw-note-input');
+    const tasks=host.root('app-tasks'),checkbox=tasks.querySelector('[data-task="wireframes"]');
+    host.input('.aw-note-input','A draft carried through every view.');checkbox.click();
+    assert.equal(checkbox.checked,true);
+    const choices=[...note.querySelectorAll('[data-aw-variant-choice]')];assert.equal(choices.length,3);
+    const taskChoices=[...tasks.querySelectorAll('[data-aw-variant-choice]')];assert.equal(taskChoices.length,3);
+    taskChoices[2].click();choices[1].focus();choices[1].click();
+    const selected=choices[1].dataset.awVariantChoice;
+    assert.equal(note.querySelector('[data-app-widget]').dataset.awVariant,selected);
+    assert.equal(input.value,'A draft carried through every view.');assert.equal(host.document.activeElement,choices[1]);
+    assert.equal(host.controller.isOpen(),false,'Changing a version operates the widget without inspecting it.');
+    host.$('[data-inspect-widget="app-notes"]').click();
+    assert.equal(host.$('#pg-preview-slot .pg-widget'),note);assert.equal(note.querySelector('.aw-note-input'),input);
+    host.$('#pg-tab-code').click();assert.match(host.$('#pg-code-source').textContent,/data-aw-variant-choice/);
+    host.$('#pg-tab-guide').click();const guideChoices=host.$$('[data-guide-variant]');assert.equal(guideChoices.length,3);
+    guideChoices[2].click();assertActiveTab(host,'preview');
+    assert.equal(host.document.activeElement,choices[2]);assert.equal(choices[2].getAttribute('aria-pressed'),'true');
+    assert.equal(note.querySelector('.aw-note-input'),input);assert.equal(input.value,'A draft carried through every view.');
+    host.$('[data-inspector-theme] svg').dispatchEvent(new host.window.MouseEvent('click',{bubbles:true,cancelable:true,composed:true}));
+    assert.equal(host.controller.isOpen(),true);assert.equal(host.settings.theme,'dark');
+    assert.equal(note.querySelector('[data-app-widget]').dataset.awVariant,choices[2].dataset.awVariantChoice);
+    host.$('[data-inspector-close]').click();await waitFor(()=>!host.controller.isOpen(),'App inspector returns to its board.');
+    assert.equal(note.parentElement,noteHome);assert.equal(host.window.location.hash,'#/playground');
+    host.$('#pg-collection-studies').click();host.$('#pg-collection-apps').click();
+    assert.equal(host.root('app-notes'),note);assert.equal(note.querySelector('.aw-note-input'),input);assert.equal(input.value,'A draft carried through every view.');
+    assert.equal(host.root('app-tasks'),tasks);assert.equal(tasks.querySelector('[data-task="wireframes"]'),checkbox);assert.equal(checkbox.checked,true);
+    assert.equal(taskChoices[2].getAttribute('aria-pressed'),'true');
+    assert.equal(host.window.localStorage.getItem('retouch.app.notes.v1'),null,'Inspection and version changes do not silently save an unsaved draft.');
+  }finally{host.dispose();}
+});
+
+test('Pip chat minimizes, reopens, changes context, and opens the guide without dismissing the inspector',async()=>{
+  const host=await createPlayground();
+  try{
+    const companion=host.$('.pg-companion'),toggle=host.$('[data-pip-toggle]'),tip=host.$('#pg-pip-tip');
+    assert.equal(toggle.getAttribute('aria-controls'),tip.id);assert.equal(toggle.getAttribute('aria-expanded'),'true');
+    const next=host.$('[data-pip-next]'),first=host.$('[data-pip-title]').textContent;next.focus();next.click();
+    assert.notEqual(host.$('[data-pip-title]').textContent,first);assert.equal(host.document.activeElement,next);
+    host.$('[data-pip-hide] svg').dispatchEvent(new host.window.MouseEvent('click',{bubbles:true,cancelable:true,composed:true}));
+    assert.equal(tip.hidden,true);assert.equal(toggle.getAttribute('aria-expanded'),'false');assert.equal(host.document.activeElement,toggle);
+    host.input('.aw-note-input','Keep the floating guide out of my way.');const save=host.$('.aw-note-save');save.focus();save.click();
+    assert.equal(host.document.activeElement,save);assert.equal(tip.hidden,true,'A contextual update respects a dismissed tip.');
+    assert.match(host.$('[data-pip-topic]').textContent,/NOTE/i);
+    host.$('[data-inspect-widget="app-notes"]').click();
+    assert.equal(companion.parentElement,host.$('#pg-inspector'));assert.equal(tip.hidden,true);assert.equal(companion.hidden,false);
+    toggle.focus();toggle.click();assert.equal(tip.hidden,false);assert.equal(host.document.activeElement,toggle);
+    const escape=host.key('[data-pip-toggle]','Escape');assert.equal(escape.defaultPrevented,true);assert.equal(tip.hidden,true);assert.equal(host.controller.isOpen(),true);
+    toggle.click();const guide=host.$('[data-pip-guide]');guide.focus();
+    guide.querySelector('svg').dispatchEvent(new host.window.MouseEvent('click',{bubbles:true,cancelable:true,composed:true}));
+    assertActiveTab(host,'guide');assert.equal(host.controller.isOpen(),true);assert.equal(host.document.activeElement,host.$('#pg-tab-guide'));
+    assert.equal(companion.hidden,true);host.$('#pg-tab-preview').click();assert.equal(companion.hidden,false);
+    assert.equal(host.$('.pg-companion'),companion);assert.equal(host.$('.aw-note-input').value,'Keep the floating guide out of my way.');
+  }finally{host.dispose();}
+});
+
+test('phone-sized companions start minimized and contextual updates do not take focus or expand the tip',async()=>{
+  const host=await createPlayground({width:390});
+  try{
+    const toggle=host.$('[data-pip-toggle]'),tip=host.$('#pg-pip-tip');
+    assert.equal(tip.hidden,true);assert.equal(toggle.getAttribute('aria-expanded'),'false');
+    host.input('.aw-note-input','A quiet guide on a small screen.');const save=host.$('.aw-note-save');save.focus();save.click();
+    assert.equal(host.document.activeElement,save);assert.equal(tip.hidden,true);assert.equal(host.controller.isOpen(),false);
+    toggle.focus();toggle.click();assert.equal(tip.hidden,false);assert.equal(host.document.activeElement,toggle);
+    host.$('[data-pip-guide]').click();assertActiveTab(host,'guide');assert.equal(host.$('#pg-preview-slot .pg-widget'),host.root('app-notes'));
+    assert.equal(host.document.activeElement,host.$('#pg-tab-guide'));
   }finally{host.dispose();}
 });
 
 test('inspecting and closing preserves the same morph editor, unsaved draft, other study state, and return focus',async()=>{
-  const host=await createPlayground();
+  const host=await createPlayground({hash:studyRoute});
   try{
     const root=host.root('study-morph'),input=root.querySelector('.is-compose-title'),home=root.parentElement;
     const opener=host.$('[data-inspect-widget="study-morph"]'),size=host.$('[data-type-size]');
@@ -168,12 +278,12 @@ test('inspecting and closing preserves the same morph editor, unsaved draft, oth
     assert.equal(root.parentElement,home);assert.equal(home.querySelector('.is-compose-title'),input);
     assert.equal(input.value,'A revision made inside the inspector.');assert.equal(root.querySelector('.is-morph-editor').hidden,false);
     assert.equal(host.$('[data-type-size]'),size);assert.equal(size.value,'72');assert.equal(root.hasAttribute('data-expanded'),false);
-    assert.equal(host.document.activeElement,opener);assert.equal(host.window.location.hash,'#/playground');
+    assert.equal(host.document.activeElement,opener);assert.equal(host.window.location.hash,studyRoute);
   }finally{host.dispose();}
 });
 
 test('clicking replaced theme icons updates the theme while preserving the open inspector, live editor, and route',async()=>{
-  const host=await createPlayground();
+  const host=await createPlayground({hash:studyRoute});
   try{
     const root=host.root('study-morph'),input=host.$('.is-compose-title'),note=host.$('.is-compose-note');
     host.$('[data-tour="morph-open"]').click();host.input('.is-compose-title','Preserve this composition');host.input('.is-compose-note','The theme is a preference, not a new editor.');
@@ -205,20 +315,20 @@ test('clicking replaced theme icons updates the theme while preserving the open 
 });
 
 test('native controls and labels operate their studies without opening the inspector',async()=>{
-  const host=await createPlayground();
+  const host=await createPlayground({hash:studyRoute});
   try{
     const list=host.$('[data-layout-choice="list"]');list.click();assert.equal(list.getAttribute('aria-pressed'),'true');
     host.$('[data-type-size]').closest('label').click();host.input('[data-type-size]','64');host.input('[data-type-weight]','700');
     assert.equal(host.$('.is-type-sample').style.fontSize,'64px');assert.equal(host.$('.is-type-sample').style.fontWeight,'700');
     const cobalt=host.$('[data-token="cobalt"]');cobalt.click();assert.equal(cobalt.getAttribute('aria-pressed'),'true');
     host.$('[data-tour="morph-open"]').click();host.$('.is-compose-title').click();host.input('.is-compose-title','A local draft');
-    assert.equal(host.controller.isOpen(),false);assert.equal(host.window.location.hash,'#/playground');
+    assert.equal(host.controller.isOpen(),false);assert.equal(host.window.location.hash,studyRoute);
     host.$('[data-inspect-widget="study-morph"]').click();assert.equal(host.controller.isOpen(),true);
   }finally{host.dispose();}
 });
 
 test('text selection and dragging do not inspect a card, while an ordinary background click does',async()=>{
-  const host=await createPlayground();
+  const host=await createPlayground({hash:studyRoute});
   try{
     const specimen=host.$('.is-type-sample'),range=host.document.createRange(),selection=host.window.getSelection();
     range.selectNodeContents(specimen);selection.addRange(range);specimen.click();assert.equal(host.controller.isOpen(),false);selection.removeAllRanges();
@@ -239,24 +349,24 @@ test('floating tabs support keyboard navigation, ARIA panels, focus, and replace
     host.key('#pg-tab-code','End');assertActiveTab(host,'guide');host.key('#pg-tab-guide','Home');assertActiveTab(host,'preview');
     host.key('#pg-tab-preview','ArrowLeft');assertActiveTab(host,'guide');assert.equal(host.key('#pg-tab-guide','a').defaultPrevented,false);
     assert.equal(host.window.history.length,historyLength);
-    host.$('#pg-tab-preview').click();const guideCTA=host.$('[data-show-guide]');guideCTA.focus();guideCTA.click();
+    host.$('#pg-tab-preview').click();const guideCTA=host.$('[data-pip-guide]');guideCTA.focus();guideCTA.click();
     assertActiveTab(host,'guide');assert.equal(host.document.activeElement,host.$('#pg-tab-guide'));
   }finally{host.dispose();}
 });
 
-test('blank inspector space dismisses while component, explanation, navbar, and reading panels stay interactive',async()=>{
+test('blank inspector space dismisses while component, chat bubble, navbar, and reading panels stay interactive',async()=>{
   const host=await createPlayground({hash:'#/playground?sample=study-glass'});
   try{
     const root=host.root('study-glass'),home=host.$('[data-widget-id="study-glass"] .pg-home-slot');
     host.$('[data-glass-mode="clear"]').click();assert.equal(host.controller.isOpen(),true);
     assert.equal(host.$('[data-glass-mode="clear"]').getAttribute('aria-pressed'),'true');
-    host.$('.pg-explainer').click();host.$('.pg-floating-nav').click();assert.equal(host.controller.isOpen(),true);
+    host.$('.pg-chat-bubble').click();host.$('.pg-floating-nav').click();assert.equal(host.controller.isOpen(),true);
     host.$('#pg-tab-code').click();host.$('#pg-panel-code').click();assert.equal(host.controller.isOpen(),true);
     host.$('#pg-tab-guide').click();host.$('#pg-panel-guide').click();assert.equal(host.controller.isOpen(),true);
     host.$('#pg-tab-preview').click();host.$('#pg-inspector-body').click();
     await waitFor(()=>!host.controller.isOpen(),'Clicking blank inspector space dismisses.');
     assert.equal(root.parentElement,home);assert.equal(root.querySelector('[data-glass-mode="clear"]').getAttribute('aria-pressed'),'true');
-    assert.equal(host.window.location.hash,'#/playground');
+    assert.equal(host.window.location.hash,studyRoute);
     host.route('sample=study-glass');host.$('#pg-inspector').click();assert.equal(host.controller.isOpen(),false);
   }finally{host.dispose();}
 });
@@ -265,6 +375,9 @@ test('tour gates on the expected study and action without advancing until Contin
   const host=await createPlayground();
   try{
     host.$('#pg-start-tour').click();assert.equal(host.$('[data-tour-next]').disabled,true);
+    assert.equal(host.container.dataset.pgCollection,'studies');assert.equal(host.window.location.hash,studyRoute);
+    assert.equal(host.$('#pg-app-board').hidden,true);assert.equal(host.$('#pg-study-board').hidden,false);
+    assert.equal(host.$('.pg-companion').hidden,true,'The tour coach is the only active bubble during lessons.');
     const emit=(root,detail)=>root.dispatchEvent(new host.window.CustomEvent('retouch:widget-action',{bubbles:true,detail}));
     emit(host.root('study-spring'),{id:'study-morph',action:'morph-open'});assert.equal(host.$('[data-tour-next]').disabled,true);
     emit(host.root('study-morph'),{id:'study-morph',action:'morph-close'});assert.equal(host.$('[data-tour-next]').disabled,true);
@@ -277,6 +390,22 @@ test('tour gates on the expected study and action without advancing until Contin
   }finally{host.dispose();}
 });
 
+test('keyboard collection changes pause a tour before hiding its required study',async()=>{
+  const host=await createPlayground();
+  try{
+    host.$('#pg-start-tour').click();
+    assert.equal(host.$('#pg-coach').hidden,false);assert.equal(host.$('.pg-companion').hidden,true);
+    host.$('#pg-collection-studies').focus();host.key('#pg-collection-studies','Home');
+    assert.equal(host.container.dataset.pgCollection,'apps');assert.equal(host.window.location.hash,'#/playground');
+    assert.equal(host.document.activeElement,host.$('#pg-collection-apps'));
+    assert.equal(host.$('#pg-coach').hidden,true,'Leaving the tour collection must pause the coach.');
+    assert.equal(host.$('.pg-companion').hidden,false);
+    assert.equal(host.$$('[data-widget-id]').some(article=>article.inert),false);
+    assert.equal(host.$('.pg-lesson-target'),null);
+    assert.deepEqual(JSON.parse(host.window.localStorage.getItem(progressKey)),{version:2,index:0,done:false,visited:true});
+  }finally{host.dispose();}
+});
+
 test('continuing a morph lesson inside its inspector returns to the spring control on the board',async()=>{
   const host=await createPlayground();
   try{
@@ -286,7 +415,7 @@ test('continuing a morph lesson inside its inspector returns to the spring contr
     assert.equal(host.controller.isOpen(),false);assert.equal(morph.parentElement,home);
     assert.equal(host.$('#pg-coach').parentElement,host.$('#pg-coach-home'));
     assert.equal(host.document.activeElement,host.$('[data-tour="spring-release"]'));
-    assert.equal(host.$('[data-widget-id="study-spring"]').inert,false);assert.equal(host.window.location.hash,'#/playground');
+    assert.equal(host.$('[data-widget-id="study-spring"]').inert,false);assert.equal(host.window.location.hash,studyRoute);
     assert.equal(host.$('[data-tour-next]').disabled,true);host.$('[data-tour="spring-release"]').click();assert.equal(host.$('[data-tour-next]').disabled,false);
   }finally{host.dispose();}
 });
@@ -328,7 +457,7 @@ test('the full nine-lesson tour uses real controls, requires Cobalt, and records
 
 test('preplayed studies and Replay acknowledge achieved states without hiding targets or erasing drafts',async()=>{
   for(const progress of [undefined,{version:2,index:8,done:true,visited:true}]){
-    const host=await createPlayground({progress});
+    const host=await createPlayground({progress,hash:studyRoute});
     try{
       host.$('[data-tour="morph-open"]').click();host.input('.is-compose-title','Keep this existing composition.');
       host.$('[data-tour="spring-release"]').click();host.$('[data-layout-choice="list"]').click();
@@ -352,31 +481,44 @@ test('preplayed studies and Replay acknowledge achieved states without hiding ta
   }
 });
 
-test('invalid and legacy sample links recover while switching studies returns the previous live node',async()=>{
+test('app sample links open directly and invalid links recover while preserving previously mounted widgets',async()=>{
   const host=await createPlayground({hash:'#/playground?sample=app-weather'});
   try{
-    assert.equal(host.controller.isOpen(),false);assert.equal(host.window.location.hash,'#/playground');assert.equal(host.notifications.length,1);
+    assert.equal(host.controller.isOpen(),true);assert.equal(host.window.location.hash,'#/playground?sample=app-weather');assert.equal(host.notifications.length,0);
+    assert.equal(host.container.dataset.pgCollection,'apps');assert.equal(host.$('#pg-preview-slot .pg-widget'),host.root('app-weather'));
+    const weather=host.root('app-weather'),weatherHome=host.$('[data-widget-id="app-weather"] .pg-home-slot');
+    host.$('[data-weather-day="1"]').click();
     const glass=host.root('study-glass'),home=glass.parentElement;
     host.route('sample=study-glass&tab=guide');assertActiveTab(host,'guide');host.$('#pg-tab-preview').click();host.$('[data-glass-mode="clear"]').click();
+    assert.equal(host.container.dataset.pgCollection,'studies');assert.equal(weather.parentElement,weatherHome);
+    assert.equal(weather.querySelector('[data-weather-day="1"]').getAttribute('aria-pressed'),'true');
     host.route('sample=study-type');assert.equal(glass.parentElement,home);assert.equal(glass.hasAttribute('data-expanded'),false);
     assert.equal(glass.querySelector('[data-glass-mode="clear"]').getAttribute('aria-pressed'),'true');assert.equal(host.$('#pg-preview-slot .pg-widget').dataset.appWidget,'study-type');
     host.route('sample=missing-study');assert.equal(host.controller.isOpen(),false);assert.equal(host.window.location.hash,'#/playground');
-    assert.equal(host.$$('.pg-home-slot > .pg-widget').length,10);assert.equal(host.$$('.pg-widget[data-expanded]').length,0);
+    assert.equal(host.$$('.pg-home-slot > .pg-widget').length,22);assert.equal(host.$$('.pg-widget[data-expanded]').length,0);
+    assert.equal(host.notifications.length,1);assert.equal(host.container.dataset.pgCollection,'apps');
   }finally{host.dispose();}
 });
 
 test('destroy releases pending save work, tour timers, study listeners, and transient inspector state',async()=>{
   const host=await createPlayground();
   try{
+    const focus=host.$('[data-tour="focus-start"]'),task=host.$('[data-task="wireframes"]'),companion=host.$('.pg-companion');
+    focus.click();assert.ok(host.intervals.size>0,'The app timer is running before teardown.');
+    host.$('#pg-collection-studies').click();
     host.$('[data-feedback-save]').click();assert.equal(host.$('[data-feedback-save]').getAttribute('aria-busy'),'true');assert.ok(host.timeouts.size>0);
     const trigger=host.$('[data-tour="morph-open"]'),morph=host.root('study-morph'),home=morph.parentElement;
     host.$('#pg-start-tour').click();host.route('sample=study-glass');host.controller.destroy();host.controller.destroy();
     assert.equal(host.intervals.size,0);assert.equal(host.timeouts.size,0);assert.equal(host.frames.size,0);
     assert.equal(host.$('#pg-inspector'),null);assert.equal(host.$('#pg-coach'),null);assert.equal(host.$('#pg-widget-styles'),null);
+    assert.equal(host.$('.pg-companion'),null);assert.equal(companion.isConnected,false);
     assert.equal(host.document.documentElement.classList.contains('pg-inspecting'),false);assert.equal(host.document.documentElement.classList.contains('pg-touring-active'),false);
     assert.equal(host.container.classList.contains('pg-touring'),false);assert.equal(host.$$('[data-widget-id]').some(article=>article.inert),false);
     assert.equal(host.$$('.pg-widget[data-expanded]').length,0);assert.equal(morph.parentElement,home);
+    assert.equal(host.$$('.pg-home-slot > .pg-widget').length,22);
     trigger.click();assert.equal(trigger.getAttribute('aria-expanded'),'false');
+    focus.click();assert.equal(host.intervals.size,0,'A detached app listener cannot restart a timer.');
+    const count=host.$('.aw-task-count').textContent;task.click();assert.equal(host.$('.aw-task-count').textContent,count,'Task listeners have been removed.');
   }finally{host.dispose();}
 });
 

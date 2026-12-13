@@ -48,6 +48,9 @@ Select tests from concrete remaining risks. Do not add large suites that merely 
 | Responsive overflow | Use narrow width, long labels, large text, and open overlays |
 | Deep-link deployment | Load the deployed example URL directly and refresh |
 | Lifecycle leaks | Open/close or replace the sample repeatedly; work does not accumulate |
+| Version switch resets work | Change composition during an active timer, media, or edited draft; return with the same state and one lifecycle owner |
+| Floating coach obscures the task | Minimize/reopen, enter text, open a modal, and reduce viewport height; fields, primary action, navigation, and focus remain reachable |
+| Mascot reaction outlives its context | Trigger a reaction, hide or remove the view, and change reduced motion; owned work stops while the message remains usable |
 
 For a representative UI, inspect approximately 360/390, 768, 1024, and 1440 CSS px widths. Add 320 CSS px reflow checks when assessing the relevant WCAG criterion. Test 200% text resizing and browser zoom. These checks address different behaviors and should not be conflated.
 

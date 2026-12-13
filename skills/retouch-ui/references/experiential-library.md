@@ -6,10 +6,12 @@ Apply this recipe when the user requests a playful, guided component playground 
 
 - [Start with a complete interaction](#start-with-a-complete-interaction)
 - [Compose useful specimens](#compose-useful-specimens)
+- [Offer meaningful versions](#offer-meaningful-versions)
 - [Open detail without blocking controls](#open-detail-without-blocking-controls)
 - [Give the inspector three clear jobs](#give-the-inspector-three-clear-jobs)
 - [Complete the requested themes and mobile editing](#complete-the-requested-themes-and-mobile-editing)
 - [Teach one action at a time](#teach-one-action-at-a-time)
+- [Keep floating guidance optional](#keep-floating-guidance-optional)
 - [Define what is real](#define-what-is-real)
 - [Use real assets with provenance](#use-real-assets-with-provenance)
 - [Verify the composed experience](#verify-the-composed-experience)
@@ -30,6 +32,18 @@ Start each study with a recognizable working object and a small, legible control
 Make added richness explain the mechanism. A typography selector must change the specimen; a spring ruler must agree with displacement; progress steps must agree with the value; a dock preview must follow the chosen tool. Use the same state model for every related representation. Keep optional explanatory detail in the guide so the specimen remains an interface the learner can operate.
 
 In a component-only inspector, let the component's own shape and surface carry the presentation over the blurred board. Avoid retaining a square preview background merely because the card used one. Give Pip a short heading and one actionable sentence; reserve deeper reasoning for the Design guide. Apply these presentation choices only when the brief requests them.
+
+## Offer meaningful versions
+
+Define the task and state contract before making its versions. Change the information arrangement, density, focal visualization, or material treatment for a reason: a timer might use a dial, a numeric face, or a session timeline. Keep the current time, paused state, and completion semantics consistent. Do not count a new accent color as a new composition.
+
+- Give each version a stable ID, short descriptive name, and a purpose. Expose the current choice with a named native control and selected state. Keep variant selection separate from the widget's primary action and Inspect control.
+- Preserve one model and one owner for timers, audio, listeners, drafts, and save operations. Switching appearance must not restart work, reset data, create a second audio element, or silently commit a draft. Prefer retaining the live controls where that protects focus and editing.
+- Derive every version's values and graphics from the same source state. Keep hidden alternatives out of keyboard and accessibility navigation; do not render duplicate announced values.
+- Recompose each version at the smallest supported footprint. Fit its labels, primary action, state, variant choices, and error recovery before adding visual detail. Keep both themes and mobile editable sizing consistent.
+- Include the working version controls and required dependencies in the reusable example. Describe whether a download contains the initial state or a deliberately selected version; do not show source for a different implementation.
+
+Compare versions in the same meaningful state. Verify a change while a timer or media is active and while a draft is edited, then return to the original version. Record preserved state and cleanup, not just different screenshots.
 
 ## Open detail without blocking controls
 
@@ -79,6 +93,18 @@ Provide Start, Resume, Replay, and Skip as appropriate. Skipping returns to norm
 
 Place the coach near its target without covering the control or focus ring. Scroll only when needed. If a native modal opens, move the coach into that dialog's own accessible subtree instead of creating a competing focus trap. Provide recovery when a target is unavailable. Keep the sequence short enough to teach the exploration model, then let the rest of the board be discovered freely.
 
+## Keep floating guidance optional
+
+Use a floating chat bubble when the brief requests conversational coaching. Keep the message short, grounded in the selected component or completed action, and available as ordinary text. Do not imply a remote assistant, listening, or generated conversation when the interface uses authored local messages.
+
+Separate ambient explanations from an active lesson. Let ambient help be minimized or dismissed and reopened through a named native control with an accurate expanded state. Do not steal focus or repeatedly reopen a dismissed bubble after routine interactions. A deliberate lesson may highlight a target and gate Next; ordinary help must leave the task usable.
+
+Position the bubble within the visible viewport and reserve space around persistent navigation. At narrow sizes or during text entry, collapse secondary coaching before covering an input, submission action, Close control, or focus indicator. Preserve the current message and an obvious reopen path. Keep an active coach within the modal's accessible subtree and avoid a second focus trap. Return focus only when dismissal removes the control that currently owns it.
+
+Animate the character with small, bounded signals: a blink, a limited gaze shift, a curious response, or a brief expression after a real result. Keep pointer tracking event-driven; batch geometry reads, stop hidden or offscreen work, and release owned timers, frames, observers, and listeners on cleanup. Cancel or settle reactions when reduced motion changes. Keep the complete message, selected state, and task result available without animation or sound.
+
+Announce meaningful new guidance once, without duplicating the widget's own status message. Avoid typewriter rendering for essential instructions and avoid a live region that updates on every eye movement, progress frame, or repeated pointer event.
+
 ## Define what is real
 
 | Pattern | Useful sample scope | Production boundary |
@@ -110,4 +136,6 @@ Treat outside design libraries and tour tools as references unless they are actu
 4. Test the actual error boundaries: blocked playback, unavailable storage, empty choices, completion, paused progress, and interrupted transitions.
 5. Inspect narrow layout, enlarged text, requested light/dark themes through every study, actual photo contrast, reduced motion before and during an action, and representative screen-reader announcements. For mobile editors, check readable input sizing, preserved pinch zoom, floating-control reachability with the keyboard, and the viewport fallback. Capture observed states and separate simulated tests from real-device results.
 6. Open the exported code independently and exercise a meaningful control. Verify helpers, assets, license notices, route behavior, and source/preview parity.
-7. Record observed outcomes and untested conditions. Do not turn a visually convincing sample into a claim of production integration, universal accessibility conformance, or measured field performance.
+7. For multiple versions, change appearance during an active timer, media, or edited draft, then return. Confirm one state model, preserved values, correct selected semantics, and no duplicate work or hidden focus targets.
+8. For floating guidance, minimize and reopen it, switch context, enter text, and open a modal. Confirm no obscured primary action or stolen focus. Check hidden-page cleanup and reduced motion before and during a mascot reaction.
+9. Record observed outcomes and untested conditions. Do not turn a visually convincing sample into a claim of production integration, universal accessibility conformance, or measured field performance.

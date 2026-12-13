@@ -108,6 +108,7 @@ For a component gallery or sample request:
 5. Use typography, whitespace, alignment, and restrained borders for the library shell. Keep optional visual effects inside their own samples.
 6. Pair each preview with runnable source, exact actions to try, usage guidance, accessibility behavior, performance notes, and honest limitations. Keep preview and export behavior aligned.
 7. Make compact previews useful, responsive, and independently resettable. Lazy-load offscreen examples and pause unnecessary work.
+   When several versions are requested, vary composition, density, or visualization around the same task. Keep one underlying state and label each choice; a palette swap alone is not a meaningful new version. Use the [variant contract](references/experiential-library.md#offer-meaningful-versions) for interactive collections.
 8. Map the user’s requested topics to the actual implemented examples. Clearly distinguish a concept demonstration from a full taxonomy, provider integration, or native-platform feature.
 9. Verify the rendered gallery and at least one representative interactive detail before extending a visual direction across the collection. Link primary documentation when platform behavior matters.
 
@@ -120,6 +121,8 @@ For a requested guided playground, choose subjects from the learning goal: demon
 Provide a dedicated, accessible Inspect control. Non-control card space may open the same inspector when it excludes native controls, custom interactive descendants, editable content, labels, dragging, and text selection. Never cover a working widget with a navigation overlay or make its containing card a nested interactive control.
 
 Preserve the live study and its state across board and shared view, including motion, drafts, selections, media, and focus context. Match the requested visual enclosure: a component over a blurred board with floating navigation need not acquire an enclosing modal card. Preserve semantic modality and focus behavior independently of that visual choice. Keep lessons skippable and result-based. Let the brief determine original artwork versus licensed public assets, and record provenance where required. Distinguish actual mechanisms from fixed data, local controls, and simulations.
+
+For a requested floating mascot, keep the explanation in a dismissible, reachable chat bubble and separate ambient help from a gated lesson. Use brief reactions to actual interaction; preserve the full message without motion, pause hidden work, and keep the coach clear of active fields, actions, and focus indicators. Follow the [floating-coach contract](references/experiential-library.md#keep-floating-guidance-optional).
 
 ## Completion criteria
 

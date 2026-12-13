@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {demos} from '../src/catalog.js';
 import {categories} from '../src/icons.js';
 import {handbookTopics} from '../src/handbook-data.js';
-import {playgroundLessons} from '../src/playground-learning.js';
+import {playgroundLessons, widgetLessons} from '../src/playground-learning.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const flag = process.argv.indexOf('--skill-root');
@@ -17,10 +17,11 @@ const skillRoot = flag >= 0
 const live = 'https://palcchi.github.io/retouch-ui/';
 const patternStudies = demos.filter(demo => demo.category === 'studies');
 const appStudies = demos.filter(demo => demo.category === 'apps');
+const appVersionCount = appStudies.reduce((total, demo) => total + (demo.variants?.length || 0), 0);
 const referenceRoot = path.join(skillRoot, 'references');
 const ticks = String.fromCharCode(96).repeat(3);
 const tableEscape = value => String(value).replace(/\|/g, '\\|').replace(/\n/g, ' ');
-const demoURL = demo => live + (demo.category === 'studies'
+const demoURL = demo => live + (['studies', 'apps'].includes(demo.category)
   ? '#/playground?sample=' + demo.id
   : '#/example/' + demo.id);
 const link = demo => '[' + demo.title + '](' + demoURL(demo) + ')';
@@ -40,6 +41,10 @@ const topicMap = handbookTopics.map(topic => '| ' + topic.id + ' | ['
 const lessonMap = playgroundLessons.map((lesson, index) => '| ' + (index + 1)
   + ' | ' + tableEscape(lesson.titleShort || lesson.title)
   + ' | ' + tableEscape(lesson.message) + ' |').join('\n');
+const variantMap = appStudies.map(demo => '| ' + link(demo) + ' | '
+  + (demo.variants || []).map(variant => '**' + tableEscape(variant.label) + '**'
+    + (variant.description ? ': ' + tableEscape(variant.description) : '')).join('<br>')
+  + ' |').join('\n');
 const exportContract = 'Full HTML exports include the markup, styles, setup, shared runtime, and licensed Geist font. '
   + 'Native study and app-widget exports also embed the Phosphor symbol sprite with its MIT notice. '
   + 'The retained app widgets link their image and audio media from the published Retouch UI library and require network access for those media. '
@@ -49,22 +54,25 @@ await mkdir(referenceRoot, {recursive: true});
 await writeFile(path.join(referenceRoot, 'examples.md'), [
   '# Working examples',
   '',
-  'Open the [guided Playground](' + live + '#/playground) to try ' + patternStudies.length
-    + ' UI-pattern studies and Pip’s optional ' + playgroundLessons.length + '-lesson tour. '
+  'Open the [Playground](' + live + '#/playground) to try ' + appStudies.length
+    + ' app widgets or switch to [UI studies](' + live + '#/playground?collection=studies) for '
+    + patternStudies.length + ' focused mechanisms and Pip’s optional ' + playgroundLessons.length + '-lesson tour. '
     + 'The full [catalogue](' + live + '#/explore) contains ' + demos.length
-    + ' examples across ' + categories.length + ' categories, including the retained '
-    + appStudies.length + ' app widgets. Existing example and handbook links remain available.',
+    + ' examples across ' + categories.length + ' categories, including '
+    + appStudies.length + ' app widgets with ' + appVersionCount + ' switchable compositions. '
+    + 'Versions belong to their existing examples; they do not inflate the example count. Existing example and handbook links remain available.',
   '',
   'Use each pattern directly. Its dedicated Inspect action, or non-control card space, opens a shared view over the blurred board. '
     + 'A floating navbar switches Preview, Code, and Design guide. Preview keeps the live study itself as the active object; the guide explains anatomy, principles, adaptation, accessibility, performance, and scope. '
-    + 'Pip is an original CSS/HTML circle with capsule eyes, and the optional lesson explains one observed interaction at a time.',
+    + 'Pip is an original CSS/HTML circle with capsule eyes, subtle blinks, bounded gaze, and brief reactions. '
+    + 'Floating chat bubbles provide contextual guidance, while the optional lesson explains one observed interaction at a time.',
   '',
   'Choose one relevant example first. Adapt it to the product’s existing tokens and content. '
     + 'Keep one coherent interaction in a focused stage, combine compatible patterns when they clarify the task, '
     + 'and preserve keyboard, touch, interruption, and reduced-motion behavior. '
     + 'Use the experiential-library recipe only when the brief calls for this kind of playground; preserve other successful library layouts.',
   '',
-  'The Playground supports light and dark themes across its shell and all ten study interiors. '
+  'The Playground supports light and dark themes across its shell, pattern studies, and app widgets. '
     + 'Mobile Playground text inputs use at least 16 CSS px, and the page preserves user pinch zoom. '
     + 'The floating controls use visualViewport as a progressive enhancement for a reduced visible area during text entry; '
     + 'keep a usable CSS fallback, separate zoom from keyboard heuristics, and verify real-device behavior before claiming it. '
@@ -74,7 +82,8 @@ await writeFile(path.join(referenceRoot, 'examples.md'), [
   '',
   catalogContents,
   '- [Pattern-study scope](#pattern-study-scope)',
-  '- [Retained app-widget scope](#retained-app-widget-scope)',
+  '- [App-widget versions](#app-widget-versions)',
+  '- [App-widget scope](#app-widget-scope)',
   '- [Source and asset contract](#source-and-asset-contract)',
   '',
   catalog,
@@ -90,9 +99,18 @@ await writeFile(path.join(referenceRoot, 'examples.md'), [
     + 'The type specimen, spring ruler, progress steps, selected-tool preview, and named token roles make their mechanisms easier to inspect. '
     + 'Keep the small board view useful as well as the expanded view; fit labels, controls, focus, and recovery before adding detail.',
   '',
-  '## Retained app-widget scope',
+  '## App-widget versions',
   '',
-  'The ' + appStudies.length + ' existing app widgets remain in the Library. '
+  'Each app widget offers named compositions for the same task and state. Switch versions without resetting its timer, playback, selection, or draft. '
+    + 'The variants change the arrangement or focal visualization, and keep the working controls available in the preview and standalone example.',
+  '',
+  '| Widget | Versions |',
+  '|---|---|',
+  variantMap,
+  '',
+  '## App-widget scope',
+  '',
+  'The ' + appStudies.length + ' app widgets are available in the Playground and Library. '
     + 'The focus countdown measures elapsed time and the music player plays a real licensed sample clip. '
     + 'Weather and flight details are fixed sample data. Connection and meeting controls update local interface state without changing the device network, starting a call, or accessing a microphone or camera. '
     + 'Activity and charging progress are labeled simulations. Tasks, calendar records, profiles, and notes are local examples with explicit save boundaries. '
@@ -131,38 +149,43 @@ const referenceCount = (await readdir(referenceRoot)).filter(name => name.endsWi
 const readme = [
   '# Retouch UI',
   '',
-  '**Play with the building blocks.**',
+  '**Patterns, app widgets, and the decisions behind them.**',
   '',
-  'An original UI-pattern Playground with ' + patternStudies.length + ' interactive studies, '
+  'An original Playground with ' + patternStudies.length + ' interactive UI studies, '
+    + appStudies.length + ' app widgets in ' + appVersionCount + ' compositions, '
     + playgroundLessons.length + ' optional lessons with Pip, and ' + demos.length + ' working examples across '
     + categories.length + ' categories. Try a mechanism, inspect its source, and understand the design choice behind it.',
   '',
   '**[Open the Playground](' + live + '#/playground) · [Explore the library](' + live
     + '#/explore) · [43-topic handbook](' + live + '#/handbook) · [The skill](' + live + '#/skill)**',
   '',
-  '## What changed in 3.1.0',
+  '## What is new',
   '',
+  '- The ' + appStudies.length + ' app widgets offer ' + appVersionCount + ' named, switchable compositions in total. '
+    + 'Versions change the arrangement or focal visualization while sharing the same task state, controls, and lifecycle.',
+  '- Pip now blinks, follows the pointer with a bounded gaze, and gives brief reactions to interaction. '
+    + 'Its explanations live in floating chat bubbles with a minimize/reopen path, separate from the optional guided tour.',
   '- All ten studies use a more deliberate composition, larger control labels, and clearer state feedback. The workbench adds specimen choices, a spring ruler, progress steps, a selected-tool preview, reverse stack navigation, and named semantic roles.',
-  '- The default board now showcases ' + patternStudies.length
+  '- The default App widgets collection opens on composed tasks. Switch to UI studies for ' + patternStudies.length
     + ' library patterns: morph, spring, typography, layout, feedback, progress, glass, dock, stack, and tokens.',
   '- Pip is an original CSS/HTML circle with two capsule eyes. The optional ' + playgroundLessons.length
     + '-lesson tour teaches one interaction at a time and leaves advancement to the learner.',
   '- A shared view brings the live study above the blurred board. A floating navbar switches **Preview**, **Code**, and **Design guide**, keeping the selected component as the visual focus.',
   '- The expanded specimen uses its own shape over the blur. Pip pairs a short heading with one useful instruction; deeper explanation stays in the Design guide.',
-  '- Light and dark themes cover the shell and all ten study interiors. Mobile editing keeps readable text, user pinch zoom, and keyboard-aware floating controls.',
+  '- Light and dark themes cover the shell, all pattern studies, app-widget versions, and floating help. Mobile editing keeps readable text, user pinch zoom, and keyboard-aware floating controls.',
   '- The studies include a real editable morph, damped spring physics, size/weight controls, a Grid/List transition, local save feedback with Undo, a stepped progress ring, glass controls, a tool dock, a note stack, and semantic token choices.',
-  '- The earlier ' + appStudies.length + ' app widgets remain in the Library with their existing IDs, controls, public asset credits, and honest simulation boundaries.',
+  '- App widgets are part of the Playground and remain in the Library with their existing IDs, controls, public asset credits, and honest simulation boundaries.',
   '- The catalogue now contains ' + demos.length + ' examples across ' + categories.length
     + ' categories. All 43 handbook topics, mappings, coverage boundaries, and established example links are preserved.',
   '- English remains consistent across the interface, examples, feedback, design guides, handbook, and reusable skill.',
   '',
   '## Start in the Playground',
   '',
-  'Operate a study directly. Use its **Look inside** action, or click non-control card space, '
+  'Start with **App widgets**, or switch to **UI studies**. Operate a widget directly. Use its **Look inside** action, or click non-control card space, '
     + 'to open the shared view. Preview keeps the same live object; Code exposes its implementation; Design guide explains anatomy, principles, application, accessibility, performance, and a small challenge. '
     + 'The floating navigation stays separate from the active content. Close to return to the board with the study state and context preserved.',
   '',
-  'Choose **Learn with Pip** for the optional tour:',
+  'Choose **Learn with Pip** for the optional tour. It opens the UI studies collection:',
   '',
   '| Step | Focus | Action |',
   '|---|---|---|',
@@ -175,10 +198,23 @@ const readme = [
   '[Open the Glass design guide](' + live + '#/playground?sample=study-glass&tab=guide) '
     + 'for a direct link into a pattern study.',
   '',
+  '## App widgets and versions',
+  '',
+  'Use the [App widgets collection](' + live + '#/playground?collection=apps) to compare complete compact interfaces. '
+    + 'Each version has a named choice; switching presentation preserves the current task state. '
+    + 'The ' + appVersionCount + ' compositions belong to the same ' + appStudies.length + ' examples and are included in their reusable code.',
+  '',
+  '| Widget | Versions |',
+  '|---|---|',
+  variantMap,
+  '',
+  'Pip’s floating help explains the selected widget and reacts to meaningful results. Minimize the bubble when you want more room, and reopen it when needed. '
+    + 'This is authored local guidance, without a chat service, microphone, or remote assistant. Essential instructions and controls remain available with reduced motion.',
+  '',
   '## Themes and mobile editing',
   '',
   'Use the header theme control or the shared-view theme button to switch between light and dark. Both themes apply to the board, shared view, floating navigation, '
-    + 'Pip’s coach, and all ten study interiors while preserving the current draft, selection, and interaction state.',
+    + 'Pip’s coach, and every study and app-widget version while preserving the current draft, selection, and interaction state.',
   '',
   'Mobile Playground text inputs use at least 16 CSS px to reduce unwanted focus zoom. User pinch zoom stays available. '
     + 'Where supported, visualViewport helps floating controls adapt to the visible area during text entry; CSS remains the fallback. '
@@ -189,7 +225,7 @@ const readme = [
   '## Explore the full library',
   '',
   'The [Library](' + live + '#/explore) retains directly interactive catalogue specimens, the '
-    + appStudies.length + ' app widgets, and established example detail pages. '
+    + appStudies.length + ' app widgets with their version controls, and established example detail pages. '
     + 'Click or drag inside a specimen. Open its title or **View code** for Preview, Code, and Design guide. '
     + 'Adjust the iframe width, animation speed, or reduced-motion preference, and save useful examples locally.',
   '',
@@ -220,6 +256,7 @@ const readme = [
   '',
   'The compact-component procedure connects visual refinement to the focal object, control area, state feedback, and actual display budget. '
     + 'It also checks nested-icon clicks, preserves live interaction state, and compares compact and expanded layouts. '
+    + 'The optional recipe explains meaningful versions and floating coaching that preserves focus, respects dismissal, and stays clear of the task. '
     + 'These are reusable design decisions; they do not impose this Playground’s layout or identity on another product.',
   '',
   '## Run locally',
@@ -241,11 +278,13 @@ const readme = [
   '',
   ticks + 'text',
   'src/app.js                         Main navigation, routes, preferences, library pages',
-  'src/playground.js                  Pattern board, shared view, state-preserving transitions',
+  'src/playground.js                  Pattern/app collections, shared view, floating guidance',
+  'src/playground-companion.js         Contextual chat bubbles, tip controls, modal placement',
+  'src/playground-mascot.js            Pip expressions, gaze, bounded reactions, cleanup',
   'src/playground-viewport.js         Progressive visual viewport and keyboard geometry',
-  'src/playground-learning.js         ' + playgroundLessons.length + ' lessons and ' + patternStudies.length + ' pattern guides',
+  'src/playground-learning.js         ' + playgroundLessons.length + ' lessons and ' + Object.keys(widgetLessons).length + ' widget guides',
   'src/demos/interaction-studies.js    ' + patternStudies.length + ' native UI-pattern studies',
-  'src/demos/app-widgets.js            ' + appStudies.length + ' retained app examples',
+  'src/demos/app-widgets.js            ' + appStudies.length + ' app examples and ' + appVersionCount + ' compositions',
   'src/playground-assets.js           Retained public asset URLs and icon helpers',
   'src/content.js                     English guidelines, token and skill pages',
   'src/handbook-data.js                43-topic map with coverage boundaries',
@@ -307,5 +346,5 @@ const readme = [
 await writeFile(path.join(root, 'README.md'), readme);
 console.log('Generated documentation for ' + demos.length + ' examples, ' + categories.length
   + ' categories, ' + patternStudies.length + ' pattern studies, ' + appStudies.length
-  + ' retained app widgets, ' + playgroundLessons.length + ' lessons, and '
+  + ' app widgets in ' + appVersionCount + ' compositions, ' + playgroundLessons.length + ' lessons, and '
   + handbookTopics.length + ' handbook topics. Skill references: ' + skillRoot);

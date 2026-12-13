@@ -22,6 +22,6 @@ let preview=await readFile(path.join(root,'preview.html'),'utf8');preview=previe
 await writeFile(path.join(out,'.nojekyll'),'');
 await writeFile(path.join(out,'404.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found — Retouch UI</title><body style="font:16px/1.6 system-ui;padding:48px;max-width:680px;margin:auto"><h1>This page has moved.</h1><p>Every example is available in the library.</p><a href="https://palcchi.github.io/retouch-ui/">Open Retouch UI →</a></body></html>');
 for(const demo of demos)await writeFile(path.join(out,'examples',demo.id+'.html'),buildDemoDocument(demo,{standalone:true}));
-await writeFile(path.join(out,'catalog.json'),JSON.stringify(demos.map(({id,category,title,summary,tags,usage,steps,accessibility,performance,principles,sources})=>({id,category,title,summary,tags,usage,steps,accessibility,performance,principles,sources})),null,2));
+await writeFile(path.join(out,'catalog.json'),JSON.stringify(demos.map(({id,category,title,summary,tags,usage,steps,accessibility,performance,principles,sources,variants})=>({id,category,title,summary,tags,usage,steps,accessibility,performance,principles,sources,...(variants?{variants}:{})})),null,2));
 await writeFile(path.join(out,'build.json'),JSON.stringify({version,examples:demos.length}));
 console.log(`Built gallery ${version}, ${demos.length} standalone examples, and reusable skill into dist/.`);

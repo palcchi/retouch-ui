@@ -97,6 +97,138 @@ export const playgroundLessons = [
 ];
 
 export const widgetLessons = {
+  'app-connectivity': {
+    coachTitle:'A connection at a glance.',
+    tryThis:'Turn Wi-Fi on, choose a sample network, then compare Signal, Radar, and Panel. Your selection stays connected across all three.',
+    eyebrow:'App widgets / Connectivity',
+    anatomy:[
+      {label:'Connection state',detail:'The signal treatment and readable status reflect the same enabled value.'},
+      {label:'Network disclosure',detail:'Secondary choices open within the widget and return focus when dismissed.'},
+      {label:'Three compositions',detail:'A signal specimen, a radar treatment, and a settings panel organize the same controls differently.'}
+    ],
+    challenge:{title:'Change the view, keep the network',body:'Choose Guest, switch versions, then reopen the network list. Confirm that Guest remains selected.'}
+  },
+  'app-flight': {
+    coachTitle:'Give the next moment priority.',
+    tryThis:'Board the sample flight, then try Journey and Gate. The route stays the same while each version changes what you notice first.',
+    eyebrow:'App widgets / Travel',
+    anatomy:[
+      {label:'Route identity',detail:'Airport codes, city labels, and departure context identify one journey.'},
+      {label:'Current phase',detail:'Boarding state updates the headline, time, and progress together.'},
+      {label:'Travel compositions',detail:'Ticket, journey, and gate views prioritize the information useful at different moments.'}
+    ],
+    challenge:{title:'Follow the flight state',body:'Enter the on-board state and compare the three versions. The layout changes without restarting the journey.'}
+  },
+  'app-activity': {
+    coachTitle:'Make movement easy to read.',
+    tryThis:'Start the walk and compare Route, Metrics, and Trail. The elapsed timer continues as the same activity changes presentation.',
+    eyebrow:'App widgets / Activity',
+    anatomy:[
+      {label:'Primary measurement',detail:'Distance and elapsed time stay legible as the most useful activity values.'},
+      {label:'Route specimen',detail:'A visual path gives the fixed sample route spatial context.'},
+      {label:'Session controls',detail:'The start and pause controls operate one elapsed timer across all versions.'}
+    ],
+    challenge:{title:'Keep the session alive',body:'Start a walk, change versions, inspect the component, and return. Check the running session before pausing it.'}
+  },
+  'app-focus': {
+    coachTitle:'Make room for one thing.',
+    tryThis:'Choose a duration and start a focus session. Dial, Digits, and Session keep the same countdown with different visual priorities.',
+    eyebrow:'App widgets / Time',
+    anatomy:[
+      {label:'Remaining time',detail:'A legible numeric countdown communicates the exact remaining duration.'},
+      {label:'Time visualization',detail:'The dial and session treatments show duration through shape and proportion.'},
+      {label:'Recovery controls',detail:'Pause, resume, and reset remain explicit and keep a single timer state.'}
+    ],
+    challenge:{title:'Pause with your place intact',body:'Start a short session, switch to another version, and pause it. Inspect the code and return to the same remaining time.'}
+  },
+  'app-tasks': {
+    coachTitle:'A small win should feel clear.',
+    tryThis:'Complete a task, then compare Checklist, Board, and Progress. Each version uses the same completion state.',
+    eyebrow:'App widgets / Tasks',
+    anatomy:[
+      {label:'Actionable rows',detail:'Each named task exposes its completed state through a usable control.'},
+      {label:'Completion summary',detail:'The count and progress visualization derive from the checked tasks.'},
+      {label:'Alternative hierarchy',detail:'List, board, and progress compositions give different weight to detail and momentum.'}
+    ],
+    challenge:{title:'Trace the completion',body:'Complete two tasks and change versions. Find the same two completed items and the matching progress result.'}
+  },
+  'app-meeting': {
+    coachTitle:'Bring people into the picture.',
+    tryThis:'Join the local room, then try Stage, Tiles, and Room. Mic and camera choices remain yours as the composition changes.',
+    eyebrow:'App widgets / Collaboration',
+    anatomy:[
+      {label:'People',detail:'Licensed avatars and participant names make the room recognizable.'},
+      {label:'Room state',detail:'Joining reveals the relevant controls without implying a live call service.'},
+      {label:'Media controls',detail:'Named microphone and camera controls expose their local selected state.'}
+    ],
+    challenge:{title:'Carry your choices across',body:'Join, mute the local microphone control, and compare all three versions. Confirm that your mic state stays muted.'}
+  },
+  'app-weather': {
+    coachTitle:'A forecast with a point of view.',
+    tryThis:'Choose another forecast day and change the temperature unit. Compare Landscape, Forecast, and Climate with the same selection.',
+    eyebrow:'App widgets / Weather',
+    anatomy:[
+      {label:'Location and conditions',detail:'A clear place name and condition label anchor the illustrative forecast.'},
+      {label:'Forecast selection',detail:'Day controls update one selected forecast with a visible selected state.'},
+      {label:'Layered material',detail:'The scenic treatment uses a real licensed landscape while foreground content remains readable.'}
+    ],
+    challenge:{title:'Keep the unit consistent',body:'Switch to Fahrenheit, choose another day, and change versions. Check that the temperature and unit remain consistent.'}
+  },
+  'app-calendar': {
+    coachTitle:'See the rhythm of your days.',
+    tryThis:'Pick a date and mark it complete. Month, Heatmap, and Planner reveal different views of the same activity record.',
+    eyebrow:'App widgets / Calendar',
+    anatomy:[
+      {label:'Date selection',detail:'The calendar exposes the selected day with text, visual state, and keyboard navigation.'},
+      {label:'Activity record',detail:'Completion belongs to the selected date and persists while the mounted widget changes views.'},
+      {label:'Time patterns',detail:'Calendar, heatmap, and planner compositions reveal detail, rhythm, or the next action.'}
+    ],
+    challenge:{title:'Find your marked day',body:'Mark a date complete, move to another date, and change versions. Return to your first date and check its recorded state.'}
+  },
+  'app-music': {
+    coachTitle:'Give the sound a shape.',
+    tryThis:'Press Play, then compare Vinyl, Studio, and Wave. The same audio keeps playing while its visual arrangement changes.',
+    eyebrow:'App widgets / Audio',
+    anatomy:[
+      {label:'Track identity',detail:'Artwork and a clear title identify the bundled local audio sample.'},
+      {label:'Playback controls',detail:'Play, pause, seek, restart, and mute operate the same audio element.'},
+      {label:'Visual character',detail:'Record, studio, and wave treatments add a distinct rhythm to the same listening task.'}
+    ],
+    challenge:{title:'Keep listening',body:'Start playback and switch through all versions. Pause after the change and confirm that the track has retained its position.'}
+  },
+  'app-team': {
+    coachTitle:'People first. Details when needed.',
+    tryThis:'Open a teammate’s profile and compare People, List, and Orbit. The selected person remains the same.',
+    eyebrow:'App widgets / People',
+    anatomy:[
+      {label:'Recognizable people',detail:'Names and licensed avatars provide distinct identities.'},
+      {label:'Inline profile',detail:'A person’s supporting details appear within the same widget context.'},
+      {label:'Roster compositions',detail:'Portraits, rows, and an orbital grouping offer different scan patterns for the same team.'}
+    ],
+    challenge:{title:'Keep the person in context',body:'Select a teammate, switch versions, and return to the roster. The disclosure should remain predictable.'}
+  },
+  'app-charging': {
+    coachTitle:'Let progress earn its movement.',
+    tryThis:'Toggle the charging simulation and compare Gauge, Cells, and Battery. The numeric level is shared across the three views.',
+    eyebrow:'App widgets / Energy',
+    anatomy:[
+      {label:'Numeric level',detail:'A precise percentage communicates the current simulated charge.'},
+      {label:'Progress treatment',detail:'The gauge, cells, and battery fill each derive from the same bounded value.'},
+      {label:'Charging control',detail:'The named switch controls whether the local simulation progresses.'}
+    ],
+    challenge:{title:'Compare the same percentage',body:'Pause charging at a visible value and switch versions. Each visualization should represent that same percentage.'}
+  },
+  'app-notes': {
+    coachTitle:'A place to catch the thought.',
+    tryThis:'Write a note, then switch between Paper, Journal, and Index. Your unsaved text stays in the same editor until you choose Save.',
+    eyebrow:'App widgets / Writing',
+    anatomy:[
+      {label:'Editable thought',detail:'A real text field keeps the user’s draft as the visual treatment changes.'},
+      {label:'Save boundary',detail:'An explicit save action records the local note and provides completion or recovery feedback.'},
+      {label:'Writing surfaces',detail:'Paper, journal, and index treatments change emphasis without creating separate copies of the note.'}
+    ],
+    challenge:{title:'Keep the unfinished sentence',body:'Type a note, change versions before saving, and open the inspector. Finish the same sentence and save it.'}
+  },
   'study-morph': {
     coachTitle: "One object, two roles.",
     tryThis: "Press Create. The same surface opens into a draft. Add a title, then create it.",

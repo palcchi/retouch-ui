@@ -1,61 +1,94 @@
-/* Pip: original CSS geometry. Size inherits from --pip-size when supplied. */
+/* Pip is original CSS geometry. Its host controls --pip-size and placement. */
 .pip-face {
-  display: inline-flex;
-  position: relative;
-  isolation: isolate;
-  box-sizing: border-box;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--pip-size, 44px) * .13);
-  inline-size: var(--pip-size, 44px);
-  block-size: var(--pip-size, 44px);
-  padding: 0;
-  margin: 0;
-  border: 0;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--pip-fill, #171719);
-  vertical-align: middle;
-  line-height: 0;
-  user-select: none;
+  display:inline-flex;
+  position:relative;
+  isolation:isolate;
+  box-sizing:border-box;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  gap:calc(var(--pip-size,44px) * .13);
+  inline-size:var(--pip-size,44px);
+  block-size:var(--pip-size,44px);
+  padding:0;
+  margin:0;
+  border:0;
+  border-radius:50%;
+  overflow:hidden;
+  background:var(--pip-fill,#171719);
+  vertical-align:middle;
+  line-height:0;
+  user-select:none;
+  transform-origin:50% 70%;
 }
 .pip-face > .pip-eye {
-  display: block;
-  box-sizing: border-box;
-  flex: 0 0 auto;
-  inline-size: calc(var(--pip-size, 44px) * .105);
-  block-size: calc(var(--pip-size, 44px) * .30);
-  padding: 0;
-  margin: 0;
-  border: 0;
-  border-radius: 999px;
-  background: var(--pip-eye-fill, #fff);
-  pointer-events: none;
-  transform: translate(var(--pip-look-x, 0px), var(--pip-look-y, 0px));
-  transform-origin: center;
-  transition: transform 130ms cubic-bezier(.2, .7, .3, 1);
+  display:block;
+  box-sizing:border-box;
+  flex:0 0 auto;
+  inline-size:calc(var(--pip-size,44px) * .105);
+  block-size:calc(var(--pip-size,44px) * .30);
+  padding:0;
+  margin:0;
+  border:0;
+  border-radius:999px;
+  background:var(--pip-eye-fill,#fff);
+  pointer-events:none;
+  transform:translate(var(--pip-look-x,0px),var(--pip-look-y,0px));
+  transform-origin:center;
+  transition:transform 140ms cubic-bezier(.2,.7,.3,1),block-size 160ms ease;
 }
-.pip-face[data-pip-mood="happy"] > .pip-eye {
-  block-size: calc(var(--pip-size, 44px) * .21);
+.pip-face[data-pip-mood="happy"] > .pip-eye,
+.pip-face[data-pip-mood="celebrate"] > .pip-eye,
+.pip-face[data-pip-reaction="happy"] > .pip-eye,
+.pip-face[data-pip-reaction="celebrate"] > .pip-eye { block-size:calc(var(--pip-size,44px) * .20); }
+.pip-face[data-pip-mood="curious"] > .pip-eye-right,
+.pip-face[data-pip-reaction="curious"] > .pip-eye-right { block-size:calc(var(--pip-size,44px) * .23); }
+.pip-face[data-pip-mood="speaking"] > .pip-eye-left,
+.pip-face[data-pip-reaction="speaking"] > .pip-eye-left { block-size:calc(var(--pip-size,44px) * .26); }
+
+/* The controller activates these CSS-only loops for faces actually in view. */
+.pip-face[data-pip-active="true"] { animation:pip-breathe 5.8s ease-in-out infinite; }
+.pip-face[data-pip-active="true"] > .pip-eye { animation:pip-idle-blink 6.8s ease-in-out infinite; }
+.pip-face[data-pip-active="true"][data-pip-reaction] { animation-duration:820ms;animation-iteration-count:1;animation-timing-function:cubic-bezier(.2,.7,.3,1); }
+.pip-face[data-pip-active="true"][data-pip-reaction="happy"][data-pip-beat="a"] { animation-name:pip-happy-a; }
+.pip-face[data-pip-active="true"][data-pip-reaction="happy"][data-pip-beat="b"] { animation-name:pip-happy-b; }
+.pip-face[data-pip-active="true"][data-pip-reaction="celebrate"] { animation-duration:1040ms; }
+.pip-face[data-pip-active="true"][data-pip-reaction="celebrate"][data-pip-beat="a"] { animation-name:pip-celebrate-a; }
+.pip-face[data-pip-active="true"][data-pip-reaction="celebrate"][data-pip-beat="b"] { animation-name:pip-celebrate-b; }
+.pip-face[data-pip-active="true"][data-pip-reaction="curious"] { animation-duration:620ms; }
+.pip-face[data-pip-active="true"][data-pip-reaction="curious"][data-pip-beat="a"] { animation-name:pip-curious-a; }
+.pip-face[data-pip-active="true"][data-pip-reaction="curious"][data-pip-beat="b"] { animation-name:pip-curious-b; }
+.pip-face[data-pip-active="true"][data-pip-reaction="speaking"] { animation-duration:1320ms; }
+.pip-face[data-pip-active="true"][data-pip-reaction="speaking"][data-pip-beat="a"] { animation-name:pip-speaking-a; }
+.pip-face[data-pip-active="true"][data-pip-reaction="speaking"][data-pip-beat="b"] { animation-name:pip-speaking-b; }
+.pip-face[data-pip-active="true"][data-pip-reaction="blink"] { animation:none; }
+.pip-face[data-pip-active="true"][data-pip-reaction] > .pip-eye { animation-duration:280ms;animation-iteration-count:1;animation-timing-function:ease-out; }
+.pip-face[data-pip-active="true"][data-pip-beat="a"] > .pip-eye { animation-name:pip-react-blink-a; }
+.pip-face[data-pip-active="true"][data-pip-beat="b"] > .pip-eye { animation-name:pip-react-blink-b; }
+
+@keyframes pip-breathe { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-1px) scale(1.025,.985)} }
+@keyframes pip-idle-blink {
+  0%,35%,39%,72%,76%,100% { transform:translate(var(--pip-look-x,0px),var(--pip-look-y,0px)) scaleY(1); }
+  37%,74% { transform:translate(var(--pip-look-x,0px),var(--pip-look-y,0px)) scaleY(.12); }
 }
-.pip-face[data-pip-mood="curious"] > .pip-eye-right {
-  block-size: calc(var(--pip-size, 44px) * .24);
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .pip-face:hover > .pip-eye { animation: pip-blink 260ms ease-out 1; }
-}
-@keyframes pip-blink {
-  0%, 100% { transform: translate(var(--pip-look-x, 0px), var(--pip-look-y, 0px)) scaleY(1); }
-  45% { transform: translate(var(--pip-look-x, 0px), var(--pip-look-y, 0px)) scaleY(.14); }
-}
+@keyframes pip-react-blink-a { 0%,100%{transform:translate(var(--pip-look-x,0px),var(--pip-look-y,0px)) scaleY(1)} 45%{transform:translate(var(--pip-look-x,0px),var(--pip-look-y,0px)) scaleY(.12)} }
+@keyframes pip-react-blink-b { 0%,100%{transform:translate(var(--pip-look-x,0px),var(--pip-look-y,0px)) scaleY(1)} 45%{transform:translate(var(--pip-look-x,0px),var(--pip-look-y,0px)) scaleY(.12)} }
+@keyframes pip-happy-a { 0%,100%{transform:none} 22%{transform:translateY(1px) scale(1.09,.90)} 48%{transform:translateY(-3px) scale(.97,1.04)} 72%{transform:translateY(0) scale(1.02,.99)} }
+@keyframes pip-happy-b { 0%,100%{transform:none} 22%{transform:translateY(1px) scale(1.09,.90)} 48%{transform:translateY(-3px) scale(.97,1.04)} 72%{transform:translateY(0) scale(1.02,.99)} }
+@keyframes pip-celebrate-a { 0%,100%{transform:none} 18%{transform:scale(1.12,.88)} 40%{transform:translateY(-5px) rotate(-7deg) scale(.96,1.06)} 62%{transform:translateY(-2px) rotate(5deg)} 82%{transform:scale(1.025,.98)} }
+@keyframes pip-celebrate-b { 0%,100%{transform:none} 18%{transform:scale(1.12,.88)} 40%{transform:translateY(-5px) rotate(-7deg) scale(.96,1.06)} 62%{transform:translateY(-2px) rotate(5deg)} 82%{transform:scale(1.025,.98)} }
+@keyframes pip-curious-a { 0%,100%{transform:none} 40%{transform:translateY(-1px) rotate(-8deg)} }
+@keyframes pip-curious-b { 0%,100%{transform:none} 40%{transform:translateY(-1px) rotate(-8deg)} }
+@keyframes pip-speaking-a { 0%,100%{transform:none} 20%{transform:translateY(-1px) rotate(-3deg) scale(1.035,.97)} 42%{transform:scale(.99,1.02)} 65%{transform:translateY(-1px) rotate(2deg) scale(1.02,.98)} }
+@keyframes pip-speaking-b { 0%,100%{transform:none} 20%{transform:translateY(-1px) rotate(-3deg) scale(1.035,.97)} 42%{transform:scale(.99,1.02)} 65%{transform:translateY(-1px) rotate(2deg) scale(1.02,.98)} }
+
+[data-motion="reduce"] .pip-face,
+.pip-face[data-motion="reduce"],
 [data-motion="reduce"] .pip-face > .pip-eye,
 .pip-face[data-motion="reduce"] > .pip-eye {
-  animation: none;
-  transition: none;
-  transform: none;
+  animation:none!important;transition:none!important;transform:none!important;
 }
-@media (prefers-reduced-motion: reduce) {
-  .pip-face > .pip-eye { animation: none; transition: none; transform: none; }
+@media (prefers-reduced-motion:reduce) {
+  .pip-face,.pip-face > .pip-eye { animation:none!important;transition:none!important;transform:none!important; }
 }
-:root[data-theme="dark"] { --pip-fill: #efeff5; --pip-eye-fill: #202025; }
+:root[data-theme="dark"] { --pip-fill:#efeff5;--pip-eye-fill:#202025; }
