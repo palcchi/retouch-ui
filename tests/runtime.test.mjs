@@ -6,6 +6,7 @@ import {demos,byId,orderedDemos,sourceModules} from '../src/catalog.js';
 import {buildDemoDocument,demoBaseCSS,demoRuntime} from '../src/runtime.js';
 import {icon,categories} from '../src/icons.js';
 import {handbookTopics} from '../src/handbook-data.js';
+import {formatHTML,formatCSS} from '../src/code-format.js';
 
 // These DOM checks catch initialization and host integration failures.
 // Layout, pointer physics, visual quality, and native browser accessibility
@@ -56,7 +57,7 @@ async function createHost(hash='#/explore',mobile=false){
   const [app,content]=await Promise.all(['app.js','content.js'].map(file=>readFile(new URL('../src/'+file,import.meta.url),'utf8')));
   const dom=new JSDOM('<a class="skip-link" href="#main">Skip navigation</a><div id="app"></div><div id="site-status" role="status"></div>',{url:'https://retouch.example/'+hash,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:consoleFor(errors)});
   const window=dom.window;shims(window,{mobile});
-  Object.assign(window,{demos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics});
+  Object.assign(window,{demos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics,formatHTML,formatCSS});
   window.eval('(function(){'+content.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,'')+'\nObject.assign(window,{renderSkill,renderTokens,renderGuide,bindContent});})();');
   window.eval(app.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,''));
   await tick();
@@ -106,6 +107,29 @@ test('clipboard fallback returns focus and reports the actual copy result',async
     const button=document.querySelector('#copy-code');button.focus();button.click();await tick();
     assert.equal(document.activeElement,button);
     assert.equal(document.querySelector('#site-status').textContent,'Copied to clipboard.');
+    assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
+test('code copy matches formatted snippets while complete exports and JavaScript stay unchanged',async()=>{
+  const {dom,window,document,errors}=await createHost('#/example/shape-morph');
+  const demo=byId.get('shape-morph');
+  const copied=[];
+  window.navigator.clipboard.writeText=async text=>{copied.push(text);};
+  try{
+    document.querySelector('#tab-code').click();
+    const expected={
+      html:formatHTML(demo.html),
+      css:'/* Geist font and license are included in the complete HTML export. */\n'+formatCSS(demoBaseCSS.slice(demoBaseCSS.indexOf(':root'))+'\n\n'+demo.css),
+      js:'('+demoRuntime.toString()+')();\n\n('+demo.setup.toString()+')();',
+      complete:buildDemoDocument(demo,{theme:'light',motion:'system',speed:1})
+    };
+    for(const tab of ['html','css','js','complete']){
+      document.querySelector('[data-code="'+tab+'"]').click();
+      assert.equal(document.querySelector('#code-content').textContent,expected[tab],tab+' display');
+      document.querySelector('#copy-code').click();await tick();
+      assert.equal(copied.at(-1),expected[tab],tab+' copy');
+    }
+    assert.equal(document.querySelector('.code-actions a[download]').getAttribute('href'),'./examples/shape-morph.html');
     assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
 });

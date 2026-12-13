@@ -3,6 +3,7 @@ import {buildDemoDocument, demoBaseCSS, demoRuntime} from './runtime.js';
 import {icon, categories} from './icons.js';
 import {renderSkill, renderTokens, renderGuide, bindContent} from './content.js';
 import {handbookTopics} from './handbook-data.js';
+import {formatHTML, formatCSS} from './code-format.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -176,8 +177,8 @@ function setDetailTab(tab){
   $('#live-demo').contentWindow?.postMessage({type:'retouch-settings',paused:tab!=='preview'},'*');
 }
 function getCode(){
-  if(codeTab==='html')return currentDemo.html.trim();
-  if(codeTab==='css')return '/* Geist font and license are included in the complete HTML export. */\n'+demoBaseCSS.slice(demoBaseCSS.indexOf(':root'))+'\n\n'+currentDemo.css;
+  if(codeTab==='html')return formatHTML(currentDemo.html);
+  if(codeTab==='css')return '/* Geist font and license are included in the complete HTML export. */\n'+formatCSS(demoBaseCSS.slice(demoBaseCSS.indexOf(':root'))+'\n\n'+currentDemo.css);
   if(codeTab==='js')return '('+demoRuntime.toString()+')();\n\n('+currentDemo.setup.toString()+')();';
   return buildDemoDocument(currentDemo,{theme:'light',motion:'system',speed:1});
 }
