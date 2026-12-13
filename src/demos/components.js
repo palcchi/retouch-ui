@@ -245,6 +245,7 @@ export const componentDemos = [
         }
         opener = button;
         dialog.classList.toggle('sheet', sheet);
+        $('#workspace-name').setCustomValidity('');
         $('#workspace-name').value = $('#workspace-title').textContent;
         dialog.showModal();
         $('#workspace-name').focus();

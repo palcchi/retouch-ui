@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Script } from 'node:vm';
-import { access } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { demos, byId, sourceModules } from '../src/catalog.js';
 import { buildDemoDocument } from '../src/runtime.js';
 import { renderGuide, renderSkill, renderTokens } from '../src/content.js';
@@ -130,6 +130,22 @@ test('export settings produce the requested theme, motion, speed, and compact mo
   assert.match(defaults, /data-theme="light"/);
   assert.match(defaults, /data-motion="system"/);
   assert.match(defaults, /data-compact="false"/);
+});
+
+test('the interactive preview permits native form submission and example scripts', async () => {
+  // A sandbox can suppress submit events before a form's preventDefault handler
+  // runs. Export checks alone miss this host integration failure.
+  const appSource = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  const liveFrame = [...appSource.matchAll(/<iframe\b[^>]*>/gi)]
+    .map(match => match[0])
+    .find(markup => attrValues(markup, 'id').includes('live-demo'));
+  assert.ok(liveFrame, 'The live example iframe must be identifiable in the host template.');
+  const sandbox = attrValues(liveFrame, 'sandbox')[0];
+  if (sandbox !== undefined) {
+    const permissions = new Set(sandbox.split(/\s+/));
+    assert.ok(permissions.has('allow-scripts'), 'Interactive examples need their event handlers to run.');
+    assert.ok(permissions.has('allow-forms'), 'Native form submits must reach the example validation/save handlers.');
+  }
 });
 
 test('HTML titles and script-close text cannot accidentally break a standalone export', () => {

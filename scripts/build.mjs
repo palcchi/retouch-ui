@@ -7,7 +7,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=path.join(root,'dist');
 await rm(out,{recursive:true,force:true});
 await mkdir(path.join(out,'examples'),{recursive:true});
-for(const name of ['index.html','favicon.svg','src','skills'])await cp(path.join(root,name),path.join(out,name),{recursive:true});
+for(const name of ['index.html','preview.html','favicon.svg','src','skills'])await cp(path.join(root,name),path.join(out,name),{recursive:true});
 await writeFile(path.join(out,'.nojekyll'),'');
 await writeFile(path.join(out,'404.html'),await readFile(path.join(root,'index.html'),'utf8'));
 for(const demo of demos)await writeFile(path.join(out,'examples',demo.id+'.html'),buildDemoDocument(demo));

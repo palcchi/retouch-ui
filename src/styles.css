@@ -14,3 +14,5 @@
 
 .topnav .top-arrow{width:12px;height:12px;margin-left:7px}
 @media(max-width:560px){.hero-description{font-size:13px}.catalog-heading p,.demo-meta p{font-size:12px}.side-link{font-size:13px;min-height:44px}.preview-controls label{font-size:10px}.guide-block p,.guide-block li,.docs-body p,.docs-body li{font-size:13px}.prose-head p{font-size:13px}}
+
+.sidebar{scrollbar-width:thin;scrollbar-color:var(--line) transparent}.preview-viewport iframe{margin-inline:auto}

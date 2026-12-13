@@ -30,6 +30,10 @@ node scripts/serve.mjs --dist --port 4173
 
 Open `http://localhost:4173/retouch-ui/`. During source editing, `npm run dev` serves the source files; standalone exports appear after a build and are served with `--dist`.
 
+## Preview responsive layouts
+
+[Open the whole-site viewport preview](https://palcchi.github.io/retouch-ui/preview.html) to inspect the actual gallery at 320, 390, 768, 1024, and 1440 CSS pixels. The selected width constrains an iframe; it does not scale a screenshot.
+
 ## Explore the collection
 
 ### Foundations — 6
