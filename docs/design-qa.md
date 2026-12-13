@@ -1,6 +1,6 @@
 # Interaction studies: design and behavior review
 
-This report records implementation evidence for the [published Retouch UI Playground](https://palcchi.github.io/retouch-ui/#/playground). Results are tied to the build identifiers below. Previously verified release **`58a70b5a6b20`** passed its **66-test build/deploy gate** and the live desktop and 320px rechecks of the nested-icon dismissal fix. Earlier passes provide the broader study, theme, layout, and compact-height editing evidence. The new widget-refinement criteria at the end of this report are design targets awaiting their own source and browser evidence.
+This report records implementation evidence for the [published Retouch UI Playground](https://palcchi.github.io/retouch-ui/#/playground). Results are tied to the build identifiers below. Current widget-refinement release **`dac8ff323eb8`** passed **66/66 tests**, catalogue validation, build, deployment, and the live desktop/mobile checks recorded at the end of this report. Earlier release evidence remains separately identified, including the nested-icon correction in **`58a70b5a6b20`**.
 
 ## Reviewed implementation
 
@@ -17,7 +17,8 @@ The inspector moves the existing native study into Preview over the blurred boar
 | [Commit faea691f573ec2bb214bd0917f013e2920ec0424](https://github.com/palcchi/retouch-ui/commit/faea691f573ec2bb214bd0917f013e2920ec0424), build `2d02674f7b58` | Fixes the narrow inspector's implicit grid-track overflow with `grid-template-columns: minmax(0, 1fr)`. [Deployment run 49139915441](https://github.com/palcchi/retouch-ui/actions/runs/49139915441) succeeded. The published 320px Preview recheck passed. |
 | [Commit 7d5479a37144d47e734170988da9d13e31754e16](https://github.com/palcchi/retouch-ui/commit/7d5479a37144d47e734170988da9d13e31754e16), build `65b0de7f1cc1` | [Deployment run 49141134246](https://github.com/palcchi/retouch-ui/actions/runs/49141134246) succeeded. The preceding aggregate suite passed **66/66**, and the catalog check validated **111 examples across 11 categories**. Desktop light/dark interiors, 390px and 320px layouts, and rendered compact-height editing were checked live. This pass also found the nested-theme-icon dismissal defect recorded below. |
 | [Commit 7a7f7cf4c03d0a076367261ad97fb9b6591575b9](https://github.com/palcchi/retouch-ui/commit/7a7f7cf4c03d0a076367261ad97fb9b6591575b9), build `58a70b5a6b20` | [Actions run 49141692266](https://github.com/palcchi/retouch-ui/actions/runs/49141692266) passed the full **66-test gate** and completed build/deployment successfully. Exact nested-SVG theme clicks were rechecked live on desktop and at 320px; the inspector, route, active tab, and draft remained intact. |
-| Screenshots | Five theme/mobile captures from `65b0de7f1cc1` and two verified inspector captures from `58a70b5a6b20` are linked below. |
+| [Commit 082bcbe6a9f3c33f1d79e3c486fdbb82046f6ebc](https://github.com/palcchi/retouch-ui/commit/082bcbe6a9f3c33f1d79e3c486fdbb82046f6ebc), build `dac8ff323eb8` | [Actions run 49146747102](https://github.com/palcchi/retouch-ui/actions/runs/49146747102) completed successfully. This refinement passed **66/66 tests** in approximately **20.2 seconds**, the **111-example / 11-category** check, and build. Live light/dark desktop, narrow board, richer study actions, transparent inspection, and compact-height editing were checked separately below. |
+| Screenshots | Five theme/mobile captures from `65b0de7f1cc1`, two inspector captures from `58a70b5a6b20`, and six widget-refinement captures from `dac8ff323eb8` are linked in their corresponding sections. |
 
 ## Live Chromium observations
 
@@ -95,7 +96,7 @@ These captures document the rendered theme/mobile pass on build `65b0de7f1cc1`.
 | [Mobile inspector, dark](screenshots/mobile-inspector-dark-final.jpg) | Narrow dark inspector and floating controls. |
 | [Editing at 360px height](screenshots/mobile-editing-360.jpg) | Compact-height editor, visible textarea, and navigation placement. |
 
-## Final release verification: build `58a70b5a6b20`
+## Previous release verification: build `58a70b5a6b20`
 
 The corrected public release was checked by clicking the exact nested `[data-inspector-theme] svg` element, exercising the same target that exposed the defect.
 
@@ -120,17 +121,17 @@ The short **360px-height** Code view retained a **160px** content area through i
 | In public build `65b0de7f1cc1`, clicking the nested theme icon changed the theme but also closed the inspector. Synchronous icon replacement detached the original click target before the backdrop guard inspected its ancestors. | The backdrop guard now checks protected controls and content along the event's original `composedPath()`, preserving inside-click identity even when a control replaces its children. | The regression first reproduced the unwanted history-back request, then passed with actual SVG `use`/`svg` clicks. **23/23 host/viewport tests pass**. Published build `58a70b5a6b20` also passed exact nested-SVG clicks on desktop and 320px, retaining the inspector, route, active tab, and draft. |
 | The narrow inspector's stage was **340px**, but an implicit grid track expanded to **430px**. The body measured **380px** with **450px** scroll width. | The preview layout now explicitly uses `grid-template-columns: minmax(0, 1fr)` at the narrow breakpoint in commit `faea691f573ec2bb214bd0917f013e2920ec0424`. | Public build `2d02674f7b58` passed the 320px Preview recheck: body width and scroll width both **320px**, study slot **292px**. |
 
-## Automated evidence
+## Automated evidence for earlier releases
 
 | Suite | Result and scope |
 | --- | --- |
 | `tests/playground.test.mjs` | **17/17 passed**. Covers native study mounting, Pip semantics and bounded event-driven gaze, reduced motion, same-node preservation, native-control and selection/drag exclusions, floating-tab keyboard and ARIA behavior, route updates, blank-space dismissal, nine-lesson progression, Cobalt gating, version-two progress, preplayed/Replay recovery, invalid links, and teardown during a pending save. The theme regression clicks the actual nested icons that are replaced during dispatch and verifies dark/light updates without dismissal, while retaining the editor, draft, title, focus, and route. |
 | `tests/interaction-studies.test.mjs` | **10/10 passed** in the native-study run after the theme/mobile pass, including the canceled-swipe regression. Study IDs and action selectors remain unchanged; glass tint follows theme CSS while retaining material and Contrast state. |
 | `tests/viewport.test.mjs` | **6/6 passed** with controlled visualViewport and focus events. Covers keyboard inference and dismissal, retained unzoomed geometry and keyboard treatment during pinch, clipped-editor-only reveal without focus/caret changes or scroll loops, width/orientation and noneditable guards, innerHeight fallback, and cleanup. |
-| Latest combined host/viewport run | `node --test tests/playground.test.mjs tests/viewport.test.mjs`: **23/23 passed**, approximately **8.4 seconds**, after the nested-icon dismissal fix. |
+| Earlier combined host/viewport run | `node --test tests/playground.test.mjs tests/viewport.test.mjs`: **23/23 passed**, approximately **8.4 seconds**, after the nested-icon dismissal fix. |
 | Theme/mobile aggregate before nested-icon correction | **66/66 passed** in **23.3 seconds**, including the theme and viewport additions. A subsequent live-browser finding led to the strengthened icon-click regression above. |
-| Final release gate | [Actions run 49141692266](https://github.com/palcchi/retouch-ui/actions/runs/49141692266) passed the full **66-test gate**, build, and deployment after the nested-icon correction. |
-| Catalog and build | The check validated **111 examples / 11 categories**. Final verified release: `58a70b5a6b20`. |
+| Earlier release gate | [Actions run 49141692266](https://github.com/palcchi/retouch-ui/actions/runs/49141692266) passed the full **66-test gate**, build, and deployment after the nested-icon correction. |
+| Catalog and build | The check validated **111 examples / 11 categories**. Verified release for that pass: `58a70b5a6b20`. |
 
 The host tests evaluate study setup functions and the host in the same browser realm within JSDOM. They verify state, event handling, focus targets, semantics, routing, and cleanup. Browser-only rendering APIs are shimmed; screenshot appearance, actual layout geometry, and native downloads are supported by the separate live Chromium observations above.
 
@@ -140,31 +141,81 @@ The [preview harness](../preview.html) now provides height choices of **360, 480
 
 This evidence combines targeted automated regressions with actual published-page Chromium use. It is not a Safari rendering assessment or a formal WCAG conformance audit. The recorded accessibility evidence concerns the controls and flows exercised here: keyboard alternatives, named controls, focus return, exposed state, live feedback, and reduced-motion behavior. The visualViewport tests use controlled browser-realm events, and the live constrained-height test uses a rendered iframe resize; neither establishes physical mobile-keyboard or native iOS pinch behavior.
 
-## Current widget refinement: criteria awaiting verification
+## Current widget refinement: build `dac8ff323eb8`
 
-This pass responds to the request to improve the widgets and update the reusable skill. The accepted direction is a compact design workbench: each study has one clear specimen, legible controls, and feedback tied to its actual state. The existing ten subjects, direct interaction, English content, both themes, Pip, and floating inspector remain the product contract. The observations above describe earlier builds and do not establish that this pass has passed QA.
+This pass improves the ten widgets as a compact design workbench. Larger specimens, more legible controls, and useful state details give each card a clearer purpose. The existing ten subjects, direct interaction, English content, light/dark themes, Pip, shared live DOM, and floating inspector remain intact.
 
-### Visual targets
+The source release is [commit `082bcbe6a9f3c33f1d79e3c486fdbb82046f6ebc`](https://github.com/palcchi/retouch-ui/commit/082bcbe6a9f3c33f1d79e3c486fdbb82046f6ebc). [Actions run `49146747102`](https://github.com/palcchi/retouch-ui/actions/runs/49146747102) succeeded. The observations below belong to this build, rather than carrying earlier measurements forward.
 
-| Area | Intended improvement | Acceptance evidence needed |
-| --- | --- | --- |
-| Board composition | Increase the available specimen space with **210px desktop/tablet rows**, **200px mobile rows**, **42px captions**, and a **1178px maximum content width**. Preserve reading and keyboard order. | Render the six-, four-, and two-column layouts. Confirm useful specimen proportions, readable captions, and no horizontal overflow at narrow widths. |
-| Typography and controls | Use approximately **11–12px** for compact control labels and stronger specimen hierarchy. Keep mobile editable fields at **16px or larger**. Relate border, track, thumb, pressed, and focus treatments across the set. | Inspect actual computed text sizes, clipping, focus outlines, and default/selected/disabled/error states in light and dark. Small measurement annotations must not become the only way to identify a control. |
-| Shared preview | Use a transparent stage so the actual widget's surfaces establish contrast. Remove the visual impression of an unnecessary white enclosure around the Morph form. | Inspect every study over both blurred themes. Confirm actual component boundaries remain understandable and each foreground remains readable. Native modality, focus return, and pointer protection must remain unchanged. |
-| Pip explanation | Use a concise **two- to six-word concept heading** and one practical instruction. Give the component more visual priority and reduce the explanation's height on a phone. | Compare the explanation against the visible interaction. Confirm it teaches the implemented result and does not cover controls or compete with the lesson coach. |
-| Widget substance | Give the ten studies useful visual and state detail: a clearer Morph composition, a richer type specimen, readable spring travel, identifiable layout items, save context, progress steps, material comparison, a tool-dependent dock specimen, explicit stack navigation, and coordinated semantic-token roles. | Operate each added control and compare its resulting state with labels, ARIA, guide text, and exported source. Decorative changes must not imply unsupported application or network behavior. |
+### Composition and shared view
 
-### Focused regression risks
+The layout uses **210px desktop/tablet rows**, **200px mobile rows**, **42px captions**, and a **1178px maximum content width**. These are authored layout decisions; the measured live checks covered the desktop and narrow compositions described below.
 
-1. **Height budgets:** larger labels and richer specimens must fit both host cards and standalone exports. The earlier standalone wide/square stages use independent fixed heights; host row changes alone do not enlarge them. Test compact and full examples, the Morph validation state, and the narrow inspector before assuming they agree.
-2. **Editing space:** extra Morph context must not push the error, submit action, or focused field outside the scrollable area. Recheck the 667px-to-360px rendered editing exercise, retained draft and selection, and restoration. Keep native-device claims separate from this simulation.
-3. **Object continuity:** new specimen choices, dock content, progress steps, and stack navigation must preserve the same live study through Preview, Code, Guide, theme changes, and return to the board. Do not reinitialize a study to produce a cosmetic reset.
-4. **Interaction ancestry:** keep the original composed-path protection for nested icons whose parent control changes during dispatch. New icon actions must not dismiss or open the inspector accidentally.
-5. **Input alternatives:** new controls need visible names, meaningful selected state, and keyboard operation. Stack and spring gestures must retain `pan-y pinch-zoom`, cancellation handling, and button/key alternatives. Tool proximity must remain distinct from selected-tool state.
-6. **Motion and lifecycle:** any added feedback must be finite, interruptible, and reduced-motion aware. Preserve spring settling, layout identity, pending-save cleanup, and listener/frame disposal. No additional idle animation is needed for the new visual treatment.
-7. **Contrast and glass:** inspect both themes after removing the inspector's visual enclosure. A transparent stage does not remove the need for readable component surfaces. Check glass foregrounds against the actual composed background and include the no-blur fallback.
-8. **Learning and exports:** keep tour targets and action events compatible, including Cobalt gating, preplayed-state recovery, and Replay. Keep the 111-example catalogue, 43-topic mappings, standalone source, and reusable skill documentation consistent with the implemented controls.
+At the **1363px desktop viewport**, document client width and scroll width were both **1348px**, with space consumed by the classic vertical scrollbar. All ten study stages fit their cells, and both light and dark board compositions were visually reviewed.
 
-### Evidence status for this pass
+The inspector stage measured a **transparent background** and **no box shadow**. Its visual enclosure is supplied by the actual widget surfaces. Pip now uses a concise concept heading and practical instruction. Clicking the nested theme SVG retained the open inspector and the entered Morph draft, preserving the earlier dismissal correction.
 
-Implementation, automated checks, new captures, live geometry, publication, and reusable-skill validation are **pending**. Record their actual results here after the source is frozen and the relevant checks run; do not carry the earlier release's passing counts forward as new results.
+### Working study states observed live
+
+| Study | Observed result on this build |
+| --- | --- |
+| Variable type | Selected **Rr** and changed the weight to **550**; the visible specimen followed both choices. |
+| Spring motion | Release settled to **0px** with **At rest** feedback. |
+| Progress ring | Advance changed **25% to 50%**. The four step markers updated to **true, true, false, false**, matching the progress value. |
+| Focus dock | Choosing **Style** changed the canvas specimen and its accessible description. |
+| Card stack | **Previous** wrapped from **1 to 3**. The same navigation remained readable and usable on the narrow board. |
+| Save feedback | Save entered its pending state, completed successfully, and **Undo** restored the prior sample state. |
+| Morphing composer | Empty submission produced validation; a valid submission produced the created receipt. Entered text survived inspection and theme/tab changes. |
+
+All ten stage compositions were checked for fit. This interaction table records the controls actually exercised in the live refinement pass; it does not imply that every possible interaction was rerun manually. Automated setup and regression coverage supplies the complementary evidence below.
+
+### Narrow board and compact editing
+
+At **320 × 667px**, the board's document client width and scroll width were both **305px**, with the classic vertical scrollbar accounting for the remaining width. Wide study stages measured **277px**, square stages **132px**, and the ordinary study interior height was **156px**. The Morph stage measured **277 × 367px**. No horizontal stage overflow was observed. Stack Previous wrapped to the third card, its controls remained readable, and the dock fit the available width.
+
+The mobile Morph editor was first submitted empty to exercise validation. It was then filled with title **“Mobile component draft”** and note **“Keep this note while the viewport changes.”** Opening the shared view retained these exact values.
+
+With the textarea focused, the rendered frame was constrained to **320 × 360px**. Both editable fields retained **16px** text. The measured geometry was:
+
+| Element | Vertical bounds within the 360px viewport |
+| --- | --- |
+| Title input | **67.4–107.4px** |
+| Note textarea | **133.8–195.8px** |
+| Create action | **221–253px** |
+| Floating tabs | **304–344px** |
+
+The viewport's client width and scroll width were both **320px**. The two fields, create action, and floating tabs were visible within the measured area.
+
+After restoring **390 × 667px**, the nested theme SVG changed the inspector to dark mode. Switching **Code → Design guide → Preview** preserved the draft. Both reading views had client width and scroll width of **390px**, with **340px** content width.
+
+This compact editing check used an actual rendered Chromium iframe resize while a field was focused. It did not open a physical operating-system keyboard or perform a native iOS pinch gesture. The controlled visualViewport regressions remain separate from real-device evidence.
+
+### Automated, publication, and skill evidence
+
+| Check | Result and scope |
+| --- | --- |
+| Full automated suite | **66/66 passed**, approximately **20.2 seconds**. |
+| Catalogue check | **111 examples / 11 categories** validated. The 43-topic handbook remains part of the retained catalogue contract. |
+| Standalone initialization | Full and compact example initialization checks passed. This establishes executable setup coverage; it does not replace rendered geometry review of every export. |
+| Static build and publication | Build passed; [Actions run 49146747102](https://github.com/palcchi/retouch-ui/actions/runs/49146747102) succeeded for source release `082bcbe6a9f3c33f1d79e3c486fdbb82046f6ebc`. |
+| Reusable skill | Saved skill revision `6cde2f06503f5f75704b752937d3439736273526` passed the official validator. All **15 authored files** were byte-identical across the saved skill and project copy. |
+| Skill transferability trial | A fresh-context timer-product task produced a design plan that preserved the separate product's coral identity and existing state engine. This was a **design-plan trial**, not an implemented or rendered application test. |
+
+### Refinement screenshots
+
+These six captures were visually reviewed and correspond to the refinement build.
+
+| Capture | Evidence |
+| --- | --- |
+| [Board, light](screenshots/refinement-board-light.jpg) | Refined ten-study composition and light surfaces. |
+| [Board, dark](screenshots/refinement-board-dark.jpg) | Refined study hierarchy and dark surfaces. |
+| [Inspector, dark](screenshots/refinement-inspector-dark.jpg) | Transparent stage, actual widget surface, concise Pip explanation, and floating navigation. |
+| [Mobile board](screenshots/refinement-mobile-board.jpg) | Narrow board composition and legible specimen controls. |
+| [Compact mobile editing](screenshots/refinement-mobile-editing.jpg) | Focused editor at constrained height, visible creation action, and floating tabs. |
+| [Mobile inspector](screenshots/refinement-mobile-inspector.jpg) | Narrow shared view after the widget refinements. |
+
+### Limits of this pass
+
+The live evidence is from Chromium on desktop and responsive frames. It does not establish physical iOS/Android keyboard behavior, native pinch handling, Safari rendering, or formal WCAG conformance. The full-width, narrow-width, and compact-height observations apply to the recorded states; additional viewport combinations are supported by the implementation but are not presented as new manual measurements here.
+
+The skill trial supports transferability at the planning level. It does not establish the appearance, interaction performance, or accessibility of a separate implementation. No new production backend, network service, or native-platform integration is implied by the richer widget specimens.
