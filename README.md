@@ -42,7 +42,7 @@ The lesson waits for the matching result and keeps advancement under your contro
 
 The [Library](https://palcchi.github.io/retouch-ui/#/explore) retains directly interactive catalogue specimens and the established example detail pages. Click or drag inside a specimen. Open its title or **View code** for Preview, Code, and Usage & notes. Adjust the iframe width, animation speed, or reduced-motion preference, and save useful examples locally.
 
-[Open the whole-site responsive preview](https://palcchi.github.io/retouch-ui/preview.html) to inspect the actual site at 320, 390, 768, 1024, and 1440 CSS pixels. This changes an iframe viewport rather than scaling a screenshot.
+[Open the whole-site responsive preview](https://palcchi.github.io/retouch-ui/preview.html) to inspect the actual site at 320, 390, 768, 1024, 1200, and 1440 CSS pixels. This changes an iframe viewport rather than scaling a screenshot.
 
 ### App widgets — 12
 

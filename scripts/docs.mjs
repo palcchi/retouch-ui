@@ -156,7 +156,7 @@ const readme = [
     + 'Click or drag inside a specimen. Open its title or **View code** for Preview, Code, and Usage & notes. '
     + 'Adjust the iframe width, animation speed, or reduced-motion preference, and save useful examples locally.',
   '',
-  '[Open the whole-site responsive preview](' + live + 'preview.html) to inspect the actual site at 320, 390, 768, 1024, and 1440 CSS pixels. '
+  '[Open the whole-site responsive preview](' + live + 'preview.html) to inspect the actual site at 320, 390, 768, 1024, 1200, and 1440 CSS pixels. '
     + 'This changes an iframe viewport rather than scaling a screenshot.',
   '',
   catalog,

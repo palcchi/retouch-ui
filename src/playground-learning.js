@@ -99,7 +99,7 @@ export const playgroundLessons = [
 export const widgetLessons = {
   'app-connectivity': {
     eyebrow: 'Settings / Connection state',
-    summary: 'Turn a connection on or off, then choose a sample network. This local control does not change your device settings.',
+    summary: 'Turn a sample connection on or off, then explore network choices without losing sight of its status.',
     anatomy: [
       { label: 'Connection identity', detail: 'The icon and title name the setting before asking for a decision.' },
       { label: 'Primary switch', detail: 'One control changes availability and exposes its current on/off state.' },
@@ -125,7 +125,7 @@ export const widgetLessons = {
   },
   'app-flight': {
     eyebrow: 'Travel / Status you can scan',
-    summary: 'Read a compact flight card and change its local boarded state. Route and timing are fixed samples; this does not check you in or update an airline.',
+    summary: 'See how a compact flight card connects route details, boarding state, and progress in one scannable view.',
     anatomy: [
       { label: 'Route', detail: 'Departure and destination establish the journey before secondary details.' },
       { label: 'Route times', detail: 'Departure and arrival clocks sit above their airport codes for quick comparison.' },
@@ -151,7 +151,7 @@ export const widgetLessons = {
   },
   'app-activity': {
     eyebrow: 'Activity / Progress you can read',
-    summary: 'Start or pause a real elapsed timer over a sample walk. Distance and steps are calculated illustrations; no GPS, fitness, or health data is read.',
+    summary: 'Start a sample walk and see how distance, time, pace, and steps form a readable activity summary.',
     anatomy: [
       { label: 'Distance', detail: 'The largest number establishes the primary measurement and keeps its unit beside it.' },
       { label: 'Time, pace, and steps', detail: 'Secondary measurements share a compact row, with clear labels for each value.' },
@@ -177,7 +177,7 @@ export const widgetLessons = {
   },
   'app-focus': {
     eyebrow: 'Productivity / Time with an owner',
-    summary: 'Start, pause, and reset a real countdown. The remaining time belongs to one timer model, including while the card is being inspected.',
+    summary: 'Start, pause, and reset a focus session with readable progress and controls that keep your place.',
     anatomy: [
       { label: 'Session context', detail: 'A short task label explains what the countdown is for.' },
       { label: 'Duration choice', detail: 'Choose one, five, twenty-five, or fifty minutes while the timer is not running.' },
@@ -204,7 +204,7 @@ export const widgetLessons = {
   },
   'app-tasks': {
     eyebrow: 'Productivity / Small decisions, shared progress',
-    summary: 'Complete or reopen individual tasks and read the resulting progress. The task choices and total should always describe the same list.',
+    summary: 'Complete or reopen tasks and watch a small checklist keep its count and progress in sync.',
     anatomy: [
       { label: 'List context', detail: 'A short heading gives the tasks a shared purpose.' },
       { label: 'Task row', detail: 'The native choice and full task label form one comfortable target.' },
@@ -230,7 +230,7 @@ export const widgetLessons = {
   },
   'app-meeting': {
     eyebrow: 'Collaboration / Clear media controls',
-    summary: 'Try joining, muting, and changing camera state in a local meeting preview. No call starts and no microphone or camera is accessed.',
+    summary: 'Try a local meeting preview where joining, microphone, and camera controls remain easy to find and understand.',
     anatomy: [
       { label: 'Meeting context', detail: 'The title and participant information explain the session before the primary action.' },
       { label: 'Join or leave', detail: 'One prominent control changes participation in this local preview.' },
@@ -256,7 +256,7 @@ export const widgetLessons = {
   },
   'app-weather': {
     eyebrow: 'Information / Glass with a purpose',
-    summary: 'Compare forecast days and temperature units in a glass weather card. The forecast is fixed sample data, with no live weather request.',
+    summary: 'Explore how a glass weather card balances atmosphere, readable conditions, forecast selection, and temperature units.',
     anatomy: [
       { label: 'Place and day', detail: 'Location and time context tell the reader which conditions are being shown.' },
       { label: 'Conditions', detail: 'Temperature leads; the condition, high/low, wind, and humidity provide supporting context.' },
@@ -283,7 +283,7 @@ export const widgetLessons = {
   },
   'app-calendar': {
     eyebrow: 'Planning / Selection and completion',
-    summary: 'Select a date and mark it complete. A chosen date and a completed date are separate states in this local calendar.',
+    summary: 'Select a day and mark it complete while keeping selection and activity history easy to distinguish.',
     anatomy: [
       { label: 'Month context', detail: 'A month label, previous/next controls, and weekday headings orient the date grid.' },
       { label: 'Date choices', detail: 'Each day has a full accessible date even when its visible label is a number.' },
@@ -309,7 +309,7 @@ export const widgetLessons = {
   },
   'app-music': {
     eyebrow: 'Media / Controls that follow playback',
-    summary: 'Play a real licensed sample clip, seek, pause, and mute it. The artwork and track context are illustrative; the audio playback is real.',
+    summary: 'Play a short audio preview with familiar controls for pausing, seeking, restarting, and muting.',
     anatomy: [
       { label: 'Artwork and track name', detail: 'Image and text establish identity without becoming playback controls themselves.' },
       { label: 'Transport controls', detail: 'Play and Pause reflect media state; Restart returns to the beginning without forcing playback.' },
@@ -335,7 +335,7 @@ export const widgetLessons = {
   },
   'app-team': {
     eyebrow: 'People / Identity with context',
-    summary: 'Choose a person to reveal a focused profile summary. Names, roles, and availability are sample content; the avatars are licensed illustrations.',
+    summary: 'Move from a team roster to a focused profile, then return without losing your place.',
     anatomy: [
       { label: 'Team context', detail: 'A heading explains what connects the people in the group.' },
       { label: 'Roster rows', detail: 'Each button combines an illustration, name, and role before opening that person’s details.' },
@@ -361,7 +361,7 @@ export const widgetLessons = {
   },
   'app-charging': {
     eyebrow: 'Device state / Honest progress',
-    summary: 'Start or pause a charging simulation and observe the battery state. The percentage is local sample data and does not describe your device battery.',
+    summary: 'Explore a charging simulation that connects power, battery level, and remaining time in one readable card.',
     anatomy: [
       { label: 'Device identity', detail: 'The heading establishes which illustrative device the state belongs to.' },
       { label: 'Percentage', detail: 'A readable number gives an exact value for the visual fill.' },
@@ -387,7 +387,7 @@ export const widgetLessons = {
   },
   'app-notes': {
     eyebrow: 'Writing / A draft you can trust',
-    summary: 'Edit a short note and save the current draft. Feedback should say exactly whether the text is stored locally or only retained for this session.',
+    summary: 'Capture a short thought with an obvious editor, a visible limit, and clear feedback when saving.',
     anatomy: [
       { label: 'Note context', detail: 'A title distinguishes the note from surrounding board content.' },
       { label: 'Editable text', detail: 'A labeled text area and visible character count explain the 140-character limit.' },

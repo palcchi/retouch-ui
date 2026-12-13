@@ -206,6 +206,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     }
     moveWidget(item.root,()=>{
       currentId=id;
+      dialog.querySelector('#pg-dialog-announcement').textContent='';
       codeTab='html';renderInspector(item.demo);
       item.article.classList.add('pg-open');
       dialog.querySelector('#pg-preview-slot').append(item.root);
