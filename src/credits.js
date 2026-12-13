@@ -1,4 +1,5 @@
 import {icon} from './icons.js';
+import {implementationTargets} from './implementation-targets.js';
 
 const home='https://palcchi.github.io/retouch-ui/';
 const repo='https://github.com/palcchi/retouch-ui';
@@ -18,5 +19,6 @@ export function renderCredits(){
       ['Microsoft Fluent Emoji','Retained sample avatars','./licenses/Fluent-Emoji-MIT.txt','MIT'],
       ['Simon Joseph / Unsplash','Alpine weather photograph','./licenses/Unsplash-notice.txt','Unsplash License'],
       ['Samplelib','Short audio preview','./licenses/Samplelib-notice.txt','Sample-use notice']
-    ].map(([name,use,url,label])=>'<tr><td>'+name+'</td><td>'+use+'</td><td><a href="'+url+'" target="_blank" rel="noopener">'+label+' '+icon('external')+'</a></td></tr>').join('')+'</tbody></table><p>Exact asset paths, hashes, sources, and modifications are recorded in the <a href="./assets/playground/manifest.json" target="_blank" rel="noopener">asset manifest</a>.</p><a class="button" href="'+repo+'" target="_blank" rel="noopener">View the repository '+icon('github')+'</a></section>';
+    ].map(([name,use,url,label])=>'<tr><td>'+name+'</td><td>'+use+'</td><td><a href="'+url+'" target="_blank" rel="noopener">'+label+' '+icon('external')+'</a></td></tr>').join('')+'</tbody></table><p>Exact asset paths, hashes, sources, and modifications are recorded in the <a href="./assets/playground/manifest.json" target="_blank" rel="noopener">asset manifest</a>.</p></section>'+
+    '<section class="docs-body credits-frameworks"><h2>Frameworks and platform tooling</h2><p>Each starter names its runtime, development tools, and platform dependencies. Bundled web runtime license texts travel with the project and published preview. Native SDKs and installed packages retain their own terms.</p><div class="credits-table-scroll" tabindex="0" role="region" aria-label="Framework dependency notices"><table><thead><tr><th>Target</th><th>Implementation</th><th>Dependency notices</th></tr></thead><tbody>'+implementationTargets.map(target=>'<tr><td>'+escape(target.label)+'</td><td>'+escape(target.language)+'</td><td><a href="./implementations/'+target.id+'/THIRD_PARTY.md" target="_blank" rel="noopener">Sources & licenses '+icon('external')+'</a></td></tr>').join('')+'</tbody></table></div><p>The agent installation instructions use the independently maintained <a href="https://github.com/vercel-labs/skills" target="_blank" rel="noopener">Vercel Labs Skills CLI</a>. It is an installation tool, not a website runtime dependency or a separately published Retouch UI npm package.</p><a class="button" href="'+repo+'" target="_blank" rel="noopener">View the repository '+icon('github')+'</a></section>';
 }

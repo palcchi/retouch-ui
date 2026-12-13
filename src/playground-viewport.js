@@ -132,7 +132,7 @@ export function bindPlaygroundViewport({document=globalThis.document,signal,onKe
   const focusChanged = () => schedule(false);
   const frameFocusChanged=event=>{
     if(event.data?.type!=='retouch-editor-focus'||typeof event.data.editing!=='boolean')return;
-    if([...document.querySelectorAll('iframe[data-demo]')].some(frame=>frame.contentWindow===event.source))schedule(false);
+    if([...document.querySelectorAll('iframe[data-demo],iframe[data-implementation]')].some(frame=>frame.contentWindow===event.source))schedule(false);
   };
   viewport?.addEventListener('resize',viewportChanged);
   viewport?.addEventListener('scroll',viewportChanged);

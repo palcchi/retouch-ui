@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Retouch Native",
+    "slug": "retouch-native",
+    "version": "1.0.0",
+    "userInterfaceStyle": "automatic",
+    "orientation": "default",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ui.retouch.nativeexample"
+    },
+    "android": {
+      "package": "ui.retouch.nativeexample",
+      "softwareKeyboardLayoutMode": "resize"
+    }
+  }
+}

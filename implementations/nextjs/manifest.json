@@ -1,0 +1,132 @@
+{
+  "target": "nextjs",
+  "label": "Next.js \u00b7 React + TypeScript",
+  "demos": [
+    {
+      "id": "theme-system",
+      "entry": "src/components/ThemeSystem.tsx",
+      "files": [
+        "src/components/ThemeSystem.tsx",
+        "src/data.ts",
+        "src/styles.css",
+        "src/font.css",
+        "package.json",
+        "tsconfig.json",
+        "README.md",
+        "LICENSE",
+        "NOTICE",
+        "licenses/Geist.txt",
+        "src/useTheme.ts",
+        "src/App.tsx",
+        "app/Client.tsx",
+        "app/layout.tsx",
+        "app/page.tsx",
+        "app/examples/[example]/page.tsx",
+        "next.config.mjs",
+        "next-env.d.ts",
+        "src/previewBridge.ts",
+        "THIRD_PARTY.md",
+        "licenses/THIRD-PARTY-NOTICES.txt",
+        "licenses/inventory.json"
+      ],
+      "description": "An original Next.js \u00b7 React + TypeScript implementation with local state, keyboard/touch controls, and complete project source."
+    },
+    {
+      "id": "study-layout",
+      "entry": "src/components/LayoutStudy.tsx",
+      "files": [
+        "src/components/LayoutStudy.tsx",
+        "src/data.ts",
+        "src/styles.css",
+        "src/font.css",
+        "package.json",
+        "tsconfig.json",
+        "README.md",
+        "LICENSE",
+        "NOTICE",
+        "licenses/Geist.txt",
+        "src/useTheme.ts",
+        "src/App.tsx",
+        "app/Client.tsx",
+        "app/layout.tsx",
+        "app/page.tsx",
+        "app/examples/[example]/page.tsx",
+        "next.config.mjs",
+        "next-env.d.ts",
+        "src/previewBridge.ts",
+        "THIRD_PARTY.md",
+        "licenses/THIRD-PARTY-NOTICES.txt",
+        "licenses/inventory.json"
+      ],
+      "description": "An original Next.js \u00b7 React + TypeScript implementation with local state, keyboard/touch controls, and complete project source."
+    },
+    {
+      "id": "custom-select",
+      "entry": "src/components/CustomSelect.tsx",
+      "files": [
+        "src/components/CustomSelect.tsx",
+        "src/data.ts",
+        "src/styles.css",
+        "src/font.css",
+        "package.json",
+        "tsconfig.json",
+        "README.md",
+        "LICENSE",
+        "NOTICE",
+        "licenses/Geist.txt",
+        "src/useTheme.ts",
+        "src/App.tsx",
+        "app/Client.tsx",
+        "app/layout.tsx",
+        "app/page.tsx",
+        "app/examples/[example]/page.tsx",
+        "next.config.mjs",
+        "next-env.d.ts",
+        "src/previewBridge.ts",
+        "THIRD_PARTY.md",
+        "licenses/THIRD-PARTY-NOTICES.txt",
+        "licenses/inventory.json"
+      ],
+      "description": "An original Next.js \u00b7 React + TypeScript implementation with local state, keyboard/touch controls, and complete project source."
+    },
+    {
+      "id": "study-morph",
+      "entry": "src/components/MorphStudy.tsx",
+      "files": [
+        "src/components/MorphStudy.tsx",
+        "src/data.ts",
+        "src/styles.css",
+        "src/font.css",
+        "package.json",
+        "tsconfig.json",
+        "README.md",
+        "LICENSE",
+        "NOTICE",
+        "licenses/Geist.txt",
+        "src/useTheme.ts",
+        "src/App.tsx",
+        "app/Client.tsx",
+        "app/layout.tsx",
+        "app/page.tsx",
+        "app/examples/[example]/page.tsx",
+        "next.config.mjs",
+        "next-env.d.ts",
+        "src/previewBridge.ts",
+        "THIRD_PARTY.md",
+        "licenses/THIRD-PARTY-NOTICES.txt",
+        "licenses/inventory.json"
+      ],
+      "description": "An original Next.js \u00b7 React + TypeScript implementation with local state, keyboard/touch controls, and complete project source."
+    }
+  ],
+  "commands": {
+    "install": "npm install",
+    "check": "npm run check",
+    "run": "npm run dev",
+    "build": "npm run build"
+  },
+  "validation": {
+    "status": "typecheck-and-production-build-passed",
+    "details": "TypeScript/framework checks and a real production build passed for all four examples. Browser interaction review is recorded in docs/design-qa.md; this status does not claim physical-device or assistive-technology testing."
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "target": "swiftui",
+  "demos": [
+    {
+      "id": "theme-system",
+      "entry": "Sources/RetouchNative/Demos/theme-system/ThemeSystemView.swift",
+      "files": [
+        "Sources/RetouchNative/Demos/theme-system/ThemeSystemView.swift",
+        "Sources/RetouchNative/Models.swift",
+        "Sources/RetouchNative/SharedViews.swift",
+        "Sources/RetouchNative/RetouchShowcase.swift",
+        "Sources/RetouchShowcase/RetouchShowcaseApp.swift",
+        "Package.swift"
+      ],
+      "description": "System, light, and dark appearance with semantic native colors and reduced-motion preferences."
+    },
+    {
+      "id": "study-layout",
+      "entry": "Sources/RetouchNative/Demos/study-layout/StudyLayoutView.swift",
+      "files": [
+        "Sources/RetouchNative/Demos/study-layout/StudyLayoutView.swift",
+        "Sources/RetouchNative/Models.swift",
+        "Sources/RetouchNative/SharedViews.swift",
+        "Sources/RetouchNative/RetouchShowcase.swift",
+        "Sources/RetouchShowcase/RetouchShowcaseApp.swift",
+        "Package.swift"
+      ],
+      "description": "Responsive grid/list composition that preserves selected task IDs across layout changes."
+    },
+    {
+      "id": "custom-select",
+      "entry": "Sources/RetouchNative/Demos/custom-select/CustomSelectView.swift",
+      "files": [
+        "Sources/RetouchNative/Demos/custom-select/CustomSelectView.swift",
+        "Sources/RetouchNative/Models.swift",
+        "Sources/RetouchNative/SharedViews.swift",
+        "Sources/RetouchNative/RetouchShowcase.swift",
+        "Sources/RetouchShowcase/RetouchShowcaseApp.swift",
+        "Package.swift"
+      ],
+      "description": "Rich native workspace choice with metadata, a selected state, and an unavailable option."
+    },
+    {
+      "id": "study-morph",
+      "entry": "Sources/RetouchNative/Demos/study-morph/StudyMorphView.swift",
+      "files": [
+        "Sources/RetouchNative/Demos/study-morph/StudyMorphView.swift",
+        "Sources/RetouchNative/Models.swift",
+        "Sources/RetouchNative/SharedViews.swift",
+        "Sources/RetouchNative/RetouchShowcase.swift",
+        "Sources/RetouchShowcase/RetouchShowcaseApp.swift",
+        "Package.swift"
+      ],
+      "description": "Expandable native composer that retains its draft, validates a local save, and handles focus and keyboard."
+    }
+  ],
+  "commands": {
+    "install": "swift package resolve",
+    "check": "swift build && swift test",
+    "run": "swift run RetouchShowcase"
+  },
+  "validation": {
+    "status": "native-sdk-validation-pending",
+    "details": "Source and prepared platform tests supplied. Native SDK unavailable locally; compilation and device QA are pending. See VALIDATION.md."
+  }
+}

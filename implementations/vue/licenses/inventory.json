@@ -1,0 +1,1193 @@
+{
+  "target": "vue",
+  "aggregate": "THIRD-PARTY-NOTICES.txt",
+  "method": "Exact installed notice bytes with source paths, offsets, lengths and SHA-256 hashes. Next core-js exception uses its exact matching npm archive LICENSE; no reconstructed templates.",
+  "packages": [
+    {
+      "package": "@babel/helper-string-parser",
+      "version": "7.29.17",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@babel/helper-string-parser/LICENSE"
+      ],
+      "repository": "https://github.com/babel/babel.git",
+      "homepage": "https://babel.dev/docs/en/next/babel-helper-string-parser",
+      "note": null
+    },
+    {
+      "package": "@babel/helper-validator-identifier",
+      "version": "7.29.17",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@babel/helper-validator-identifier/LICENSE"
+      ],
+      "repository": "https://github.com/babel/babel.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "@babel/parser",
+      "version": "7.29.19",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@babel/parser/LICENSE"
+      ],
+      "repository": "https://github.com/babel/babel.git",
+      "homepage": "https://babel.dev/docs/en/next/babel-parser",
+      "note": null
+    },
+    {
+      "package": "@babel/types",
+      "version": "7.29.18",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@babel/types/LICENSE"
+      ],
+      "repository": "https://github.com/babel/babel.git",
+      "homepage": "https://babel.dev/docs/en/next/babel-types",
+      "note": null
+    },
+    {
+      "package": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@jridgewell/sourcemap-codec/LICENSE"
+      ],
+      "repository": "git+https://github.com/jridgewell/sourcemaps.git",
+      "homepage": "https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec",
+      "note": null
+    },
+    {
+      "package": "@oxc-project/types",
+      "version": "0.161.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@oxc-project/types/LICENSE"
+      ],
+      "repository": "git+https://github.com/oxc-project/oxc.git",
+      "homepage": "https://oxc.rs",
+      "note": null
+    },
+    {
+      "package": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.4.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [],
+      "repository": "git+https://github.com/rolldown/rolldown.git",
+      "homepage": "https://rolldown.rs/",
+      "note": "Installed package provides no standalone license/notice file. Its implementation is build-only or an empty browser marker. No source/native binary from this entry is copied into the starter archive."
+    },
+    {
+      "package": "@rolldown/pluginutils",
+      "version": "1.1.2",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@rolldown/pluginutils/LICENSE"
+      ],
+      "repository": "git+https://github.com/rolldown/plugins.git",
+      "homepage": "https://github.com/rolldown/plugins/tree/main/packages/pluginutils#readme",
+      "note": null
+    },
+    {
+      "package": "@types/node",
+      "version": "22.20.8",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@types/node/LICENSE"
+      ],
+      "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node",
+      "note": null
+    },
+    {
+      "package": "@vitejs/plugin-vue",
+      "version": "6.1.1",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@vitejs/plugin-vue/LICENSE"
+      ],
+      "repository": "git+https://github.com/vitejs/vite-plugin-vue.git",
+      "homepage": "https://github.com/vitejs/vite-plugin-vue/tree/main/packages/plugin-vue#readme",
+      "note": null
+    },
+    {
+      "package": "@volar/language-core",
+      "version": "2.4.33",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@volar/language-core/LICENSE"
+      ],
+      "repository": "https://github.com/volarjs/volar.js.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "@volar/language-service",
+      "version": "2.4.33",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@volar/language-service/LICENSE"
+      ],
+      "repository": "https://github.com/volarjs/volar.js.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "@volar/source-map",
+      "version": "2.4.33",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@volar/source-map/LICENSE"
+      ],
+      "repository": "https://github.com/volarjs/volar.js.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "@volar/typescript",
+      "version": "2.4.33",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@volar/typescript/LICENSE"
+      ],
+      "repository": "https://github.com/volarjs/volar.js.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "@vue/compiler-core",
+      "version": "3.5.47",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@vue/compiler-core/LICENSE"
+      ],
+      "repository": "git+https://github.com/vuejs/core.git",
+      "homepage": "https://github.com/vuejs/core/tree/main/packages/compiler-core#readme",
+      "note": null
+    },
+    {
+      "package": "@vue/compiler-dom",
+      "version": "3.5.47",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@vue/compiler-dom/LICENSE"
+      ],
+      "repository": "git+https://github.com/vuejs/core.git",
+      "homepage": "https://github.com/vuejs/core/tree/main/packages/compiler-dom#readme",
+      "note": null
+    },
+    {
+      "package": "@vue/compiler-sfc",
+      "version": "3.5.47",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@vue/compiler-sfc/LICENSE"
+      ],
+      "repository": "git+https://github.com/vuejs/core.git",
+      "homepage": "https://github.com/vuejs/core/tree/main/packages/compiler-sfc#readme",
+      "note": null
+    },
+    {
+      "package": "@vue/compiler-ssr",
+      "version": "3.5.47",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@vue/compiler-ssr/LICENSE"
+      ],
+      "repository": "git+https://github.com/vuejs/core.git",
+      "homepage": "https://github.com/vuejs/core/tree/main/packages/compiler-ssr#readme",
+      "note": null
+    },
+    {
+      "package": "@vue/language-core",
+      "version": "3.4.1",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@vue/language-core/LICENSE"
+      ],
+      "repository": "https://github.com/vuejs/language-tools.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "@vue/reactivity",
+      "version": "3.5.47",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/@vue/reactivity/LICENSE"
+      ],
+      "repository": "git+https://github.com/vuejs/core.git",
+      "homepage": "https://github.com/vuejs/core/tree/main/packages/reactivity#readme",
+      "note": null
+    },
+    {
+      "package": "@vue/runtime-core",
+      "version": "3.5.47",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/@vue/runtime-core/LICENSE"
+      ],
+      "repository": "git+https://github.com/vuejs/core.git",
+      "homepage": "https://github.com/vuejs/core/tree/main/packages/runtime-core#readme",
+      "note": null
+    },
+    {
+      "package": "@vue/runtime-dom",
+      "version": "3.5.47",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/@vue/runtime-dom/LICENSE"
+      ],
+      "repository": "git+https://github.com/vuejs/core.git",
+      "homepage": "https://github.com/vuejs/core/tree/main/packages/runtime-dom#readme",
+      "note": null
+    },
+    {
+      "package": "@vue/server-renderer",
+      "version": "3.5.47",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@vue/server-renderer/LICENSE"
+      ],
+      "repository": "git+https://github.com/vuejs/core.git",
+      "homepage": "https://github.com/vuejs/core/tree/main/packages/server-renderer#readme",
+      "note": null
+    },
+    {
+      "package": "@vue/shared",
+      "version": "3.5.47",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/@vue/shared/LICENSE"
+      ],
+      "repository": "git+https://github.com/vuejs/core.git",
+      "homepage": "https://github.com/vuejs/core/tree/main/packages/shared#readme",
+      "note": null
+    },
+    {
+      "package": "alien-signals",
+      "version": "3.2.1",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/alien-signals/LICENSE"
+      ],
+      "repository": "git+https://github.com/stackblitz/alien-signals.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "csstype",
+      "version": "3.2.4",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/csstype/LICENSE"
+      ],
+      "repository": "https://github.com/frenic/csstype",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "detect-libc",
+      "version": "2.1.2",
+      "declaredLicense": "Apache-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/detect-libc/LICENSE"
+      ],
+      "repository": "git://github.com/lovell/detect-libc.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "entities",
+      "version": "7.0.1",
+      "declaredLicense": "BSD-2-Clause",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@vue/compiler-core/node_modules/entities/LICENSE"
+      ],
+      "repository": "https://github.com/fb55/entities.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "estree-walker",
+      "version": "2.0.2",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/estree-walker/LICENSE"
+      ],
+      "repository": "https://github.com/Rich-Harris/estree-walker",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "fdir",
+      "version": "6.5.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/fdir/LICENSE"
+      ],
+      "repository": "git+https://github.com/thecodrr/fdir.git",
+      "homepage": "https://github.com/thecodrr/fdir#readme",
+      "note": null
+    },
+    {
+      "package": "jiti",
+      "version": "2.7.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/jiti/LICENSE"
+      ],
+      "repository": "unjs/jiti",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "lightningcss",
+      "version": "1.33.0",
+      "declaredLicense": "MPL-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/lightningcss/LICENSE"
+      ],
+      "repository": "https://github.com/parcel-bundler/lightningcss.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "declaredLicense": "MPL-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/lightningcss-linux-x64-gnu/LICENSE"
+      ],
+      "repository": "https://github.com/parcel-bundler/lightningcss.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "magic-string",
+      "version": "0.30.21",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@vue/compiler-sfc/node_modules/magic-string/LICENSE"
+      ],
+      "repository": "git+https://github.com/Rich-Harris/magic-string.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "muggle-string",
+      "version": "0.4.1",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/muggle-string/LICENSE"
+      ],
+      "repository": "https://github.com/johnsoncodehk/muggle-string.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "nanoid",
+      "version": "3.3.20",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/nanoid/LICENSE"
+      ],
+      "repository": "ai/nanoid",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "path-browserify",
+      "version": "1.0.1",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/path-browserify/LICENSE"
+      ],
+      "repository": "git://github.com/browserify/path-browserify.git",
+      "homepage": "https://github.com/browserify/path-browserify",
+      "note": null
+    },
+    {
+      "package": "picocolors",
+      "version": "1.1.1",
+      "declaredLicense": "ISC",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/picocolors/LICENSE"
+      ],
+      "repository": "alexeyraspopov/picocolors",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "picomatch",
+      "version": "4.0.7",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/picomatch/LICENSE"
+      ],
+      "repository": "micromatch/picomatch",
+      "homepage": "https://github.com/micromatch/picomatch",
+      "note": null
+    },
+    {
+      "package": "postcss",
+      "version": "8.5.35",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@vue/compiler-sfc/node_modules/postcss/LICENSE"
+      ],
+      "repository": "postcss/postcss",
+      "homepage": "https://postcss.org/",
+      "note": null
+    },
+    {
+      "package": "postcss",
+      "version": "8.5.35",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/vite/node_modules/postcss/LICENSE"
+      ],
+      "repository": "postcss/postcss",
+      "homepage": "https://postcss.org/",
+      "note": null
+    },
+    {
+      "package": "rolldown",
+      "version": "1.4.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/rolldown/LICENSE",
+        "node_modules/rolldown/THIRD-PARTY-LICENSE"
+      ],
+      "repository": "git+https://github.com/rolldown/rolldown.git",
+      "homepage": "https://rolldown.rs/",
+      "note": null
+    },
+    {
+      "package": "source-map-js",
+      "version": "1.3.0",
+      "declaredLicense": "BSD-3-Clause",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/source-map-js/LICENSE"
+      ],
+      "repository": "7rulnik/source-map-js",
+      "homepage": "https://github.com/7rulnik/source-map-js",
+      "note": null
+    },
+    {
+      "package": "tinyglobby",
+      "version": "0.2.17",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/tinyglobby/LICENSE"
+      ],
+      "repository": "git+https://github.com/SuperchupuDev/tinyglobby.git",
+      "homepage": "https://superchupu.dev/tinyglobby",
+      "note": null
+    },
+    {
+      "package": "typescript",
+      "version": "5.9.3",
+      "declaredLicense": "Apache-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/typescript/LICENSE.txt",
+        "node_modules/typescript/ThirdPartyNoticeText.txt"
+      ],
+      "repository": "https://github.com/microsoft/TypeScript.git",
+      "homepage": "https://www.typescriptlang.org/",
+      "note": null
+    },
+    {
+      "package": "undici-types",
+      "version": "6.21.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/undici-types/LICENSE"
+      ],
+      "repository": "git+https://github.com/nodejs/undici.git",
+      "homepage": "https://undici.nodejs.org",
+      "note": null
+    },
+    {
+      "package": "vite",
+      "version": "8.4.2",
+      "declaredLicense": "MIT",
+      "scope": "Build tool and emitted module-preload helper source",
+      "noticeSources": [
+        "node_modules/vite/LICENSE.md"
+      ],
+      "repository": "git+https://github.com/vitejs/vite.git",
+      "homepage": "https://vite.dev",
+      "note": null
+    },
+    {
+      "package": "vscode-jsonrpc",
+      "version": "10.0.2",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/vscode-jsonrpc/License.txt",
+        "node_modules/vscode-jsonrpc/thirdpartynotices.txt"
+      ],
+      "repository": "https://github.com/Microsoft/vscode-languageserver-node.git",
+      "homepage": "https://github.com/microsoft/vscode-languageserver-node/tree/main/jsonrpc",
+      "note": null
+    },
+    {
+      "package": "vscode-languageserver-protocol",
+      "version": "3.18.7",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/vscode-languageserver-protocol/License.txt",
+        "node_modules/vscode-languageserver-protocol/thirdpartynotices.txt"
+      ],
+      "repository": "https://github.com/Microsoft/vscode-languageserver-node.git",
+      "homepage": "https://github.com/microsoft/vscode-languageserver-node/tree/main/protocol",
+      "note": null
+    },
+    {
+      "package": "vscode-languageserver-textdocument",
+      "version": "1.0.16",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/vscode-languageserver-textdocument/License.txt",
+        "node_modules/vscode-languageserver-textdocument/thirdpartynotices.txt"
+      ],
+      "repository": "https://github.com/Microsoft/vscode-languageserver-node.git",
+      "homepage": "https://github.com/microsoft/vscode-languageserver-node/tree/main/textDocument",
+      "note": null
+    },
+    {
+      "package": "vscode-languageserver-types",
+      "version": "3.18.6",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/vscode-languageserver-types/License.txt",
+        "node_modules/vscode-languageserver-types/thirdpartynotices.txt"
+      ],
+      "repository": "https://github.com/Microsoft/vscode-languageserver-node.git",
+      "homepage": "https://github.com/microsoft/vscode-languageserver-node/tree/main/types",
+      "note": null
+    },
+    {
+      "package": "vscode-uri",
+      "version": "3.2.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/vscode-uri/LICENSE.md"
+      ],
+      "repository": "git+https://github.com/microsoft/vscode-uri.git",
+      "homepage": "https://github.com/microsoft/vscode-uri#readme",
+      "note": null
+    },
+    {
+      "package": "vue",
+      "version": "3.5.47",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/vue/LICENSE"
+      ],
+      "repository": "git+https://github.com/vuejs/core.git",
+      "homepage": "https://vuejs.org/",
+      "note": null
+    },
+    {
+      "package": "vue-tsc",
+      "version": "3.4.1",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/vue-tsc/LICENSE"
+      ],
+      "repository": "https://github.com/vuejs/language-tools.git",
+      "homepage": "",
+      "note": null
+    }
+  ],
+  "noticeFiles": [
+    {
+      "package": "@babel/helper-string-parser",
+      "version": "7.29.17",
+      "source": "node_modules/@babel/helper-string-parser/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 527,
+      "bytes": 1106,
+      "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+    },
+    {
+      "package": "@babel/helper-validator-identifier",
+      "version": "7.29.17",
+      "source": "node_modules/@babel/helper-validator-identifier/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 1962,
+      "bytes": 1106,
+      "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+    },
+    {
+      "package": "@babel/parser",
+      "version": "7.29.19",
+      "source": "node_modules/@babel/parser/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 3355,
+      "bytes": 1086,
+      "sha256": "2e97627cb278aa7556fb9e8817368302301a595b6c7582512b8d74c57b773652"
+    },
+    {
+      "package": "@babel/types",
+      "version": "7.29.18",
+      "source": "node_modules/@babel/types/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 4726,
+      "bytes": 1106,
+      "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+    },
+    {
+      "package": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "source": "node_modules/@jridgewell/sourcemap-codec/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 6145,
+      "bytes": 1080,
+      "sha256": "769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c"
+    },
+    {
+      "package": "@oxc-project/types",
+      "version": "0.161.0",
+      "source": "node_modules/@oxc-project/types/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 7522,
+      "bytes": 1119,
+      "sha256": "95ced5ecf1133fbf41d409b5555c86c344f83f3b019926057ddbc07cfdcc27b3"
+    },
+    {
+      "package": "@rolldown/pluginutils",
+      "version": "1.1.2",
+      "source": "node_modules/@rolldown/pluginutils/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 8942,
+      "bytes": 1106,
+      "sha256": "e1919b3b98b8bf6c1b99fcc60a0ed46027c97ac947432e1278446c9606f50161"
+    },
+    {
+      "package": "@types/node",
+      "version": "22.20.8",
+      "source": "node_modules/@types/node/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 10331,
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "package": "@vitejs/plugin-vue",
+      "version": "6.1.1",
+      "source": "node_modules/@vitejs/plugin-vue/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 11767,
+      "bytes": 1103,
+      "sha256": "29b68325fe026047d13e187b44c33b2acacf7dc647dec4583702e59f235e13b5"
+    },
+    {
+      "package": "@volar/language-core",
+      "version": "2.4.33",
+      "source": "node_modules/@volar/language-core/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 13170,
+      "bytes": 1076,
+      "sha256": "a56351045b45475385a9479d7310208ff0be9489babdb4e635fcea5d7dc1fb02"
+    },
+    {
+      "package": "@volar/language-service",
+      "version": "2.4.33",
+      "source": "node_modules/@volar/language-service/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 14552,
+      "bytes": 1076,
+      "sha256": "a56351045b45475385a9479d7310208ff0be9489babdb4e635fcea5d7dc1fb02"
+    },
+    {
+      "package": "@volar/source-map",
+      "version": "2.4.33",
+      "source": "node_modules/@volar/source-map/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 15922,
+      "bytes": 1076,
+      "sha256": "a56351045b45475385a9479d7310208ff0be9489babdb4e635fcea5d7dc1fb02"
+    },
+    {
+      "package": "@volar/typescript",
+      "version": "2.4.33",
+      "source": "node_modules/@volar/typescript/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 17292,
+      "bytes": 1076,
+      "sha256": "a56351045b45475385a9479d7310208ff0be9489babdb4e635fcea5d7dc1fb02"
+    },
+    {
+      "package": "@vue/compiler-core",
+      "version": "3.5.47",
+      "source": "node_modules/@vue/compiler-core/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 18664,
+      "bytes": 1091,
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    },
+    {
+      "package": "@vue/compiler-dom",
+      "version": "3.5.47",
+      "source": "node_modules/@vue/compiler-dom/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 20049,
+      "bytes": 1091,
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    },
+    {
+      "package": "@vue/compiler-sfc",
+      "version": "3.5.47",
+      "source": "node_modules/@vue/compiler-sfc/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 21434,
+      "bytes": 1091,
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    },
+    {
+      "package": "@vue/compiler-ssr",
+      "version": "3.5.47",
+      "source": "node_modules/@vue/compiler-ssr/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 22819,
+      "bytes": 1091,
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    },
+    {
+      "package": "@vue/language-core",
+      "version": "3.4.1",
+      "source": "node_modules/@vue/language-core/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 24205,
+      "bytes": 1076,
+      "sha256": "a56351045b45475385a9479d7310208ff0be9489babdb4e635fcea5d7dc1fb02"
+    },
+    {
+      "package": "@vue/reactivity",
+      "version": "3.5.47",
+      "source": "node_modules/@vue/reactivity/LICENSE",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 25551,
+      "bytes": 1091,
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    },
+    {
+      "package": "@vue/runtime-core",
+      "version": "3.5.47",
+      "source": "node_modules/@vue/runtime-core/LICENSE",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 26916,
+      "bytes": 1091,
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    },
+    {
+      "package": "@vue/runtime-dom",
+      "version": "3.5.47",
+      "source": "node_modules/@vue/runtime-dom/LICENSE",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 28279,
+      "bytes": 1091,
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    },
+    {
+      "package": "@vue/server-renderer",
+      "version": "3.5.47",
+      "source": "node_modules/@vue/server-renderer/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 29670,
+      "bytes": 1091,
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    },
+    {
+      "package": "@vue/shared",
+      "version": "3.5.47",
+      "source": "node_modules/@vue/shared/LICENSE",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 31023,
+      "bytes": 1091,
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    },
+    {
+      "package": "alien-signals",
+      "version": "3.2.1",
+      "source": "node_modules/alien-signals/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 32399,
+      "bytes": 1076,
+      "sha256": "75863f712f8f0603b0dba33edf4b725bab80fc858a51756e5905a3c4c8087169"
+    },
+    {
+      "package": "csstype",
+      "version": "3.2.4",
+      "source": "node_modules/csstype/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 33748,
+      "bytes": 1062,
+      "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
+    },
+    {
+      "package": "detect-libc",
+      "version": "2.1.2",
+      "source": "node_modules/detect-libc/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 35091,
+      "bytes": 11357,
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    {
+      "package": "entities",
+      "version": "7.0.1",
+      "source": "node_modules/@vue/compiler-core/node_modules/entities/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 46755,
+      "bytes": 1260,
+      "sha256": "cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164"
+    },
+    {
+      "package": "estree-walker",
+      "version": "2.0.2",
+      "source": "node_modules/estree-walker/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 48300,
+      "bytes": 1126,
+      "sha256": "8a6dcbabe7179f9c8489c08a7d874d0f1e093ae7449e03756ccf87cb9d0e296e"
+    },
+    {
+      "package": "fdir",
+      "version": "6.5.0",
+      "source": "node_modules/fdir/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 49693,
+      "bytes": 1053,
+      "sha256": "9a39f2aadab11a3697edd668ff2d8ad885b649737b7ab4d3bf12b34e5ada0c86"
+    },
+    {
+      "package": "jiti",
+      "version": "2.7.0",
+      "source": "node_modules/jiti/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 51013,
+      "bytes": 1078,
+      "sha256": "46231df5a7733c3f52f11b71f3df61813007745b62b09031acfb45fb42d75082"
+    },
+    {
+      "package": "lightningcss",
+      "version": "1.33.0",
+      "source": "node_modules/lightningcss/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 52375,
+      "bytes": 15648,
+      "sha256": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e"
+    },
+    {
+      "package": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "source": "node_modules/lightningcss-linux-x64-gnu/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 68335,
+      "bytes": 15648,
+      "sha256": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e"
+    },
+    {
+      "package": "magic-string",
+      "version": "0.30.21",
+      "source": "node_modules/@vue/compiler-sfc/node_modules/magic-string/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 84299,
+      "bytes": 1051,
+      "sha256": "1cbe51b907662f6cb1492b16c359384a595180bf0e4d101603ed525e75c4e484"
+    },
+    {
+      "package": "muggle-string",
+      "version": "0.4.1",
+      "source": "node_modules/muggle-string/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 85635,
+      "bytes": 1076,
+      "sha256": "df52411dcd3c8f5897bbbec8c94e971519e13e75818c263e9a99a86255dd301b"
+    },
+    {
+      "package": "nanoid",
+      "version": "3.3.20",
+      "source": "node_modules/nanoid/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 86983,
+      "bytes": 1095,
+      "sha256": "da4db1480d9beea3483a2eda5c53b22238d0827d57da162b48f122e04d2d9987"
+    },
+    {
+      "package": "path-browserify",
+      "version": "1.0.1",
+      "source": "node_modules/path-browserify/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 88367,
+      "bytes": 1071,
+      "sha256": "a22b9d5763f574e5db347c30acc0b33eaf4846767c03d2e27d012e864e79a824"
+    },
+    {
+      "package": "picocolors",
+      "version": "1.1.1",
+      "source": "node_modules/picocolors/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 89717,
+      "bytes": 787,
+      "sha256": "6582629e2979466878f6014313dcc2f3756c9616148682227ce3063dde310750"
+    },
+    {
+      "package": "picomatch",
+      "version": "4.0.7",
+      "source": "node_modules/picomatch/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 90781,
+      "bytes": 1091,
+      "sha256": "d0cd141b0c322fded5dfad1d4645bb2fedfc05b7321fe1009469638190d59ef9"
+    },
+    {
+      "package": "postcss",
+      "version": "8.5.35",
+      "source": "node_modules/@vue/compiler-sfc/node_modules/postcss/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 92177,
+      "bytes": 1095,
+      "sha256": "5be1f3465bba68a626777f984878814aaf35e7ef8e9fd314d469bcf887050fb8"
+    },
+    {
+      "package": "postcss",
+      "version": "8.5.35",
+      "source": "node_modules/vite/node_modules/postcss/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 93564,
+      "bytes": 1095,
+      "sha256": "5be1f3465bba68a626777f984878814aaf35e7ef8e9fd314d469bcf887050fb8"
+    },
+    {
+      "package": "rolldown",
+      "version": "1.4.0",
+      "source": "node_modules/rolldown/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 94934,
+      "bytes": 1302,
+      "sha256": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734"
+    },
+    {
+      "package": "rolldown",
+      "version": "1.4.0",
+      "source": "node_modules/rolldown/THIRD-PARTY-LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 96523,
+      "bytes": 28720,
+      "sha256": "06ca95d152cebd84d9b67ca6db331a35918fc6a4958f7fb4c6f235a86f74f8e0"
+    },
+    {
+      "package": "source-map-js",
+      "version": "1.3.0",
+      "source": "node_modules/source-map-js/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 125528,
+      "bytes": 1526,
+      "sha256": "6cb0631f71c7749763fd3dd1d5bee52dd1070ec17f2edc1710079ad070bd2fbd"
+    },
+    {
+      "package": "tinyglobby",
+      "version": "0.2.17",
+      "source": "node_modules/tinyglobby/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 127334,
+      "bytes": 1076,
+      "sha256": "22c68811e174cbbfb3813d4135918df4f540959c14d872e601d9abe83d3cde8f"
+    },
+    {
+      "package": "typescript",
+      "version": "5.9.3",
+      "source": "node_modules/typescript/LICENSE.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 128693,
+      "bytes": 9197,
+      "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+    },
+    {
+      "package": "typescript",
+      "version": "5.9.3",
+      "source": "node_modules/typescript/ThirdPartyNoticeText.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 138186,
+      "bytes": 37824,
+      "sha256": "1af3c68039c57e539422da82a4faada506ce6d0ea6f90e0b699d02dbcdb7a90c"
+    },
+    {
+      "package": "undici-types",
+      "version": "6.21.0",
+      "source": "node_modules/undici-types/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 176294,
+      "bytes": 1090,
+      "sha256": "a6db8096b2707bc0102d256917d4d33f298ba36d8c3f25de067a2b5bb379db27"
+    },
+    {
+      "package": "vite",
+      "version": "8.4.2",
+      "source": "node_modules/vite/LICENSE.md",
+      "scope": "Build tool and emitted module-preload helper source",
+      "offset": 177642,
+      "bytes": 111361,
+      "sha256": "08e33b877348f46a921426e3defcc97d010e720a20e21ebf008ce5d655d1e7aa"
+    },
+    {
+      "package": "vscode-jsonrpc",
+      "version": "10.0.2",
+      "source": "node_modules/vscode-jsonrpc/License.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 289295,
+      "bytes": 1095,
+      "sha256": "ec9ee83580841e8eb687aca9867f221503809ba6426c7f876ede17d91b9fcfd0"
+    },
+    {
+      "package": "vscode-jsonrpc",
+      "version": "10.0.2",
+      "source": "node_modules/vscode-jsonrpc/thirdpartynotices.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 290692,
+      "bytes": 623,
+      "sha256": "a89123562fe364dc8e969e85614eb6c1f8452afe131d6e42bd1314bb2d092b04"
+    },
+    {
+      "package": "vscode-languageserver-protocol",
+      "version": "3.18.7",
+      "source": "node_modules/vscode-languageserver-protocol/License.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 291639,
+      "bytes": 1095,
+      "sha256": "ec9ee83580841e8eb687aca9867f221503809ba6426c7f876ede17d91b9fcfd0"
+    },
+    {
+      "package": "vscode-languageserver-protocol",
+      "version": "3.18.7",
+      "source": "node_modules/vscode-languageserver-protocol/thirdpartynotices.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 293068,
+      "bytes": 1823,
+      "sha256": "9265d27cf75775aa5ae19c5ba01846fb70ecd5121f8c39c81bef7e03f007072c"
+    },
+    {
+      "package": "vscode-languageserver-textdocument",
+      "version": "1.0.16",
+      "source": "node_modules/vscode-languageserver-textdocument/License.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 295223,
+      "bytes": 1095,
+      "sha256": "ec9ee83580841e8eb687aca9867f221503809ba6426c7f876ede17d91b9fcfd0"
+    },
+    {
+      "package": "vscode-languageserver-textdocument",
+      "version": "1.0.16",
+      "source": "node_modules/vscode-languageserver-textdocument/thirdpartynotices.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 296660,
+      "bytes": 623,
+      "sha256": "a89123562fe364dc8e969e85614eb6c1f8452afe131d6e42bd1314bb2d092b04"
+    },
+    {
+      "package": "vscode-languageserver-types",
+      "version": "3.18.6",
+      "source": "node_modules/vscode-languageserver-types/License.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 297601,
+      "bytes": 1095,
+      "sha256": "ec9ee83580841e8eb687aca9867f221503809ba6426c7f876ede17d91b9fcfd0"
+    },
+    {
+      "package": "vscode-languageserver-types",
+      "version": "3.18.6",
+      "source": "node_modules/vscode-languageserver-types/thirdpartynotices.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 299024,
+      "bytes": 623,
+      "sha256": "a89123562fe364dc8e969e85614eb6c1f8452afe131d6e42bd1314bb2d092b04"
+    },
+    {
+      "package": "vscode-uri",
+      "version": "3.2.0",
+      "source": "node_modules/vscode-uri/LICENSE.md",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 299929,
+      "bytes": 1070,
+      "sha256": "c669138cb1eb01fbb745e8e460b291e4f2869c14a40061390b6095d845ed4c82"
+    },
+    {
+      "package": "vue",
+      "version": "3.5.47",
+      "source": "node_modules/vue/LICENSE",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 301245,
+      "bytes": 1091,
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    },
+    {
+      "package": "vue-tsc",
+      "version": "3.4.1",
+      "source": "node_modules/vue-tsc/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 302609,
+      "bytes": 1076,
+      "sha256": "a56351045b45475385a9479d7310208ff0be9489babdb4e635fcea5d7dc1fb02"
+    }
+  ],
+  "nextVendoredNoticeSources": []
+}

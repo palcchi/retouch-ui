@@ -1,0 +1,66 @@
+{
+  "target": "compose",
+  "demos": [
+    {
+      "id": "theme-system",
+      "entry": "app/src/main/java/ui/retouch/demos/ThemeSystemDemo.kt",
+      "files": [
+        "app/src/main/java/ui/retouch/demos/ThemeSystemDemo.kt",
+        "app/src/main/java/ui/retouch/Models.kt",
+        "app/src/main/java/ui/retouch/Shared.kt",
+        "app/src/main/java/ui/retouch/MainActivity.kt",
+        "app/build.gradle.kts",
+        "build.gradle.kts"
+      ],
+      "description": "System, light, and dark appearance with semantic native colors and reduced-motion preferences."
+    },
+    {
+      "id": "study-layout",
+      "entry": "app/src/main/java/ui/retouch/demos/StudyLayoutDemo.kt",
+      "files": [
+        "app/src/main/java/ui/retouch/demos/StudyLayoutDemo.kt",
+        "app/src/main/java/ui/retouch/Models.kt",
+        "app/src/main/java/ui/retouch/Shared.kt",
+        "app/src/main/java/ui/retouch/MainActivity.kt",
+        "app/build.gradle.kts",
+        "build.gradle.kts"
+      ],
+      "description": "Responsive grid/list composition that preserves selected task IDs across layout changes."
+    },
+    {
+      "id": "custom-select",
+      "entry": "app/src/main/java/ui/retouch/demos/CustomSelectDemo.kt",
+      "files": [
+        "app/src/main/java/ui/retouch/demos/CustomSelectDemo.kt",
+        "app/src/main/java/ui/retouch/Models.kt",
+        "app/src/main/java/ui/retouch/Shared.kt",
+        "app/src/main/java/ui/retouch/MainActivity.kt",
+        "app/build.gradle.kts",
+        "build.gradle.kts"
+      ],
+      "description": "Rich native workspace choice with metadata, a selected state, and an unavailable option."
+    },
+    {
+      "id": "study-morph",
+      "entry": "app/src/main/java/ui/retouch/demos/StudyMorphDemo.kt",
+      "files": [
+        "app/src/main/java/ui/retouch/demos/StudyMorphDemo.kt",
+        "app/src/main/java/ui/retouch/Models.kt",
+        "app/src/main/java/ui/retouch/Shared.kt",
+        "app/src/main/java/ui/retouch/MainActivity.kt",
+        "app/build.gradle.kts",
+        "build.gradle.kts"
+      ],
+      "description": "Expandable native composer that retains its draft, validates a local save, and handles focus and keyboard."
+    }
+  ],
+  "commands": {
+    "install": "./gradlew :app:dependencies",
+    "check": "./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug",
+    "run": "./gradlew :app:installDebug && adb shell am start -n ui.retouch.nativeexample/ui.retouch.MainActivity"
+  },
+  "validation": {
+    "status": "native-sdk-validation-pending",
+    "details": "Source and prepared platform tests supplied. Native SDK unavailable locally; compilation and device QA are pending. See VALIDATION.md."
+  }
+}

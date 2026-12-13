@@ -2,3 +2,17 @@ node_modules/
 dist/
 artifacts/
 .DS_Store
+out/
+build/
+dist-native/
+.next/
+.svelte-kit/
+.dart_tool/
+.gradle/
+.build/
+.expo/
+.cxx/
+Pods/
+coverage/
+*.tsbuildinfo
+__pycache__/

@@ -1,0 +1,70 @@
+{
+  "target": "react-native",
+  "demos": [
+    {
+      "id": "theme-system",
+      "entry": "src/demos/theme-system.tsx",
+      "files": [
+        "src/demos/theme-system.tsx",
+        "src/state.ts",
+        "src/theme.tsx",
+        "src/ui.tsx",
+        "App.tsx",
+        "app.json",
+        "package.json"
+      ],
+      "description": "System, light, and dark appearance with semantic native colors and reduced-motion preferences."
+    },
+    {
+      "id": "study-layout",
+      "entry": "src/demos/study-layout.tsx",
+      "files": [
+        "src/demos/study-layout.tsx",
+        "src/state.ts",
+        "src/theme.tsx",
+        "src/ui.tsx",
+        "App.tsx",
+        "app.json",
+        "package.json"
+      ],
+      "description": "Responsive grid/list composition that preserves selected task IDs across layout changes."
+    },
+    {
+      "id": "custom-select",
+      "entry": "src/demos/custom-select.tsx",
+      "files": [
+        "src/demos/custom-select.tsx",
+        "src/state.ts",
+        "src/theme.tsx",
+        "src/ui.tsx",
+        "App.tsx",
+        "app.json",
+        "package.json"
+      ],
+      "description": "Rich native workspace choice with metadata, a selected state, and an unavailable option."
+    },
+    {
+      "id": "study-morph",
+      "entry": "src/demos/study-morph.tsx",
+      "files": [
+        "src/demos/study-morph.tsx",
+        "src/state.ts",
+        "src/theme.tsx",
+        "src/ui.tsx",
+        "App.tsx",
+        "app.json",
+        "package.json"
+      ],
+      "description": "Expandable native composer that retains its draft, validates a local save, and handles focus and keyboard."
+    }
+  ],
+  "commands": {
+    "install": "npm ci",
+    "check": "npm run check && npx expo install --check",
+    "run": "npm start"
+  },
+  "validation": {
+    "status": "typecheck-and-bundle-passed",
+    "details": "TypeScript, Expo dependency alignment, three model tests, and Android/iOS Hermes export passed. Native app/device QA pending."
+  }
+}

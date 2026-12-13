@@ -1,0 +1,22 @@
+# Retouch UI
+
+> A portable design and implementation skill with interactive UI/UX examples, explicit web/native starters, and an authored landing-page comparison.
+
+## Start
+
+- [Agent skill](https://palcchi.github.io/retouch-ui/skills/retouch-ui/SKILL.md): Read the workflow, then only the references relevant to the task.
+- [Installation](https://palcchi.github.io/retouch-ui/docs/installation.md): Skills CLI and complete-folder installation.
+- [Framework guidance](https://palcchi.github.io/retouch-ui/skills/retouch-ui/references/frameworks.md): Platform idioms and honest validation boundaries.
+- [Agent portability](https://palcchi.github.io/retouch-ui/skills/retouch-ui/references/agent-portability.md): Tool-neutral invocation and adaptation.
+
+## Source and examples
+
+- [Repository](https://github.com/palcchi/retouch-ui)
+- [Vanilla catalog](https://palcchi.github.io/retouch-ui/catalog.json): 112 examples with concepts, steps, and scope.
+- [Implementation catalog](https://palcchi.github.io/retouch-ui/implementations/catalog.json): 4 patterns in 9 explicit targets, with validation status.
+- [Framework collection](https://palcchi.github.io/retouch-ui/#/implementations): Real compiled web previews; native source with platform instructions.
+- [Landing comparison](https://palcchi.github.io/retouch-ui/comparisons/): Two authored Fieldwork pages using the same brief and interactions.
+- [License](https://palcchi.github.io/retouch-ui/LICENSE)
+- [Attribution](https://palcchi.github.io/retouch-ui/ATTRIBUTION.md)
+
+Do not infer that every vanilla example has a framework port, or that native code has passed device testing. Inspect the current implementation manifest and validation notes. The comparison is an authored design study, not an independent benchmark.

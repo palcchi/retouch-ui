@@ -74,5 +74,5 @@ export function enhanceSelect(select,{label,signal}={}) {
   on(select,'change',()=>{active=select.selectedIndex;paint();});
   function destroy(){if(disposed)return;disposed=true;view.clearTimeout(typeTimer);cancelFrame(positionFrame);positionFrame=0;abort.abort();signal?.removeEventListener('abort',destroy);wrapper.before(select);select.hidden=false;delete select.dataset.enhanced;wrapper.remove();}
   signal?.addEventListener('abort',destroy,{once:true});paint();
-  return {button,close,destroy};
+  return {button,close,refresh:paint,destroy};
 }

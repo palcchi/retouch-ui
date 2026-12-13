@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect selected UI source patterns. This is not a browser or WCAG audit."""
+"""Inspect selected web UI source patterns. This is not a browser or WCAG audit."""
 from __future__ import annotations
 
 import argparse
@@ -18,6 +18,7 @@ LIMITATIONS = [
     'Does not render pages, evaluate computed contrast, measure layout, or operate controls.',
     'Cannot establish WCAG conformance, keyboard accessibility, screen-reader behavior, or performance.',
     'JSX, templates, generated markup, dynamic labels, imports, and CSS cascade are not fully resolved.',
+    'Swift, Dart, Kotlin, native layouts, and platform SDK behavior are not analyzed by this web-source helper.',
     'Absence of a finding does not imply a requirement is satisfied.',
 ]
 

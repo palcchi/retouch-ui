@@ -377,3 +377,36 @@ The same review found two additional issues. Their CSS changes are published in 
 ### Pending evidence and limits
 
 Build **`5fd048fad4ce`** has a successful deployment and the rendered correction rechecks described above. Candidate **`d3a041f3bbb3`** has passed catalogue validation and build; its **CI/deployment, tablet-chat and Landscape readability rechecks, and final screenshot set remain pending**. Initial feature-build observations remain explicitly tied to `55957e091df8`; they are not reused as measurements from a later build. No physical mobile keyboard, native iOS pinch, Safari rendering, or formal accessibility-conformance claim is made. The skill transferability result is limited to the design plan.
+
+
+## 3.5 cross-stack and landing-comparison review — 14 December 2026
+
+### Scope and source evidence
+
+The source now includes four named patterns (`theme-system`, `study-layout`, `custom-select`, `study-morph`) in nine targets: React, Vue, Svelte, Next.js, Tailwind with React/TypeScript, SwiftUI, React Native/Expo, Flutter, and Jetpack Compose. This is 36 explicit implementations alongside the existing 112-example vanilla catalog. Native source is presented with native execution instructions, not an HTML substitute.
+
+Five web projects passed their framework/type checks and real production builds. Next.js produced four statically exported example routes under the configured Pages base path. The first full integration build wrote catalog, actual source records, and complete project archives. A Svelte rune-name conflict, a Tailwind CSS declaration issue, and fresh-source Next route-type generation were corrected during these checks.
+
+The two complete Fieldwork pages share a fictional product brief, content, sample pricing, project task state, focus timer, editable note, FAQ, and local signup behavior. The baseline is a credible authored conventional SaaS composition; the second deliberately applies Retouch UI. This is not an independent model benchmark or a conversion experiment. The focused comparison suite passed 17 tests.
+
+### Integration defects found and corrected
+
+The implementation inspector review added 19 focused behavioral and packaging checks. It reproduced and corrected invalid source caching that prevented retry; wrong focus return when opened by the caption; zero-width entry geometry on direct Code/Guide links; focus left in hidden panes; focus lost on retry replacement; late iframe loads unpausing hidden work; repeated route synchronization unpausing unrelated frames; and Close creating an extra Back-history entry.
+
+The retained preview tests observe the same iframe, window, document, parent, and edited input node across inspection, panels, close, and target switching. Pending source fetch reuse updates only the current inspector. Message handling is restricted to exact owned frame windows and the expected origin. Native targets do not mount preview iframes. Complete source copies and source-map selection are exercised.
+
+The ZIP writer round-trips text, binary bytes, empty files, and executable permissions through Python's independent zipfile reader. Synthetic nine-target packaging checks all 36 mappings, source bytes, required notices, generated/private-file exclusions, and missing-file rejection.
+
+### Portable skill and installation
+
+The revised skill routes web/native implementation, agent portability, and same-brief comparisons to dedicated references. In a hypothetical Flutter rescheduling brief, a fresh-agent evaluation chose to preserve the app's coral brand and existing date picker, distinguished source review from native QA, and supplied documented multi-agent installation steps. Its feedback led to clearer native hit-target units, renderer-neutral verification language, and an explicit warning that the web source-audit helper skips Dart, Swift, and Kotlin.
+
+The canonical personal skill passed the official validator and its saved state was verified. An isolated local-source Skills CLI installation preserved all 21 package files byte-for-byte. A further installer run selected Codex, Claude Code, Cursor, and OpenCode successfully, using the common skill directory and the CLI-managed Claude Code link. This validates installation/discovery and package integrity; it does not prove identical behavior from every AI model. The public GitHub-source command follows the official Skills CLI format.
+
+### Native evidence and remaining execution boundaries
+
+React Native passed TypeScript, Expo dependency alignment, three state tests, and actual Android/iOS Hermes exports. These are bundling and source checks, not native app or device QA. Swift/Dart/Kotlin/Gradle source grammar, manifests, XML/YAML, exact license copies, and the official Gradle wrapper hash/mode were checked.
+
+The independent native workflow prepares macOS Swift build/XCTest, Expo checks/exports, Flutter analyzer/widget tests, and Android Compose assembly/unit tests/lint. Its repository results must be observed before marking those SDK checks passed. No physical iPhone/iPad/Android keyboard, pinch-zoom, VoiceOver, or TalkBack coverage is implied by a desktop browser or source check.
+
+Rendered and deployment evidence for the final published build is recorded below after publication.

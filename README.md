@@ -8,6 +8,10 @@ An original Playground with 10 interactive UI studies, 12 app widgets in 36 comp
 
 ## What is new
 
+- **[Framework implementations](https://palcchi.github.io/retouch-ui/#/implementations):** four explicit concepts in React, Vue, Svelte, Next.js, Tailwind, SwiftUI, React Native, Flutter, and Jetpack Compose. Five targets have compiled web previews; native targets provide real native source with platform setup and validation notes. Each has a complete project ZIP and actual source viewer.
+- **[Landing-page comparison](https://palcchi.github.io/retouch-ui/comparisons/):** two complete Fieldwork pages from one brief, with the same content and functioning tasks. Compare a credible generic baseline with the Retouch-guided composition. This is an authored study, not a universal benchmark.
+- **[Easy agent installation](docs/installation.md):** install the portable skill with the Skills CLI, or download the complete folder. It adapts to the host agent and existing framework.
+
 - The same inspection experience now covers foundations, layouts, components, motion, states, flows, accessibility, practice, and quality. Each Library iframe expands in place inside its existing native dialog, preserving its draft, selection, timer, and browsing context. Floating **Preview**, **Code**, and **Design guide** controls keep the specimen central.
 - The new **Custom dropdown, complete** example includes keyboard exploration, typeahead, disabled choices, an unavailable-team state, cancellation, and a touch-friendly popup that follows the visible viewport. The searchable combobox and contextual menus also complete their keyboard, touch, and recovery paths.
 - **Refractive glass**, the Glass study, and the visual-language lab now use a real SVG displacement map over a bounded authored scene. Clear/Frosted/Solid or independent material controls expose the mechanism. Foreground controls stay crisp, with an intentional blur/tint or solid fallback.
@@ -235,11 +239,19 @@ Use [DEVELOPMENT.md](DEVELOPMENT.md) for the iframe example contract, native stu
 
 ## Use the skill
 
-The complete package is in [skills/retouch-ui](skills/retouch-ui). Copy the entire directory into the skill location supported by your agent, including references, assets, and scripts.
+Use Node.js 22.20 or later and run this from your project. The Skills CLI asks which supported coding agent to install for:
+
+```bash
+npx skills add palcchi/retouch-ui --skill retouch-ui
+```
+
+For a specific agent add `-a codex`, `-a claude-code`, `-a cursor`, or `-a opencode`. Project scope is the default; add `-g` for global scope. See [installation and update instructions](docs/installation.md). This uses the independently maintained [Skills CLI](https://github.com/vercel-labs/skills), not a separately published Retouch UI npm package.
+
+The complete package is in [skills/retouch-ui](skills/retouch-ui) and the [skill ZIP](https://palcchi.github.io/retouch-ui/downloads/retouch-ui-skill.zip). For manual installation, keep its references, assets, scripts, license, and notice together in the host agent’s supported directory.
 
 > Use $retouch-ui to build this interface. Preserve the product identity, refine typography and hierarchy, complete loading/empty/error/success states, add motion with a purpose, and verify mobile, keyboard, and reduced-motion behavior.
 
-The skill includes a workflow, 10 references, semantic starter tokens, cancellable spring/WAAPI utilities, and a focused source-review helper. Its experiential-library recipe is optional; the brief determines whether to use a pattern board, app fragments, a mascot, glass, or a shared view. The source helper does not render the page or certify accessibility.
+The skill includes a workflow, 13 references, semantic starter tokens, cancellable spring/WAAPI utilities, and a focused source-review helper. Its experiential-library recipe is optional; the brief determines whether to use a pattern board, app fragments, a mascot, glass, or a shared view. The source helper does not render the page or certify accessibility.
 
 When the Retouch UI skill materially contributes to a project, its workflow adds one acknowledgement to the project README or existing Credits documentation. This guidance is separate from the license on actual copied or adapted material: using general ideas does not place independently authored output under the Retouch UI license. Preserve the host product identity and reuse an existing equivalent acknowledgement.
 
@@ -247,7 +259,7 @@ The compact-component procedure connects visual refinement to the focal object, 
 
 ## Run locally
 
-Node.js 22 or newer is required for the DOM test suite. The published site has no runtime package dependencies. Install the development-only test dependency before running checks.
+Node.js 22.20 or later is required. The gallery shell and original catalog are vanilla modules. Framework previews include their compiled framework runtimes. Root npm workspaces install the five web starters and the DOM test dependency; native projects keep their own platform dependency families.
 
 ```bash
 npm ci
@@ -257,7 +269,7 @@ npm run build
 node scripts/serve.mjs --dist --port 4173
 ```
 
-Open http://localhost:4173/retouch-ui/. Use npm run dev for source editing. Standalone exports are generated by the build and available with --dist; retained app-widget exports use linked public media as described above.
+Open http://localhost:4173/retouch-ui/. The build checks and compiles all five web targets and creates complete source archives. Use npm run dev for shell source editing after a build; implementation previews resolve from dist/. Standalone exports are generated by the build and available with --dist; retained app-widget exports use linked public media as described above.
 
 ## Structure
 
@@ -282,7 +294,11 @@ src/runtime.js                     Shared demo runtime and standalone exporter
 src/demos/                         Focused library examples
 assets/playground/                 Retained public media and asset manifest
 docs/                              Playground brief, asset credits, handbook coverage
-skills/retouch-ui/                  Reusable agent skill
+implementations/                   Four patterns in nine real platform projects
+comparisons/                       Two complete Fieldwork pages and comparison viewer
+docs/installation.md               CLI, manual, update, and starter instructions
+llms.txt                           Machine-readable entry points and scope
+skills/retouch-ui/                  Portable agent skill, references, assets, and audit helper
 scripts/                           Check, build, documentation, local server
 tests/                             Behavior, export, language, coverage regressions
 licenses/                          Font and public asset licenses/notices
@@ -296,6 +312,10 @@ See [handbook coverage](docs/handbook-coverage.md) for the unchanged chapter map
 GitHub Pages uses the GitHub Actions workflow. Pushes to main check the source, run tests, build dist/, and publish the artifact. Local module imports are versioned by the source fingerprint so a refreshed entry point does not combine new and stale modules. Relative assets and hash routes work below /retouch-ui/.
 
 ## Scope
+
+- The cross-stack collection contains 4 concepts in 9 targets (36 implementations). It does not imply that all 112 vanilla examples have been ported to every framework.
+- Native source, JavaScript bundling, SDK compilation, simulator execution, and physical-device QA are separate validation levels. Read each implementation manifest and VALIDATION.md where present for the actual evidence.
+- The Fieldwork pages are authored examples with sample pricing and local interactions. Signup creates no account, takes no payment, and sends no data. Design differences are not measured conversion improvements.
 
 - The pattern studies demonstrate working UI mechanisms. The morph draft lasts in the mounted instance; feedback and tool selection use browser-local storage; progress advances by explicit input. These states do not imply server jobs or account synchronization.
 - The retained Music example plays a real licensed clip and Focus measures elapsed time. Playback errors, pause, completion, and reset have explicit UI states.

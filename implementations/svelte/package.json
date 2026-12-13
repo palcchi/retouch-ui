@@ -1,0 +1,22 @@
+{
+  "name": "@retouch-ui/svelte-starter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "svelte": "5.61.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "8.4.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "svelte-check": "4.8.0"
+  }
+}

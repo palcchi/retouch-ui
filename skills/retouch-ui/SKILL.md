@@ -1,6 +1,6 @@
 ---
 name: retouch-ui
-description: Design, implement, refine, and audit complete product UI/UX with modern minimalist and Swiss hierarchy, semantic tokens, responsive layouts, accessible components and custom dropdowns, purposeful motion, honest material effects, complete states and user flows, and evidence-based visual QA. Use for UI/UX requests, design systems, dashboards, landing pages, forms, app shells, mobile experiences, interaction examples, spring or morph animation, shared-element transitions, accessibility fixes, visual polish, and implementation matching a provided design. Apply the optional Moneta wallet recipe only when requested; do not impose one visual identity on every product.
+description: Design, implement, refine, and audit complete product UI/UX with modern minimalist and Swiss hierarchy, semantic tokens, responsive layouts, accessible components and custom dropdowns, purposeful motion, honest material effects, complete states and user flows, and evidence-based visual QA. Use for UI/UX requests, design systems, dashboards, landing pages, forms, app shells, mobile experiences, interaction examples, spring or morph animation, shared-element transitions, accessibility fixes, visual polish, and implementation matching a provided design. Adapt to HTML/CSS/JavaScript, React, Vue, Svelte, Next.js, Tailwind CSS, SwiftUI, React Native, Flutter, Jetpack Compose, or the existing stack. Use with any agent that can read Agent Skills. Apply the optional Moneta wallet recipe only when requested; do not impose one visual identity on every product.
 ---
 
 # Retouch UI
@@ -26,7 +26,18 @@ Build interfaces that communicate clearly, behave predictably, and remain usable
 | Choosing a concrete pattern or finding the interactive example | [Examples](references/examples.md) |
 | Reviewing the full 43-topic baseline and its sample coverage | [Handbook map](references/handbook.md) |
 | Reusing original material or acknowledging the skill’s contribution | [Attribution and reuse](references/attribution.md) |
+| Choosing a framework, porting a pattern, or validating web/native implementations | [Frameworks and platforms](references/frameworks.md) |
+| Installing or using this skill in another coding agent | [Agent portability](references/agent-portability.md) |
+| A requested generic-versus-skill landing-page comparison | [Landing-page comparison](references/landing-comparison.md) |
 | A requested guided pattern or app-widget playground, mascot lesson, or shared view | [Experiential library](references/experiential-library.md) |
+
+## Work in the product’s stack
+
+Keep the existing framework and language unless the user asks to change them. Translate the interaction contract into that platform’s state, lifecycle, layout, input, and accessibility primitives. Use React/Next.js components, Vue single-file components, Svelte components, SwiftUI views, React Native primitives, Flutter widgets, or Compose functions as appropriate. Tailwind is a styling layer and still needs a behavior framework or native DOM code.
+
+Read [Frameworks and platforms](references/frameworks.md) when selecting a starter or porting a pattern. The published starter collection contains four concepts in nine targets; the larger vanilla catalog has its own coverage. Check the current implementation manifest and validation notes before describing a port as available or tested. Native source is not a browser preview, and a TypeScript check is not a device build.
+
+This skill uses ordinary files and does not require a particular AI provider, MCP server, paid design tool, or model. Resolve relative references from this skill’s installed directory, respect the host agent’s tool and permission rules, and use its available editor, shell, browser, and test runner. [Agent portability](references/agent-portability.md) explains installation, invocation, and fallbacks.
 
 ## Establish a deliberate visual system
 
@@ -65,7 +76,7 @@ Implement with native elements first. Use a custom widget only when its addition
 ## Add motion with a reason
 
 1. Name the purpose: acknowledge an action, preserve object continuity, show hierarchy, guide attention, or communicate progress.
-2. Choose the simplest mechanism that expresses it: CSS transition, WAAPI, physical spring, or progressively enhanced view transition.
+2. Choose the simplest mechanism that expresses it: the framework or native animation facility, CSS transition, WAAPI, physical spring, or progressively enhanced view transition.
 3. Define entry, exit, interruption, cancellation, and reduced-motion behavior.
 4. Prefer transform/opacity for frequent movement; measure layout or paint animation before retaining it.
 5. Keep content and controls usable while movement happens. Avoid long stagger chains and indefinite decorative loops.
@@ -84,14 +95,14 @@ Use [assets/motion.js](assets/motion.js) for a portable cancellable spring, WAAP
 6. Correct visible and functional defects before reporting completion.
 7. Report what changed, why, what was actually verified, and any material limitation. Distinguish design targets from measured outcomes.
 
-Use the optional source-inspection helper to find a small set of review candidates:
+For supported web source, use the optional source-inspection helper to find a small set of review candidates. It skips Dart, Swift, Kotlin, and other unsupported formats; do not treat a zero-file scan as native validation:
 
 ```bash
 python3 scripts/audit_source.py /absolute/path/to/source
 python3 scripts/audit_source.py /absolute/path/to/index.html --format text
 ```
 
-Resolve the script relative to this skill directory. Read its JSON findings as hypotheses requiring context. It does not render a page, calculate computed contrast, operate a keyboard, or certify accessibility. Follow with browser checks from the QA reference. Use `--fail-on-warning` only when intentionally treating these narrow heuristics as a local gate.
+Resolve the script relative to this skill directory. Read its JSON findings as hypotheses requiring context. It does not render a page, calculate computed contrast, operate a keyboard, or certify accessibility. Follow with the appropriate browser, simulator, or device checks from the QA reference; record visual QA as unverified when no suitable renderer is available. Use `--fail-on-warning` only when intentionally treating these narrow heuristics as a local gate.
 
 ## Apply the Moneta recipe only when relevant
 

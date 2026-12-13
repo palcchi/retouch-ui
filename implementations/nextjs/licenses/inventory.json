@@ -1,0 +1,1938 @@
+{
+  "target": "nextjs",
+  "aggregate": "THIRD-PARTY-NOTICES.txt",
+  "method": "Exact installed notice bytes with source paths, offsets, lengths and SHA-256 hashes. Next core-js exception uses its exact matching npm archive LICENSE; no reconstructed templates.",
+  "packages": [
+    {
+      "package": "@img/colour",
+      "version": "1.1.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@img/colour/LICENSE.md"
+      ],
+      "repository": "git+https://github.com/lovell/colour.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "@img/sharp-libvips-linux-x64",
+      "version": "1.3.5",
+      "declaredLicense": "LGPL-3.0-or-later",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [],
+      "repository": "git+https://github.com/lovell/sharp-libvips.git",
+      "homepage": "https://sharp.pixelplumbing.com",
+      "note": "Installed package provides no standalone license/notice file. Its implementation is build-only or an empty browser marker. No source/native binary from this entry is copied into the starter archive."
+    },
+    {
+      "package": "@img/sharp-linux-x64",
+      "version": "0.35.6",
+      "declaredLicense": "Apache-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@img/sharp-linux-x64/LICENSE"
+      ],
+      "repository": "git+https://github.com/lovell/sharp.git",
+      "homepage": "https://sharp.pixelplumbing.com",
+      "note": null
+    },
+    {
+      "package": "@next/env",
+      "version": "16.5.1",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@next/env/license.md"
+      ],
+      "repository": "https://github.com/vercel/next.js",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "@next/safe-image-optimization",
+      "version": "0.0.5",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@next/safe-image-optimization/license.md"
+      ],
+      "repository": "git+https://github.com/vercel-labs/next-safe-image-optimization.git",
+      "homepage": "https://github.com/vercel-labs/next-safe-image-optimization#readme",
+      "note": null
+    },
+    {
+      "package": "@next/safe-image-optimization-linux-x64-gnu",
+      "version": "0.0.5",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@next/safe-image-optimization-linux-x64-gnu/THIRD-PARTY-NOTICES.txt",
+        "node_modules/@next/safe-image-optimization-linux-x64-gnu/license.md"
+      ],
+      "repository": "git+https://github.com/vercel-labs/next-safe-image-optimization.git",
+      "homepage": "https://github.com/vercel-labs/next-safe-image-optimization#readme",
+      "note": null
+    },
+    {
+      "package": "@next/swc-linux-x64-gnu",
+      "version": "16.5.1",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@next/swc-linux-x64-gnu/license.md"
+      ],
+      "repository": "https://github.com/vercel/next.js",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "@swc/helpers",
+      "version": "0.5.24",
+      "declaredLicense": "Apache-2.0",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/@swc/helpers/LICENSE"
+      ],
+      "repository": "git+https://github.com/swc-project/swc.git",
+      "homepage": "https://swc.rs",
+      "note": null
+    },
+    {
+      "package": "@types/node",
+      "version": "22.20.8",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@types/node/LICENSE"
+      ],
+      "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node",
+      "note": null
+    },
+    {
+      "package": "@types/react",
+      "version": "19.3.3",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@types/react/LICENSE"
+      ],
+      "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react",
+      "note": null
+    },
+    {
+      "package": "@types/react-dom",
+      "version": "19.3.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@types/react-dom/LICENSE"
+      ],
+      "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom",
+      "note": null
+    },
+    {
+      "package": "baseline-browser-mapping",
+      "version": "2.11.44",
+      "declaredLicense": "Apache-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/baseline-browser-mapping/LICENSE.txt"
+      ],
+      "repository": "git+https://github.com/web-platform-dx/baseline-browser-mapping.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "caniuse-lite",
+      "version": "1.0.30001833",
+      "declaredLicense": "CC-BY-4.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/caniuse-lite/LICENSE"
+      ],
+      "repository": "browserslist/caniuse-lite",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "client-only",
+      "version": "0.0.1",
+      "declaredLicense": "MIT",
+      "scope": "Component-boundary marker; empty default browser entry",
+      "noticeSources": [],
+      "repository": "",
+      "homepage": "https://reactjs.org/",
+      "note": "Installed package provides no standalone license/notice file. Its implementation is build-only or an empty browser marker. No source/native binary from this entry is copied into the starter archive."
+    },
+    {
+      "package": "csstype",
+      "version": "3.2.4",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/csstype/LICENSE"
+      ],
+      "repository": "https://github.com/frenic/csstype",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "detect-libc",
+      "version": "2.1.2",
+      "declaredLicense": "Apache-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/detect-libc/LICENSE"
+      ],
+      "repository": "git://github.com/lovell/detect-libc.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "nanoid",
+      "version": "3.3.20",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/nanoid/LICENSE"
+      ],
+      "repository": "ai/nanoid",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "next",
+      "version": "16.5.1",
+      "declaredLicense": "MIT",
+      "scope": "Client runtime plus framework build/server tooling",
+      "noticeSources": [
+        "node_modules/next/license.md"
+      ],
+      "repository": "vercel/next.js",
+      "homepage": "https://nextjs.org",
+      "note": null
+    },
+    {
+      "package": "picocolors",
+      "version": "1.1.1",
+      "declaredLicense": "ISC",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/picocolors/LICENSE"
+      ],
+      "repository": "alexeyraspopov/picocolors",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "postcss",
+      "version": "8.5.23",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/postcss/LICENSE"
+      ],
+      "repository": "postcss/postcss",
+      "homepage": "https://postcss.org/",
+      "note": null
+    },
+    {
+      "package": "react",
+      "version": "19.3.1",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/react/LICENSE"
+      ],
+      "repository": "https://github.com/react/react.git",
+      "homepage": "https://react.dev/",
+      "note": null
+    },
+    {
+      "package": "react-dom",
+      "version": "19.3.1",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/react-dom/LICENSE"
+      ],
+      "repository": "https://github.com/react/react.git",
+      "homepage": "https://react.dev/",
+      "note": null
+    },
+    {
+      "package": "scheduler",
+      "version": "0.28.0",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/scheduler/LICENSE"
+      ],
+      "repository": "https://github.com/react/react.git",
+      "homepage": "https://react.dev/",
+      "note": null
+    },
+    {
+      "package": "semver",
+      "version": "7.8.6",
+      "declaredLicense": "ISC",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/semver/LICENSE"
+      ],
+      "repository": "git+https://github.com/npm/node-semver.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "sharp",
+      "version": "0.35.6",
+      "declaredLicense": "Apache-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/sharp/LICENSE"
+      ],
+      "repository": "git+https://github.com/lovell/sharp.git",
+      "homepage": "https://sharp.pixelplumbing.com",
+      "note": null
+    },
+    {
+      "package": "source-map-js",
+      "version": "1.3.0",
+      "declaredLicense": "BSD-3-Clause",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/source-map-js/LICENSE"
+      ],
+      "repository": "7rulnik/source-map-js",
+      "homepage": "https://github.com/7rulnik/source-map-js",
+      "note": null
+    },
+    {
+      "package": "styled-jsx",
+      "version": "5.1.6",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/styled-jsx/license.md"
+      ],
+      "repository": "vercel/styled-jsx",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "typescript",
+      "version": "5.9.3",
+      "declaredLicense": "Apache-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/typescript/LICENSE.txt",
+        "node_modules/typescript/ThirdPartyNoticeText.txt"
+      ],
+      "repository": "https://github.com/microsoft/TypeScript.git",
+      "homepage": "https://www.typescriptlang.org/",
+      "note": null
+    },
+    {
+      "package": "undici-types",
+      "version": "6.21.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/undici-types/LICENSE"
+      ],
+      "repository": "git+https://github.com/nodejs/undici.git",
+      "homepage": "https://undici.nodejs.org",
+      "note": null
+    },
+    {
+      "package": "core-js",
+      "version": "3.38.1",
+      "declaredLicense": "MIT",
+      "scope": "Legacy browser polyfill shipped by Next.js",
+      "noticeSources": [
+        "https://registry.npmjs.org/core-js/-/core-js-3.38.1.tgz#package/LICENSE"
+      ],
+      "repository": "https://github.com/zloirock/core-js",
+      "note": "Exact version identified in installed next/dist/build/polyfills/polyfill-nomodule.js; full LICENSE copied from matching npm archive because Next does not include that separate file."
+    }
+  ],
+  "noticeFiles": [
+    {
+      "package": "@img/colour",
+      "version": "1.1.0",
+      "source": "node_modules/@img/colour/LICENSE.md",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 487,
+      "bytes": 4433,
+      "sha256": "e2eaa4603c14cb26f301e88648c12a853fa3f0f5da6d4b0972958c666e7f2ab8"
+    },
+    {
+      "package": "@img/sharp-linux-x64",
+      "version": "0.35.6",
+      "source": "node_modules/@img/sharp-linux-x64/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 5220,
+      "bytes": 10273,
+      "sha256": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+    },
+    {
+      "package": "@next/env",
+      "version": "16.5.1",
+      "source": "node_modules/@next/env/license.md",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 15774,
+      "bytes": 1079,
+      "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+    },
+    {
+      "package": "@next/safe-image-optimization",
+      "version": "0.0.5",
+      "source": "node_modules/@next/safe-image-optimization/license.md",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 17173,
+      "bytes": 1079,
+      "sha256": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed"
+    },
+    {
+      "package": "@next/safe-image-optimization-linux-x64-gnu",
+      "version": "0.0.5",
+      "source": "node_modules/@next/safe-image-optimization-linux-x64-gnu/THIRD-PARTY-NOTICES.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 18613,
+      "bytes": 122811,
+      "sha256": "397e48005beb5a18ebecd2da0aace775cd41909b7ccc363e24f086dc2f065758"
+    },
+    {
+      "package": "@next/safe-image-optimization-linux-x64-gnu",
+      "version": "0.0.5",
+      "source": "node_modules/@next/safe-image-optimization-linux-x64-gnu/license.md",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 141772,
+      "bytes": 1079,
+      "sha256": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed"
+    },
+    {
+      "package": "@next/swc-linux-x64-gnu",
+      "version": "16.5.1",
+      "source": "node_modules/@next/swc-linux-x64-gnu/license.md",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 143160,
+      "bytes": 1079,
+      "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+    },
+    {
+      "package": "@swc/helpers",
+      "version": "0.5.24",
+      "source": "node_modules/@swc/helpers/LICENSE",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 144503,
+      "bytes": 10836,
+      "sha256": "d96eba1f1881334d50ffc144276dfa98e147a415e7c591ecdfcb81680361dc91"
+    },
+    {
+      "package": "@types/node",
+      "version": "22.20.8",
+      "source": "node_modules/@types/node/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 155622,
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "package": "@types/react",
+      "version": "19.3.3",
+      "source": "node_modules/@types/react/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 157047,
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "package": "@types/react-dom",
+      "version": "19.3.0",
+      "source": "node_modules/@types/react-dom/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 158480,
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "package": "baseline-browser-mapping",
+      "version": "2.11.44",
+      "source": "node_modules/baseline-browser-mapping/LICENSE.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 159934,
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "package": "caniuse-lite",
+      "version": "1.0.30001833",
+      "source": "node_modules/caniuse-lite/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 171581,
+      "bytes": 18651,
+      "sha256": "fd3a263fe19ed8faa9068b43abaebafc02c77897b0c6fc09abc04bb592e5f16e"
+    },
+    {
+      "package": "csstype",
+      "version": "3.2.4",
+      "source": "node_modules/csstype/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 190505,
+      "bytes": 1062,
+      "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
+    },
+    {
+      "package": "detect-libc",
+      "version": "2.1.2",
+      "source": "node_modules/detect-libc/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 191848,
+      "bytes": 11357,
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    {
+      "package": "nanoid",
+      "version": "3.3.20",
+      "source": "node_modules/nanoid/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 203477,
+      "bytes": 1095,
+      "sha256": "da4db1480d9beea3483a2eda5c53b22238d0827d57da162b48f122e04d2d9987"
+    },
+    {
+      "package": "next",
+      "version": "16.5.1",
+      "source": "node_modules/next/license.md",
+      "scope": "Client runtime plus framework build/server tooling",
+      "offset": 204830,
+      "bytes": 1079,
+      "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+    },
+    {
+      "package": "picocolors",
+      "version": "1.1.1",
+      "source": "node_modules/picocolors/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 206188,
+      "bytes": 787,
+      "sha256": "6582629e2979466878f6014313dcc2f3756c9616148682227ce3063dde310750"
+    },
+    {
+      "package": "postcss",
+      "version": "8.5.23",
+      "source": "node_modules/postcss/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 207249,
+      "bytes": 1095,
+      "sha256": "5be1f3465bba68a626777f984878814aaf35e7ef8e9fd314d469bcf887050fb8"
+    },
+    {
+      "package": "react",
+      "version": "19.3.1",
+      "source": "node_modules/react/LICENSE",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 208594,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "react-dom",
+      "version": "19.3.1",
+      "source": "node_modules/react-dom/LICENSE",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 209940,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "scheduler",
+      "version": "0.28.0",
+      "source": "node_modules/scheduler/LICENSE",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 211286,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "semver",
+      "version": "7.8.6",
+      "source": "node_modules/semver/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 212645,
+      "bytes": 765,
+      "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+    },
+    {
+      "package": "sharp",
+      "version": "0.35.6",
+      "source": "node_modules/sharp/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 213680,
+      "bytes": 10273,
+      "sha256": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+    },
+    {
+      "package": "source-map-js",
+      "version": "1.3.0",
+      "source": "node_modules/source-map-js/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 224238,
+      "bytes": 1526,
+      "sha256": "6cb0631f71c7749763fd3dd1d5bee52dd1070ec17f2edc1710079ad070bd2fbd"
+    },
+    {
+      "package": "styled-jsx",
+      "version": "5.1.6",
+      "source": "node_modules/styled-jsx/license.md",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 226026,
+      "bytes": 1077,
+      "sha256": "24d4a4580df855c345705b3016404f0c9da7e7674dc3b21a3ce7d0e5d0c37e2d"
+    },
+    {
+      "package": "typescript",
+      "version": "5.9.3",
+      "source": "node_modules/typescript/LICENSE.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 227386,
+      "bytes": 9197,
+      "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+    },
+    {
+      "package": "typescript",
+      "version": "5.9.3",
+      "source": "node_modules/typescript/ThirdPartyNoticeText.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 236879,
+      "bytes": 37824,
+      "sha256": "1af3c68039c57e539422da82a4faada506ce6d0ea6f90e0b699d02dbcdb7a90c"
+    },
+    {
+      "package": "undici-types",
+      "version": "6.21.0",
+      "source": "node_modules/undici-types/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 274987,
+      "bytes": 1090,
+      "sha256": "a6db8096b2707bc0102d256917d4d33f298ba36d8c3f25de067a2b5bb379db27"
+    },
+    {
+      "package": "next/dist/compiled/@babel/runtime",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/@babel/runtime/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 276434,
+      "bytes": 1106,
+      "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+    },
+    {
+      "package": "next/dist/compiled/@hapi/accept",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/@hapi/accept/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 277893,
+      "bytes": 1541,
+      "sha256": "ff96bbd6a7408c166f16dbed7f2c87a8061e5a21289ec8f2d3069f8d3b15fc0a"
+    },
+    {
+      "package": "next/dist/compiled/@mswjs/interceptors/ClientRequest",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/@mswjs/interceptors/ClientRequest/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 279829,
+      "bytes": 1085,
+      "sha256": "bb3a5cb8fb224f632970e31425348f556f7a83b165d5384ea5e142575f5c412e"
+    },
+    {
+      "package": "next/dist/compiled/@napi-rs/triples",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/@napi-rs/triples/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 281275,
+      "bytes": 1066,
+      "sha256": "7b34e99bc43641767fded49f7f03563ffd50c689b1f3b0d50700b4727bc4ae24"
+    },
+    {
+      "package": "next/dist/compiled/@opentelemetry/api",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/@opentelemetry/api/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 282706,
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "package": "next/dist/compiled/@vercel/blob",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/@vercel/blob/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 294416,
+      "bytes": 10932,
+      "sha256": "2b6fc3f4a995e6ad29f4e2ed8881a32979058b8d6557efaa6d86b7e985849f40"
+    },
+    {
+      "package": "next/dist/compiled/@vercel/detect-agent",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/@vercel/detect-agent/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 305717,
+      "bytes": 11343,
+      "sha256": "b070d77bfb2c52a1dd6996de0ce5f64c49a0ca55c889b163a963ddf5cb001ee2"
+    },
+    {
+      "package": "next/dist/compiled/@vercel/nft",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/@vercel/nft/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 317411,
+      "bytes": 1051,
+      "sha256": "0b31f3a6ab66b272b7de451df39835f310a309a06b1a8aafb3a2fdab20adc166"
+    },
+    {
+      "package": "next/dist/compiled/@vercel/og",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/@vercel/og/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 318811,
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    {
+      "package": "next/dist/compiled/@vercel/og/satori",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/@vercel/og/satori/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 335899,
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    {
+      "package": "next/dist/compiled/@vercel/routing-utils",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/@vercel/routing-utils/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 352995,
+      "bytes": 11343,
+      "sha256": "b070d77bfb2c52a1dd6996de0ce5f64c49a0ca55c889b163a963ddf5cb001ee2"
+    },
+    {
+      "package": "next/dist/compiled/acorn",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/acorn/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 364677,
+      "bytes": 1099,
+      "sha256": "76a876cf886ff9be2a8b5e2e86514fed06223c8c9f0c1e9ee9606e93841e00b7"
+    },
+    {
+      "package": "next/dist/compiled/anser",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/anser/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 366115,
+      "bytes": 1134,
+      "sha256": "6d2abc90a426cf65bbf84f7cedf9487f7ff86a3daf0e130b335a45c112f040d0"
+    },
+    {
+      "package": "next/dist/compiled/assert",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/assert/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 367590,
+      "bytes": 1096,
+      "sha256": "6239c6144c31e58cf925c34483606969c555574d64ffa96518ab5d7f45c75d43"
+    },
+    {
+      "package": "next/dist/compiled/async-retry",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/async-retry/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 369037,
+      "bytes": 1067,
+      "sha256": "8cec82f7beeab8459fa6165c973f5cd6f89aceea7a07de0aa8fc30a9dd339a05"
+    },
+    {
+      "package": "next/dist/compiled/async-sema",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/async-sema/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 370453,
+      "bytes": 1131,
+      "sha256": "291ff3e2bd22891edef553930da53ba64adf79d83f0bd1c5b7f6fe9727526b37"
+    },
+    {
+      "package": "next/dist/compiled/babel",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/babel/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 371923,
+      "bytes": 1106,
+      "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+    },
+    {
+      "package": "next/dist/compiled/browserify-zlib",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/browserify-zlib/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 373388,
+      "bytes": 3486,
+      "sha256": "ddd770379e07bf0574dfaa4485be80a23b3248b36d09f33ec79276c09b829daf"
+    },
+    {
+      "package": "next/dist/compiled/browserslist",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/browserslist/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 377227,
+      "bytes": 1118,
+      "sha256": "f25bf9bf3ae8984bcd43bf7fb8f78e7eec8d577081fb8d0989cfa7c67ecebb8e"
+    },
+    {
+      "package": "next/dist/compiled/buffer",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/buffer/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 378686,
+      "bytes": 1106,
+      "sha256": "06bafa45fdad2579ba0e43b0c9b2c6290287c99c4203c300254a462b38a307f6"
+    },
+    {
+      "package": "next/dist/compiled/busboy",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/busboy/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 380133,
+      "bytes": 1067,
+      "sha256": "d06b5d27bbbbe22c36b1fd88406b1208876e2d37d795f5b8eaed951a459a3111"
+    },
+    {
+      "package": "next/dist/compiled/bytes",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/bytes/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 381539,
+      "bytes": 1153,
+      "sha256": "e3b44af066615de2ea48d18d852d0762f18c0b2efcea714fa48a6f729d405b85"
+    },
+    {
+      "package": "next/dist/compiled/ci-info",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/ci-info/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 383035,
+      "bytes": 1091,
+      "sha256": "25bd22427e27b0d3f1c3da2670bb44b622bcced22ebdf4777d5488ac129370a1"
+    },
+    {
+      "package": "next/dist/compiled/cli-select",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/cli-select/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 384475,
+      "bytes": 1069,
+      "sha256": "a8e260b5b60eb27746ff2c5967489e6878c5a6ba99400cbec84c89a9b49a46ca"
+    },
+    {
+      "package": "next/dist/compiled/commander",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/commander/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 385891,
+      "bytes": 1098,
+      "sha256": "04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b"
+    },
+    {
+      "package": "next/dist/compiled/comment-json",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/comment-json/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 387342,
+      "bytes": 1086,
+      "sha256": "9dbd86998d3cdafc1d8c298aea636146568d05d429b81386e60cfce11e6cedb6"
+    },
+    {
+      "package": "next/dist/compiled/compression",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/compression/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 388779,
+      "bytes": 1172,
+      "sha256": "23d466b1b134b415b66fa50c6526b4cf3e7b9258554da88d3abb371721e7ce68"
+    },
+    {
+      "package": "next/dist/compiled/conf",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/conf/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 390288,
+      "bytes": 1109,
+      "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+    },
+    {
+      "package": "next/dist/compiled/content-disposition",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/content-disposition/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 391764,
+      "bytes": 1094,
+      "sha256": "bd47ce7b88c7759630d1e2b9fcfa170a0f1fde522be09e13fb1581a79d090400"
+    },
+    {
+      "package": "next/dist/compiled/content-type",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/content-type/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 393211,
+      "bytes": 1089,
+      "sha256": "257aed98914108e91a337912727b6a802eef218248507f74b76faffaff517a38"
+    },
+    {
+      "package": "next/dist/compiled/cookie",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/cookie/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 394641,
+      "bytes": 1175,
+      "sha256": "c02110eedc16c7114f1a9bdc026c65626ce1d9c7e27fd51a8e0feee8a48a6858"
+    },
+    {
+      "package": "next/dist/compiled/cross-spawn",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/cross-spawn/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 396167,
+      "bytes": 1105,
+      "sha256": "aaa78451b6fecd1b9c4594c796c133c0e90cad100372ff8bc6de615e9ef9adf1"
+    },
+    {
+      "package": "next/dist/compiled/crypto-browserify",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/crypto-browserify/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 397635,
+      "bytes": 1087,
+      "sha256": "6134c69bc22c8289252e70de3af20bd67071233459055be74d83acfcc4865e7e"
+    },
+    {
+      "package": "next/dist/compiled/debug",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/debug/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 399061,
+      "bytes": 1107,
+      "sha256": "98c970de440dcfc77471610aec2377c9d9b0db2b3be6d1add524a586e1d7f422"
+    },
+    {
+      "package": "next/dist/compiled/devalue",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/devalue/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 400511,
+      "bytes": 1121,
+      "sha256": "e399db7e952e45cae84f1b53d72ba8dbad2daaa7ab8cd1f0ab72fea5ab73b225"
+    },
+    {
+      "package": "next/dist/compiled/domain-browser",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/domain-browser/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 401989,
+      "bytes": 1379,
+      "sha256": "fc06db8dd5e7840db84ab328d9f58bdb91a56fbbf045bb977c11fcd07e2d8e3e"
+    },
+    {
+      "package": "next/dist/compiled/edge-runtime",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/edge-runtime/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 403721,
+      "bytes": 1079,
+      "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+    },
+    {
+      "package": "next/dist/compiled/events",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/events/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 405141,
+      "bytes": 1081,
+      "sha256": "631987b7616a325a5b97566c232418481ddf7dbb5ecadefb991e791876cc2599"
+    },
+    {
+      "package": "next/dist/compiled/fast-jwt",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/fast-jwt/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 406567,
+      "bytes": 554,
+      "sha256": "9592377807fad09c3c1d7210d2e36db54c55e1e4cf2077497063c78e0b9a218b"
+    },
+    {
+      "package": "next/dist/compiled/find-up",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/find-up/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 407464,
+      "bytes": 1109,
+      "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+    },
+    {
+      "package": "next/dist/compiled/fresh",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/fresh/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 408912,
+      "bytes": 1174,
+      "sha256": "a0ec0dab16b3666f24950f86d257930ac2ad475557b4bfe245620e0817d8a45d"
+    },
+    {
+      "package": "next/dist/compiled/glob",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/glob/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 410423,
+      "bytes": 976,
+      "sha256": "6236fa0b88a4a0cce3dda0367979491b2052b3c8d6b1c10b3668de083e86a7f0"
+    },
+    {
+      "package": "next/dist/compiled/gzip-size",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/gzip-size/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 411746,
+      "bytes": 1109,
+      "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+    },
+    {
+      "package": "next/dist/compiled/hash.js/sha256",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/hash.js/sha256/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 413212,
+      "bytes": 1105,
+      "sha256": "7261b3ab93df04c6d8f3398f87275d28f0e87d88cbd0033b788fb50402de03c5"
+    },
+    {
+      "package": "next/dist/compiled/https-browserify",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/https-browserify/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 414678,
+      "bytes": 1103,
+      "sha256": "ff151c00207c908581639851dd8504ce4255be0650b2b236edec2aa90342b0cd"
+    },
+    {
+      "package": "next/dist/compiled/httpxy",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/httpxy/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 416122,
+      "bytes": 2232,
+      "sha256": "4249bd020d1b5c503d20a196c1b686b3bdebcd1c7ac06909c546d9624c64f79b"
+    },
+    {
+      "package": "next/dist/compiled/icss-utils",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/icss-utils/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 418703,
+      "bytes": 744,
+      "sha256": "b2b54c738525e98cc42d4a1c239c9d8421507816acce98950e81d0943daae68e"
+    },
+    {
+      "package": "next/dist/compiled/ignore-loader",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/ignore-loader/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 419802,
+      "bytes": 1066,
+      "sha256": "62ba766e9b50f9b175b0229f4ea03e93730c9180408acec50dd617e9ae1fa059"
+    },
+    {
+      "package": "next/dist/compiled/image-size",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/image-size/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 421217,
+      "bytes": 1112,
+      "sha256": "3109783dad7527b490aabc49c3cb148573c19b41b843e70cf9388a93f3d7fccd"
+    },
+    {
+      "package": "next/dist/compiled/ipaddr.js",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/ipaddr.js/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 422676,
+      "bytes": 1087,
+      "sha256": "62568a2d1337b77171ecca9db10579163446de1ba6151678e81f06cdc199971b"
+    },
+    {
+      "package": "next/dist/compiled/is-animated",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/is-animated/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 424114,
+      "bytes": 1089,
+      "sha256": "cf44b6617904cbdfb4938b2096eed5250297d9b5f6ecb472274a9ae7e746d0a2"
+    },
+    {
+      "package": "next/dist/compiled/is-docker",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/is-docker/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 425550,
+      "bytes": 1109,
+      "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+    },
+    {
+      "package": "next/dist/compiled/is-wsl",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/is-wsl/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 427000,
+      "bytes": 1109,
+      "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+    },
+    {
+      "package": "next/dist/compiled/json5",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/json5/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 428448,
+      "bytes": 1145,
+      "sha256": "53e59feb13058722d977c699eb0407c7bce2f93c949b681bbd2ff31698535927"
+    },
+    {
+      "package": "next/dist/compiled/loader-runner",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/loader-runner/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 429948,
+      "bytes": 1077,
+      "sha256": "498d39c83164cf8de195090f5564fc0308ab271344ca2f95484a7f1020952d00"
+    },
+    {
+      "package": "next/dist/compiled/loader-utils2",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/loader-utils2/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 431380,
+      "bytes": 1071,
+      "sha256": "9068a8782d2fb4c6e432cfa25334efa56f722822180570802bf86e71b6003b1e"
+    },
+    {
+      "package": "next/dist/compiled/loader-utils3",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/loader-utils3/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 432806,
+      "bytes": 1071,
+      "sha256": "9068a8782d2fb4c6e432cfa25334efa56f722822180570802bf86e71b6003b1e"
+    },
+    {
+      "package": "next/dist/compiled/lodash.curry",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/lodash.curry/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 434230,
+      "bytes": 1951,
+      "sha256": "ffd8b33b354585f4ce119f19c53728281e48a97b074491eb6bf6d5c5ff305272"
+    },
+    {
+      "package": "next/dist/compiled/lru-cache",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/lru-cache/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 436528,
+      "bytes": 775,
+      "sha256": "451ec07eeb9c4e1b86de9abdaa426462a8be48f887ec7421cf0bbb9c769555ab"
+    },
+    {
+      "package": "next/dist/compiled/mini-css-extract-plugin",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/mini-css-extract-plugin/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 437678,
+      "bytes": 1071,
+      "sha256": "9068a8782d2fb4c6e432cfa25334efa56f722822180570802bf86e71b6003b1e"
+    },
+    {
+      "package": "next/dist/compiled/nanoid",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/nanoid/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 439090,
+      "bytes": 1095,
+      "sha256": "da4db1480d9beea3483a2eda5c53b22238d0827d57da162b48f122e04d2d9987"
+    },
+    {
+      "package": "next/dist/compiled/native-url",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/native-url/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 440534,
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "package": "next/dist/compiled/neo-async",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/neo-async/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 452239,
+      "bytes": 1119,
+      "sha256": "811238ba7d85f6fe6b820703a32f92705bcf77bc352ddc3476783491c64a129a"
+    },
+    {
+      "package": "next/dist/compiled/node-html-parser",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/node-html-parser/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 453719,
+      "bytes": 1050,
+      "sha256": "ea75e9321945b7f0bc4644da1e404ad76ce55e9bc05cae3b2f5f2d973aede83b"
+    },
+    {
+      "package": "next/dist/compiled/ora",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/ora/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 455104,
+      "bytes": 1117,
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+    },
+    {
+      "package": "next/dist/compiled/os-browserify",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/os-browserify/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 456576,
+      "bytes": 1077,
+      "sha256": "d25d1d6d28c35cb6f358e2833e405c4e53fec2fa24d156323ddea5cd438d3407"
+    },
+    {
+      "package": "next/dist/compiled/p-limit",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/p-limit/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 457996,
+      "bytes": 1117,
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+    },
+    {
+      "package": "next/dist/compiled/p-queue",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/p-queue/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 459456,
+      "bytes": 1117,
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+    },
+    {
+      "package": "next/dist/compiled/path-browserify",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/path-browserify/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 460932,
+      "bytes": 1071,
+      "sha256": "a22b9d5763f574e5db347c30acc0b33eaf4846767c03d2e27d012e864e79a824"
+    },
+    {
+      "package": "next/dist/compiled/path-to-regexp",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/path-to-regexp/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 462360,
+      "bytes": 1103,
+      "sha256": "4eeb3271453a891df609e5a9f4ee79a68307f730c13417a3bfeffa604ac8cf25"
+    },
+    {
+      "package": "next/dist/compiled/picomatch",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/picomatch/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 463810,
+      "bytes": 1091,
+      "sha256": "d0cd141b0c322fded5dfad1d4645bb2fedfc05b7321fe1009469638190d59ef9"
+    },
+    {
+      "package": "next/dist/compiled/postcss-flexbugs-fixes",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/postcss-flexbugs-fixes/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 465274,
+      "bytes": 1094,
+      "sha256": "f26c92c1c16e78c6b1f7474792f7195b7abc851caccb4a73dcc5b3c31efc7321"
+    },
+    {
+      "package": "next/dist/compiled/postcss-modules-extract-imports",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/postcss-modules-extract-imports/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 466759,
+      "bytes": 726,
+      "sha256": "9e534cfb7f7ae1300e16fe1ee7d203fdfe707dc932429c37246f747c3699ee14"
+    },
+    {
+      "package": "next/dist/compiled/postcss-modules-local-by-default",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/postcss-modules-local-by-default/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 467878,
+      "bytes": 1109,
+      "sha256": "dd40f37957ddcb6a6157f40b677d6f43697583f956144fbce25443e35630453e"
+    },
+    {
+      "package": "next/dist/compiled/postcss-modules-scope",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/postcss-modules-scope/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 469358,
+      "bytes": 750,
+      "sha256": "7774c8c4a3f750b294b416818062201a404fc2d6c8756d8b89a1688e24b5d5a7"
+    },
+    {
+      "package": "next/dist/compiled/postcss-modules-values",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/postcss-modules-values/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 470481,
+      "bytes": 749,
+      "sha256": "655287aefbf8e292057318c385d77767b1dd9819c87709fd26730b7090efe4d9"
+    },
+    {
+      "package": "next/dist/compiled/postcss-preset-env",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/postcss-preset-env/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 471595,
+      "bytes": 6799,
+      "sha256": "597756adcb51f243ef4fb386920377f61d012ace0904364e1a8ee9aaec6afc84"
+    },
+    {
+      "package": "next/dist/compiled/postcss-safe-parser",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/postcss-safe-parser/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 478761,
+      "bytes": 1095,
+      "sha256": "c4630ac8b89cb317ac5bdd60ac5e4e185eab9bd5151a0c7b3afa41aa83d7ec9b"
+    },
+    {
+      "package": "next/dist/compiled/postcss-scss",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/postcss-scss/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 480209,
+      "bytes": 1095,
+      "sha256": "c4630ac8b89cb317ac5bdd60ac5e4e185eab9bd5151a0c7b3afa41aa83d7ec9b"
+    },
+    {
+      "package": "next/dist/compiled/postcss-value-parser",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/postcss-value-parser/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 481673,
+      "bytes": 1074,
+      "sha256": "3687447039151857a6ba378db062172c7f33d4aa70a615c87a43a9c50e990485"
+    },
+    {
+      "package": "next/dist/compiled/process",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/process/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 483090,
+      "bytes": 1098,
+      "sha256": "59a400d04c5078579acc27ddd6452c1bdf763f9506e01364700935fbb1a7c91b"
+    },
+    {
+      "package": "next/dist/compiled/querystring-es3",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/querystring-es3/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 484547,
+      "bytes": 1081,
+      "sha256": "cb72d9714ddc21e758d63f423be0caddf909d23ccbb10a2f5201a870818e4f57"
+    },
+    {
+      "package": "next/dist/compiled/raw-body",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/raw-body/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 485973,
+      "bytes": 1181,
+      "sha256": "c8e6bca7230689d536a3bd7158f66e9c4f89f95d0748743a0370ac229e9023ad"
+    },
+    {
+      "package": "next/dist/compiled/react",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/react/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 487493,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "next/dist/compiled/react-dom",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/react-dom/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 488928,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "next/dist/compiled/react-dom-experimental",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/react-dom-experimental/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 490389,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "next/dist/compiled/react-experimental",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/react-experimental/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 491842,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "next/dist/compiled/react-is",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/react-is/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 493275,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "next/dist/compiled/react-refresh",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/react-refresh/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 494718,
+      "bytes": 1086,
+      "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85"
+    },
+    {
+      "package": "next/dist/compiled/react-server-dom-turbopack",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/react-server-dom-turbopack/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 496185,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "next/dist/compiled/react-server-dom-turbopack-experimental",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/react-server-dom-turbopack-experimental/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 497680,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "next/dist/compiled/react-server-dom-webpack",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/react-server-dom-webpack/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 499145,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "next/dist/compiled/react-server-dom-webpack-experimental",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/react-server-dom-webpack-experimental/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 500636,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "next/dist/compiled/regenerator-runtime",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/regenerator-runtime/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 502091,
+      "bytes": 1080,
+      "sha256": "51887a3d47051ac2fce1210562e5b9fe0830a8a8fabeb272c2d586eeb18a05fd"
+    },
+    {
+      "package": "next/dist/compiled/safe-stable-stringify",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/safe-stable-stringify/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 503542,
+      "bytes": 1079,
+      "sha256": "3a6d6de49d284a36c5d271ef0e62eca1838cc460dd7630e3f2c347c8f5b2232a"
+    },
+    {
+      "package": "next/dist/compiled/sass-loader",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/sass-loader/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 504972,
+      "bytes": 1070,
+      "sha256": "2af12ca8b612a22e6659ae68e0e59ee7ac792718c45524a989b512c49c5f5879"
+    },
+    {
+      "package": "next/dist/compiled/scheduler",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/scheduler/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 506389,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "next/dist/compiled/scheduler-experimental",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/scheduler-experimental/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 507850,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "next/dist/compiled/schema-utils2",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/schema-utils2/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 509293,
+      "bytes": 1071,
+      "sha256": "9068a8782d2fb4c6e432cfa25334efa56f722822180570802bf86e71b6003b1e"
+    },
+    {
+      "package": "next/dist/compiled/schema-utils3",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/schema-utils3/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 510719,
+      "bytes": 1071,
+      "sha256": "9068a8782d2fb4c6e432cfa25334efa56f722822180570802bf86e71b6003b1e"
+    },
+    {
+      "package": "next/dist/compiled/semver",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/semver/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 512131,
+      "bytes": 765,
+      "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+    },
+    {
+      "package": "next/dist/compiled/send",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/send/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 513233,
+      "bytes": 1128,
+      "sha256": "25a328069fe771f8ed5b6f983ed4b0e6c84b3312ac0f69b28c3d52dc277962c9"
+    },
+    {
+      "package": "next/dist/compiled/serve-handler",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/serve-handler/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 514716,
+      "bytes": 1067,
+      "sha256": "be8ba42db3b7c3dbb064bcdc1bbbb191c0a39c8851c2a53564e97c7eea301bca"
+    },
+    {
+      "package": "next/dist/compiled/shell-quote",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/shell-quote/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 516134,
+      "bytes": 1109,
+      "sha256": "8bb16db1b047019e4395965f2cf3611b06c34bf86dc2d0210b3c3f91b53c21fe"
+    },
+    {
+      "package": "next/dist/compiled/source-map",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/source-map/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 517592,
+      "bytes": 1526,
+      "sha256": "6cb0631f71c7749763fd3dd1d5bee52dd1070ec17f2edc1710079ad070bd2fbd"
+    },
+    {
+      "package": "next/dist/compiled/source-map08",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/source-map08/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 519471,
+      "bytes": 1526,
+      "sha256": "6cb0631f71c7749763fd3dd1d5bee52dd1070ec17f2edc1710079ad070bd2fbd"
+    },
+    {
+      "package": "next/dist/compiled/stacktrace-parser",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/stacktrace-parser/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 521360,
+      "bytes": 1076,
+      "sha256": "e1898814043cb5500483d9c8517edda824b352f696d35e5043fcfb537c221531"
+    },
+    {
+      "package": "next/dist/compiled/stream-browserify",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/stream-browserify/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 522799,
+      "bytes": 1066,
+      "sha256": "96e5193183476a03da6667d217ce14110191d26ee105338086e94339edf40d5a"
+    },
+    {
+      "package": "next/dist/compiled/stream-http",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/stream-http/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 524216,
+      "bytes": 1086,
+      "sha256": "a0e6357a5e8ea65827addeb383e0948a1874d2f46bc7feaf6349b7a376ed6e98"
+    },
+    {
+      "package": "next/dist/compiled/string_decoder",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/string_decoder/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 525659,
+      "bytes": 2338,
+      "sha256": "11f2aafb37d06b3ee5bdaf06e9811141d0da05263c316f3d627f45c20d43261b"
+    },
+    {
+      "package": "next/dist/compiled/strip-ansi",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/strip-ansi/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 528346,
+      "bytes": 1109,
+      "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+    },
+    {
+      "package": "next/dist/compiled/superstruct",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/superstruct/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 529806,
+      "bytes": 1111,
+      "sha256": "0f644bc01d85e4b1958bdfe5a851704bd886404c78188d4d6fba43dc8293bc91"
+    },
+    {
+      "package": "next/dist/compiled/tar",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/tar/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 531252,
+      "bytes": 1552,
+      "sha256": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004"
+    },
+    {
+      "package": "next/dist/compiled/terser",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/terser/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 533145,
+      "bytes": 1303,
+      "sha256": "901d0a7fcaccaae9917d165039c0473c354e5da2e0e94140dde67aad9ffb19da"
+    },
+    {
+      "package": "next/dist/compiled/text-table",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/text-table/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 534797,
+      "bytes": 1073,
+      "sha256": "435a6722c786b0a56fbe7387028f1d9d3f3a2d0fb615bb8fee118727c3f59b7b"
+    },
+    {
+      "package": "next/dist/compiled/timers-browserify",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/timers-browserify/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 536233,
+      "bytes": 2505,
+      "sha256": "d5f14c3258420dfe5a3b641a143d6e6dd90eabb5962244d937e25699c3a45ec9"
+    },
+    {
+      "package": "next/dist/compiled/tty-browserify",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/tty-browserify/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 539095,
+      "bytes": 1073,
+      "sha256": "435a6722c786b0a56fbe7387028f1d9d3f3a2d0fb615bb8fee118727c3f59b7b"
+    },
+    {
+      "package": "next/dist/compiled/ua-parser-js",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/ua-parser-js/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 540521,
+      "bytes": 1095,
+      "sha256": "fb9548e36708f09ae0cc1047ebd8153928bfe5bed67e4051f0ace552bdcbf0b3"
+    },
+    {
+      "package": "next/dist/compiled/util",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/util/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 541953,
+      "bytes": 1096,
+      "sha256": "6239c6144c31e58cf925c34483606969c555574d64ffa96518ab5d7f45c75d43"
+    },
+    {
+      "package": "next/dist/compiled/vm-browserify",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/vm-browserify/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 543404,
+      "bytes": 1036,
+      "sha256": "3a62887f73cd035ac1068bc0127ce94291f7a03843391f56df3520e2ca2037f8"
+    },
+    {
+      "package": "next/dist/compiled/watchpack",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/watchpack/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 544787,
+      "bytes": 1071,
+      "sha256": "9068a8782d2fb4c6e432cfa25334efa56f722822180570802bf86e71b6003b1e"
+    },
+    {
+      "package": "next/dist/compiled/web-vitals",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/web-vitals/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 546207,
+      "bytes": 11342,
+      "sha256": "bfdeded4040e05da31ca9b6239dc83bd23fa26ac8db87342a7ca4363f68916ff"
+    },
+    {
+      "package": "next/dist/compiled/web-vitals-attribution",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/web-vitals-attribution/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 557922,
+      "bytes": 11342,
+      "sha256": "bfdeded4040e05da31ca9b6239dc83bd23fa26ac8db87342a7ca4363f68916ff"
+    },
+    {
+      "package": "next/dist/compiled/webpack",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/webpack/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 569607,
+      "bytes": 1071,
+      "sha256": "9068a8782d2fb4c6e432cfa25334efa56f722822180570802bf86e71b6003b1e"
+    },
+    {
+      "package": "next/dist/compiled/webpack-sources1",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/webpack-sources1/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 571039,
+      "bytes": 1093,
+      "sha256": "214d0ac13edb475ec426df1979d96fd46b443debc466c0fb592e32152ae5a940"
+    },
+    {
+      "package": "next/dist/compiled/webpack-sources3",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/webpack-sources3/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 572493,
+      "bytes": 1093,
+      "sha256": "214d0ac13edb475ec426df1979d96fd46b443debc466c0fb592e32152ae5a940"
+    },
+    {
+      "package": "next/dist/compiled/write-file-atomic",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/write-file-atomic/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 573949,
+      "bytes": 734,
+      "sha256": "ea7f376fe7a1fc28572b83ac8f806d92effb31852b9981bc9ba9d5266caa6b28"
+    },
+    {
+      "package": "next/dist/compiled/ws",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/ws/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 575016,
+      "bytes": 1083,
+      "sha256": "dcd0a622a3a2c94fe3aa6238b76363f87df442afe788cbad966afe943ed62281"
+    },
+    {
+      "package": "next/dist/compiled/zod",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/zod/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 576434,
+      "bytes": 1072,
+      "sha256": "3f1189b28e3866e0d979968d466b78f813f76827cfdca1fbb124cc0a5c8841f8"
+    },
+    {
+      "package": "next/dist/compiled/zod-validation-error",
+      "version": "bundled with next 16.5.1",
+      "source": "node_modules/next/dist/compiled/zod-validation-error/LICENSE",
+      "scope": "Broad Next.js vendored set: client, build, server, and development libraries",
+      "offset": 577875,
+      "bytes": 1095,
+      "sha256": "03cc9a630489a2544b799548a0e8b134f382fe09fa06dc22b339091b28b8f4a8"
+    },
+    {
+      "package": "core-js",
+      "version": "3.38.1",
+      "source": "https://registry.npmjs.org/core-js/-/core-js-3.38.1.tgz#package/LICENSE",
+      "scope": "Legacy browser polyfill shipped by Next.js",
+      "offset": 579266,
+      "bytes": 1064,
+      "sha256": "51aff0fa92ac49e01ce6ba0fed992b0a34f8afe15203dd5f38c43f9e88b0167b"
+    }
+  ],
+  "nextVendoredNoticeSources": [
+    "node_modules/next/dist/compiled/@babel/runtime/LICENSE",
+    "node_modules/next/dist/compiled/@hapi/accept/LICENSE",
+    "node_modules/next/dist/compiled/@mswjs/interceptors/ClientRequest/LICENSE",
+    "node_modules/next/dist/compiled/@napi-rs/triples/LICENSE",
+    "node_modules/next/dist/compiled/@opentelemetry/api/LICENSE",
+    "node_modules/next/dist/compiled/@vercel/blob/LICENSE",
+    "node_modules/next/dist/compiled/@vercel/detect-agent/LICENSE",
+    "node_modules/next/dist/compiled/@vercel/nft/LICENSE",
+    "node_modules/next/dist/compiled/@vercel/og/LICENSE",
+    "node_modules/next/dist/compiled/@vercel/og/satori/LICENSE",
+    "node_modules/next/dist/compiled/@vercel/routing-utils/LICENSE",
+    "node_modules/next/dist/compiled/acorn/LICENSE",
+    "node_modules/next/dist/compiled/anser/LICENSE",
+    "node_modules/next/dist/compiled/assert/LICENSE",
+    "node_modules/next/dist/compiled/async-retry/LICENSE",
+    "node_modules/next/dist/compiled/async-sema/LICENSE",
+    "node_modules/next/dist/compiled/babel/LICENSE",
+    "node_modules/next/dist/compiled/browserify-zlib/LICENSE",
+    "node_modules/next/dist/compiled/browserslist/LICENSE",
+    "node_modules/next/dist/compiled/buffer/LICENSE",
+    "node_modules/next/dist/compiled/busboy/LICENSE",
+    "node_modules/next/dist/compiled/bytes/LICENSE",
+    "node_modules/next/dist/compiled/ci-info/LICENSE",
+    "node_modules/next/dist/compiled/cli-select/LICENSE",
+    "node_modules/next/dist/compiled/commander/LICENSE",
+    "node_modules/next/dist/compiled/comment-json/LICENSE",
+    "node_modules/next/dist/compiled/compression/LICENSE",
+    "node_modules/next/dist/compiled/conf/LICENSE",
+    "node_modules/next/dist/compiled/content-disposition/LICENSE",
+    "node_modules/next/dist/compiled/content-type/LICENSE",
+    "node_modules/next/dist/compiled/cookie/LICENSE",
+    "node_modules/next/dist/compiled/cross-spawn/LICENSE",
+    "node_modules/next/dist/compiled/crypto-browserify/LICENSE",
+    "node_modules/next/dist/compiled/debug/LICENSE",
+    "node_modules/next/dist/compiled/devalue/LICENSE",
+    "node_modules/next/dist/compiled/domain-browser/LICENSE",
+    "node_modules/next/dist/compiled/edge-runtime/LICENSE",
+    "node_modules/next/dist/compiled/events/LICENSE",
+    "node_modules/next/dist/compiled/fast-jwt/LICENSE",
+    "node_modules/next/dist/compiled/find-up/LICENSE",
+    "node_modules/next/dist/compiled/fresh/LICENSE",
+    "node_modules/next/dist/compiled/glob/LICENSE",
+    "node_modules/next/dist/compiled/gzip-size/LICENSE",
+    "node_modules/next/dist/compiled/hash.js/sha256/LICENSE",
+    "node_modules/next/dist/compiled/https-browserify/LICENSE",
+    "node_modules/next/dist/compiled/httpxy/LICENSE",
+    "node_modules/next/dist/compiled/icss-utils/LICENSE",
+    "node_modules/next/dist/compiled/ignore-loader/LICENSE",
+    "node_modules/next/dist/compiled/image-size/LICENSE",
+    "node_modules/next/dist/compiled/ipaddr.js/LICENSE",
+    "node_modules/next/dist/compiled/is-animated/LICENSE",
+    "node_modules/next/dist/compiled/is-docker/LICENSE",
+    "node_modules/next/dist/compiled/is-wsl/LICENSE",
+    "node_modules/next/dist/compiled/json5/LICENSE",
+    "node_modules/next/dist/compiled/loader-runner/LICENSE",
+    "node_modules/next/dist/compiled/loader-utils2/LICENSE",
+    "node_modules/next/dist/compiled/loader-utils3/LICENSE",
+    "node_modules/next/dist/compiled/lodash.curry/LICENSE",
+    "node_modules/next/dist/compiled/lru-cache/LICENSE",
+    "node_modules/next/dist/compiled/mini-css-extract-plugin/LICENSE",
+    "node_modules/next/dist/compiled/nanoid/LICENSE",
+    "node_modules/next/dist/compiled/native-url/LICENSE",
+    "node_modules/next/dist/compiled/neo-async/LICENSE",
+    "node_modules/next/dist/compiled/node-html-parser/LICENSE",
+    "node_modules/next/dist/compiled/ora/LICENSE",
+    "node_modules/next/dist/compiled/os-browserify/LICENSE",
+    "node_modules/next/dist/compiled/p-limit/LICENSE",
+    "node_modules/next/dist/compiled/p-queue/LICENSE",
+    "node_modules/next/dist/compiled/path-browserify/LICENSE",
+    "node_modules/next/dist/compiled/path-to-regexp/LICENSE",
+    "node_modules/next/dist/compiled/picomatch/LICENSE",
+    "node_modules/next/dist/compiled/postcss-flexbugs-fixes/LICENSE",
+    "node_modules/next/dist/compiled/postcss-modules-extract-imports/LICENSE",
+    "node_modules/next/dist/compiled/postcss-modules-local-by-default/LICENSE",
+    "node_modules/next/dist/compiled/postcss-modules-scope/LICENSE",
+    "node_modules/next/dist/compiled/postcss-modules-values/LICENSE",
+    "node_modules/next/dist/compiled/postcss-preset-env/LICENSE",
+    "node_modules/next/dist/compiled/postcss-safe-parser/LICENSE",
+    "node_modules/next/dist/compiled/postcss-scss/LICENSE",
+    "node_modules/next/dist/compiled/postcss-value-parser/LICENSE",
+    "node_modules/next/dist/compiled/process/LICENSE",
+    "node_modules/next/dist/compiled/querystring-es3/LICENSE",
+    "node_modules/next/dist/compiled/raw-body/LICENSE",
+    "node_modules/next/dist/compiled/react/LICENSE",
+    "node_modules/next/dist/compiled/react-dom/LICENSE",
+    "node_modules/next/dist/compiled/react-dom-experimental/LICENSE",
+    "node_modules/next/dist/compiled/react-experimental/LICENSE",
+    "node_modules/next/dist/compiled/react-is/LICENSE",
+    "node_modules/next/dist/compiled/react-refresh/LICENSE",
+    "node_modules/next/dist/compiled/react-server-dom-turbopack/LICENSE",
+    "node_modules/next/dist/compiled/react-server-dom-turbopack-experimental/LICENSE",
+    "node_modules/next/dist/compiled/react-server-dom-webpack/LICENSE",
+    "node_modules/next/dist/compiled/react-server-dom-webpack-experimental/LICENSE",
+    "node_modules/next/dist/compiled/regenerator-runtime/LICENSE",
+    "node_modules/next/dist/compiled/safe-stable-stringify/LICENSE",
+    "node_modules/next/dist/compiled/sass-loader/LICENSE",
+    "node_modules/next/dist/compiled/scheduler/LICENSE",
+    "node_modules/next/dist/compiled/scheduler-experimental/LICENSE",
+    "node_modules/next/dist/compiled/schema-utils2/LICENSE",
+    "node_modules/next/dist/compiled/schema-utils3/LICENSE",
+    "node_modules/next/dist/compiled/semver/LICENSE",
+    "node_modules/next/dist/compiled/send/LICENSE",
+    "node_modules/next/dist/compiled/serve-handler/LICENSE",
+    "node_modules/next/dist/compiled/shell-quote/LICENSE",
+    "node_modules/next/dist/compiled/source-map/LICENSE",
+    "node_modules/next/dist/compiled/source-map08/LICENSE",
+    "node_modules/next/dist/compiled/stacktrace-parser/LICENSE",
+    "node_modules/next/dist/compiled/stream-browserify/LICENSE",
+    "node_modules/next/dist/compiled/stream-http/LICENSE",
+    "node_modules/next/dist/compiled/string_decoder/LICENSE",
+    "node_modules/next/dist/compiled/strip-ansi/LICENSE",
+    "node_modules/next/dist/compiled/superstruct/LICENSE",
+    "node_modules/next/dist/compiled/tar/LICENSE",
+    "node_modules/next/dist/compiled/terser/LICENSE",
+    "node_modules/next/dist/compiled/text-table/LICENSE",
+    "node_modules/next/dist/compiled/timers-browserify/LICENSE",
+    "node_modules/next/dist/compiled/tty-browserify/LICENSE",
+    "node_modules/next/dist/compiled/ua-parser-js/LICENSE",
+    "node_modules/next/dist/compiled/util/LICENSE",
+    "node_modules/next/dist/compiled/vm-browserify/LICENSE",
+    "node_modules/next/dist/compiled/watchpack/LICENSE",
+    "node_modules/next/dist/compiled/web-vitals/LICENSE",
+    "node_modules/next/dist/compiled/web-vitals-attribution/LICENSE",
+    "node_modules/next/dist/compiled/webpack/LICENSE",
+    "node_modules/next/dist/compiled/webpack-sources1/LICENSE",
+    "node_modules/next/dist/compiled/webpack-sources3/LICENSE",
+    "node_modules/next/dist/compiled/write-file-atomic/LICENSE",
+    "node_modules/next/dist/compiled/ws/LICENSE",
+    "node_modules/next/dist/compiled/zod/LICENSE",
+    "node_modules/next/dist/compiled/zod-validation-error/LICENSE"
+  ]
+}

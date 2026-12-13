@@ -103,3 +103,12 @@ Honor reduced motion in CSS and JavaScript. Preserve state and feedback when mot
 Complete the primary task using Tab, Shift+Tab, Enter, Space, Escape, and relevant arrows. Inspect the accessibility tree and test a representative screen-reader path when possible. Check touch alternatives, dark mode, zoom, reduced motion, and high-contrast/forced-color settings when relevant.
 
 Use automated scans and `scripts/audit_source.py` to locate review candidates. Neither replaces manual behavior tests. Record the scope and method of checks and distinguish verified behavior from untested assumptions.
+
+
+## Native platform target sizes and rendering
+
+Use the platform’s units and control conventions when moving beyond the web. The web-oriented 44 × 44 CSS px recommendation in this skill is a project comfort target, separate from WCAG’s criterion and exceptions. For Apple interfaces use appropriate native controls and at least 44 × 44 pt interactive regions where applicable. Material/Android guidance uses 48 × 48 dp; Flutter guidance uses 48 × 48 logical pixels. Do not assume CSS pixels, points, density-independent pixels, and device pixels are interchangeable.
+
+Prefer the existing native control’s accessible target and retain adequate separation. Recheck large text, system font scaling, semantics, focus, switch/keyboard access, and safe-area/keyboard insets with the appropriate simulator or device. Browser-only checks cannot establish native accessibility.
+
+Primary references: [Apple accessibility guidance](https://developer.apple.com/design/human-interface-guidelines/accessibility), [Android accessible touch targets](https://support.google.com/accessibility/android/answer/7101858), and [Flutter accessibility](https://docs.flutter.dev/ui/accessibility-and-internationalization/accessibility).

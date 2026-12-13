@@ -1,0 +1,129 @@
+name: Native starter checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'implementations/swiftui/**'
+      - 'implementations/react-native/**'
+      - 'implementations/flutter/**'
+      - 'implementations/compose/**'
+      - '.github/workflows/native.yml'
+  pull_request:
+    paths:
+      - 'implementations/swiftui/**'
+      - 'implementations/react-native/**'
+      - 'implementations/flutter/**'
+      - 'implementations/compose/**'
+      - '.github/workflows/native.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Independent of Pages: these jobs validate native source and never publish a site or binary.
+# Action revisions were resolved from the providers' official version tags.
+jobs:
+  swiftui:
+    name: SwiftUI / macOS build and XCTest
+    runs-on: macos-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: implementations/swiftui
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Report Apple toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Compile the library and macOS showcase
+        run: swift build
+      - name: Run state tests
+        run: swift test
+
+  react-native:
+    name: Expo / typecheck, state tests, Hermes exports
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: implementations/react-native
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: implementations/react-native/package-lock.json
+      - name: Install the isolated Expo dependency family
+        run: npm ci
+      - name: Verify SDK dependency alignment
+        run: npx expo install --check
+      - name: Typecheck and run state tests
+        run: npm run check
+      - name: Export Android and iOS Hermes bundles
+        run: npx expo export --platform android --platform ios --output-dir dist-native
+
+  flutter:
+    name: Flutter / analyzer and model-widget tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: implementations/flutter
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install the official Flutter 3.35.7 SDK
+        shell: bash
+        run: |
+          git clone --depth 1 --branch 3.35.7 https://github.com/flutter/flutter.git "$RUNNER_TEMP/retouch-flutter-sdk"
+          test "$(git -C "$RUNNER_TEMP/retouch-flutter-sdk" rev-parse HEAD)" = 'adc901062556672b4138e18a4dc62a4be8f4b3c2'
+          echo "$RUNNER_TEMP/retouch-flutter-sdk/bin" >> "$GITHUB_PATH"
+      - name: Report SDK and resolve dependencies
+        run: |
+          flutter config --no-analytics
+          flutter --version
+          flutter pub get
+      - name: Analyze Dart and Flutter source
+        run: flutter analyze
+      - name: Run model and composer widget tests
+        run: flutter test
+
+  compose:
+    name: Compose / Android compile, JVM tests, lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: implementations/compose
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+        with:
+          gradle-version: '8.9'
+      - name: Install the Android compile SDK
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
+      - name: Compile debug app, run JVM tests, and lint
+        run: gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug

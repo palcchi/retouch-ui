@@ -1,0 +1,44 @@
+# Retouch UI · React + TypeScript + Tailwind CSS
+
+Four original implementations: `theme-system`, `study-layout`, `custom-select`, and `study-morph`. This is a focused starter set; the full 112-example HTML/CSS/JavaScript catalog has not been ported to this target.
+
+## Run
+
+Requires a current Node 22 release (22.12 or later) or Node 24.
+
+```sh
+npm install
+npm run check
+npm run dev
+npm run build
+```
+
+Open the development URL with `?example=theme-system`, `?example=study-layout`, `?example=custom-select`, or `?example=study-morph`. With no query, Appearance opens. `npm run preview` serves the production build.
+
+## Source and interaction contract
+
+This target is **React + TypeScript + Tailwind CSS**, not a separate component runtime. Tailwind 4 compiles actual utility classes in the TSX components through its official Vite plugin. Theme tokens use `@theme inline`; a small custom CSS layer draws the original decorative scene and handles compound visual states. No browser CDN compiler or HTML injection is used.
+
+Components are separate files in `src/components/`. The shared fixture data and style files are included in this project. Copy the component with its imports and retain the supplied notices. The complete project archive includes the navigation shell and build configuration.
+
+- Appearance supports light, dark, and system preferences with optional storage.
+- Grid/List preserves checked tasks and reading order, with finite, cancellable motion.
+- The dropdown separates the explored option from the committed value. It supports Arrow/Home/End keys, typeahead, unavailable and empty states, Tab, outside dismissal, touch, and visible-viewport placement. Escape is consumed only while its popup is open.
+- The composer morphs the same surface, preserves title and note when closed, validates submission, and creates an in-memory result. Nothing is sent.
+
+Changing examples starts another component. Switching a component's layout or closing/reopening its composer preserves that component's state. Cross-framework state transfer is not claimed.
+
+## Validation
+
+`npm run check` runs the target's type/component checker; `npm run build` compiles the actual preview. Browser, screen-reader, keyboard-resize, touch, zoom, and optical/animation verification require their corresponding environments. Compilation alone is not described as device or accessibility certification.
+
+## Attribution
+
+[Built with Retouch UI](https://palcchi.github.io/retouch-ui/).
+
+Original material is under the **Retouch UI Attribution License 1.0** in `LICENSE`. Preserve the complete license and required readable linked credit. `NOTICE` provides guidance. Geist is separately licensed under the SIL Open Font License in `licenses/Geist.txt`; framework dependencies retain their own licenses. The project license is custom, not MIT or an OSI-approved license.
+
+
+## Third-party libraries
+
+See [THIRD_PARTY.md](THIRD_PARTY.md) for runtime and build-tool credits, and [complete third-party notices](licenses/THIRD-PARTY-NOTICES.txt). Keep the full `licenses/` directory with this starter and its published preview. These separate licenses are not replaced by Retouch UI attribution.

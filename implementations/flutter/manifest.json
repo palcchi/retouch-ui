@@ -1,0 +1,62 @@
+{
+  "target": "flutter",
+  "demos": [
+    {
+      "id": "theme-system",
+      "entry": "lib/demos/theme_system.dart",
+      "files": [
+        "lib/demos/theme_system.dart",
+        "lib/models.dart",
+        "lib/shared.dart",
+        "lib/main.dart",
+        "pubspec.yaml"
+      ],
+      "description": "System, light, and dark appearance with semantic native colors and reduced-motion preferences."
+    },
+    {
+      "id": "study-layout",
+      "entry": "lib/demos/study_layout.dart",
+      "files": [
+        "lib/demos/study_layout.dart",
+        "lib/models.dart",
+        "lib/shared.dart",
+        "lib/main.dart",
+        "pubspec.yaml"
+      ],
+      "description": "Responsive grid/list composition that preserves selected task IDs across layout changes."
+    },
+    {
+      "id": "custom-select",
+      "entry": "lib/demos/custom_select.dart",
+      "files": [
+        "lib/demos/custom_select.dart",
+        "lib/models.dart",
+        "lib/shared.dart",
+        "lib/main.dart",
+        "pubspec.yaml"
+      ],
+      "description": "Rich native workspace choice with metadata, a selected state, and an unavailable option."
+    },
+    {
+      "id": "study-morph",
+      "entry": "lib/demos/study_morph.dart",
+      "files": [
+        "lib/demos/study_morph.dart",
+        "lib/models.dart",
+        "lib/shared.dart",
+        "lib/main.dart",
+        "pubspec.yaml"
+      ],
+      "description": "Expandable native composer that retains its draft, validates a local save, and handles focus and keyboard."
+    }
+  ],
+  "commands": {
+    "install": "flutter create --platforms=android,ios,macos --project-name retouch_native_starter . && flutter pub get",
+    "check": "flutter analyze && flutter test",
+    "run": "flutter run"
+  },
+  "validation": {
+    "status": "native-sdk-validation-pending",
+    "details": "Source and prepared platform tests supplied. Native SDK unavailable locally; compilation and device QA are pending. See VALIDATION.md."
+  }
+}

@@ -1,0 +1,544 @@
+{
+  "target": "react-ts",
+  "aggregate": "THIRD-PARTY-NOTICES.txt",
+  "method": "Exact installed notice bytes with source paths, offsets, lengths and SHA-256 hashes. Next core-js exception uses its exact matching npm archive LICENSE; no reconstructed templates.",
+  "packages": [
+    {
+      "package": "@oxc-project/types",
+      "version": "0.161.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@oxc-project/types/LICENSE"
+      ],
+      "repository": "git+https://github.com/oxc-project/oxc.git",
+      "homepage": "https://oxc.rs",
+      "note": null
+    },
+    {
+      "package": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.4.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [],
+      "repository": "git+https://github.com/rolldown/rolldown.git",
+      "homepage": "https://rolldown.rs/",
+      "note": "Installed package provides no standalone license/notice file. Its implementation is build-only or an empty browser marker. No source/native binary from this entry is copied into the starter archive."
+    },
+    {
+      "package": "@rolldown/pluginutils",
+      "version": "1.1.2",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@rolldown/pluginutils/LICENSE"
+      ],
+      "repository": "git+https://github.com/rolldown/plugins.git",
+      "homepage": "https://github.com/rolldown/plugins/tree/main/packages/pluginutils#readme",
+      "note": null
+    },
+    {
+      "package": "@types/node",
+      "version": "22.20.8",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@types/node/LICENSE"
+      ],
+      "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node",
+      "note": null
+    },
+    {
+      "package": "@types/react",
+      "version": "19.3.3",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@types/react/LICENSE"
+      ],
+      "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react",
+      "note": null
+    },
+    {
+      "package": "@types/react-dom",
+      "version": "19.3.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@types/react-dom/LICENSE"
+      ],
+      "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom",
+      "note": null
+    },
+    {
+      "package": "csstype",
+      "version": "3.2.4",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/csstype/LICENSE"
+      ],
+      "repository": "https://github.com/frenic/csstype",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "detect-libc",
+      "version": "2.1.2",
+      "declaredLicense": "Apache-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/detect-libc/LICENSE"
+      ],
+      "repository": "git://github.com/lovell/detect-libc.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "fdir",
+      "version": "6.5.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/fdir/LICENSE"
+      ],
+      "repository": "git+https://github.com/thecodrr/fdir.git",
+      "homepage": "https://github.com/thecodrr/fdir#readme",
+      "note": null
+    },
+    {
+      "package": "jiti",
+      "version": "2.7.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/jiti/LICENSE"
+      ],
+      "repository": "unjs/jiti",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "lightningcss",
+      "version": "1.33.0",
+      "declaredLicense": "MPL-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/lightningcss/LICENSE"
+      ],
+      "repository": "https://github.com/parcel-bundler/lightningcss.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "declaredLicense": "MPL-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/lightningcss-linux-x64-gnu/LICENSE"
+      ],
+      "repository": "https://github.com/parcel-bundler/lightningcss.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "nanoid",
+      "version": "3.3.20",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/nanoid/LICENSE"
+      ],
+      "repository": "ai/nanoid",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "picocolors",
+      "version": "1.1.1",
+      "declaredLicense": "ISC",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/picocolors/LICENSE"
+      ],
+      "repository": "alexeyraspopov/picocolors",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "picomatch",
+      "version": "4.0.7",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/picomatch/LICENSE"
+      ],
+      "repository": "micromatch/picomatch",
+      "homepage": "https://github.com/micromatch/picomatch",
+      "note": null
+    },
+    {
+      "package": "postcss",
+      "version": "8.5.35",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/vite/node_modules/postcss/LICENSE"
+      ],
+      "repository": "postcss/postcss",
+      "homepage": "https://postcss.org/",
+      "note": null
+    },
+    {
+      "package": "react",
+      "version": "19.3.1",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/react/LICENSE"
+      ],
+      "repository": "https://github.com/react/react.git",
+      "homepage": "https://react.dev/",
+      "note": null
+    },
+    {
+      "package": "react-dom",
+      "version": "19.3.1",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/react-dom/LICENSE"
+      ],
+      "repository": "https://github.com/react/react.git",
+      "homepage": "https://react.dev/",
+      "note": null
+    },
+    {
+      "package": "rolldown",
+      "version": "1.4.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/rolldown/LICENSE",
+        "node_modules/rolldown/THIRD-PARTY-LICENSE"
+      ],
+      "repository": "git+https://github.com/rolldown/rolldown.git",
+      "homepage": "https://rolldown.rs/",
+      "note": null
+    },
+    {
+      "package": "scheduler",
+      "version": "0.28.0",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/scheduler/LICENSE"
+      ],
+      "repository": "https://github.com/react/react.git",
+      "homepage": "https://react.dev/",
+      "note": null
+    },
+    {
+      "package": "source-map-js",
+      "version": "1.3.0",
+      "declaredLicense": "BSD-3-Clause",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/source-map-js/LICENSE"
+      ],
+      "repository": "7rulnik/source-map-js",
+      "homepage": "https://github.com/7rulnik/source-map-js",
+      "note": null
+    },
+    {
+      "package": "tinyglobby",
+      "version": "0.2.17",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/tinyglobby/LICENSE"
+      ],
+      "repository": "git+https://github.com/SuperchupuDev/tinyglobby.git",
+      "homepage": "https://superchupu.dev/tinyglobby",
+      "note": null
+    },
+    {
+      "package": "typescript",
+      "version": "5.9.3",
+      "declaredLicense": "Apache-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/typescript/LICENSE.txt",
+        "node_modules/typescript/ThirdPartyNoticeText.txt"
+      ],
+      "repository": "https://github.com/microsoft/TypeScript.git",
+      "homepage": "https://www.typescriptlang.org/",
+      "note": null
+    },
+    {
+      "package": "undici-types",
+      "version": "6.21.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/undici-types/LICENSE"
+      ],
+      "repository": "git+https://github.com/nodejs/undici.git",
+      "homepage": "https://undici.nodejs.org",
+      "note": null
+    },
+    {
+      "package": "vite",
+      "version": "8.4.2",
+      "declaredLicense": "MIT",
+      "scope": "Build tool and emitted module-preload helper source",
+      "noticeSources": [
+        "node_modules/vite/LICENSE.md"
+      ],
+      "repository": "git+https://github.com/vitejs/vite.git",
+      "homepage": "https://vite.dev",
+      "note": null
+    }
+  ],
+  "noticeFiles": [
+    {
+      "package": "@oxc-project/types",
+      "version": "0.161.0",
+      "source": "node_modules/@oxc-project/types/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 511,
+      "bytes": 1119,
+      "sha256": "95ced5ecf1133fbf41d409b5555c86c344f83f3b019926057ddbc07cfdcc27b3"
+    },
+    {
+      "package": "@rolldown/pluginutils",
+      "version": "1.1.2",
+      "source": "node_modules/@rolldown/pluginutils/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 1931,
+      "bytes": 1106,
+      "sha256": "e1919b3b98b8bf6c1b99fcc60a0ed46027c97ac947432e1278446c9606f50161"
+    },
+    {
+      "package": "@types/node",
+      "version": "22.20.8",
+      "source": "node_modules/@types/node/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 3320,
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "package": "@types/react",
+      "version": "19.3.3",
+      "source": "node_modules/@types/react/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 4745,
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "package": "@types/react-dom",
+      "version": "19.3.0",
+      "source": "node_modules/@types/react-dom/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 6178,
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "package": "csstype",
+      "version": "3.2.4",
+      "source": "node_modules/csstype/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 7592,
+      "bytes": 1062,
+      "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
+    },
+    {
+      "package": "detect-libc",
+      "version": "2.1.2",
+      "source": "node_modules/detect-libc/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 8935,
+      "bytes": 11357,
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    {
+      "package": "fdir",
+      "version": "6.5.0",
+      "source": "node_modules/fdir/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 20559,
+      "bytes": 1053,
+      "sha256": "9a39f2aadab11a3697edd668ff2d8ad885b649737b7ab4d3bf12b34e5ada0c86"
+    },
+    {
+      "package": "jiti",
+      "version": "2.7.0",
+      "source": "node_modules/jiti/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 21879,
+      "bytes": 1078,
+      "sha256": "46231df5a7733c3f52f11b71f3df61813007745b62b09031acfb45fb42d75082"
+    },
+    {
+      "package": "lightningcss",
+      "version": "1.33.0",
+      "source": "node_modules/lightningcss/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 23241,
+      "bytes": 15648,
+      "sha256": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e"
+    },
+    {
+      "package": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "source": "node_modules/lightningcss-linux-x64-gnu/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 39201,
+      "bytes": 15648,
+      "sha256": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e"
+    },
+    {
+      "package": "nanoid",
+      "version": "3.3.20",
+      "source": "node_modules/nanoid/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 55121,
+      "bytes": 1095,
+      "sha256": "da4db1480d9beea3483a2eda5c53b22238d0827d57da162b48f122e04d2d9987"
+    },
+    {
+      "package": "picocolors",
+      "version": "1.1.1",
+      "source": "node_modules/picocolors/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 56495,
+      "bytes": 787,
+      "sha256": "6582629e2979466878f6014313dcc2f3756c9616148682227ce3063dde310750"
+    },
+    {
+      "package": "picomatch",
+      "version": "4.0.7",
+      "source": "node_modules/picomatch/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 57559,
+      "bytes": 1091,
+      "sha256": "d0cd141b0c322fded5dfad1d4645bb2fedfc05b7321fe1009469638190d59ef9"
+    },
+    {
+      "package": "postcss",
+      "version": "8.5.35",
+      "source": "node_modules/vite/node_modules/postcss/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 58942,
+      "bytes": 1095,
+      "sha256": "5be1f3465bba68a626777f984878814aaf35e7ef8e9fd314d469bcf887050fb8"
+    },
+    {
+      "package": "react",
+      "version": "19.3.1",
+      "source": "node_modules/react/LICENSE",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 60287,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "react-dom",
+      "version": "19.3.1",
+      "source": "node_modules/react-dom/LICENSE",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 61633,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "rolldown",
+      "version": "1.4.0",
+      "source": "node_modules/rolldown/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 62996,
+      "bytes": 1302,
+      "sha256": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734"
+    },
+    {
+      "package": "rolldown",
+      "version": "1.4.0",
+      "source": "node_modules/rolldown/THIRD-PARTY-LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 64585,
+      "bytes": 28720,
+      "sha256": "06ca95d152cebd84d9b67ca6db331a35918fc6a4958f7fb4c6f235a86f74f8e0"
+    },
+    {
+      "package": "scheduler",
+      "version": "0.28.0",
+      "source": "node_modules/scheduler/LICENSE",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 93563,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "package": "source-map-js",
+      "version": "1.3.0",
+      "source": "node_modules/source-map-js/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 94936,
+      "bytes": 1526,
+      "sha256": "6cb0631f71c7749763fd3dd1d5bee52dd1070ec17f2edc1710079ad070bd2fbd"
+    },
+    {
+      "package": "tinyglobby",
+      "version": "0.2.17",
+      "source": "node_modules/tinyglobby/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 96742,
+      "bytes": 1076,
+      "sha256": "22c68811e174cbbfb3813d4135918df4f540959c14d872e601d9abe83d3cde8f"
+    },
+    {
+      "package": "typescript",
+      "version": "5.9.3",
+      "source": "node_modules/typescript/LICENSE.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 98101,
+      "bytes": 9197,
+      "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+    },
+    {
+      "package": "typescript",
+      "version": "5.9.3",
+      "source": "node_modules/typescript/ThirdPartyNoticeText.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 107594,
+      "bytes": 37824,
+      "sha256": "1af3c68039c57e539422da82a4faada506ce6d0ea6f90e0b699d02dbcdb7a90c"
+    },
+    {
+      "package": "undici-types",
+      "version": "6.21.0",
+      "source": "node_modules/undici-types/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 145702,
+      "bytes": 1090,
+      "sha256": "a6db8096b2707bc0102d256917d4d33f298ba36d8c3f25de067a2b5bb379db27"
+    },
+    {
+      "package": "vite",
+      "version": "8.4.2",
+      "source": "node_modules/vite/LICENSE.md",
+      "scope": "Build tool and emitted module-preload helper source",
+      "offset": 147050,
+      "bytes": 111361,
+      "sha256": "08e33b877348f46a921426e3defcc97d010e720a20e21ebf008ce5d655d1e7aa"
+    }
+  ],
+  "nextVendoredNoticeSources": []
+}

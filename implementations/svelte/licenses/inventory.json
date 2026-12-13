@@ -1,0 +1,984 @@
+{
+  "target": "svelte",
+  "aggregate": "THIRD-PARTY-NOTICES.txt",
+  "method": "Exact installed notice bytes with source paths, offsets, lengths and SHA-256 hashes. Next core-js exception uses its exact matching npm archive LICENSE; no reconstructed templates.",
+  "packages": [
+    {
+      "package": "@jridgewell/gen-mapping",
+      "version": "0.3.13",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@jridgewell/gen-mapping/LICENSE"
+      ],
+      "repository": "git+https://github.com/jridgewell/sourcemaps.git",
+      "homepage": "https://github.com/jridgewell/sourcemaps/tree/main/packages/gen-mapping",
+      "note": null
+    },
+    {
+      "package": "@jridgewell/remapping",
+      "version": "2.3.5",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@jridgewell/remapping/LICENSE"
+      ],
+      "repository": "git+https://github.com/jridgewell/sourcemaps.git",
+      "homepage": "https://github.com/jridgewell/sourcemaps/tree/main/packages/remapping",
+      "note": null
+    },
+    {
+      "package": "@jridgewell/resolve-uri",
+      "version": "3.1.3",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@jridgewell/resolve-uri/LICENSE"
+      ],
+      "repository": "https://github.com/jridgewell/resolve-uri",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@jridgewell/sourcemap-codec/LICENSE"
+      ],
+      "repository": "git+https://github.com/jridgewell/sourcemaps.git",
+      "homepage": "https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec",
+      "note": null
+    },
+    {
+      "package": "@jridgewell/trace-mapping",
+      "version": "0.3.31",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@jridgewell/trace-mapping/LICENSE"
+      ],
+      "repository": "git+https://github.com/jridgewell/sourcemaps.git",
+      "homepage": "https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping",
+      "note": null
+    },
+    {
+      "package": "@oxc-project/types",
+      "version": "0.161.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@oxc-project/types/LICENSE"
+      ],
+      "repository": "git+https://github.com/oxc-project/oxc.git",
+      "homepage": "https://oxc.rs",
+      "note": null
+    },
+    {
+      "package": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.4.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [],
+      "repository": "git+https://github.com/rolldown/rolldown.git",
+      "homepage": "https://rolldown.rs/",
+      "note": "Installed package provides no standalone license/notice file. Its implementation is build-only or an empty browser marker. No source/native binary from this entry is copied into the starter archive."
+    },
+    {
+      "package": "@rolldown/pluginutils",
+      "version": "1.1.2",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@rolldown/pluginutils/LICENSE"
+      ],
+      "repository": "git+https://github.com/rolldown/plugins.git",
+      "homepage": "https://github.com/rolldown/plugins/tree/main/packages/pluginutils#readme",
+      "note": null
+    },
+    {
+      "package": "@sveltejs/acorn-typescript",
+      "version": "1.0.13",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@sveltejs/acorn-typescript/LICENSE.md"
+      ],
+      "repository": "git+https://github.com/sveltejs/acorn-typescript.git",
+      "homepage": "https://github.com/sveltejs/acorn-typescript#readme",
+      "note": null
+    },
+    {
+      "package": "@sveltejs/load-config",
+      "version": "0.2.4",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@sveltejs/load-config/LICENSE"
+      ],
+      "repository": "git+https://github.com/sveltejs/language-tools.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "@sveltejs/vite-plugin-svelte",
+      "version": "7.3.3",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@sveltejs/vite-plugin-svelte/LICENSE"
+      ],
+      "repository": "git+https://github.com/sveltejs/vite-plugin-svelte.git",
+      "homepage": "https://github.com/sveltejs/vite-plugin-svelte#readme",
+      "note": null
+    },
+    {
+      "package": "@types/estree",
+      "version": "1.0.11",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@types/estree/LICENSE"
+      ],
+      "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree",
+      "note": null
+    },
+    {
+      "package": "@types/node",
+      "version": "22.20.8",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/@types/node/LICENSE"
+      ],
+      "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node",
+      "note": null
+    },
+    {
+      "package": "acorn",
+      "version": "8.19.2",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/acorn/LICENSE"
+      ],
+      "repository": "git+https://github.com/acornjs/acorn.git",
+      "homepage": "https://github.com/acornjs/acorn",
+      "note": null
+    },
+    {
+      "package": "aria-query",
+      "version": "5.3.1",
+      "declaredLicense": "Apache-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/aria-query/LICENSE"
+      ],
+      "repository": "git+https://github.com/A11yance/aria-query.git",
+      "homepage": "https://github.com/A11yance/aria-query#readme",
+      "note": null
+    },
+    {
+      "package": "axobject-query",
+      "version": "4.1.0",
+      "declaredLicense": "Apache-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/axobject-query/LICENSE"
+      ],
+      "repository": "git+https://github.com/A11yance/axobject-query.git",
+      "homepage": "https://github.com/A11yance/axobject-query#readme",
+      "note": null
+    },
+    {
+      "package": "chokidar",
+      "version": "4.0.3",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/chokidar/LICENSE"
+      ],
+      "repository": "git+https://github.com/paulmillr/chokidar.git",
+      "homepage": "https://github.com/paulmillr/chokidar",
+      "note": null
+    },
+    {
+      "package": "clsx",
+      "version": "2.1.1",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/clsx/license"
+      ],
+      "repository": "lukeed/clsx",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "detect-libc",
+      "version": "2.1.2",
+      "declaredLicense": "Apache-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/detect-libc/LICENSE"
+      ],
+      "repository": "git://github.com/lovell/detect-libc.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "devalue",
+      "version": "6.0.4",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/devalue/LICENSE"
+      ],
+      "repository": "sveltejs/devalue",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "esm-env",
+      "version": "1.2.2",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/esm-env/LICENSE"
+      ],
+      "repository": "https://github.com/benmccann/esm-env.git",
+      "homepage": "https://github.com/benmccann/esm-env",
+      "note": null
+    },
+    {
+      "package": "esrap",
+      "version": "2.4.2",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/esrap/LICENSE"
+      ],
+      "repository": "git+https://github.com/sveltejs/esrap.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "fdir",
+      "version": "6.5.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/fdir/LICENSE"
+      ],
+      "repository": "git+https://github.com/thecodrr/fdir.git",
+      "homepage": "https://github.com/thecodrr/fdir#readme",
+      "note": null
+    },
+    {
+      "package": "is-reference",
+      "version": "3.0.3",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [],
+      "repository": "git+https://github.com/Rich-Harris/is-reference.git",
+      "homepage": "https://github.com/Rich-Harris/is-reference#readme",
+      "note": "Installed package provides no standalone license/notice file. Its implementation is build-only or an empty browser marker. No source/native binary from this entry is copied into the starter archive."
+    },
+    {
+      "package": "jiti",
+      "version": "2.7.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/jiti/LICENSE"
+      ],
+      "repository": "unjs/jiti",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "lightningcss",
+      "version": "1.33.0",
+      "declaredLicense": "MPL-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/lightningcss/LICENSE"
+      ],
+      "repository": "https://github.com/parcel-bundler/lightningcss.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "declaredLicense": "MPL-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/lightningcss-linux-x64-gnu/LICENSE"
+      ],
+      "repository": "https://github.com/parcel-bundler/lightningcss.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "locate-character",
+      "version": "3.0.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [],
+      "repository": "git+https://gitlab.com/Rich-Harris/locate-character.git",
+      "homepage": "https://gitlab.com/Rich-Harris/locate-character#README",
+      "note": "Installed package provides no standalone license/notice file. Its implementation is build-only or an empty browser marker. No source/native binary from this entry is copied into the starter archive."
+    },
+    {
+      "package": "magic-string",
+      "version": "0.30.21",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/svelte/node_modules/magic-string/LICENSE"
+      ],
+      "repository": "git+https://github.com/Rich-Harris/magic-string.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "mri",
+      "version": "1.2.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/mri/license.md"
+      ],
+      "repository": "lukeed/mri",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "nanoid",
+      "version": "3.3.20",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/nanoid/LICENSE"
+      ],
+      "repository": "ai/nanoid",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "obug",
+      "version": "3.0.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/obug/LICENSE"
+      ],
+      "repository": "git+https://github.com/sxzz/obug.git",
+      "homepage": "https://github.com/sxzz/obug#readme",
+      "note": null
+    },
+    {
+      "package": "picocolors",
+      "version": "1.1.1",
+      "declaredLicense": "ISC",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/picocolors/LICENSE"
+      ],
+      "repository": "alexeyraspopov/picocolors",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "picomatch",
+      "version": "4.0.7",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/picomatch/LICENSE"
+      ],
+      "repository": "micromatch/picomatch",
+      "homepage": "https://github.com/micromatch/picomatch",
+      "note": null
+    },
+    {
+      "package": "postcss",
+      "version": "8.5.35",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/vite/node_modules/postcss/LICENSE"
+      ],
+      "repository": "postcss/postcss",
+      "homepage": "https://postcss.org/",
+      "note": null
+    },
+    {
+      "package": "readdirp",
+      "version": "4.1.2",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/readdirp/LICENSE"
+      ],
+      "repository": "git://github.com/paulmillr/readdirp.git",
+      "homepage": "https://github.com/paulmillr/readdirp",
+      "note": null
+    },
+    {
+      "package": "rolldown",
+      "version": "1.4.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/rolldown/LICENSE",
+        "node_modules/rolldown/THIRD-PARTY-LICENSE"
+      ],
+      "repository": "git+https://github.com/rolldown/rolldown.git",
+      "homepage": "https://rolldown.rs/",
+      "note": null
+    },
+    {
+      "package": "sade",
+      "version": "1.8.1",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/sade/license"
+      ],
+      "repository": "lukeed/sade",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "source-map-js",
+      "version": "1.3.0",
+      "declaredLicense": "BSD-3-Clause",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/source-map-js/LICENSE"
+      ],
+      "repository": "7rulnik/source-map-js",
+      "homepage": "https://github.com/7rulnik/source-map-js",
+      "note": null
+    },
+    {
+      "package": "svelte",
+      "version": "5.61.0",
+      "declaredLicense": "MIT",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "noticeSources": [
+        "node_modules/svelte/LICENSE.md"
+      ],
+      "repository": "git+https://github.com/sveltejs/svelte.git",
+      "homepage": "https://svelte.dev",
+      "note": null
+    },
+    {
+      "package": "svelte-check",
+      "version": "4.8.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/svelte-check/LICENSE"
+      ],
+      "repository": "git+https://github.com/sveltejs/language-tools.git",
+      "homepage": "https://github.com/sveltejs/language-tools#readme",
+      "note": null
+    },
+    {
+      "package": "tinyglobby",
+      "version": "0.2.17",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/tinyglobby/LICENSE"
+      ],
+      "repository": "git+https://github.com/SuperchupuDev/tinyglobby.git",
+      "homepage": "https://superchupu.dev/tinyglobby",
+      "note": null
+    },
+    {
+      "package": "typescript",
+      "version": "5.9.3",
+      "declaredLicense": "Apache-2.0",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/typescript/LICENSE.txt",
+        "node_modules/typescript/ThirdPartyNoticeText.txt"
+      ],
+      "repository": "https://github.com/microsoft/TypeScript.git",
+      "homepage": "https://www.typescriptlang.org/",
+      "note": null
+    },
+    {
+      "package": "undici-types",
+      "version": "6.21.0",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/undici-types/LICENSE"
+      ],
+      "repository": "git+https://github.com/nodejs/undici.git",
+      "homepage": "https://undici.nodejs.org",
+      "note": null
+    },
+    {
+      "package": "vite",
+      "version": "8.4.2",
+      "declaredLicense": "MIT",
+      "scope": "Build tool and emitted module-preload helper source",
+      "noticeSources": [
+        "node_modules/vite/LICENSE.md"
+      ],
+      "repository": "git+https://github.com/vitejs/vite.git",
+      "homepage": "https://vite.dev",
+      "note": null
+    },
+    {
+      "package": "vitefu",
+      "version": "1.1.4",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/vitefu/LICENSE"
+      ],
+      "repository": "git+https://github.com/svitejs/vitefu.git",
+      "homepage": "",
+      "note": null
+    },
+    {
+      "package": "zimmerframe",
+      "version": "1.1.5",
+      "declaredLicense": "MIT",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "noticeSources": [
+        "node_modules/zimmerframe/LICENSE"
+      ],
+      "repository": "https://github.com/sveltejs/zimmerframe",
+      "homepage": "",
+      "note": null
+    }
+  ],
+  "noticeFiles": [
+    {
+      "package": "@jridgewell/gen-mapping",
+      "version": "0.3.13",
+      "source": "node_modules/@jridgewell/gen-mapping/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 521,
+      "bytes": 1080,
+      "sha256": "769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c"
+    },
+    {
+      "package": "@jridgewell/remapping",
+      "version": "2.3.5",
+      "source": "node_modules/@jridgewell/remapping/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 1902,
+      "bytes": 1080,
+      "sha256": "769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c"
+    },
+    {
+      "package": "@jridgewell/resolve-uri",
+      "version": "3.1.3",
+      "source": "node_modules/@jridgewell/resolve-uri/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 3287,
+      "bytes": 1079,
+      "sha256": "b8778b155bfde5a28b023a558753c0fa058a52bb9de35c343c250be1bbcdedab"
+    },
+    {
+      "package": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "source": "node_modules/@jridgewell/sourcemap-codec/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 4679,
+      "bytes": 1080,
+      "sha256": "769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c"
+    },
+    {
+      "package": "@jridgewell/trace-mapping",
+      "version": "0.3.31",
+      "source": "node_modules/@jridgewell/trace-mapping/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 6069,
+      "bytes": 1080,
+      "sha256": "769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c"
+    },
+    {
+      "package": "@oxc-project/types",
+      "version": "0.161.0",
+      "source": "node_modules/@oxc-project/types/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 7446,
+      "bytes": 1119,
+      "sha256": "95ced5ecf1133fbf41d409b5555c86c344f83f3b019926057ddbc07cfdcc27b3"
+    },
+    {
+      "package": "@rolldown/pluginutils",
+      "version": "1.1.2",
+      "source": "node_modules/@rolldown/pluginutils/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 8866,
+      "bytes": 1106,
+      "sha256": "e1919b3b98b8bf6c1b99fcc60a0ed46027c97ac947432e1278446c9606f50161"
+    },
+    {
+      "package": "@sveltejs/acorn-typescript",
+      "version": "1.0.13",
+      "source": "node_modules/@sveltejs/acorn-typescript/LICENSE.md",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 10287,
+      "bytes": 1101,
+      "sha256": "54e58ba168330ad6c315813fd50e729b2748d1ed38314fd30b833a4e89e15f2a"
+    },
+    {
+      "package": "@sveltejs/load-config",
+      "version": "0.2.4",
+      "source": "node_modules/@sveltejs/load-config/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 11689,
+      "bytes": 1131,
+      "sha256": "ada595bb2ec8d71616dde1b956edb8fbad63eadab32b8d9ab9310a1aef08e5c5"
+    },
+    {
+      "package": "@sveltejs/vite-plugin-svelte",
+      "version": "7.3.3",
+      "source": "node_modules/@sveltejs/vite-plugin-svelte/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 13135,
+      "bytes": 1139,
+      "sha256": "26d4779495753b2fb772445ca50f83f03b431522bcd410a1643cf1097fbcefc0"
+    },
+    {
+      "package": "@types/estree",
+      "version": "1.0.11",
+      "source": "node_modules/@types/estree/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 14560,
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "package": "@types/node",
+      "version": "22.20.8",
+      "source": "node_modules/@types/node/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 15984,
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    {
+      "package": "acorn",
+      "version": "8.19.2",
+      "source": "node_modules/acorn/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 17395,
+      "bytes": 1099,
+      "sha256": "76a876cf886ff9be2a8b5e2e86514fed06223c8c9f0c1e9ee9606e93841e00b7"
+    },
+    {
+      "package": "aria-query",
+      "version": "5.3.1",
+      "source": "node_modules/aria-query/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 18773,
+      "bytes": 10236,
+      "sha256": "c8df456c7ccba74b959087dff494d4ac2a12dfb0400c08b46b2494a08a000567"
+    },
+    {
+      "package": "axobject-query",
+      "version": "4.1.0",
+      "source": "node_modules/axobject-query/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 29296,
+      "bytes": 10236,
+      "sha256": "c8df456c7ccba74b959087dff494d4ac2a12dfb0400c08b46b2494a08a000567"
+    },
+    {
+      "package": "chokidar",
+      "version": "4.0.3",
+      "source": "node_modules/chokidar/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 39807,
+      "bytes": 1124,
+      "sha256": "bdfd5e0edb6089e6586c8f15e6a86fab83ffbeeda3b3b7b33734ccb8c5906965"
+    },
+    {
+      "package": "clsx",
+      "version": "2.1.1",
+      "source": "node_modules/clsx/license",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 41178,
+      "bytes": 1104,
+      "sha256": "9a9edad7baae52622bddf3c15b2ef8a33d2c89f2d25408ad13e8a7481c6b0c97"
+    },
+    {
+      "package": "detect-libc",
+      "version": "2.1.2",
+      "source": "node_modules/detect-libc/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 42563,
+      "bytes": 11357,
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    {
+      "package": "devalue",
+      "version": "6.0.4",
+      "source": "node_modules/devalue/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 54193,
+      "bytes": 1121,
+      "sha256": "e399db7e952e45cae84f1b53d72ba8dbad2daaa7ab8cd1f0ab72fea5ab73b225"
+    },
+    {
+      "package": "esm-env",
+      "version": "1.2.2",
+      "source": "node_modules/esm-env/LICENSE",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 55567,
+      "bytes": 1063,
+      "sha256": "6df5276ee7531fcc5446f19082c12e77bb6c5f081fd2b6d6cf88180a5ee36acd"
+    },
+    {
+      "package": "esrap",
+      "version": "2.4.2",
+      "source": "node_modules/esrap/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 56899,
+      "bytes": 1118,
+      "sha256": "8f8f0696ab4041a885d28bddf82e2ad673a6522cb644d6f972237f4f6e172a1d"
+    },
+    {
+      "package": "fdir",
+      "version": "6.5.0",
+      "source": "node_modules/fdir/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 58284,
+      "bytes": 1053,
+      "sha256": "9a39f2aadab11a3697edd668ff2d8ad885b649737b7ab4d3bf12b34e5ada0c86"
+    },
+    {
+      "package": "jiti",
+      "version": "2.7.0",
+      "source": "node_modules/jiti/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 59604,
+      "bytes": 1078,
+      "sha256": "46231df5a7733c3f52f11b71f3df61813007745b62b09031acfb45fb42d75082"
+    },
+    {
+      "package": "lightningcss",
+      "version": "1.33.0",
+      "source": "node_modules/lightningcss/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 60966,
+      "bytes": 15648,
+      "sha256": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e"
+    },
+    {
+      "package": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "source": "node_modules/lightningcss-linux-x64-gnu/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 76926,
+      "bytes": 15648,
+      "sha256": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e"
+    },
+    {
+      "package": "magic-string",
+      "version": "0.30.21",
+      "source": "node_modules/svelte/node_modules/magic-string/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 92879,
+      "bytes": 1051,
+      "sha256": "1cbe51b907662f6cb1492b16c359384a595180bf0e4d101603ed525e75c4e484"
+    },
+    {
+      "package": "mri",
+      "version": "1.2.0",
+      "source": "node_modules/mri/license.md",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 94198,
+      "bytes": 1114,
+      "sha256": "306fa513e39b23a6e8747520de761809d206b99800ef41907b530226574c59ae"
+    },
+    {
+      "package": "nanoid",
+      "version": "3.3.20",
+      "source": "node_modules/nanoid/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 95584,
+      "bytes": 1095,
+      "sha256": "da4db1480d9beea3483a2eda5c53b22238d0827d57da162b48f122e04d2d9987"
+    },
+    {
+      "package": "obug",
+      "version": "3.0.0",
+      "source": "node_modules/obug/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 96946,
+      "bytes": 1205,
+      "sha256": "ee48679d379ca6b4493d5e231094d85f818dd9be40b1a4f234fb7ff657ee35d9"
+    },
+    {
+      "package": "picocolors",
+      "version": "1.1.1",
+      "source": "node_modules/picocolors/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 98430,
+      "bytes": 787,
+      "sha256": "6582629e2979466878f6014313dcc2f3756c9616148682227ce3063dde310750"
+    },
+    {
+      "package": "picomatch",
+      "version": "4.0.7",
+      "source": "node_modules/picomatch/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 99494,
+      "bytes": 1091,
+      "sha256": "d0cd141b0c322fded5dfad1d4645bb2fedfc05b7321fe1009469638190d59ef9"
+    },
+    {
+      "package": "postcss",
+      "version": "8.5.35",
+      "source": "node_modules/vite/node_modules/postcss/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 100877,
+      "bytes": 1095,
+      "sha256": "5be1f3465bba68a626777f984878814aaf35e7ef8e9fd314d469bcf887050fb8"
+    },
+    {
+      "package": "readdirp",
+      "version": "4.1.2",
+      "source": "node_modules/readdirp/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 102247,
+      "bytes": 1114,
+      "sha256": "dffec71d93f273d2af7b54c6c7e7e70b3289c632ec0d7253210ec21ac336d5ac"
+    },
+    {
+      "package": "rolldown",
+      "version": "1.4.0",
+      "source": "node_modules/rolldown/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 103636,
+      "bytes": 1302,
+      "sha256": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734"
+    },
+    {
+      "package": "rolldown",
+      "version": "1.4.0",
+      "source": "node_modules/rolldown/THIRD-PARTY-LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 105225,
+      "bytes": 28720,
+      "sha256": "06ca95d152cebd84d9b67ca6db331a35918fc6a4958f7fb4c6f235a86f74f8e0"
+    },
+    {
+      "package": "sade",
+      "version": "1.8.1",
+      "source": "node_modules/sade/license",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 134212,
+      "bytes": 1122,
+      "sha256": "ba573393f24555ac0528612ad39665fab5bdcc80330a61096024bbf5f736526d"
+    },
+    {
+      "package": "source-map-js",
+      "version": "1.3.0",
+      "source": "node_modules/source-map-js/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 135619,
+      "bytes": 1526,
+      "sha256": "6cb0631f71c7749763fd3dd1d5bee52dd1070ec17f2edc1710079ad070bd2fbd"
+    },
+    {
+      "package": "svelte",
+      "version": "5.61.0",
+      "source": "node_modules/svelte/LICENSE.md",
+      "scope": "Runtime or emitted stylesheet/helper source",
+      "offset": 137400,
+      "bytes": 1126,
+      "sha256": "ed402323cd03e1bd096ad620548e05437207069df96272e2d9a98276aa443533"
+    },
+    {
+      "package": "svelte-check",
+      "version": "4.8.0",
+      "source": "node_modules/svelte-check/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 138809,
+      "bytes": 1131,
+      "sha256": "ada595bb2ec8d71616dde1b956edb8fbad63eadab32b8d9ab9310a1aef08e5c5"
+    },
+    {
+      "package": "tinyglobby",
+      "version": "0.2.17",
+      "source": "node_modules/tinyglobby/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 140220,
+      "bytes": 1076,
+      "sha256": "22c68811e174cbbfb3813d4135918df4f540959c14d872e601d9abe83d3cde8f"
+    },
+    {
+      "package": "typescript",
+      "version": "5.9.3",
+      "source": "node_modules/typescript/LICENSE.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 141579,
+      "bytes": 9197,
+      "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+    },
+    {
+      "package": "typescript",
+      "version": "5.9.3",
+      "source": "node_modules/typescript/ThirdPartyNoticeText.txt",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 151072,
+      "bytes": 37824,
+      "sha256": "1af3c68039c57e539422da82a4faada506ce6d0ea6f90e0b699d02dbcdb7a90c"
+    },
+    {
+      "package": "undici-types",
+      "version": "6.21.0",
+      "source": "node_modules/undici-types/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 189180,
+      "bytes": 1090,
+      "sha256": "a6db8096b2707bc0102d256917d4d33f298ba36d8c3f25de067a2b5bb379db27"
+    },
+    {
+      "package": "vite",
+      "version": "8.4.2",
+      "source": "node_modules/vite/LICENSE.md",
+      "scope": "Build tool and emitted module-preload helper source",
+      "offset": 190528,
+      "bytes": 111361,
+      "sha256": "08e33b877348f46a921426e3defcc97d010e720a20e21ebf008ce5d655d1e7aa"
+    },
+    {
+      "package": "vitefu",
+      "version": "1.1.4",
+      "source": "node_modules/vitefu/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 302160,
+      "bytes": 1074,
+      "sha256": "ed0b4f44d335645e243ff856c66b5ca7b353ed58d10307e6d4dbfb35658a7814"
+    },
+    {
+      "package": "zimmerframe",
+      "version": "1.1.5",
+      "source": "node_modules/zimmerframe/LICENSE",
+      "scope": "Build, type-checking, development, or optional platform tooling",
+      "offset": 303515,
+      "bytes": 1135,
+      "sha256": "5fde0201805ca0ffc8884fac6a3447b7f2918a6c22efb68b94019298d16bad9e"
+    }
+  ],
+  "nextVendoredNoticeSources": []
+}

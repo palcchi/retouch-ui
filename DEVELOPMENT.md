@@ -1,6 +1,6 @@
 # Retouch UI authoring contract
 
-Retouch UI is a static ES-module site with no runtime package dependency. The Playground opens on twelve app widgets, each with three named compositions. A second collection contains ten UI-pattern studies and nine optional lessons with Pip. A shared view keeps the live widget over a blurred board, with floating Preview, Code, and Design guide navigation. Pip uses animated expressions and optional floating chat bubbles. The full library contains 112 examples across eleven categories; widget versions belong to their existing examples. Existing example and handbook routes remain available.
+Retouch UI has a vanilla ES-module shell and original catalog. Five separate web starters publish their compiled framework runtimes; four native starters provide native source and platform setup. The term native study below refers to the Playground’s in-page DOM studies, not a SwiftUI, Flutter, Compose, or React Native executable. The Playground opens on twelve app widgets, each with three named compositions. A second collection contains ten UI-pattern studies and nine optional lessons with Pip. A shared view keeps the live widget over a blurred board, with floating Preview, Code, and Design guide navigation. Pip uses animated expressions and optional floating chat bubbles. The full library contains 112 examples across eleven categories; widget versions belong to their existing examples. Existing example and handbook routes remain available.
 
 Use the current catalogue and lesson exports as the authority for counts. Documentation is generated from those sources; do not maintain a separate list of examples by hand.
 
@@ -256,3 +256,16 @@ Run the relevant existing checks for a changed behavior. Verify native controls 
 See the [Playground design brief](docs/playground-design.md) for the full acceptance checklist. Primary references remain [WCAG 2.2](https://www.w3.org/TR/WCAG22/), [WAI-ARIA patterns](https://www.w3.org/WAI/ARIA/apg/patterns/), and [MDN](https://developer.mozilla.org/).
 
 Agents must write only assigned files. Root owns shell/runtime/style/build/README and integration. Do not commit or deploy from subagents.
+
+
+## Cross-stack implementations and agent installation
+
+`src/implementation-targets.js` defines four concepts in nine targets. `src/implementation-library.js` mounts only the visited target boards, preserves each compiled iframe in its original dialog, and fetches exact source files from its build-generated `source.json`. Native cards describe source and platform setup; they do not impersonate native rendering in HTML. The same floating Preview/Code/Design guide and optional Pip contract applies.
+
+`scripts/build-implementations.mjs` validates each target manifest, checks and builds the five web workspaces, copies compiled assets, and creates complete project archives. It excludes dependencies and build caches. `scripts/archive.mjs` creates deterministic ZIP files with exact source bytes. Next.js exports use `/retouch-ui/implementations/nextjs` as the deployed base path; local starter development leaves that path empty. Root source hashing includes implementation and comparison source, so changes invalidate the gallery entry point.
+
+`npm run build -- --reuse-compiled` is an explicitly local packaging shortcut after verified compilation. The Pages workflow always uses a full build. `npm test` includes the ordinary library regressions and the comparison behavior suite. Native SDK checks live in the dedicated workflow; report their observed outcomes separately from browser and physical-device evidence.
+
+`comparisons/` holds the same-brief Fieldwork pages and persistent iframe viewer. Keep content, sample pricing, and interaction parity; preserve the deliberate visual difference. Source tests verify behavior and parity, while rendered review assesses typography, hierarchy, reflow, and visual quality.
+
+The portable skill is installed through `npx skills add palcchi/retouch-ui --skill retouch-ui`. Keep all relative references, assets, scripts, and notices together. `docs/installation.md` covers agent names, manual ZIP installation, scope, and updates. Do not invent an unpublished npm package or promise equivalent behavior from every AI model.
