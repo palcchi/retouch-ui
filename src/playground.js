@@ -260,7 +260,10 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
 
   on(dialog,'cancel',event=>{event.preventDefault();requestClose();});
   on(dialog,'click',event=>{
-    if(event.target.closest('a,button,input,textarea,select,.pg-widget,.pg-explainer,.pg-floating-nav,.pg-inspector-heading,.pg-coach,#pg-panel-code,#pg-panel-guide'))return;
+    const protectedArea='a,button,input,textarea,select,.pg-widget,.pg-explainer,.pg-floating-nav,.pg-inspector-heading,.pg-coach,#pg-panel-code,#pg-panel-guide';
+    // A control can replace its icon before this event reaches the dialog.
+    // The original dispatch path still identifies that click as inside it.
+    if(event.composedPath?.().some(node=>node?.matches?.(protectedArea))||event.target?.closest?.(protectedArea))return;
     requestClose();
   });
   on(dialog.querySelector('[data-inspector-close]'),'click',requestClose);

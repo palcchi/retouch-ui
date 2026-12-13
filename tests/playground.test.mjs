@@ -172,7 +172,7 @@ test('inspecting and closing preserves the same morph editor, unsaved draft, oth
   }finally{host.dispose();}
 });
 
-test('the inspector theme control updates its icon and label while preserving the live editor and route',async()=>{
+test('clicking replaced theme icons updates the theme while preserving the open inspector, live editor, and route',async()=>{
   const host=await createPlayground();
   try{
     const root=host.root('study-morph'),input=host.$('.is-compose-title'),note=host.$('.is-compose-note');
@@ -180,16 +180,23 @@ test('the inspector theme control updates its icon and label while preserving th
     host.$('[data-inspect-widget="study-morph"]').click();
     const theme=host.$('[data-inspector-theme]'),heading=host.$('#pg-inspector-title'),title=heading.textContent;
     const settingsEvents=[];root.addEventListener('retouch:settings',event=>settingsEvents.push(event.detail.theme));
+    let navigationRequests=0;const historyBack=host.window.history.back.bind(host.window.history);
+    host.window.history.back=()=>{navigationRequests++;historyBack();};
     assert.equal(theme.closest('.pg-floating-nav')!==null,true);assert.equal(theme.getAttribute('aria-label'),'Switch to dark mode');
     assert.match(theme.querySelector('use').getAttribute('href'),/#ph-moon$/);
-    const initialHash=host.window.location.hash;theme.focus();theme.click();
+    const initialHash=host.window.location.hash,moon=theme.querySelector('use');theme.focus();
+    moon.dispatchEvent(new host.window.MouseEvent('click',{bubbles:true,cancelable:true,composed:true}));
+    assert.equal(moon.isConnected,false,'The actual nested click target is replaced during the same dispatch.');
+    assert.equal(navigationRequests,0,'A detached icon target must not request backdrop dismissal.');
     assert.equal(host.settings.theme,'dark');assert.equal(host.document.documentElement.dataset.theme,'dark');
     assert.equal(theme.getAttribute('aria-label'),'Switch to light mode');assert.match(theme.querySelector('use').getAttribute('href'),/#ph-sun$/);
     assert.equal(host.controller.isOpen(),true);assert.equal(host.document.activeElement,theme);assert.equal(host.window.location.hash,initialHash);
     assert.equal(host.$('#pg-preview-slot .pg-widget'),root);assert.equal(host.$('.is-compose-title'),input);assert.equal(input.value,'Preserve this composition');
     assert.equal(host.$('.is-compose-note'),note);assert.equal(note.value,'The theme is a preference, not a new editor.');
     assert.equal(host.$('#pg-inspector-title'),heading);assert.equal(heading.textContent,title);assertActiveTab(host,'preview');
-    host.$('#pg-tab-guide').click();const guideHash=host.window.location.hash;theme.click();
+    host.$('#pg-tab-guide').click();const guideHash=host.window.location.hash,sun=theme.querySelector('svg');
+    sun.dispatchEvent(new host.window.MouseEvent('click',{bubbles:true,cancelable:true,composed:true}));
+    assert.equal(sun.isConnected,false);assert.equal(navigationRequests,0);
     assert.equal(host.settings.theme,'light');assert.equal(theme.getAttribute('aria-label'),'Switch to dark mode');
     assert.match(theme.querySelector('use').getAttribute('href'),/#ph-moon$/);assertActiveTab(host,'guide');
     assert.equal(host.window.location.hash,guideHash);assert.equal(host.$('#pg-preview-slot .pg-widget'),root);assert.equal(input.value,'Preserve this composition');

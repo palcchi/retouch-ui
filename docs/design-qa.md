@@ -1,6 +1,6 @@
 # Interaction studies: design and behavior review
 
-This report records implementation evidence for the [published Retouch UI Playground](https://palcchi.github.io/retouch-ui/#/playground). Results are tied to the build identifiers below. Final theme/mobile-enhancement release evidence and screenshots are pending in this working copy.
+This report records implementation evidence for the [published Retouch UI Playground](https://palcchi.github.io/retouch-ui/#/playground). Results are tied to the build identifiers below. Desktop, theme, narrow-layout, and rendered editing evidence is recorded through build `65b0de7f1cc1`. The final nested-icon dismissal fix still awaits its published-build browser recheck.
 
 ## Reviewed implementation
 
@@ -15,9 +15,13 @@ The inspector moves the existing native study into Preview over the blurred boar
 | Public build `1dbfbeeb4ec7` | Inspected in an actual Chromium browser on desktop and at a narrow viewport. The interaction and desktop measurements below were observed on this build. |
 | [CI run 49139159593](https://github.com/palcchi/retouch-ui/actions/runs/49139159593) | Successful initial publication workflow. |
 | [Commit faea691f573ec2bb214bd0917f013e2920ec0424](https://github.com/palcchi/retouch-ui/commit/faea691f573ec2bb214bd0917f013e2920ec0424), build `2d02674f7b58` | Fixes the narrow inspector's implicit grid-track overflow with `grid-template-columns: minmax(0, 1fr)`. [Deployment run 49139915441](https://github.com/palcchi/retouch-ui/actions/runs/49139915441) succeeded. The published 320px Preview recheck passed. |
-| Final screenshots | Pending the final published-build browser pass. |
+| [Commit 7d5479a37144d47e734170988da9d13e31754e16](https://github.com/palcchi/retouch-ui/commit/7d5479a37144d47e734170988da9d13e31754e16), build `65b0de7f1cc1` | [Deployment run 49141134246](https://github.com/palcchi/retouch-ui/actions/runs/49141134246) succeeded. The preceding aggregate suite passed **66/66**, and the catalog check validated **111 examples across 11 categories**. Desktop light/dark interiors, 390px and 320px layouts, and rendered compact-height editing were checked live. This pass also found the nested-theme-icon dismissal defect recorded below. |
+| Nested-icon dismissal correction | Corrected locally and verified by the updated host/viewport suites. Final build, deployment, and live recheck pending. |
+| Screenshots | Five captures from build `65b0de7f1cc1` are linked in the screenshot record below. |
 
 ## Live Chromium observations
+
+The initial functional observations describe builds `1dbfbeeb4ec7` and `2d02674f7b58`. The subsequent theme/mobile pass is recorded separately for build `65b0de7f1cc1` so its measurements remain distinguishable.
 
 ### Composition and inspector
 
@@ -58,6 +62,39 @@ The tour uses explicit Continue actions after successful interaction. Automated 
 
 Copy reported success in the live inspector. The complete exported HTML contained **147,704 characters**, including the embedded font and study icons. The browser saved the actual download; filesystem inspection confirmed **147,711 UTF-8 bytes** and **one script element**. The source panel identifies that its code begins from the example's initial state; it does not claim to serialize the learner's current draft.
 
+## Theme and mobile pass: build `65b0de7f1cc1`
+
+The published desktop page again showed **ten studies** with client width and scroll width both **1363px**. Both the light and dark versions of the study interiors were visually checked. This established the rendered theme treatment; the separate nested-icon click defect was found during interaction and is recorded below.
+
+| Rendered viewport and view | Measured result |
+| --- | --- |
+| 390px board | Client width **375px**, scroll width **375px**, and two **162.5px** columns. The 15px difference from the frame width was the classic vertical scrollbar. |
+| 390px Morph inspector | Document width **390px** and scroll width **390px**; inspector-body width **380px** and scroll width **380px**. Both the title input and note textarea rendered at **16px**. |
+| 320px Code | Inspector-body width **310px** and scroll width **310px**. Navbar horizontal bounds were **24.51–295.49px**, within the 320px viewport. |
+| 320px Design guide | Guide-panel width **280px** and scroll width **280px**. |
+| 320px Morph Preview | Study slot **282px**; inspector-body width **310px** and scroll width **310px**. |
+| 320px dark Glass Preview | Document width and scroll width both **320px**; body width and scroll width both **310px**; study slot **282px**. Navbar bounds remained **24.51–295.49px**. |
+
+### Rendered compact-height editing
+
+In the live 390px preview frame, the Morph title was set to **“Mobile component”** and the note to **“Editing should stay comfortable when the screen gets smaller.”** With the textarea still focused, the preview-height dropdown changed the frame from **667px to 360px**.
+
+The rendered result had `pg-keyboard-open` active and `--pg-visual-height: 360px`. The inspector body extended vertically from **45px to 284px**; the textarea occupied **211.78–273.78px**, fully inside that region. Its selection remained **61/61**, and `document.activeElement` remained the textarea. The navbar occupied **296–350px**, and the optional Pip explanation was hidden with `display: none`.
+
+Restoring the frame to **667px** cleared the keyboard class, returned the explanation to `display: flex`, and retained the entered values. This was an actual rendered **iframe resize while editing**, not an operating-system keyboard opening. It exercises the constrained-height response without establishing native mobile-keyboard or iOS behavior.
+
+### Screenshot record
+
+These captures document the rendered theme/mobile pass on build `65b0de7f1cc1`.
+
+| Capture | Evidence |
+| --- | --- |
+| [Desktop board, light](screenshots/board-light-final.jpg) | Ten-study composition and light study interiors. |
+| [Desktop board, dark](screenshots/board-dark-final.jpg) | Dark board and study interiors. |
+| [Mobile inspector, light](screenshots/mobile-inspector-light-final.jpg) | Narrow light inspector and floating controls. |
+| [Mobile inspector, dark](screenshots/mobile-inspector-dark-final.jpg) | Narrow dark inspector and floating controls. |
+| [Editing at 360px height](screenshots/mobile-editing-360.jpg) | Compact-height editor, visible textarea, and navigation placement. |
+
 ## Defects found and corrected
 
 | Finding | Correction | Verification |
@@ -65,20 +102,24 @@ Copy reported success in the live inspector. The complete exported HTML containe
 | A previously opened Morph, settled Spring, or selected List could leave the corresponding tour lesson waiting on a hidden, disabled, or unchanged control. Replay reproduced these states. | Lesson activation acknowledges already-achieved states and highlights a usable visible study target. It preserves draft inputs and existing content. | Host regression passes for both first-tour and Replay progress. It checks the same input node and value, unchanged layout item nodes, deliberate Continue steps, and the next unperformed Inspect gate. |
 | Canceling a card-stack drag left click suppression enabled, swallowing the next front-card activation. | Cancellation clears suppression; only a completed dragged pointer release suppresses its subsequent synthetic click. | Native study regression passes for pointer down, 12px movement, cancellation, and immediate activation. |
 | Broad blank-space dismissal could treat the generated download anchor as an outside click. | Interactive elements are protected by the inspector's dismissal guard. | The public browser saved the requested download; blank-space dismissal and protected study/reading-panel interactions also have host coverage. |
+| In public build `65b0de7f1cc1`, clicking the nested theme icon changed the theme but also closed the inspector. Synchronous icon replacement detached the original click target before the backdrop guard inspected its ancestors. | The backdrop guard now checks protected controls and content along the event's original `composedPath()`, preserving inside-click identity even when a control replaces its children. | The updated regression first reproduced the unwanted history-back request. It now clicks the actual SVG `use` and `svg` children, confirms their replacement, and verifies no dismissal request, retained inspector/route, and unchanged live draft. **23/23 host/viewport tests pass**; final published-browser recheck pending. |
 | The narrow inspector's stage was **340px**, but an implicit grid track expanded to **430px**. The body measured **380px** with **450px** scroll width. | The preview layout now explicitly uses `grid-template-columns: minmax(0, 1fr)` at the narrow breakpoint in commit `faea691f573ec2bb214bd0917f013e2920ec0424`. | Public build `2d02674f7b58` passed the 320px Preview recheck: body width and scroll width both **320px**, study slot **292px**. |
 
 ## Automated evidence
 
 | Suite | Result and scope |
 | --- | --- |
-| `tests/playground.test.mjs` | **17/17 passed**. Covers native study mounting, Pip semantics and bounded event-driven gaze, reduced motion, same-node preservation, native-control and selection/drag exclusions, floating-tab keyboard and ARIA behavior, route updates, blank-space dismissal, nine-lesson progression, Cobalt gating, version-two progress, preplayed/Replay recovery, invalid links, and teardown during a pending save. The theme regression verifies dark/light callback, icon and accessible-label updates while retaining the live editor, draft, title, focus, and route. |
+| `tests/playground.test.mjs` | **17/17 passed**. Covers native study mounting, Pip semantics and bounded event-driven gaze, reduced motion, same-node preservation, native-control and selection/drag exclusions, floating-tab keyboard and ARIA behavior, route updates, blank-space dismissal, nine-lesson progression, Cobalt gating, version-two progress, preplayed/Replay recovery, invalid links, and teardown during a pending save. The theme regression clicks the actual nested icons that are replaced during dispatch and verifies dark/light updates without dismissal, while retaining the editor, draft, title, focus, and route. |
 | `tests/interaction-studies.test.mjs` | **10/10 passed** in the native-study run after the theme/mobile pass, including the canceled-swipe regression. Study IDs and action selectors remain unchanged; glass tint follows theme CSS while retaining material and Contrast state. |
 | `tests/viewport.test.mjs` | **6/6 passed** with controlled visualViewport and focus events. Covers keyboard inference and dismissal, retained unzoomed geometry and keyboard treatment during pinch, clipped-editor-only reveal without focus/caret changes or scroll loops, width/orientation and noneditable guards, innerHeight fallback, and cleanup. |
-| Latest combined host/viewport run | `node --test tests/playground.test.mjs tests/viewport.test.mjs`: **23/23 passed**, approximately **9.9 seconds**. |
-| Final aggregate suite | Pending the final recorded run after the theme and viewport additions. |
+| Latest combined host/viewport run | `node --test tests/playground.test.mjs tests/viewport.test.mjs`: **23/23 passed**, approximately **8.4 seconds**, after the nested-icon dismissal fix. |
+| Theme/mobile aggregate before nested-icon correction | **66/66 passed** in **23.3 seconds**, including the theme and viewport additions. A subsequent live-browser finding led to the strengthened icon-click regression above. |
+| Catalog and build | The check validated **111 examples / 11 categories**. The resulting theme/mobile build identifier is `65b0de7f1cc1`. |
 
 The host tests evaluate study setup functions and the host in the same browser realm within JSDOM. They verify state, event handling, focus targets, semantics, routing, and cleanup. Browser-only rendering APIs are shimmed; screenshot appearance, actual layout geometry, and native downloads are supported by the separate live Chromium observations above.
 
+The [preview harness](../preview.html) now provides height choices of **360, 480, 667, 844, and 900 pixels** for repeatable compact-height reviews. These are viewport-size controls; physical mobile-keyboard and pinch behavior remain separate evidence.
+
 ## Scope of the result
 
-This evidence combines targeted automated regressions with actual published-page Chromium use. It is not a Safari rendering assessment or a formal WCAG conformance audit. The recorded accessibility evidence concerns the controls and flows exercised here: keyboard alternatives, named controls, focus return, exposed state, live feedback, and reduced-motion behavior. The visualViewport tests use controlled browser-realm events; they do not establish physical mobile-keyboard or native iOS pinch behavior. Final theme/mobile-enhancement deployment evidence and screenshot links remain to be added.
+This evidence combines targeted automated regressions with actual published-page Chromium use. It is not a Safari rendering assessment or a formal WCAG conformance audit. The recorded accessibility evidence concerns the controls and flows exercised here: keyboard alternatives, named controls, focus return, exposed state, live feedback, and reduced-motion behavior. The visualViewport tests use controlled browser-realm events, and the live constrained-height test uses a rendered iframe resize; neither establishes physical mobile-keyboard or native iOS pinch behavior. The remaining release confirmation is the published-build recheck of the nested-icon dismissal fix.
