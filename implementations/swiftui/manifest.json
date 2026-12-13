@@ -60,7 +60,7 @@
     "run": "swift run RetouchShowcase"
   },
   "validation": {
-    "status": "native-sdk-validation-pending",
-    "details": "Source and prepared platform tests supplied. Native SDK unavailable locally; compilation and device QA are pending. See VALIDATION.md."
+    "status": "macos-build-and-tests-passed",
+    "details": "GitHub Actions run 49163028609 compiled the SwiftUI library/macOS showcase with Xcode 26.6 and Swift 6.3.3; 3 XCTest cases passed. iOS build and device/VoiceOver QA remain pending. See VALIDATION.md."
   }
 }

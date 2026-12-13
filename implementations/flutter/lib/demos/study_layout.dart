@@ -15,7 +15,7 @@ class _StudyLayoutDemoState extends State<StudyLayoutDemo> {
     LayoutBuilder(builder: (context, constraints) {
       final columns = grid && constraints.maxWidth >= 480 && MediaQuery.textScalerOf(context).scale(1) < 1.5 ? 2 : 1;
       final width = (constraints.maxWidth - (columns - 1) * 12) / columns;
-      return AnimatedSize(duration: motionDuration(context), alignment: Alignment.topCenter, curve: Curves.easeOutCubic,
+      return MotionSize(
         child: Wrap(spacing: 12, runSpacing: 12, children: tasks.map((task) => SizedBox(width: width, key: ValueKey(task.id), child: DecoratedBox(
           decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(18)),
           child: CheckboxListTile(value: selected.contains(task.id), onChanged: (_) => setState(() => selected = toggleTask(selected, task.id)),

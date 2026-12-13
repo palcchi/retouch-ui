@@ -60,7 +60,9 @@ Theme, selection, and draft are in memory for the screen's lifetime. A confirmed
 
 ## Validation
 
-Read `VALIDATION.md` for exact results. TypeScript, three pure state tests, Expo dependency alignment, and Android/iOS Hermes bundle export have passed in the authoring environment. No APK, IPA, simulator, physical device, VoiceOver, or TalkBack run is claimed.
+Read [VALIDATION.md](VALIDATION.md) for exact results. TypeScript, three pure state tests, Expo dependency alignment, and Android/iOS Hermes bundle export passed in the authoring environment and in the Expo job of [GitHub Actions run 49163028609](https://github.com/palcchi/retouch-ui/actions/runs/49163028609). No APK, IPA, simulator, physical device, VoiceOver, or TalkBack run is claimed.
+
+[DEPENDENCY-AUDIT.md](DEPENDENCY-AUDIT.md) records the separate npm audit: 19 moderate and 3 high affected package entries, primarily in the toolchain. No compatible fix within the installed dependency ranges was found, so the pinned family and lockfile are retained without overrides or `--force`.
 
 ## Primary references
 

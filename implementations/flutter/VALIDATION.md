@@ -1,15 +1,25 @@
 # Validation · Flutter
 
-## Authoring environment
+## Observed initial CI
 
-Linux with **no Flutter or Dart SDK**, simulator, or connected native device. `flutter pub get`, `flutter analyze`, `flutter test`, and native runner compilation have **not run**. This is a native source starter with prepared tests, not a verified binary or browser preview.
+[Native workflow run 49163028609](https://github.com/palcchi/retouch-ui/actions/runs/49163028609), commit `501558e9b474393f0488c499410c8d83a0aaacef`, job `151236146984`, used **Flutter 3.35.7 / Dart 3.9.2**.
 
-## Prepared tests
+| Check | Observed result |
+| --- | --- |
+| Official SDK acquisition and `flutter pub get` | Passed |
+| `flutter analyze` | Passed, no issues found |
+| Three model/state tests | Passed |
+| Composer widget regression | Failed: zero-duration AnimatedSize notified its controller during layout |
 
-- `test/state_test.dart`: three tests for immutable selected IDs, trimmed draft validation, and unavailable workspace/default behavior.
-- `test/composer_test.dart`: one widget test for expansion, collapse/reopen draft retention, and validation before a save.
+The failed widget test exposed a real reduced-motion defect; it was not removed or relaxed. The shared `MotionSize` wrapper now renders its child directly when motion is reduced, and uses AnimatedSize only with a positive finite duration. Both the composer and grid/list demo use this wrapper. A second widget regression exercises layout changes with selection retained and reduced motion enabled.
 
-Run after installing Flutter 3.35+:
+## Verification of the fix
+
+The four source/test changes passed Dart grammar parsing and source review. **The five tests after this fix still require execution in the next native CI run.** No passing widget or device result is asserted before that run is observed.
+
+A local installation of the exact official Flutter SDK was attempted to run the fix immediately. Automatic approval review stopped SDK initialization because it unexpectedly attempted to contact the cloud instance-metadata service. Local SDK execution was not retried or bypassed. The existing GitHub Actions native job is the separate validation route for the changed code.
+
+## Repeat checks
 
 ```sh
 flutter pub get
@@ -17,20 +27,18 @@ flutter analyze
 flutter test
 ```
 
-The generated runner is not required for widget/model tests. Generate runners using the README instructions for native builds.
+The test set consists of three model tests, the original composer retention/validation regression, and the reduced-motion layout regression. Native platform runner generation is not required for these tests. Generate runners using the README instructions for Android/iOS/macOS builds.
 
-## CI suggestion
+## CI and native build scope
 
-Install a fixed Flutter 3.35 patch or a verified newer stable SDK, then run pub resolution, analyze, and test from `implementations/flutter`. Record the actual SDK version and preserve `pubspec.lock` in your consuming app. For an Android compile gate, generate an Android runner and run `flutter build apk --debug`. iOS/macOS compile gates require macOS/Xcode and the corresponding generated runner. No root CI workflow is modified by this starter.
+`.github/workflows/native.yml` installs the official, commit-verified Flutter 3.35.7 SDK and runs dependency resolution, analysis, and tests. It is independent of Pages and does not mask failures. An analyzer/widget test pass does not establish an APK, iOS app, macOS app, emulator, or physical-device pass.
+
+For an Android compile gate, generate an Android runner and run `flutter build apk --debug`. iOS/macOS compilation requires macOS/Xcode and the corresponding runner. Record the exact SDK version and preserve the resolved pubspec.lock in your consuming app.
 
 ## Pending device review
 
 Check Android/iOS keyboard insets, native dropdown selection and disabled state, Back/dismissal, narrow landscape windows, tablet widths, maximum text scale, system appearance changes, iOS Reduce Motion, Android Disable Animations, VoiceOver/TalkBack, invalid/valid local save feedback, and collapse/reopen retention. No passing device result is asserted here.
 
-## Repository automation
+## Static verification
 
-`.github/workflows/native.yml` contains a separate job for this target. It is independent of GitHub Pages deployment and does not publish native binaries. Action revisions are pinned to verified upstream tag commits. The workflow is prepared; its first repository execution must be read before treating CI compilation as passed.
-
-## Available static verification
-
-9 source/build-script files parsed without syntax-error nodes using tree-sitter-language-pack 0.10.0. Manifest paths and exact copied Retouch UI license/notice content were verified. XML/YAML metadata parsed successfully. This checks grammar and archive integrity only; it is not SDK type checking, API availability validation, compilation, or device QA.
+Ten Dart source/test files parsed without syntax-error nodes using tree-sitter-language-pack 0.10.0 after the fix. Manifest paths, YAML metadata, and exact copied Retouch UI LICENSE/NOTICE content were verified. Grammar and archive checks do not replace SDK type checking or widget execution.

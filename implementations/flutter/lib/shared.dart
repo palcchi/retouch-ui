@@ -26,6 +26,25 @@ class _MotionValue extends InheritedWidget {
 Duration motionDuration(BuildContext context) => RetouchMotion.of(context) || MediaQuery.of(context).disableAnimations
     ? Duration.zero : const Duration(milliseconds: 260);
 
+/// A reduced-motion layout is static. A zero-duration AnimatedSize can notify
+/// its controller synchronously during layout on the supported Flutter baseline.
+class MotionSize extends StatelessWidget {
+  const MotionSize({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = motionDuration(context);
+    if (duration == Duration.zero) return child;
+    return AnimatedSize(
+      duration: duration,
+      alignment: Alignment.topCenter,
+      curve: Curves.easeOutCubic,
+      child: child,
+    );
+  }
+}
+
 class DemoCard extends StatelessWidget {
   const DemoCard({super.key, required this.title, required this.detail, required this.child});
   final String title, detail;

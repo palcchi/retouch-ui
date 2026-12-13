@@ -27,7 +27,7 @@ The viewer accepts optional deep links, for example:
 - `?design=retouch&viewport=768`
 - `?design=split&viewport=1200`
 
-Fixed widths are real iframe CSS viewports, not scaled screenshots. A preview can scroll horizontally when the selected viewport exceeds the available space. Fit has a 320 px minimum. Open a standalone page for full-page browsing and real mobile keyboard/zoom checks.
+Fixed widths are real iframe CSS viewports, not scaled screenshots. A preview can scroll horizontally when the selected viewport exceeds the available space. Fit uses the actual available space, including a narrow comparison panel. Open a standalone page for full-page browsing and real mobile keyboard/zoom checks.
 
 ## What works in both pages
 

@@ -28,7 +28,7 @@ class _StudyMorphDemoState extends State<StudyMorphDemo> {
   @override Widget build(BuildContext context) => DemoCard(title: 'A little room to write', detail: 'Expand the same surface into a composer. Motion never replaces the result.', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     AnimatedContainer(duration: motionDuration(context), curve: Curves.easeOutCubic, padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(expanded ? 18 : 28)),
-      child: AnimatedSize(duration: motionDuration(context), alignment: Alignment.topCenter, curve: Curves.easeOutCubic, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      child: MotionSize(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         OutlinedButton.icon(onPressed: toggle, icon: Icon(expanded ? Icons.unfold_less : Icons.edit_outlined), label: Text(expanded ? 'Collapse composer' : controller.text.isEmpty ? 'Write a note' : 'Continue your draft')),
         if (expanded) ...[
           const SizedBox(height: 16), Form(key: form, autovalidateMode: attempted ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled, child: TextFormField(

@@ -60,7 +60,7 @@
     "run": "./gradlew :app:installDebug && adb shell am start -n ui.retouch.nativeexample/ui.retouch.MainActivity"
   },
   "validation": {
-    "status": "native-sdk-validation-pending",
-    "details": "Source and prepared platform tests supplied. Native SDK unavailable locally; compilation and device QA are pending. See VALIDATION.md."
+    "status": "android-build-tests-lint-passed",
+    "details": "GitHub Actions run 49163028609 compiled the Android debug APK, executed JVM tests, and passed lint with JDK 17 / Gradle 8.9 / API 35. Instrumentation and device/TalkBack QA remain pending. See VALIDATION.md."
   }
 }

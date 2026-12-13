@@ -56,7 +56,7 @@
     "run": "flutter run"
   },
   "validation": {
-    "status": "native-sdk-validation-pending",
-    "details": "Source and prepared platform tests supplied. Native SDK unavailable locally; compilation and device QA are pending. See VALIDATION.md."
+    "status": "analyzer-passed-widget-fix-awaiting-ci",
+    "details": "Initial Flutter 3.35.7 CI passed analysis and 3 model tests; a real reduced-motion widget failure was fixed with static sizing. The original composer test and new layout regression await the next CI run. No native/device build claim. See VALIDATION.md."
   }
 }

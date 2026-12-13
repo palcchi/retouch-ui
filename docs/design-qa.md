@@ -410,3 +410,22 @@ React Native passed TypeScript, Expo dependency alignment, three state tests, an
 The independent native workflow prepares macOS Swift build/XCTest, Expo checks/exports, Flutter analyzer/widget tests, and Android Compose assembly/unit tests/lint. Its repository results must be observed before marking those SDK checks passed. No physical iPhone/iPad/Android keyboard, pinch-zoom, VoiceOver, or TalkBack coverage is implied by a desktop browser or source check.
 
 Rendered and deployment evidence for the final published build is recorded below after publication.
+
+### First published 3.5 release: `a6f2021cf1bd`
+
+Commit [`501558e9`](https://github.com/palcchi/retouch-ui/commit/501558e9b474393f0488c499410c8d83a0aaacef) passed the [Pages workflow](https://github.com/palcchi/retouch-ui/actions/runs/49163028593): **183/183 tests**, five framework checks/builds, and a successful public deployment. Every one of the 355 source files and its executable mode matched the published Git tree. Ten downloadable archives were independently read and their 222 entries matched source bytes; the Compose wrapper retained its binary hash and executable launcher.
+
+The actual public GitHub installation command installed Retouch UI for Codex, Claude Code, Cursor, and OpenCode in an isolated project. All **21 skill files** matched the published package byte-for-byte and the CLI-managed Claude Code link resolved correctly.
+
+Live Chromium review observed the following on the deployed Fieldwork pages:
+
+- Both landing designs render their distinct hierarchy and the same project/task contract. The Retouch page was reviewed in light and dark appearance after its transition settled.
+- Task completion remains selected across Grid/List changes. Retouch signup cancellation/reopening retains the draft; valid local submission displays the workspace result. The generic form displays field-specific errors and focuses the first invalid field.
+- Yearly pricing changes to the documented illustrative $144/member/year; FAQ disclosure, note-save feedback, and start/pause focus timer controls work.
+- The comparison renders a real **320px** child viewport and retains the completed Retouch task after Generic → Retouch switching, including reduced motion.
+
+The native workflow [49163028609](https://github.com/palcchi/retouch-ui/actions/runs/49163028609) passed SwiftUI/macOS compilation plus **3 XCTest cases**, Expo alignment/TypeScript/**3 state tests**/Android+iOS Hermes exports, and Compose debug APK compilation/JVM tests/Android lint. Flutter analysis and three model tests passed, but the composer widget test found a reduced-motion `AnimatedSize(Duration.zero)` layout mutation. The follow-up renders static sizing when motion is reduced and retains the original failing test plus a new grid/list regression; its post-fix SDK result must be read from the next CI run.
+
+The Expo starter's **22 dependency audit findings** remain documented in its `DEPENDENCY-AUDIT.md`. They are primarily CLI/bundler paths but npm classifies them under production dependencies; the current dependency constraints do not admit the reported patched versions. No force fix or incompatible override was applied.
+
+Screenshots in `docs/screenshots/v35-*.jpg` are live page captures. Responsive iframe checks establish CSS layout behavior, not physical iOS/Android keyboard, pinch, VoiceOver, or TalkBack coverage.

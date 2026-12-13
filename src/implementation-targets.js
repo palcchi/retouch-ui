@@ -20,10 +20,13 @@ export const implementationTargets = [
 
 export const implementationPatternById = new Map(implementationPatterns.map(item=>[item.id,item]));
 export const implementationTargetById = new Map(implementationTargets.map(item=>[item.id,item]));
-export function implementationPreviewURL(targetId,exampleId) {
+export function implementationAssetURL(url,version) {
+  return /^[a-f0-9]{12}$/.test(version||'') ? url+(url.includes('?')?'&':'?')+'v='+version : url;
+}
+export function implementationPreviewURL(targetId,exampleId,version) {
   const target=implementationTargetById.get(targetId);
   if(!target || target.family!=='web' || !implementationPatternById.has(exampleId))return null;
-  return targetId==='nextjs' ? './implementations/nextjs/examples/'+exampleId+'/' : './implementations/'+targetId+'/?example='+exampleId;
+  return implementationAssetURL(targetId==='nextjs' ? './implementations/nextjs/examples/'+exampleId+'/' : './implementations/'+targetId+'/?example='+exampleId,version);
 }
 export function implementationRoute(targetId,exampleId,tab='preview') {
   const target=implementationTargetById.has(targetId)?targetId:'react-ts';

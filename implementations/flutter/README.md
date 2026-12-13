@@ -48,7 +48,7 @@ Before distribution, set your application identifier, icons, deployment targets,
 
 For another app, keep `RetouchMotion` above these demos and provide a MaterialApp/Scaffold. `ThemeSystemDemo` is controlled through its `mode` and `onMode` parameters; bind those to MaterialApp.themeMode. The sample uses native seeded light and dark ColorSchemes.
 
-`RetouchMotion` observes platform accessibility changes and combines Android Disable Animations, iOS Reduce Motion, and the local reduce switch. It unregisters its observer on disposal. The layout and composer use finite AnimatedSize/AnimatedContainer transitions; there are no idle tickers or custom perpetual loops.
+`RetouchMotion` observes platform accessibility changes and combines Android Disable Animations, iOS Reduce Motion, and the local reduce switch. It unregisters its observer on disposal. The layout and composer use finite transitions. The shared MotionSize wrapper renders static content directly when motion is reduced, avoiding a zero-duration layout animation. There are no idle tickers or custom perpetual loops.
 
 The layout adapts to constraints and text scale rather than a fixed phone resolution. The custom dropdown is Flutter's native Material DropdownMenu, with rich label widgets, initial selection, and a disabled archive row. It does not launch the software keyboard just to choose an item. The composer retains its TextEditingController while collapsed, validates a local save, uses a FocusNode and scroll padding, and disposes both controller and focus resources.
 
@@ -56,7 +56,7 @@ State remains in memory while the widget instance exists. Local save confirmatio
 
 ## Validation
 
-`test/state_test.dart` covers immutable selection, meaningful draft validation, and unavailable choices. `test/composer_test.dart` exercises draft retention across collapse/reopen and validation before saving. Read `VALIDATION.md`: those tests are supplied but have not run in this SDK-free environment. The source is not represented as device-tested.
+`test/state_test.dart` covers immutable selection, meaningful draft validation, and unavailable choices. `test/composer_test.dart` exercises draft retention across collapse/reopen and validation before saving. `test/reduced_motion_test.dart` covers grid/list changes while motion is reduced. Initial GitHub CI passed analysis and the three model tests, and exposed a zero-duration size-animation defect in the composer test. The static reduced-motion fix and its widget regressions await the next CI result; see `VALIDATION.md`. The source is not represented as device-tested.
 
 ## Primary references
 

@@ -86,7 +86,7 @@ export function initComparison(doc) {
   const resizeObserver = win.ResizeObserver ? new win.ResizeObserver(queueMeasure) : null;
   panels.forEach((panel) => resizeObserver?.observe(panel));
   root.dataset.motion = motion.checked ? 'reduce' : 'system';
-  setTheme(theme); setViewport(); renderMode(false);
+  setTheme(theme); setViewport(); renderMode();
   const destroy = () => {
     if (destroyed) return;
     destroyed = true;

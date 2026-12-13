@@ -2,7 +2,19 @@
 
 ## Authoring environment
 
-Linux has Java **21.0.13.1**, but no Android SDK, Gradle installation, Kotlin compiler, emulator, or device. The documented build baseline is JDK 17 / Gradle 8.9 / AGP 8.7.3. Android compile, JVM tests, lint, and instrumentation tests have **not run**. Source review and archive/manifest checks do not establish native compilation.
+The local authoring environment lacks an Android SDK and device. Android compilation, JVM tests, and lint were subsequently executed successfully in GitHub Actions using the documented toolchain. Instrumentation and device QA remain unexecuted.
+
+## Observed CI result
+
+[Native workflow run 49163028609](https://github.com/palcchi/retouch-ui/actions/runs/49163028609), commit `501558e9b474393f0488c499410c8d83a0aaacef`, job `151236147027`:
+
+- Temurin **17.0.21**, Gradle **8.9**, AGP **8.7.3**, Android Platform **35**.
+- `:app:compileDebugKotlin` and `:app:assembleDebug`: passed.
+- `:app:compileDebugUnitTestKotlin` and `:app:testDebugUnitTest`: passed.
+- `:app:lintDebug`: passed.
+- Gradle reported **BUILD SUCCESSFUL**, with **51 actionable tasks executed** in **2m 26s**.
+
+The three JVM test methods are included in the project. CI logs establish that their test task executed successfully; no instrumented UI test or device interaction pass is inferred.
 
 The official Gradle 8.9 wrapper JAR was verified against the published checksum `498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17`. The distribution checksum is pinned in `gradle-wrapper.properties`. Wrapper integrity is not an Android compile result.
 
@@ -32,7 +44,7 @@ Check API 26 and 35, phone/tablet widths, landscape/large fonts, TalkBack, hardw
 
 ## Repository automation
 
-`.github/workflows/native.yml` contains a separate job for this target. It is independent of GitHub Pages deployment and does not publish native binaries. Action revisions are pinned to verified upstream tag commits. The workflow is prepared; its first repository execution must be read before treating CI compilation as passed.
+`.github/workflows/native.yml` contains a separate job for this target. It is independent of GitHub Pages deployment and does not publish native binaries. Action revisions are pinned to verified upstream tag commits. The Android compile/unit-test/lint job in the first repository execution passed as recorded above. Instrumentation and device review remain separate pending checks.
 
 ## Available static verification
 

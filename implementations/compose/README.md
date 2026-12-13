@@ -64,7 +64,7 @@ Read `VALIDATION.md`. JVM tests cover selection identity, draft validation, and 
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-Run that command with an emulator/device after the build checks. No Android compilation, emulator, device, or TalkBack result is claimed from the authoring environment.
+Run that command with an emulator/device after the build checks. Android debug compilation, the JVM test task, and lint passed in the recorded GitHub Actions run. Emulator, device, instrumentation, and TalkBack results remain pending.
 
 ## Primary references
 

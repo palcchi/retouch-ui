@@ -206,6 +206,7 @@ test('comparison preserves iframe browsing-context identities through modes and 
   const e=viewer({wide:true});try{
     const frames=e.all('iframe'),windows=frames.map(frame=>frame.contentWindow);
     assert.equal(e.$('.preview-grid').dataset.mode,'split');
+    assert.match(e.$('[data-comparison-status]').textContent,/^Both designs shown/);
     e.$('[name=design][value=generic]').click();assert.equal(e.$('[data-panel=retouch]').hidden,true);
     e.$('#viewport-width').value='390';e.event(e.$('#viewport-width'),'change');
     assert.equal(e.doc.documentElement.style.getPropertyValue('--preview-width'),'390px');

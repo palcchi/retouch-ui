@@ -2,7 +2,17 @@
 
 ## Authoring environment
 
-Linux with no Swift compiler, Xcode, Apple SDK, simulator, or device. Native SDK compilation and XCTest execution have **not run**. Source review and archive/manifest integrity checks are separate from compilation.
+The local Linux authoring environment has no Apple SDK or simulator. Native compilation and XCTest were then executed successfully in GitHub Actions on macOS. Device interaction remains unverified.
+
+## Observed CI result
+
+[Native workflow run 49163028609](https://github.com/palcchi/retouch-ui/actions/runs/49163028609), commit `501558e9b474393f0488c499410c8d83a0aaacef`, job `151236146809`:
+
+- Xcode **26.6**, Apple Swift **6.3.3**.
+- `swift build`: passed, including the library and macOS showcase executable.
+- `swift test`: **3 tests passed, 0 failures**.
+
+This verifies the macOS compile target and pure state tests. It does not establish iOS compilation, interactive app operation, VoiceOver, simulator, or physical-device QA.
 
 ## Prepared checks
 
@@ -25,7 +35,7 @@ Check phone/tablet/macOS window resizing, largest Dynamic Type, light/dark/syste
 
 ## Repository automation
 
-`.github/workflows/native.yml` contains a separate job for this target. It is independent of GitHub Pages deployment and does not publish native binaries. Action revisions are pinned to verified upstream tag commits. The workflow is prepared; its first repository execution must be read before treating CI compilation as passed.
+`.github/workflows/native.yml` contains a separate job for this target. It is independent of GitHub Pages deployment and does not publish native binaries. Action revisions are pinned to verified upstream tag commits. The macOS job in the first repository execution passed as recorded above. No device pass is inferred from that result.
 
 ## Available static verification
 

@@ -74,7 +74,7 @@ Relevant guidance read: `skills/retouch-ui/SKILL.md`, `references/design-foundat
 
 Above 1000 CSS px, Side by side is available. At narrower widths, the viewer shows one complete page with reachable Generic/Retouch controls; it does not squeeze two desktop pages into unreadable thumbnails. A requested side-by-side preference returns when enough room is available. A disappearing focused Side by side control hands focus to the visible single-page selection.
 
-The viewport control applies the same real CSS width to both frames: Fit (minimum 320 px), 320, 390, 768, or 1200. Fixed widths intentionally scroll inside the preview when wider than the stage. No screenshot or CSS scale transform impersonates responsive behavior. Each caption links to its standalone page and source. Standalone pages are the appropriate place for actual mobile keyboard and browser-zoom checks.
+The viewport control applies the same real CSS width to both frames: Fit (available space), 320, 390, 768, or 1200. Fixed widths intentionally scroll inside the preview when wider than the stage. No screenshot or CSS scale transform impersonates responsive behavior. Each caption links to its standalone page and source. Standalone pages are the appropriate place for actual mobile keyboard and browser-zoom checks.
 
 The theme control updates both pages. A theme chosen inside either page also updates the viewer and its peer through same-origin messages restricted to the actual child windows. Only appearance and motion/pause settings cross this channel, not task values, note text, or form details.
 
