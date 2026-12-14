@@ -84,3 +84,7 @@ These sources inform the playground's interaction patterns. They are reference m
 | [Motion — Layout animation](https://motion.dev/docs/react-layout-animations) | Continuity between collapsed and expanded elements, return transitions, and the practical limits of layout animation. |
 | [Driver.js — Basic Usage](https://driverjs.com/docs/basic-usage) | Short tours tied to visible elements, single highlights, and hints that leave the interface usable. |
 | [Intro.js — Tour Hello World](https://introjs.com/docs/tour/examples/hello-world) | Concise step titles and descriptions attached to specific controls. |
+
+## Stack logos
+
+The Supported stacks and Get component views use monochrome [Simple Icons 16.41.0](https://github.com/simple-icons/simple-icons/tree/16.41.0) artwork from its CC0 collection. Logos identify compatible source targets. Each mark remains subject to its owner’s trademark terms.

@@ -8,11 +8,11 @@ An original Playground with 10 interactive UI studies, 12 app widgets in 36 comp
 
 ## What is new
 
-- **[Framework implementations](https://palcchi.github.io/retouch-ui/#/implementations):** four explicit concepts in React, Vue, Svelte, Next.js, Tailwind, SwiftUI, React Native, Flutter, and Jetpack Compose. Five targets have compiled web previews; native targets provide real native source with platform setup and validation notes. Each has a complete project ZIP and actual source viewer.
+- **[Supported stacks](https://palcchi.github.io/retouch-ui/#/implementations):** four explicit concepts in React, Vue, Svelte, Next.js, Tailwind, SwiftUI, React Native, Flutter, and Jetpack Compose. Five targets have compiled web previews; native targets provide real native source with platform setup and validation notes. Each has a complete project ZIP and actual source viewer.
 - **[Landing-page comparison](https://palcchi.github.io/retouch-ui/comparisons/):** two complete Fieldwork pages from one brief, with the same content and functioning tasks. Compare a credible generic baseline with the Retouch-guided composition. This is an authored study, not a universal benchmark.
 - **[Easy agent installation](docs/installation.md):** install the portable skill with the Skills CLI, or download the complete folder. It adapts to the host agent and existing framework.
 
-- The same inspection experience now covers foundations, layouts, components, motion, states, flows, accessibility, practice, and quality. Each Library iframe expands in place inside its existing native dialog, preserving its draft, selection, timer, and browsing context. Floating **Preview**, **Code**, and **Design guide** controls keep the specimen central.
+- The same inspection experience now covers foundations, layouts, components, motion, states, flows, accessibility, practice, and quality. Each Library iframe expands in place inside its existing native dialog, preserving its draft, selection, timer, and browsing context. Floating **Preview**, **Get component**, and **Design guide** controls keep the specimen central.
 - The new **Custom dropdown, complete** example includes keyboard exploration, typeahead, disabled choices, an unavailable-team state, cancellation, and a touch-friendly popup that follows the visible viewport. The searchable combobox and contextual menus also complete their keyboard, touch, and recovery paths.
 - **Refractive glass**, the Glass study, and the visual-language lab now use a real SVG displacement map over a bounded authored scene. Clear/Frosted/Solid or independent material controls expose the mechanism. Foreground controls stay crisp, with an intentional blur/tint or solid fallback.
 - Pip can optionally follow a desktop mouse while its bubble is minimized. The avatar settles beside the pointer and pauses near its control. Touch, tablet-sized views, keyboard navigation, editing, zoom, reading, and reduced motion keep help at a stable dock. The Follow cursor preference remains under your control.
@@ -25,7 +25,7 @@ An original Playground with 10 interactive UI studies, 12 app widgets in 36 comp
 
 ## Start in the Playground
 
-Start with **App widgets**, or switch to **UI studies**. Operate a widget directly. Use its **Look inside** action, or click non-control card space, to open the shared view. Preview keeps the same live object; Code exposes its implementation; Design guide explains anatomy, principles, application, accessibility, performance, and a small challenge. The floating navigation stays separate from the active content. Close to return to the board with the study state and context preserved.
+Start with **App widgets**, or switch to **UI studies**. Operate a widget directly. Use its **Look inside** action, or click non-control card space, to open the shared view. Preview keeps the same live object; Get component offers copy and download, with stack links where ports are available; Design guide explains anatomy, principles, application, accessibility, performance, and a small challenge. The floating navigation stays separate from the active content. Close to return to the board with the study state and context preserved.
 
 Choose **Learn with Pip** for the optional tour. It opens the UI studies collection:
 
@@ -34,8 +34,8 @@ Choose **Learn with Pip** for the optional tour. It opens the UI studies collect
 | 1 | Morph | Open the morphing control. Watch it become a panel with room for the next action. |
 | 2 | Spring | Release the spring. Notice how the object settles instead of moving at a constant speed. |
 | 3 | Layout | Change the layout. Keep your eye on one item as the composition rearranges. |
-| 4 | Inspect | Open the glass study to explore its preview, code, and design choices in one shared view. |
-| 5 | Code | Choose Code to inspect the markup, styles, and behavior that produce this study. |
+| 4 | Inspect | Open the glass study to explore its preview, reusable source, and design choices in one shared view. |
+| 5 | Code | Choose Get component to find the runnable example and copy or download it. |
 | 6 | Design | Choose Design guide to learn what the parts do, when the pattern helps, and what to adapt. |
 | 7 | Board | Close the shared view. The study returns to the board with its current state intact. |
 | 8 | Tokens | Choose Cobalt. Watch the shared color roles update the controls that use them. |
@@ -74,7 +74,7 @@ Mobile Playground text inputs use at least 16 CSS px to reduce unwanted focus zo
 
 ## Explore the full library
 
-The [Library](https://palcchi.github.io/retouch-ui/#/explore) provides directly interactive specimens across every category, the 12 app widgets with their version controls, and established example detail pages. Click or drag inside a specimen. Open its title or **Inspect** for a modal Preview, Code, and Design guide over the blurred catalogue. The same iframe stays attached to its original parent while the existing dialog enters the top layer. Closing returns to the catalogue context; tab changes do not add extra history entries. Adjust the preview width, animation speed, or reduced-motion preference, and save useful examples locally. Restart is the explicit action that reloads an example.
+The [Library](https://palcchi.github.io/retouch-ui/#/explore) provides directly interactive specimens across every category, the 12 app widgets with their version controls, and established example detail pages. Click or drag inside a specimen. Open its title or **Inspect** for a modal Preview, Get component, and Design guide over the blurred catalogue. The same iframe stays attached to its original parent while the existing dialog enters the top layer. Closing returns to the catalogue context; tab changes do not add extra history entries. Adjust the preview width, animation speed, or reduced-motion preference, and save useful examples locally. Restart is the explicit action that reloads an example.
 
 [Open the whole-site responsive preview](https://palcchi.github.io/retouch-ui/preview.html) to inspect the actual site at 320, 390, 768, 1024, 1200, and 1440 CSS pixels. This changes an iframe viewport rather than scaling a screenshot.
 
@@ -86,7 +86,7 @@ The [Library](https://palcchi.github.io/retouch-ui/#/explore) provides directly 
 - [One set, two arrangements](https://palcchi.github.io/retouch-ui/#/playground?sample=study-layout) — Three persistent items move between Grid and List through measured layout animation.
 - [A save that answers](https://palcchi.github.io/retouch-ui/#/playground?sample=study-feedback) — An explicit local save moves through pending, success, error, and undo without losing its meaning.
 - [Progress you can read](https://palcchi.github.io/retouch-ui/#/playground?sample=study-progress) — A precise SVG ring, numeric value, and four markers advance from the same explicit progress state.
-- [A material with a purpose](https://palcchi.github.io/retouch-ui/#/playground?sample=study-glass) — A rounded lens bends an original scene while foreground type stays sharp. Refraction, blur, and contrast are independent controls.
+- [A material with a purpose](https://palcchi.github.io/retouch-ui/#/playground?sample=study-glass) — A rounded lens bends the scene with subtle red and blue fringing while foreground type stays sharp. Refraction, blur, and contrast are independent controls.
 - [A dock that responds](https://palcchi.github.io/retouch-ui/#/playground?sample=study-dock) — Four tools magnify near the pointer, keep a persistent selection, and change a live canvas specimen.
 - [A little more depth](https://palcchi.github.io/retouch-ui/#/playground?sample=study-stack) — A stack of original design notes supports next, previous, keyboard input, and horizontal swipes.
 - [One token, many roles](https://palcchi.github.io/retouch-ui/#/playground?sample=study-tokens) — Semantic color sets recolor a real miniature interface while preserving readable pairs.
@@ -129,7 +129,7 @@ The [Library](https://palcchi.github.io/retouch-ui/#/explore) provides directly 
 - [Animated mesh](https://palcchi.github.io/retouch-ui/#/example/mesh-gradient) — Four soft color fields move inside a bounded tile and stop after one short cycle.
 - [Light & shimmer](https://palcchi.github.io/retouch-ui/#/example/holographic-shimmer) — A restrained light band sweeps across a silver specimen while its content stays still.
 - [Magnetic app dock](https://palcchi.github.io/retouch-ui/#/example/dock-magnification) — Recognizable app marks magnify smoothly on proximity, with the same response on keyboard focus.
-- [Refractive glass](https://palcchi.github.io/retouch-ui/#/example/liquid-distortion) — A real optical lens bends a controlled scene behind a crisp floating toolbar.
+- [Refractive glass](https://palcchi.github.io/retouch-ui/#/example/liquid-distortion) — A lens bends a scene and separates color at the rim behind a crisp floating toolbar.
 - [Pull, release, refresh](https://palcchi.github.io/retouch-ui/#/example/pull-refresh) — A bounded pull gesture uses resistance, a release threshold, and an equivalent refresh button.
 - [Peel & place](https://palcchi.github.io/retouch-ui/#/example/sticker-attachment) — A simple sticker lifts, moves, and settles onto a flat card with a brief corner fold.
 
@@ -249,7 +249,7 @@ For a specific agent add `-a codex`, `-a claude-code`, `-a cursor`, or `-a openc
 
 The complete package is in [skills/retouch-ui](skills/retouch-ui) and the [skill ZIP](https://palcchi.github.io/retouch-ui/downloads/retouch-ui-skill.zip). For manual installation, keep its references, assets, scripts, license, and notice together in the host agent’s supported directory.
 
-> Use $retouch-ui to build this interface. Preserve the product identity, refine typography and hierarchy, complete loading/empty/error/success states, add motion with a purpose, and verify mobile, keyboard, and reduced-motion behavior.
+> Use $retouch-ui to build this interface. Use my existing stack, clean modern typography, neutral surfaces, and the accent color in the brief. Use an aligned bento where the content benefits. Complete the interaction states and verify mobile, keyboard, and reduced-motion behavior.
 
 The skill includes a workflow, 13 references, semantic starter tokens, cancellable spring/WAAPI utilities, and a focused source-review helper. Its experiential-library recipe is optional; the brief determines whether to use a pattern board, app fragments, a mascot, glass, or a shared view. The source helper does not render the page or certify accessibility.
 

@@ -56,7 +56,17 @@ export function enhanceSelect(select,{label,signal}={}) {
   function open(){if(button.disabled||!usable().length)return;opened=true;active=usable().includes(select.selectedIndex)?select.selectedIndex:usable()[0];list.hidden=false;button.setAttribute('aria-expanded','true');wrapper.classList.add('is-open');paint();position();}
   function move(index){active=index;paint();list.children[active]?.scrollIntoView?.({block:'nearest'});}
   function commit(index){if(index<0||options()[index]?.disabled)return;const changed=select.selectedIndex!==index;select.selectedIndex=index;active=index;close();if(changed){select.dispatchEvent(new view.Event('input',{bubbles:true}));select.dispatchEvent(new view.Event('change',{bubbles:true}));}}
-  options().forEach((option,i)=>{const item=document.createElement('span');item.className='rt-select-option';item.id=id+'-'+i;item.setAttribute('role','option');item.setAttribute('aria-disabled',String(option.disabled));item.textContent=option.label;on(item,'pointerdown',event=>event.preventDefault());on(item,'click',()=>{commit(i);if(button.isConnected)button.focus({preventScroll:true});});list.append(item);});
+  options().forEach((option,i)=>{
+    const item=document.createElement('button');item.type='button';item.tabIndex=-1;
+    item.className='rt-select-option';item.id=id+'-'+i;
+    item.setAttribute('role','option');item.setAttribute('aria-disabled',String(option.disabled));
+    item.textContent=option.label;
+    // Preserve combobox focus on mouse press. WebKit needs the touch
+    // pointer's default behavior to synthesize the option's click.
+    on(item,'pointerdown',event=>{if(event.pointerType!=='touch')event.preventDefault();});
+    on(item,'click',()=>{commit(i);if(button.isConnected)button.focus({preventScroll:true});});
+    list.append(item);
+  });
   on(button,'click',()=>opened?close():open());
   on(button,'keydown',event=>{
     const keys=usable();if(!keys.length)return;

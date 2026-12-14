@@ -6,9 +6,10 @@ import {playgroundLessons,widgetLessons} from '../src/playground-learning.js';
 import {pgIcon} from '../src/playground-assets.js';
 import {pipMarkup,bindPip} from '../src/playground-mascot.js';
 import {bindPipFollow} from '../src/playground-follow.js';
-import {buildDemoDocument,demoBaseCSS,sourceAttributionHeader} from '../src/runtime.js';
+import {buildDemoDocument} from '../src/runtime.js';
 import {attributionText,attributionUrl,projectLicenseText} from '../src/attribution.js';
-import {formatHTML,formatCSS} from '../src/code-format.js';
+import {renderComponentSource} from '../src/implementation-targets.js';
+import {glassFilter} from '../src/demos/glass-filter.js';
 
 const progressKey='retouch.playground.tour.v2';
 const studyIds=['study-morph','study-type','study-spring','study-layout','study-feedback','study-progress','study-glass','study-dock','study-stack','study-tokens'];
@@ -68,7 +69,7 @@ async function createPlayground({hash='#/playground',progress,initialTheme='ligh
   window.requestAnimationFrame=callback=>{const id=requestFrame(now=>{frames.delete(id);callback(now);});frames.add(id);return id;};
   window.cancelAnimationFrame=id=>{frames.delete(id);cancelFrame(id);};
   if(progress!==undefined)window.localStorage.setItem(progressKey,typeof progress==='string'?progress:JSON.stringify(progress));
-  Object.assign(window,{playgroundLessons,widgetLessons,pgIcon,pipMarkup,bindPip,bindPipFollow,buildDemoDocument,demoBaseCSS,sourceAttributionHeader,attributionText,attributionUrl,formatHTML,formatCSS});
+  Object.assign(window,{playgroundLessons,widgetLessons,pgIcon,pipMarkup,bindPip,bindPipFollow,buildDemoDocument,attributionText,attributionUrl,renderComponentSource,glassFilter});
   try{
     window.eval('(function(){'+plainModule(viewportSource)+'\nObject.assign(window,{bindPlaygroundViewport});})();');
     window.eval('(function(){'+plainModule(studySource)+'\nObject.assign(window,{interactionDemos});})();');
@@ -163,7 +164,7 @@ test('the playground defaults to twelve app widgets while retaining ten native s
     const dialog=host.$('#pg-inspector'),nav=host.$('.pg-floating-nav');
     assert.equal(dialog.tagName,'DIALOG');assert.equal(dialog.open,true);assert.equal(nav.closest('dialog'),dialog);
     assert.equal(nav.closest('#pg-inspector-body'),null);assert.ok(nav.querySelector('[data-inspector-close]'));
-    assert.deepEqual([...nav.querySelectorAll('[role="tab"]')].map(tab=>tab.textContent.trim()),['Preview','Code','Design guide']);
+    assert.deepEqual([...nav.querySelectorAll('[role="tab"]')].map(tab=>tab.textContent.trim()),['Preview','Get component','Design guide']);
     assert.equal(host.$('#pg-inspector .pg-companion'),companion);assert.ok(companion.querySelector('.pip-face'));assertActiveTab(host,'preview');
   }finally{host.dispose();}
 });
@@ -211,7 +212,7 @@ test('app versions retain note drafts and task state across inspection, code, gu
     assert.equal(host.controller.isOpen(),false,'Changing a version operates the widget without inspecting it.');
     host.$('[data-inspect-widget="app-notes"]').click();
     assert.equal(host.$('#pg-preview-slot .pg-widget'),note);assert.equal(note.querySelector('.aw-note-input'),input);
-    host.$('#pg-tab-code').click();assert.match(host.$('#pg-code-source').textContent,/data-aw-variant-choice/);
+    host.$('#pg-tab-code').click();assert.ok(host.$('#pg-panel-code a[download]'));
     host.$('#pg-tab-guide').click();const guideChoices=host.$$('[data-guide-variant]');assert.equal(guideChoices.length,3);
     guideChoices[2].click();assertActiveTab(host,'preview');
     assert.equal(host.document.activeElement,choices[2]);assert.equal(choices[2].getAttribute('aria-pressed'),'true');
@@ -568,7 +569,7 @@ test('tour hydration handles malformed, blocked, outdated, and out-of-range prog
   }finally{host.dispose();}
 });
 
-test('Playground copy and download source retain attribution across every format',async()=>{
+test('Playground offers the complete attributed source and links to available ports',async()=>{
   const host=await createPlayground({hash:studyRoute}),copied=[];
   try{
     host.window.navigator.clipboard.writeText=async text=>copied.push(text);
@@ -576,20 +577,11 @@ test('Playground copy and download source retain attribution across every format
     await waitFor(()=>host.$('#pg-inspector').open,'The component inspector should open.');
     host.$('#pg-tab-code').click();
     const demo=host.window.interactionDemos.find(item=>item.id==='study-morph');
-    const expected={
-      html:sourceAttributionHeader('html')+'\n'+formatHTML(demo.html),
-      css:sourceAttributionHeader('css')+'\n/* Geist is embedded in the complete example. Public assets: docs/asset-credits.md. */\n'+formatCSS(demoBaseCSS.slice(demoBaseCSS.indexOf(':root'))+'\n'+demo.css),
-      js:sourceAttributionHeader('js')+'\n('+demo.setup.toString()+')();',
-      complete:buildDemoDocument(demo,{standalone:true,...host.settings})
-    };
-    for(const format of ['html','css','js','complete']){
-      host.$('[data-pg-code="'+format+'"]').click();assert.equal(host.$('#pg-code-source').textContent,expected[format]);
-      host.$('[data-pg-copy]').click();await tick();assert.equal(copied.at(-1),expected[format]);
-    }
+    host.$('[data-copy-component]').click();await tick();
+    assert.equal(copied.at(-1),buildDemoDocument(demo,{standalone:true}));
     assert.ok(copied.at(-1).includes(projectLicenseText));assert.match(copied.at(-1),/<footer class="retouch-attribution"/);
-    let downloaded;
-    host.window.Blob=Blob;host.window.URL.createObjectURL=blob=>{downloaded=blob;return 'blob:attributed-export';};host.window.HTMLAnchorElement.prototype.click=function(){};
-    host.$('[data-pg-download]').click();assert.equal(await downloaded.text(),expected.complete,'Download and Full example carry identical attributed source.');
+    assert.equal(host.$('#pg-panel-code a[download]').getAttribute('href'),'./examples/study-morph.html');
+    assert.ok(host.$$('#pg-panel-code a').some(link=>link.getAttribute('href')==='#/implementations?target=vue&example=study-morph&tab=code'));
     host.$('#pg-tab-guide').click();assert.equal(host.$('.pg-guide-sources a[href="'+attributionUrl+'"]').textContent.trim().startsWith(attributionText),true);
     assert.ok(host.$('.pg-guide-sources a[href="#/credits"]'));assert.ok(host.$('.pg-footer a[href="#/credits"]'));assert.deepEqual(host.errors,[]);
   }finally{host.dispose();}

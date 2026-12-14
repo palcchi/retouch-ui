@@ -38,7 +38,7 @@ export function mountPipCompanion({home,dialog,signal,onGuide=()=>{},onTour=()=>
     apps:[
       ['Small widgets. Big possibilities.','Pick a widget, try its controls, then switch between its three versions. Your choices stay with you.'],
       ['One task. Three compositions.','Versions change the hierarchy and visual treatment. Compare what each one makes easier to notice.'],
-      ['Curious how it works?','Use the arrow below a widget to open its live preview, runnable code, and design guide.']
+      ['Curious how it works?','Use the arrow below a widget to open its live preview, runnable source, and design guide.']
     ],
     studies:[
       ['A little play goes a long way.','These ten studies isolate motion, type, layout, and feedback. Try a control and watch what changes.'],

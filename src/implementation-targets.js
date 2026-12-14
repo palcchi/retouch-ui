@@ -35,3 +35,24 @@ export function implementationRoute(targetId,exampleId,tab='preview') {
   if(['code','guide'].includes(tab))query.set('tab',tab);
   return '#/implementations?'+query.toString();
 }
+
+const stackLogos = {
+  web:'html5', 'react-ts':'react', vue:'vuedotjs', svelte:'svelte', nextjs:'nextdotjs',
+  tailwind:'tailwindcss', swiftui:'swift', 'react-native':'react', flutter:'flutter', compose:'jetpackcompose'
+};
+
+export function stackMark(id) {
+  return '<img class="lib-stack-mark" src="./assets/stacks/'+stackLogos[id]+'.svg" width="20" height="20" alt="" aria-hidden="true">';
+}
+
+export function renderComponentSource(demo) {
+  const ports = implementationPatternById.has(demo.id) ? implementationTargets : [];
+  return '<section class="lib-source"><h3>Get '+demo.title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</h3>'+
+    '<p>Copy the complete web example or download a runnable file.</p>'+
+    '<div class="lib-stack-row"><span class="lib-stack-link">'+stackMark('web')+'<span>HTML, CSS &amp; JavaScript</span></span></div>'+
+    '<div class="lib-source-actions"><button type="button" class="button primary" data-copy-component>Copy component</button>'+
+    '<a class="button" href="./examples/'+demo.id+'.html" download="retouch-'+demo.id+'.html">Download example</a></div>'+
+    (ports.length?'<h4>Framework and native source</h4><div class="lib-stack-row">'+ports.map(target=>
+      '<a class="lib-stack-link" href="'+implementationRoute(target.id,demo.id,'code')+'" title="'+target.label+'">'+stackMark(target.id)+'<span>'+target.label+'</span></a>').join('')+'</div>':'')+
+    '<p class="lib-source-credit"><a href="#/credits">Reuse terms and attribution</a></p></section>';
+}
