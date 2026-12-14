@@ -227,18 +227,18 @@ export const layoutDemos = [
     setup: function(){let finish='Stone';$$('[data-finish]').forEach(b=>b.addEventListener('click',()=>{finish=b.dataset.finish;$('.product-art').style.setProperty('--frame-color',b.dataset.color);$('#product-finish').textContent=finish;$$('[data-finish]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));$('#product-add').addEventListener('click',()=>{const quantity=Number($('#product-quantity').value);$('#product-cart').textContent=quantity+' Alpine print · '+finish+' · '+new Intl.NumberFormat('en-US',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(quantity*499000)+' added to the sample collection.';announce('Product added to the sample collection.');});},
     usage: "Use this layout when a user needs to understand a single object before deciding. Image, name, price, variants, and the primary action form a consistent sequence. Changing a variant immediately updates the product representation.",
     steps: [
-      "Select Forest or Clay to update the lamp color.",
+      "Select Forest or Clay to update the print frame finish.",
       "Change the product quantity.",
       "Add it to the collection to inspect the local summary and total."
     ],
     accessibility: [
       "Color choices have text names and aria-pressed states.",
-      "Price and options remain understandable without the illustration.",
+      "Price and options remain understandable without the photograph.",
       "Swatch hit areas are 44 by 44 CSS pixels."
     ],
     performance: [
-      "The local SVG lamp requires no external image asset.",
-      "Changing a variant updates one CSS variable."
+      "The existing credited WebP photograph loads from the published Retouch UI site and needs a network connection unless cached.",
+      "Changing the frame finish updates one CSS variable."
     ],
     principles: [
       {
@@ -247,7 +247,7 @@ export const layoutDemos = [
       },
       {
         "title": "Immediate feedback",
-        "body": "Variant choices are immediately reflected in the illustration."
+        "body": "Finish choices are immediately reflected in the print frame."
       }
     ],
     related: [

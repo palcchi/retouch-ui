@@ -65,7 +65,7 @@ export const flowDemos = [
     setup: function(){const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);function total(){const subtotal=Number($('#checkout-quantity').value)*499000,shipping=Number($('input[name="checkout-shipping"]:checked').value);$('#checkout-subtotal').textContent=money(subtotal);$('#checkout-delivery').textContent=shipping?money(shipping):'Free';$('#checkout-total').textContent=money(subtotal+shipping);return subtotal+shipping;}$('#checkout-quantity').addEventListener('change',()=>{total();announce('Sample total '+$('#checkout-total').textContent);});$$('input[name="checkout-shipping"]').forEach(r=>r.addEventListener('change',()=>{total();announce('Sample total '+$('#checkout-total').textContent);}));$('#checkout-submit').addEventListener('click',()=>{if(!$('#checkout-agree').checked){$('#checkout-agree').setAttribute('aria-invalid','true');$('#checkout-error').textContent='Confirm that this is a simulation before continuing.';$('#checkout-agree').focus();return;}$('#checkout-error').textContent='';$('#checkout-agree').removeAttribute('aria-invalid');$('#checkout-content').hidden=true;$('#checkout-success').hidden=false;$('#checkout-receipt').textContent=$('#checkout-quantity').value+' Alpine print · '+money(total())+' · sample summary created.';const title=$('#checkout-success h2');title.tabIndex=-1;title.focus();announce('Simulation complete. No real payment was made.');});$('#checkout-agree').addEventListener('change',()=>{if($('#checkout-agree').checked){$('#checkout-agree').removeAttribute('aria-invalid');$('#checkout-error').textContent='';}});total();$('#checkout-edit').addEventListener('click',()=>{$('#checkout-success').hidden=true;$('#checkout-content').hidden=false;$('#checkout-quantity').focus();});},
     usage: "Show costs and choices before the final action. The summary should respond immediately to quantity and shipping changes. The final label must describe the actual consequence; this example does not request payment details or a personal address.",
     steps: [
-      "Change the lamp quantity and compare the subtotal.",
+      "Change the print quantity and compare the subtotal.",
       "Choose Express to update shipping and the total.",
       "Confirm the simulation, finish it, and use Edit to return with choices preserved."
     ],
@@ -76,7 +76,8 @@ export const flowDemos = [
     ],
     performance: [
       "Local calculations use integer rupiah values.",
-      "There is no payment service or external tracking."
+      "There is no payment service or external tracking.",
+      "The thumbnail uses an existing credited WebP photograph from the published Retouch UI site; loading it needs a network connection unless cached."
     ],
     principles: [
       {

@@ -498,3 +498,9 @@ The checks below used Chromium and the repository's responsive iframe harness. W
 | [Complete checkout](screenshots/audit-fix-2026-12-14-checkout-complete-card.jpg) | Totals, delivery options, confirmation, and final action inside the preview. |
 | [Product at 390px](screenshots/audit-fix-2026-12-14-product-390.jpg) | Photo, finish, quantity, and collection action in a narrow composition. |
 | [Compiled React dropdown](screenshots/audit-fix-2026-12-14-compiled-react-dropdown.jpg) | Actual framework preview with the matching assignment and team choices. |
+
+### Publication and copy alignment
+
+Commit [`3e0e772`](https://github.com/palcchi/retouch-ui/commit/3e0e772a775d5ae9196afe036ae4cb7b6136d8a2) passed [Pages run 49281645523](https://github.com/palcchi/retouch-ui/actions/runs/49281645523). The live page reported build `1d54f9533401`; its first four stages measured 269/260/260/260px. Live checkout completed with two Alpine prints and an IDR 998,000 summary.
+
+The copy follow-up, build **`d97dd320304c`**, aligns Product/Checkout instructions with the new print and frame, names the Masonry Visuals filter correctly, describes Gallery as four crops of one photograph, and states that the credited hosted images need a network connection unless cached. These are guidance and metadata changes only; markup, styles, and interaction setup are unchanged. Source/export checks, generated documentation, and packaging passed using the already compiled web projects.

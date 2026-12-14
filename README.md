@@ -149,7 +149,7 @@ The [Library](https://palcchi.github.io/retouch-ui/#/explore) provides directly 
 - [File upload states](https://palcchi.github.io/retouch-ui/#/example/upload-progress) — Choose a local file and try progress, cancellation, failure, and retry.
 - [Breadcrumb, tree & pagination](https://palcchi.github.io/retouch-ui/#/example/navigation-paths) — Browse folders, keep your location, and move through a paginated list.
 - [Avatars & identity](https://palcchi.github.io/retouch-ui/#/example/avatar-identity) — Test initials, presence, shape, and an expandable member group.
-- [Gallery & lightbox](https://palcchi.github.io/retouch-ui/#/example/carousel-lightbox) — Browse a small collection and inspect a selected photograph crop in a modal viewer.
+- [Gallery & lightbox](https://palcchi.github.io/retouch-ui/#/example/carousel-lightbox) — Browse four crops of one Alpine photograph and inspect a selected crop in a modal viewer.
 - [Custom dropdown, complete](https://palcchi.github.io/retouch-ui/#/example/custom-select) — Assign a task through a custom select with typeahead, disabled choices, an empty state, and a touch-friendly popup.
 
 ### Layouts — 11

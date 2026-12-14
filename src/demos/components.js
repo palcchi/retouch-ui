@@ -1086,7 +1086,7 @@ export const componentDemos = [
   "id": "carousel-lightbox",
   "cardHeight": 430,
   "title": "Gallery & lightbox",
-  "summary": "Browse a small collection and inspect a selected photograph crop in a modal viewer.",
+  "summary": "Browse four crops of one Alpine photograph and inspect a selected crop in a modal viewer.",
   "tags": [
     "carousel",
     "gallery",
@@ -1105,11 +1105,12 @@ export const componentDemos = [
   ],
   "accessibility": [
     "Manual carousel controls have accessible names and a current-item state.",
-    "Photographs have text descriptions; the dialog has a title.",
+    "The photograph has a text description; the dialog has a title.",
     "Selection is announced without moving focus on every slide."
   ],
   "performance": [
-    "One existing WebP photograph is reused for four deliberate crops; images have explicit dimensions, lazy loading, and no autoplay."
+    "One existing WebP photograph is reused for four deliberate crops; images have explicit dimensions, lazy loading, and no autoplay.",
+    "The credited photograph loads from the published Retouch UI site and needs a network connection unless cached."
   ],
   "principles": [
     {
