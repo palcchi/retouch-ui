@@ -8,7 +8,7 @@ An original Playground with 10 interactive UI studies, 12 app widgets in 36 comp
 
 ## What is new
 
-- **[Supported stacks](https://palcchi.github.io/retouch-ui/#/implementations):** four explicit concepts in React, Vue, Svelte, Next.js, Tailwind, SwiftUI, React Native, Flutter, and Jetpack Compose. Five targets have compiled web previews; native targets provide real native source with platform setup and validation notes. Each has a complete project ZIP and actual source viewer.
+- **[Supported stacks](https://palcchi.github.io/retouch-ui/#/implementations):** a short guide to applying the skill in existing web or native projects. The packaged starter source still lives in the repository.
 - **[Landing-page comparison](https://palcchi.github.io/retouch-ui/comparisons/):** two complete Fieldwork pages from one brief, with the same content and functioning tasks. Compare a credible generic baseline with the Retouch-guided composition. This is an authored study, not a universal benchmark.
 - **[Easy agent installation](docs/installation.md):** install the portable skill with the Skills CLI, or download the complete folder. It adapts to the host agent and existing framework.
 
@@ -101,7 +101,7 @@ The [Library](https://palcchi.github.io/retouch-ui/#/explore) provides directly 
 - [Meeting room](https://palcchi.github.io/retouch-ui/#/playground?sample=app-meeting) — A local meeting room with licensed 3D avatars and working join, mic, and camera states. Three compositions preserve the same working state.
 - [Glass weather](https://palcchi.github.io/retouch-ui/#/playground?sample=app-weather) — A frosted forecast over a licensed Alpine landscape, with real day and temperature-unit controls. Three compositions preserve the same working state.
 - [Activity calendar](https://palcchi.github.io/retouch-ui/#/playground?sample=app-calendar) — A dark monthly habit calendar with date selection, keyboard navigation, and completion states. Three compositions preserve the same working state.
-- [Audio player](https://palcchi.github.io/retouch-ui/#/playground?sample=app-music) — A real local audio player with play, pause, restart, seek, and mute. Three compositions preserve the same working state.
+- [Audio player](https://palcchi.github.io/retouch-ui/#/playground?sample=app-music) — A real local audio player with play, pause, seek, and two tracks. Three compositions preserve the same working state.
 - [Team profiles](https://palcchi.github.io/retouch-ui/#/playground?sample=app-team) — A small team roster with licensed 3D avatars and an inline profile view. Three compositions preserve the same working state.
 - [Charging control](https://palcchi.github.io/retouch-ui/#/playground?sample=app-charging) — A bounded charging simulation with a working power switch and numeric progress. Three compositions preserve the same working state.
 - [Quick note](https://palcchi.github.io/retouch-ui/#/playground?sample=app-notes) — A small editable note with explicit local saving and a recoverable storage error. Three compositions preserve the same working state.

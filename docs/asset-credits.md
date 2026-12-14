@@ -88,3 +88,7 @@ These sources inform the playground's interaction patterns. They are reference m
 ## Stack logos
 
 The Supported stacks and Get component views use monochrome [Simple Icons 16.41.0](https://github.com/simple-icons/simple-icons/tree/16.41.0) artwork from its CC0 collection. Logos identify compatible source targets. Each mark remains subject to its owner’s trademark terms.
+
+## Field Notes audio
+
+Field Notes is an original synthesized track created for the Retouch UI Audio player. It is released with the repository’s original material under the Retouch UI Attribution License 1.0. The player also retains the separately credited Samplelib track.

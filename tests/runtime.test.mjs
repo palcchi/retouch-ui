@@ -72,7 +72,7 @@ async function createHost(hash='#/explore',mobile=false){
   const dom=new JSDOM('<a class="skip-link" href="#main">Skip navigation</a><div id="app"></div><div id="site-status" role="status"></div>',{url:'https://retouch.example/'+hash,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:consoleFor(errors)});
   const window=dom.window;shims(window,{mobile});
   Object.assign(window,{demos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics,formatHTML,formatCSS,mountLibraryInspector,renderCredits});
-  window.eval('(function(){'+content.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,'')+'\nObject.assign(window,{renderSkill,renderTokens,renderGuide,bindContent});})();');
+  window.eval('(function(){'+content.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,'')+'\nObject.assign(window,{renderSkill,renderTokens,renderGuide,renderStacks,bindContent});})();');
   window.eval(app.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,''));
   await tick();
   return{dom,window,document:window.document,errors};
@@ -202,5 +202,17 @@ test('direct example links are not excluded by a restored search query',async()=
     const search=document.querySelector('#catalog-search');search.value='theme';search.dispatchEvent(new window.Event('input',{bubbles:true}));
     window.location.hash='#/handbook';await tick();window.location.hash='#/example/'+target.id+'?tab=guide';await tick();
     assert.equal(document.querySelector('#live-demo')?.dataset.demo,target.id);assert.equal(document.querySelector('#panel-guide').hidden,false);assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
+
+
+test('Supported stacks is a resource page without a second component gallery',async()=>{
+  const {dom,document,errors}=await createHost('#/implementations?target=vue&example=study-morph&tab=code');
+  try{
+    assert.equal(document.querySelector('#main h1')?.textContent,'Supported stacks');
+    assert.equal(document.querySelector('#main iframe'),null);
+    assert.match(document.querySelector('#main').textContent,/SwiftUI/);
+    assert.equal(document.querySelector('[data-top=skill]').getAttribute('aria-current'),'page');
+    assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
 });

@@ -191,7 +191,7 @@ export const widgetLessons = {
     eyebrow:'App widgets / Audio',
     anatomy:[
       {label:'Track identity',detail:'Artwork and a clear title identify the bundled local audio sample.'},
-      {label:'Playback controls',detail:'Play, pause, seek, restart, and mute operate the same audio element.'},
+      {label:'Playback controls',detail:'Previous, play/pause, and next control two tracks in the same audio element.'},
       {label:'Visual character',detail:'Record, studio, and wave treatments add a distinct rhythm to the same listening task.'}
     ],
     challenge:{title:'Keep listening',body:'Start playback and switch through all versions. Pause after the change and confirm that the track has retained its position.'}

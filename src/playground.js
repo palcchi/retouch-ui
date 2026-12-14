@@ -193,7 +193,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
       const choice=widgetMap.get(demo.id)?.root.querySelector('[data-aw-variant-choice="'+button.dataset.guideVariant+'"]');
       choice?.click();setTab('preview');choice?.focus({preventScroll:true});
     });
-    bindComponentSource(dialog.querySelector('#pg-panel-code'),demo,{copy:copySource,webSource:()=>buildDemoDocument(demo,{standalone:true})});
+    bindComponentSource(dialog.querySelector('#pg-panel-code'),{copy:copySource,webSource:()=>buildDemoDocument(demo,{standalone:true})});
   }
   async function copySource(text) {
     const button=dialog.querySelector('[data-copy-component]');

@@ -102,7 +102,9 @@ test('audio emits play only after playback succeeds and supports real media cont
     const audio=t.$('audio');audio.__duration=10.031;audio.dispatchEvent(new t.w.Event('loadedmetadata'));assert.equal(t.$('.aw-audio-seek').disabled,false);assert.equal(t.$('.aw-audio-seek').max,'10.031');
     t.$('[data-tour="music-play"]').click();await microtask();assert.equal(t.actions.at(-1).action,'play');assert.equal(t.$('.aw-audio-play').getAttribute('aria-label'),'Pause sample melody');
     t.$('.aw-audio-seek').value='4.5';t.$('.aw-audio-seek').dispatchEvent(new t.w.Event('input'));t.$('.aw-audio-seek').dispatchEvent(new t.w.Event('change'));assert.equal(audio.currentTime,4.5);assert.equal(t.$('.aw-audio-current').textContent,'0:04');
-    t.$('.aw-audio-mute').click();assert.equal(audio.muted,true);t.$('.aw-audio-play').click();assert.equal(audio.paused,true);t.$('.aw-audio-restart').click();assert.equal(audio.currentTime,0);
+    t.$('.aw-audio-play').click();assert.equal(audio.paused,true);
+    t.$('.aw-audio-next').click();assert.match(audio.getAttribute('src'),/field-notes\.mp3$/);assert.equal(audio.currentTime,0);assert.equal(audio.paused,true);
+    t.$('.aw-audio-previous').click();assert.match(audio.getAttribute('src'),/audio-preview\.mp3$/);
     t.parent.abort();assert.equal(audio.hasAttribute('src'),false);
   }finally{t.close();}
 });

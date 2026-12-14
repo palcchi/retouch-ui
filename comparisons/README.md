@@ -78,3 +78,7 @@ Design and implementation guidance for the Retouch variant: [Retouch UI](https:/
 Original comparison material is distributed under the **Retouch UI Attribution License 1.0**. Retain [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), and a readable linked product credit when reusing applicable original material. This custom license is not MIT or represented as OSI-approved.
 
 Geist is self-hosted from the repository and licensed under [SIL OFL 1.1](licenses/Geist.txt). Phosphor icons are the repository’s vendored `@phosphor-icons/core` 2.1.1 sprite, under [MIT](licenses/Phosphor-Icons-MIT.txt). Their notices remain separate. No customer identity, testimonial, logo affiliation, or measured product result is fabricated.
+
+## Interactive workspace
+
+Both landing pages link to the same Fieldwork workspace. Create and rename projects, add and edit tasks, assign owners and dates, track completion, undo a task deletion, and save project notes. The workspace stores records in this browser. The comparison runs on static hosting, so data is local to the current browser profile.

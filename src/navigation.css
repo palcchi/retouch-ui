@@ -292,3 +292,21 @@
   .topbar .topbar-inner .topnav a.active,
   .topbar .topbar-inner .topnav a[aria-current="page"] { background: Highlight; color: HighlightText; border-color: Highlight; box-shadow: none; }
 }
+
+/* Match press and focus feedback across the shell, resource pages and inspector. */
+:root{--action-focus:#3152ce}
+:root[data-theme="dark"]{--action-focus:#a5b4ff}
+:where(.topbar,.sidebar,.content,.pg-inspector) :is(button,a,input,select,textarea):focus-visible{
+  outline:2px solid var(--action-focus);
+  outline-offset:3px;
+}
+@media(prefers-reduced-motion:no-preference){
+  :where(.topbar,.sidebar,.content,.pg-inspector) :is(.button,.icon-button,.side-link,.filter-button,.rt-select-trigger,.pg-icon-button,.topnav a,.pg-capsule button){
+    transition-property:scale,background-color,color,border-color,box-shadow;
+    transition-duration:170ms;
+    transition-timing-function:cubic-bezier(.2,.75,.25,1);
+  }
+  :where(.topbar,.sidebar,.content,.pg-inspector) :is(.button,.icon-button,.side-link,.filter-button,.rt-select-trigger,.pg-icon-button,.topnav a,.pg-capsule button):active:not(:disabled){scale:.965}
+}
+:root[data-motion="reduce"] :where(.topbar,.sidebar,.content,.pg-inspector) :active{scale:none}
+.stack-guide{margin-top:24px}
