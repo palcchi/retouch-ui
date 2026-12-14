@@ -76,7 +76,16 @@ test('outside pointer and focus close the popup without committing a pending opt
 
 test('pointer selection retains the native value, emits one change, and returns focus to the combobox',()=>{
   const s=createSelect();try{
-    s.button.click();s.list.children[3].click();assert.equal(s.select.value,'bravo');assert.equal(s.list.hidden,true);assert.equal(s.document.activeElement,s.button);assert.equal(s.list.children[3].getAttribute('aria-selected'),'true');assert.deepEqual(s.events,['input:bravo','change:bravo']);
+    s.button.click();
+    const option=s.list.children[3];
+    assert.equal(option.tagName,'BUTTON');assert.equal(option.tabIndex,-1);
+    for(const pointerType of ['touch','mouse']){
+      const press=new s.window.Event('pointerdown',{bubbles:true,cancelable:true});
+      Object.defineProperty(press,'pointerType',{value:pointerType});
+      option.dispatchEvent(press);
+      assert.equal(press.defaultPrevented,pointerType==='mouse');
+    }
+    option.click();assert.equal(s.select.value,'bravo');assert.equal(s.list.hidden,true);assert.equal(s.document.activeElement,s.button);assert.equal(s.list.children[3].getAttribute('aria-selected'),'true');assert.deepEqual(s.events,['input:bravo','change:bravo']);
     s.button.click();s.list.children[3].click();assert.deepEqual(s.events,['input:bravo','change:bravo']);
     s.select.value='gamma';s.select.dispatchEvent(new s.window.Event('change',{bubbles:true}));assert.equal(s.button.firstElementChild.textContent,'Gamma');assert.equal(s.list.children[4].getAttribute('aria-selected'),'true');
   }finally{s.close();}
