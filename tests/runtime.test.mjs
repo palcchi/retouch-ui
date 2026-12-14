@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import {demos,libraryDemos,byId,orderedDemos,sourceModules} from '../src/catalog.js';
 import {buildDemoDocument,demoBaseCSS,demoRuntime,sourceAttributionHeader} from '../src/runtime.js';
+import {mountStudio,studioLink} from '../src/studio.js';
 import {renderCredits} from '../src/credits.js';
 import {icon,categories} from '../src/icons.js';
 import {handbookTopics} from '../src/handbook-data.js';
@@ -71,7 +72,7 @@ async function createHost(hash='#/explore',mobile=false){
   const [app,content]=await Promise.all(['app.js','content.js'].map(file=>readFile(new URL('../src/'+file,import.meta.url),'utf8')));
   const dom=new JSDOM('<a class="skip-link" href="#main">Skip navigation</a><div id="app"></div><div id="site-status" role="status"></div>',{url:'https://retouch.example/'+hash,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:consoleFor(errors)});
   const window=dom.window;shims(window,{mobile});
-  Object.assign(window,{demos,libraryDemos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics,formatHTML,formatCSS,loadLibraryPreview,mountLibraryInspector,renderCredits});
+  Object.assign(window,{demos,libraryDemos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics,formatHTML,formatCSS,loadLibraryPreview,mountLibraryInspector,renderCredits,mountStudio,studioLink});
   window.eval('(function(){'+content.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,'')+'\nObject.assign(window,{renderSkill,renderTokens,renderGuide,renderStacks,bindContent});})();');
   window.eval(app.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,''));
   await tick();
@@ -252,6 +253,29 @@ test('Supported stacks is a resource page without a second component gallery',as
     assert.equal(document.querySelector('#main iframe'),null);
     assert.match(document.querySelector('#main').textContent,/SwiftUI/);
     assert.equal(document.querySelector('[data-top=skill]').getAttribute('aria-current'),'page');
+    assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
+
+test('Studio links every category and preserves one work across view changes and edits',async()=>{
+  const {dom,document,window,errors}=await createHost('#/studio?focus=motion');
+  try{
+    assert.equal(document.querySelector('.studio-paths').querySelectorAll('a').length,categories.length);
+    assert.match(document.querySelector('.studio-lesson h2').textContent,/Motion/);
+    document.querySelector('[data-view="index"]').click();
+    document.querySelector('[data-work=terrain]').click();
+    document.querySelector('[data-tool=frame]').click();
+    document.querySelector('[data-view="canvas"]').click();
+    assert.equal(document.querySelector('[data-work=terrain]').getAttribute('aria-pressed'),'true');
+    assert.equal(document.querySelector('.studio-detail-art .studio-art').dataset.framed,'true');
+    document.querySelector('[data-undo]').click();
+    assert.equal(document.querySelector('.studio-detail-art .studio-art').dataset.framed,'false');
+    const query=document.querySelector('[data-query]');
+    query.value='unmatched work';
+    query.dispatchEvent(new window.Event('input'));
+    assert.equal(document.querySelector('.studio-empty').hidden,false);
+    document.querySelector('[data-clear]').click();
+    assert.equal(document.querySelector('[data-count]').textContent,'5 / 5 works');
     assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
 });
