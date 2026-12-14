@@ -1,7 +1,7 @@
 import {mkdir, readdir, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {demos} from '../src/catalog.js';
+import {demos, libraryDemos} from '../src/catalog.js';
 import {categories} from '../src/icons.js';
 import {handbookTopics} from '../src/handbook-data.js';
 import {playgroundLessons, widgetLessons} from '../src/playground-learning.js';
@@ -17,6 +17,7 @@ const skillRoot = flag >= 0
 const live = 'https://palcchi.github.io/retouch-ui/';
 const patternStudies = demos.filter(demo => demo.category === 'studies');
 const appStudies = demos.filter(demo => demo.category === 'apps');
+const featuredAppCount = libraryDemos.filter(demo => demo.category === 'apps').length;
 const appVersionCount = appStudies.reduce((total, demo) => total + (demo.variants?.length || 0), 0);
 const referenceRoot = path.join(skillRoot, 'references');
 const ticks = String.fromCharCode(96).repeat(3);
@@ -26,12 +27,12 @@ const demoURL = demo => live + (['studies', 'apps'].includes(demo.category)
   : '#/example/' + demo.id);
 const link = demo => '[' + demo.title + '](' + demoURL(demo) + ')';
 const catalog = categories.map(category => {
-  const examples = demos.filter(demo => demo.category === category.id);
+  const examples = libraryDemos.filter(demo => demo.category === category.id);
   return '### ' + category.title + ' — ' + examples.length + '\n\n'
     + examples.map(demo => '- ' + link(demo) + ' — ' + demo.summary).join('\n');
 }).join('\n\n');
 const catalogContents = categories.map(category => '- [' + category.title + ']('
-  + '#' + (category.title + ' — ' + demos.filter(demo => demo.category === category.id).length)
+  + '#' + (category.title + ' — ' + libraryDemos.filter(demo => demo.category === category.id).length)
     .toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s/g, '-')
   + ')').join('\n');
 const topicMap = handbookTopics.map(topic => '| ' + topic.id + ' | ['
@@ -57,12 +58,12 @@ await mkdir(referenceRoot, {recursive: true});
 await writeFile(path.join(referenceRoot, 'examples.md'), [
   '# Working examples',
   '',
-  'Open the [Playground](' + live + '#/playground) to try ' + appStudies.length
+  'Open the [Playground](' + live + '#/playground) to try ' + featuredAppCount
     + ' app widgets or switch to [UI studies](' + live + '#/playground?collection=studies) for '
     + patternStudies.length + ' focused mechanisms and Pip’s optional ' + playgroundLessons.length + '-lesson tour. '
-    + 'The full [catalogue](' + live + '#/explore) contains ' + demos.length
+    + 'The curated [catalogue](' + live + '#/explore) contains ' + libraryDemos.length
     + ' examples across ' + categories.length + ' categories, including '
-    + appStudies.length + ' app widgets with ' + appVersionCount + ' switchable compositions. '
+    + featuredAppCount + ' app widgets with switchable compositions. '
     + 'Versions belong to their existing examples; they do not inflate the example count. Existing example and handbook links remain available.',
   '',
   'Use each pattern directly. Playground Inspect actions or non-control card space open a shared view over the blurred board. Across the full Library, each title or Inspect link opens its live iframe in place inside the same dialog, preserving the browsing context. '
@@ -113,7 +114,7 @@ await writeFile(path.join(referenceRoot, 'examples.md'), [
   '',
   '## App-widget scope',
   '',
-  'The ' + appStudies.length + ' app widgets are available in the Playground and Library. '
+  'The Playground and Library feature ' + featuredAppCount + ' app widgets. The earlier widgets still open through their direct links. '
     + 'The focus countdown measures elapsed time and the music player plays a real licensed sample clip. '
     + 'Weather and flight details are fixed sample data. Connection and meeting controls update local interface state without changing the device network, starting a call, or accessing a microphone or camera. '
     + 'Activity and charging progress are labeled simulations. Tasks, calendar records, profiles, and notes are local examples with explicit save boundaries. '
@@ -155,8 +156,8 @@ const readme = [
   '**Patterns, app widgets, and the decisions behind them.**',
   '',
   'An original Playground with ' + patternStudies.length + ' interactive UI studies, '
-    + appStudies.length + ' app widgets in ' + appVersionCount + ' compositions, '
-    + playgroundLessons.length + ' optional lessons with Pip, and ' + demos.length + ' working examples across '
+    + featuredAppCount + ' featured app widgets, '
+    + playgroundLessons.length + ' optional lessons with Pip, and ' + libraryDemos.length + ' catalog examples across '
     + categories.length + ' categories. Try a mechanism, inspect its source, and understand the design choice behind it.',
   '',
   '**[Open the Playground](' + live + '#/playground) · [Explore the library](' + live
@@ -165,6 +166,7 @@ const readme = [
   '## What is new',
   '',
   '- **[Supported stacks](' + live + '#/implementations):** a short guide to applying the skill in existing web or native projects. The packaged starter source still lives in the repository.',
+  '- **[Workspace demo](' + live + 'comparisons/workspace/):** add projects and tasks, edit and filter work, or undo a deletion in a browser-local workspace.',
   '- **[Landing-page comparison](' + live + 'comparisons/):** two complete Fieldwork pages from one brief, with the same content and functioning tasks. Compare a credible generic baseline with the Retouch-guided composition. This is an authored study, not a universal benchmark.',
   '- **[Easy agent installation](docs/installation.md):** install the portable skill with the Skills CLI, or download the complete folder. It adapts to the host agent and existing framework.',
   '',
@@ -177,12 +179,12 @@ const readme = [
   '- The ' + appStudies.length + ' app widgets retain ' + appVersionCount + ' named, switchable compositions. Versions share one state, working controls, and lifecycle. UI studies retains ' + patternStudies.length + ' focused mechanisms and the optional ' + playgroundLessons.length + '-lesson Pip tour.',
   '- Light and dark themes cover the shell, studies, app-widget versions, floating navigation, and help. The code and design guide describe the actual mechanism, accessibility contract, and simulation boundaries.',
   '- Reuse now has explicit original-material terms: Retouch UI Attribution License 1.0. Public products retain one readable linked credit; packages and skills keep a documentation credit and the license. Third-party licenses remain separate.',
-  '- The catalogue contains ' + demos.length + ' examples across ' + categories.length + ' categories. All 43 handbook topics and established example IDs remain available. English remains consistent across the interface, examples, feedback, documentation, and reusable skill.',
+  '- The curated catalogue contains ' + libraryDemos.length + ' examples across ' + categories.length + ' categories. The handbook, bookmarks, and direct links still open all ' + demos.length + ' standalone examples.',
   '',
   '## Start in the Playground',
   '',
   'Start with **App widgets**, or switch to **UI studies**. Operate a widget directly. Use its **Look inside** action, or click non-control card space, '
-    + 'to open the shared view. Preview keeps the same live object; Get component offers copy and download, with stack links where ports are available; Design guide explains anatomy, principles, application, accessibility, performance, and a small challenge. '
+    + 'to open the shared view. Preview keeps the same live object; Get component offers the runnable HTML as a copy or download; Design guide explains anatomy, principles, application, accessibility, performance, and a small challenge. '
     + 'The floating navigation stays separate from the active content. Close to return to the board with the study state and context preserved.',
   '',
   'Choose **Learn with Pip** for the optional tour. It opens the UI studies collection:',
@@ -222,10 +224,10 @@ const readme = [
     + '[design brief](docs/playground-design.md#qa-acceptance) for keyboard, zoom, contrast, and reduced-motion checks. '
     + 'Responsive previews and simulated viewport tests do not establish real iOS or Android keyboard behavior.',
   '',
-  '## Explore the full library',
+  '## Explore the library',
   '',
-  'The [Library](' + live + '#/explore) provides directly interactive specimens across every category, the '
-    + appStudies.length + ' app widgets with their version controls, and established example detail pages. '
+  'The [Library](' + live + '#/explore) provides a curated set of directly interactive specimens, including '
+    + featuredAppCount + ' app widgets with their version controls. Established example detail pages remain available. '
     + 'Click or drag inside a specimen. Open its title or **Inspect** for a modal Preview, Get component, and Design guide over the blurred catalogue. The same iframe stays attached to its original parent while the existing dialog enters the top layer. Closing returns to the catalogue context; tab changes do not add extra history entries. '
     + 'Adjust the preview width, animation speed, or reduced-motion preference, and save useful examples locally. Restart is the explicit action that reloads an example.',
   '',

@@ -1,5 +1,6 @@
 import {interactionDemos} from './demos/interaction-studies.js';
 import {appWidgetDemos} from './demos/app-widgets.js';
+import {libraryDemos} from './catalog.js';
 import {playgroundLessons, widgetLessons} from './playground-learning.js';
 import {pgIcon} from './playground-assets.js';
 import {pipMarkup, bindPip} from './playground-mascot.js';
@@ -18,6 +19,7 @@ const ordered = [...interactionDemos].sort((a,b)=>boardOrder.indexOf(a.id)-board
 const appOrder=['app-music','app-focus','app-activity','app-weather','app-calendar','app-meeting','app-flight','app-charging','app-connectivity','app-tasks','app-notes','app-team'];
 const orderedApps=[...appWidgetDemos].sort((a,b)=>appOrder.indexOf(a.id)-appOrder.indexOf(b.id));
 const allWidgets=[...ordered,...orderedApps];
+const featuredApps=new Set(libraryDemos.filter(demo=>demo.category==='apps').map(demo=>demo.id));
 const collectionFor=id=>id?.startsWith('app-')?'apps':'studies';
 const sizeFor=demo=>demo.category==='apps'?demo.size:large.has(demo.id)?'large':wide.has(demo.id)?'wide':'square';
 
@@ -56,17 +58,17 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
   };
   const introLabel = () => progress.done?'Replay the tour':progress.visited?'Continue the tour':'Show me around';
   const iconButton = (name,label,attr) => '<button class="pg-icon-button" type="button" aria-label="'+escape(label)+'" '+attr+'>'+pgIcon(name)+'</button>';
-  const card = (demo,index) => '<article class="pg-card'+(demo.category==='apps'?' pg-card-app pg-app-'+demo.size:large.has(demo.id)?' pg-card-large':wide.has(demo.id)?' pg-card-wide':'')+'" data-widget-id="'+demo.id+'" aria-label="'+escape(demo.title)+'">'+
+  const card = demo => '<article class="pg-card'+(demo.category==='apps'?' pg-card-app pg-app-'+demo.size:large.has(demo.id)?' pg-card-large':wide.has(demo.id)?' pg-card-wide':'')+'" data-widget-id="'+demo.id+'" aria-label="'+escape(demo.title)+'"'+(demo.category==='apps'&&!featuredApps.has(demo.id)?' hidden':'')+'>'+
     '<div class="pg-home-slot"><div class="pg-widget" data-app-widget="'+demo.id+'"></div></div>'+
-    '<button class="pg-card-caption" type="button" data-inspect-widget="'+demo.id+'" aria-label="Look inside '+escape(demo.title)+'"><span class="pg-card-number">'+String(index+1).padStart(2,'0')+'</span><span class="pg-card-name">'+escape(demo.shortTitle||demo.title)+'</span>'+(demo.category==='apps'?'<span class="pg-version-count">'+(demo.variants?.length||3)+' versions</span>':'')+pgIcon('arrow-up-right')+'</button></article>';
+    '<button class="pg-card-caption" type="button" data-inspect-widget="'+demo.id+'" aria-label="Look inside '+escape(demo.title)+'"><span class="pg-card-name">'+escape(demo.shortTitle||demo.title)+'</span>'+(demo.category==='apps'?'<span class="pg-version-count">'+(demo.variants?.length||3)+' versions</span>':'')+pgIcon('arrow-up-right')+'</button></article>';
 
   container.innerHTML =
-    '<section class="pg-intro" aria-labelledby="pg-title"><div><div class="pg-eyebrow" id="pg-intro-eyebrow">THE WIDGET COLLECTION</div><h1 id="pg-title">Small interfaces. Many possibilities.</h1><p id="pg-intro-description">Twelve useful widgets. Three ways to make each one yours.</p></div>'+
-    '<button class="pg-tour-start" id="pg-start-tour" type="button">'+pipMarkup({className:'pg-intro-pip'})+'<span><strong>'+introLabel()+'</strong><small>Learn with Pip · '+playgroundLessons.length+' little lessons</small></span>'+pgIcon('arrow-right')+'</button></section>'+
-    '<div class="pg-collection-bar"><div class="pg-collections" role="tablist" aria-label="Playground collections"><button type="button" role="tab" id="pg-collection-apps" data-collection="apps" aria-controls="pg-app-board" aria-selected="true">App widgets <span>12</span></button><button type="button" role="tab" id="pg-collection-studies" data-collection="studies" aria-controls="pg-study-board" aria-selected="false" tabindex="-1">UI studies <span>10</span></button></div><p id="pg-collection-note">Same purpose. A different point of view.</p></div>'+
+    '<section class="pg-intro" aria-labelledby="pg-title"><div><h1 id="pg-title">Interaction playground</h1><p id="pg-intro-description">Use the widgets directly, then inspect the layout, states, and source.</p></div>'+
+    '<button class="pg-tour-start" id="pg-start-tour" type="button">'+pipMarkup({className:'pg-intro-pip'})+'<span><strong>'+introLabel()+'</strong><small>Guided tour with Pip</small></span>'+pgIcon('arrow-right')+'</button></section>'+
+    '<div class="pg-collection-bar"><div class="pg-collections" role="tablist" aria-label="Playground collections"><button type="button" role="tab" id="pg-collection-apps" data-collection="apps" aria-controls="pg-app-board" aria-selected="true">App widgets <span>'+featuredApps.size+'</span></button><button type="button" role="tab" id="pg-collection-studies" data-collection="studies" aria-controls="pg-study-board" aria-selected="false" tabindex="-1">UI studies <span>'+ordered.length+'</span></button></div></div>'+
     '<section class="pg-app-board" id="pg-app-board" role="tabpanel" aria-labelledby="pg-collection-apps">'+orderedApps.map(card).join('')+'</section>'+
     '<section class="pg-board" id="pg-study-board" role="tabpanel" aria-labelledby="pg-collection-studies" hidden>'+ordered.map(card).join('')+'</section>'+
-    '<footer class="pg-footer"><span>'+pgIcon('hand-tap')+' Try a control. Open a study. Make it yours.</span><div><a href="#/explore">Explore all '+totalExamples+' examples '+pgIcon('arrow-up-right')+'</a><a href="#/handbook">Read the handbook</a><a href="#/credits">Attribution &amp; licenses</a></div></footer>'+
+    '<footer class="pg-footer"><a href="#/credits">Built with Retouch UI</a><div><a href="#/explore">Explore all '+totalExamples+' examples '+pgIcon('arrow-up-right')+'</a><a href="#/handbook">Read the handbook</a><a href="#/credits">Attribution &amp; licenses</a></div></footer>'+
     '<div id="pg-coach-home"></div><div id="pg-announcement" class="sr-only" role="status" aria-live="polite"></div>';
 
   const style = document.createElement('style');
@@ -109,7 +111,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
   const unbindViewport=bindPlaygroundViewport({signal});if(typeof unbindViewport==='function')cleanups.push(unbindViewport);
 
   function setTitle(id) {
-    document.title = (id ? titleFor(id) : collection==='apps'?'Small interfaces. Many possibilities.':'Play with the building blocks.')+' — Retouch UI';
+    document.title = (id ? titleFor(id) : collection==='apps'?'Interaction playground':'Interaction studies')+' — Retouch UI';
   }
   const collectionURL=()=>collection==='apps'?'#/playground':'#/playground?collection=studies';
   function setCollection(next,{writeURL=false}={}) {
@@ -117,10 +119,8 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     container.dataset.pgCollection=collection;
     $('#pg-app-board').hidden=collection!=='apps';$('#pg-study-board').hidden=collection!=='studies';
     for(const button of all('[data-collection]')){const selected=button.dataset.collection===collection;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;}
-    $('#pg-intro-eyebrow').textContent=collection==='apps'?'THE WIDGET COLLECTION':'INTERACTIVE UI STUDIES';
-    $('#pg-title').textContent=collection==='apps'?'Small interfaces. Many possibilities.':'Play with the building blocks.';
-    $('#pg-intro-description').textContent=collection==='apps'?'Twelve useful widgets. Three ways to make each one yours.':'Ten small experiments in motion, type, layout, and feedback.';
-    $('#pg-collection-note').textContent=collection==='apps'?'Same purpose. A different point of view.':'Try the mechanism. Learn the thinking.';
+    $('#pg-title').textContent=collection==='apps'?'Interaction playground':'Interaction studies';
+    $('#pg-intro-description').textContent=collection==='apps'?'Use the widgets directly, then inspect the layout, states, and source.':'Explore motion, material, layout, and feedback one mechanism at a time.';
     companion?.setCollection(collection);
     if(writeURL)history.replaceState(null,'',collectionURL());
     if(!currentId)setTitle(null);
@@ -257,7 +257,10 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
       document.documentElement.classList.remove('pg-inspecting');
       setTitle(null);moveCoach();companion.setCollection(collection);
     },()=>{
-      if(restoreFocus)(returnFocus?.isConnected?returnFocus:$('[data-inspect-widget="'+previousId+'"]'))?.focus({preventScroll:true});
+      if(restoreFocus){
+        const trigger=returnFocus?.isConnected?returnFocus:$('[data-inspect-widget="'+previousId+'"]');
+        (trigger&&!trigger.closest('[hidden]')?trigger:$('#pg-collection-'+collection))?.focus({preventScroll:true});
+      }
       completeFor({type:'close',action:'inspector-close',id:previousId});
       positionCoach();
     },animate);

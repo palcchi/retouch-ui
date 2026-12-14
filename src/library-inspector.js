@@ -8,6 +8,43 @@ import {enhanceSelect} from './ui-select.js';
 
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const introduction={id:'library',title:'Your interaction library',summary:'Try a real control in any example. Open Inspect to explore the same example, its source, and the decisions behind it.',steps:['Start with the live preview. Change a value, choose an option, or complete a small task.','Choose Inspect to open the same live example. Its state stays with you.','Choose Get component for a runnable export, or Design guide to understand the pattern.']};
+const frameAttempts=new WeakMap();
+
+export function loadLibraryPreview(frame,demo,getSettings) {
+  const stage=frame.parentElement;
+  const view=frame.ownerDocument.defaultView;
+  const placeholder=stage.querySelector('.lib-preview-placeholder');
+  const retry=placeholder.querySelector('button');
+  const message=placeholder.querySelector('p');
+  frameAttempts.get(frame)?.();
+  const abort=new view.AbortController();
+  stage.dataset.previewState='loading';
+  message.textContent='Loading preview…';
+  retry.hidden=true;
+  const timer=view.setTimeout(()=>{
+    stage.dataset.previewState='error';
+    message.textContent='The preview could not start.';
+    retry.hidden=false;
+    stop();
+  },7000);
+  function stop() {
+    abort.abort();
+    view.clearTimeout(timer);
+    frameAttempts.delete(frame);
+  }
+  function ready() {
+    if(frame.contentDocument?.documentElement?.dataset.previewReady!=='true')return;
+    stage.dataset.previewState='ready';
+    frame.contentWindow?.postMessage({type:'retouch-settings',...getSettings()},'*');
+    stop();
+  }
+  frameAttempts.set(frame,stop);
+  frame.addEventListener('load',ready,{signal:abort.signal});
+  view.addEventListener('message',event=>{
+    if(event.source===frame.contentWindow&&event.data?.type==='retouch-preview-ready')ready();
+  },{signal:abort.signal});
+  frame.srcdoc=buildDemoDocument(demo,getSettings());
+}
 
 /**
  * Each preview is already inside its own nonmodal dialog. Promoting that SAME
@@ -17,7 +54,7 @@ export function mountLibraryInspector({home,byId,settings,notify,copyText,guideF
   const document=home.ownerDocument,view=document.defaultView,abort=new view.AbortController();
   const placeholder=document.createElement('dialog');
   let active=null,disposed=false,previousOverflow='';
-  const companion=mountPipCompanion({home,dialog:placeholder,signal:abort.signal,
+  const companion=mountPipCompanion({home,dialog:placeholder,signal:abort.signal,initialExpanded:false,
     onGuide:id=>{if(active&&id===active.demo.id)setTab('guide');else view.location.hash='#/handbook';},
     onTour:()=>{view.location.hash='#/handbook';}});
   companion.setContext(introduction,{coachTitle:'Learn with a real interaction.'});
@@ -50,7 +87,7 @@ export function mountLibraryInspector({home,byId,settings,notify,copyText,guideF
     current.dialog.setAttribute('aria-label','Try '+current.demo.title);current.dialog.removeAttribute('aria-labelledby');current.dialog.removeAttribute('aria-modal');
     current.body.classList.remove('pg-inspector-body');current.preview.classList.remove('pg-preview-layout');
     current.preview.hidden=false;current.preview.removeAttribute('role');current.preview.removeAttribute('aria-labelledby');current.preview.removeAttribute('id');
-    current.frame.removeAttribute('id');current.frame.style.removeProperty('--lib-preview-height');current.frame.style.removeProperty('width');
+    current.frame.removeAttribute('id');current.stage.style.removeProperty('--lib-preview-height');current.frame.style.removeProperty('width');
     current.chrome.forEach(node=>node.remove());
     current.dialog.setAttribute('open','');
     send(current.frame,{paused:false,compact:true,surface:'transparent',speed:1});
@@ -64,7 +101,7 @@ export function mountLibraryInspector({home,byId,settings,notify,copyText,guideF
     if(active?.demo.id===demo.id){setTab(tab,{route:false});return true;}
     close({restoreFocus:false});
     const dialog=findDialog(demo.id);if(!dialog)return false;
-    const frame=dialog.querySelector('iframe'),body=dialog.querySelector('.lib-dialog-body'),preview=dialog.querySelector('.lib-live-panel');
+    const frame=dialog.querySelector('iframe'),body=dialog.querySelector('.lib-dialog-body'),preview=dialog.querySelector('.lib-live-panel'),stage=frame.parentElement;
     const card=dialog.closest('.demo-card');
     const trigger=card?.contains(document.activeElement)&&document.activeElement?.matches?.('a[href^="#/example/"]')?document.activeElement:card?.querySelector('.demo-open');
     const localAbort=new view.AbortController();
@@ -72,7 +109,7 @@ export function mountLibraryInspector({home,byId,settings,notify,copyText,guideF
     dialog.close();dialog.classList.add('pg-inspector');dialog.dataset.inspecting='true';
     dialog.removeAttribute('aria-label');dialog.setAttribute('aria-labelledby','lib-inspector-title');dialog.setAttribute('aria-modal','true');
     body.classList.add('pg-inspector-body');preview.classList.add('pg-preview-layout');preview.id='panel-preview';preview.setAttribute('role','tabpanel');preview.setAttribute('aria-labelledby','tab-preview');
-    frame.id='live-demo';frame.style.setProperty('--lib-preview-height',(demo.previewHeight||(['layouts','flows'].includes(demo.category)?660:540))+'px');
+    frame.id='live-demo';stage.style.setProperty('--lib-preview-height',(demo.previewHeight||(['layouts','flows'].includes(demo.category)?660:540))+'px');
     const header=document.createElement('header');header.className='pg-inspector-header lib-inspector-header';
     header.innerHTML='<div class="pg-inspector-heading"><span>'+escape(categoryName(demo.category))+' / LIVE EXAMPLE</span><h2 id="lib-inspector-title">'+escape(demo.title)+'</h2></div><button type="button" class="icon-button" data-inspector-close aria-label="Close example">'+icon('close')+'</button>';
     const controls=document.createElement('div');controls.className='lib-preview-controls';
@@ -87,7 +124,7 @@ export function mountLibraryInspector({home,byId,settings,notify,copyText,guideF
     nav.innerHTML='<div class="pg-capsule" role="tablist" aria-label="Example resources">'+[['preview','Preview'],['code','Get component'],['guide','Design guide']].map(([id,label])=>'<button type="button" role="tab" id="tab-'+id+'" data-tab="'+id+'" aria-selected="'+(id==='preview')+'" aria-controls="panel-'+id+'" tabindex="'+(id==='preview'?0:-1)+'">'+label+'</button>').join('')+'</div><button type="button" class="pg-icon-button" data-lib-theme aria-label="Switch to '+(settings().theme==='dark'?'light':'dark')+' mode">'+icon(settings().theme==='dark'?'sun':'moon')+'</button>';
     const status=document.createElement('p');status.className='lib-toast';status.dataset.libStatus='';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
     dialog.prepend(header);body.append(code,guide);dialog.append(nav,status);
-    active={demo,dialog,frame,body,preview,trigger,abort:localAbort,tab,chrome:[header,controls,lesson,code,guide,nav,status]};
+    active={demo,dialog,frame,stage,body,preview,trigger,abort:localAbort,tab,chrome:[header,controls,lesson,code,guide,nav,status]};
     const current=active;
     on(header.querySelector('[data-inspector-close]'),'click',onClose,localAbort.signal);
     on(nav.querySelector('[data-lib-theme]'),'click',onToggleTheme,localAbort.signal);
@@ -104,13 +141,24 @@ export function mountLibraryInspector({home,byId,settings,notify,copyText,guideF
     enhanceSelect(width,{signal:localAbort.signal});enhanceSelect(speed,{signal:localAbort.signal});
     on(width,'change',()=>{frame.style.width=width.value==='auto'?'100%':width.value+'px';},localAbort.signal);
     on(speed,'change',()=>send(frame,{speed:Number(speed.value)}),localAbort.signal);
-    on(controls.querySelector('#reset-demo'),'click',()=>{frame.srcdoc=buildDemoDocument(demo,{...settings(),speed:Number(speed.value),surface:'transparent'});notify('Preview restarted.');},localAbort.signal);
-    on(frame,'load',()=>send(frame,{compact:false,surface:'transparent',paused:current.tab!=='preview',speed:Number(speed.value)}),localAbort.signal);
+    const previewSettings=()=>({...settings(),compact:active!==current,surface:'transparent',paused:active===current&&current.tab!=='preview',speed:active===current?Number(speed.value):1});
+    current.reload=()=>loadLibraryPreview(frame,demo,previewSettings);
+    on(controls.querySelector('#reset-demo'),'click',()=>{current.reload();notify('Restarting preview…');},localAbort.signal);
+    on(frame,'load',()=>send(frame,previewSettings()),localAbort.signal);
     dialog.showModal();
-    if(!frame.srcdoc)frame.srcdoc=buildDemoDocument(demo,{...settings(),surface:'transparent'});
+    if(!frame.srcdoc)current.reload();
     home.querySelectorAll('iframe[data-demo]').forEach(other=>{if(other!==frame)send(other,{paused:true});});companion.setDialog(dialog);companion.setContext(demo);setTab(tab,{route:false});
     header.querySelector('button').focus({preventScroll:true});return true;
   }
+
+  on(home,'click',event=>{
+    const button=event.target.closest('[data-preview-retry]');
+    if(!button)return;
+    const frame=button.closest('.lib-frame-stage').querySelector('iframe');
+    const demo=byId.get(frame.dataset.demo);
+    if(active?.frame===frame){active.dialog.querySelector('#reset-demo').focus();active.reload();}
+    else if(demo)loadLibraryPreview(frame,demo,()=>({...settings(),compact:frame.id!=='live-demo',surface:'transparent'}));
+  });
 
   // Embedded demos report coordinates/focus, never the contents of an input.
   // Accept only the current windows belonging to our own mounted previews.

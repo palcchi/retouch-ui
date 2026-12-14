@@ -10,6 +10,7 @@ import {buildDemoDocument} from '../src/runtime.js';
 import {attributionText,attributionUrl,projectLicenseText} from '../src/attribution.js';
 import {bindComponentSource,renderComponentSource} from '../src/implementation-targets.js';
 import {glassFilter} from '../src/demos/glass-filter.js';
+import {libraryDemos} from '../src/catalog.js';
 
 const progressKey='retouch.playground.tour.v2';
 const studyIds=['study-morph','study-type','study-spring','study-layout','study-feedback','study-progress','study-glass','study-dock','study-stack','study-tokens'];
@@ -69,7 +70,7 @@ async function createPlayground({hash='#/playground',progress,initialTheme='ligh
   window.requestAnimationFrame=callback=>{const id=requestFrame(now=>{frames.delete(id);callback(now);});frames.add(id);return id;};
   window.cancelAnimationFrame=id=>{frames.delete(id);cancelFrame(id);};
   if(progress!==undefined)window.localStorage.setItem(progressKey,typeof progress==='string'?progress:JSON.stringify(progress));
-  Object.assign(window,{playgroundLessons,widgetLessons,pgIcon,pipMarkup,bindPip,bindPipFollow,buildDemoDocument,attributionText,attributionUrl,bindComponentSource,renderComponentSource,glassFilter});
+  Object.assign(window,{playgroundLessons,widgetLessons,pgIcon,pipMarkup,bindPip,bindPipFollow,buildDemoDocument,attributionText,attributionUrl,bindComponentSource,renderComponentSource,glassFilter,libraryDemos});
   try{
     window.eval('(function(){'+plainModule(viewportSource)+'\nObject.assign(window,{bindPlaygroundViewport});})();');
     window.eval('(function(){'+plainModule(studySource)+'\nObject.assign(window,{interactionDemos});})();');
@@ -149,10 +150,11 @@ test('Pip gaze is bounded and event-driven, honors reduced motion, and cleans up
   }finally{cleanup();window.close();}
 });
 
-test('the playground defaults to twelve app widgets while retaining ten native studies and a floating inspector',async()=>{
+test('the playground highlights six widgets and keeps legacy widgets and the native inspector reachable',async()=>{
   const host=await createPlayground();
   try{
     assert.deepEqual(host.$$('#pg-app-board [data-widget-id]').map(article=>article.dataset.widgetId),appIds);
+    assert.deepEqual(host.$$('#pg-app-board [data-widget-id]:not([hidden])').map(article=>article.dataset.widgetId),['app-music','app-focus','app-weather','app-calendar','app-tasks','app-notes']);
     assert.deepEqual(host.$$('#pg-study-board [data-widget-id]').map(article=>article.dataset.widgetId),studyIds);
     assert.equal(host.$$('[data-widget-id]').length,22);
     assert.equal(host.$('#pg-app-board').hidden,false);assert.equal(host.$('#pg-study-board').hidden,true);
@@ -191,7 +193,7 @@ test('collection tabs expose matching panels, keyboard selection, and replace-on
     host.key('#pg-collection-studies','ArrowLeft');assertCollection('apps');
     assert.equal(host.key('#pg-collection-apps','a').defaultPrevented,false);
     assert.equal(host.window.history.length,length);
-    host.route('collection=studies');assertCollection('studies');assert.match(host.document.title,/Play with the building blocks/);
+    host.route('collection=studies');assertCollection('studies');assert.match(host.document.title,/Interaction studies/);
     host.route('collection=unknown');assertCollection('apps');
   }finally{host.dispose();}
 });

@@ -48,7 +48,7 @@ export function stackMark(id) {
 export function renderComponentSource(demo) {
   return '<section class="lib-source"><h3>Get '+demo.title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</h3>'+
     '<p data-source-description>Standalone web example · HTML, CSS and JavaScript</p>'+
-    '<div class="lib-source-actions"><button type="button" class="button primary" data-copy-component>Copy HTML</button>'+
+    '<div class="lib-source-actions"><button type="button" class="button primary" data-copy-component>Copy component</button>'+
     '<a class="button" data-source-download href="./examples/'+demo.id+'.html" download="retouch-'+demo.id+'.html">Download HTML</a>'+
     '</div>'+
 

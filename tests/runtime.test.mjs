@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {JSDOM,VirtualConsole} from 'jsdom';
-import {demos,byId,orderedDemos,sourceModules} from '../src/catalog.js';
+import {demos,libraryDemos,byId,orderedDemos,sourceModules} from '../src/catalog.js';
 import {buildDemoDocument,demoBaseCSS,demoRuntime,sourceAttributionHeader} from '../src/runtime.js';
 import {renderCredits} from '../src/credits.js';
 import {icon,categories} from '../src/icons.js';
 import {handbookTopics} from '../src/handbook-data.js';
 import {formatHTML,formatCSS} from '../src/code-format.js';
-import {mountLibraryInspector} from '../src/library-inspector.js';
+import {loadLibraryPreview,mountLibraryInspector} from '../src/library-inspector.js';
 
 // These DOM checks catch initialization and host integration failures.
 // Layout, pointer physics, visual quality, and native browser accessibility
@@ -71,7 +71,7 @@ async function createHost(hash='#/explore',mobile=false){
   const [app,content]=await Promise.all(['app.js','content.js'].map(file=>readFile(new URL('../src/'+file,import.meta.url),'utf8')));
   const dom=new JSDOM('<a class="skip-link" href="#main">Skip navigation</a><div id="app"></div><div id="site-status" role="status"></div>',{url:'https://retouch.example/'+hash,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:consoleFor(errors)});
   const window=dom.window;shims(window,{mobile});
-  Object.assign(window,{demos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics,formatHTML,formatCSS,mountLibraryInspector,renderCredits});
+  Object.assign(window,{demos,libraryDemos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics,formatHTML,formatCSS,loadLibraryPreview,mountLibraryInspector,renderCredits});
   window.eval('(function(){'+content.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,'')+'\nObject.assign(window,{renderSkill,renderTokens,renderGuide,renderStacks,bindContent});})();');
   window.eval(app.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,''));
   await tick();
@@ -186,6 +186,7 @@ test('library coach navigation moves focus out of hidden content and preserves p
     const frame=document.querySelector('#live-demo'),sent=[];
     frame.contentWindow.postMessage=message=>sent.push(message);
     const speed=document.querySelector('#preview-speed');speed.value='0.5';speed.dispatchEvent(new window.Event('change',{bubbles:true}));
+    document.querySelector('[data-pip-toggle]').click();
     const guide=document.querySelector('[data-pip-guide]');guide.focus();guide.click();
     assert.equal(document.activeElement.id,'tab-guide');assert.equal(document.querySelector('.pg-companion').hidden,true);
     document.querySelector('#tab-preview').click();assert.equal(sent.at(-1).speed,.5);assert.equal(speed.value,'0.5');
@@ -202,6 +203,44 @@ test('direct example links are not excluded by a restored search query',async()=
     const search=document.querySelector('#catalog-search');search.value='theme';search.dispatchEvent(new window.Event('input',{bubbles:true}));
     window.location.hash='#/handbook';await tick();window.location.hash='#/example/'+target.id+'?tab=guide';await tick();
     assert.equal(document.querySelector('#live-demo')?.dataset.demo,target.id);assert.equal(document.querySelector('#panel-guide').hidden,false);assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
+
+test('a stalled preview can retry in the same frame and only reports ready after setup',async()=>{
+  const {dom,document,window,errors}=await createHost('#/example/dock-magnification');
+  try{
+    const frame=document.querySelector('#live-demo'),stage=frame.parentElement;
+    const timer=window.setTimeout.bind(window);
+    let expire;
+    window.setTimeout=(callback,delay,...args)=>{
+      if(delay===7000){expire=callback;return 0;}
+      return timer(callback,delay,...args);
+    };
+    document.querySelector('#reset-demo').click();
+    assert.equal(stage.dataset.previewState,'loading');
+    frame.dispatchEvent(new window.Event('load'));
+    assert.equal(stage.dataset.previewState,'loading','An initial about:blank load does not prove setup.');
+    expire();
+    assert.equal(stage.dataset.previewState,'error');
+    stage.querySelector('[data-preview-retry]').click();
+    assert.equal(stage.dataset.previewState,'loading');
+    assert.equal(document.querySelector('#live-demo'),frame);
+    frame.contentDocument.documentElement.dataset.previewReady='true';
+    frame.dispatchEvent(new window.Event('load'));
+    assert.equal(stage.dataset.previewState,'ready');
+    assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
+
+test('an older example opens from a direct link without returning to the curated catalog',async()=>{
+  const {dom,document,errors}=await createHost('#/example/confetti-burst');
+  try{
+    assert.equal(document.querySelector('#live-demo').dataset.demo,'confetti-burst');
+    assert.ok(document.querySelector('[data-pinned-example]'));
+    document.querySelector('[data-inspector-close]').click();
+    assert.equal(document.querySelector('[data-pinned-example]'),null);
+    assert.equal(document.activeElement.id,'catalog-search');
+    assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
 });
 
