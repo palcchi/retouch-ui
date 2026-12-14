@@ -1,6 +1,6 @@
 ---
 name: retouch-ui
-description: Design, implement, refine, and audit complete product UI/UX with modern minimalist and Swiss hierarchy, semantic tokens, responsive layouts, accessible components and custom dropdowns, purposeful motion, honest material effects, complete states and user flows, and evidence-based visual QA. Use for UI/UX requests, design systems, dashboards, landing pages, forms, app shells, mobile experiences, interaction examples, spring or morph animation, shared-element transitions, accessibility fixes, visual polish, and implementation matching a provided design. Adapt to HTML/CSS/JavaScript, React, Vue, Svelte, Next.js, Tailwind CSS, SwiftUI, React Native, Flutter, Jetpack Compose, or the existing stack. Use with any agent that can read Agent Skills. Apply the optional Moneta wallet recipe only when requested; do not impose one visual identity on every product.
+description: Design, implement, refine, and audit complete product UI/UX with modern minimalist and Swiss hierarchy, semantic tokens, responsive layouts, accessible components and custom dropdowns, purposeful motion, spatial interfaces and licensed 3D assets, honest material effects, complete states and user flows, and evidence-based visual QA. Use for UI/UX requests, design systems, dashboards, landing pages, forms, app shells, mobile experiences, interaction examples, spring or morph animation, shared-element transitions, accessibility fixes, visual polish, and implementation matching a provided design. Adapt to HTML/CSS/JavaScript, React, Vue, Svelte, Next.js, Tailwind CSS, SwiftUI, React Native, Flutter, Jetpack Compose, or the existing stack. Use with any agent that can read Agent Skills. Apply the optional Moneta wallet recipe only when requested; do not impose one visual identity on every product.
 ---
 
 # Retouch UI
@@ -43,12 +43,14 @@ This skill uses ordinary files and does not require a particular AI provider, MC
 
 - Choose a small set of semantic roles for background, surface, text, muted text, border, accent, danger, success, and focus. Reuse the host system's names.
 - Set a coherent type scale, readable line lengths, consistent spacing, and a limited radius/elevation vocabulary. Use alignment and negative space to explain structure.
+- Choose a composition by testing the primary task with real content. Give a cover space to show the work, an index alignment for scanning, and a tool room for its controls. Keep the same state when a user changes how it is presented.
 - For refinement work, define the focal object, usable control area, and meaningful feedback at the component's actual size. Improve this composition before adding effects; use the compact-component procedure in [Design foundations](references/design-foundations.md#refine-compact-components).
 - For a library or tool, prefer restrained headings and readable labels over oversized marketing typography. Verify the actual font is loaded, licensed, and legible at the intended sizes. Use the user’s requested language consistently across copy, errors, ARIA names, examples, and documentation.
 - Prefer modern minimalist and Swiss hierarchy as the default. Adapt the expression to the product's audience, density, and brand.
 - Use neutral surfaces and one dominant accent for action hierarchy. Honor the requested accent or product palette. Choose a suitable accent when the brief leaves it open. Reserve other colors for semantic roles. Avoid decorative gradients, excessive pills, nested cards, and effects without a user purpose.
 - Use cards or an aligned bento for distinct objects or comparable examples. Set the span of each area by content priority and reflow it to reading order on narrow screens. Use sections, rows, separators, and typography for ordinary content grouping.
 - Design light and dark themes explicitly. Verify actual foreground/background pairings, borders, and focus treatment in each.
+- Use [spatial art direction](references/design-foundations.md#choose-appropriate-depth-and-assets) to choose between planar layouts, perspective transforms, and a true 3D scene. Review suitable licensed assets before commissioning or generating replacements.
 - For requested refractive glass, distinguish displacement from blur and tint; use the [material contract](references/design-foundations.md#demonstrate-refractive-materials) and preserve a readable fallback.
 - Treat Apple-like or Framer-like as a quality aspiration: clear hierarchy, precise spacing, responsive behavior, purposeful motion, and complete states. Use relevant reference brands or familiar logos only when accurately labeled; avoid implying affiliation. Preserve the host product’s identity.
 - Match an explicit design reference faithfully before proposing stylistic alternatives.
@@ -97,7 +99,7 @@ Use [assets/motion.js](assets/motion.js) for a portable cancellable spring, WAAP
 2. Verify hierarchy, behavior, keyboard use, narrow layout, and reduced motion.
 3. Extend the established pattern across the requested scope.
 4. Run relevant existing checks. Add focused tests for meaningful failure risks, such as validation, state transitions, focus restoration, persistence, or deep-link deployment.
-5. Inspect rendered output at narrow and wide widths, light/dark themes, and long-content cases.
+5. Inspect rendered output at narrow and wide widths, light/dark themes, and long-content cases. Record static composition, interaction after input, and interrupted motion separately. A ready preview and a passed build establish rendering and integration only.
 6. Correct visible and functional defects before reporting completion.
 7. Report what changed, why, what was actually verified, and any material limitation. Distinguish design targets from measured outcomes.
 

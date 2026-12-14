@@ -22,7 +22,7 @@ An original Playground with 10 interactive UI studies, 6 featured app widgets, 9
 - The 12 app widgets retain 36 named, switchable compositions. Versions share one state, working controls, and lifecycle. UI studies retains 10 focused mechanisms and the optional 9-lesson Pip tour.
 - Light and dark themes cover the shell, studies, app-widget versions, floating navigation, and help. The code and design guide describe the actual mechanism, accessibility contract, and simulation boundaries.
 - Reuse now has explicit original-material terms: Retouch UI Attribution License 1.0. Public products retain one readable linked credit; packages and skills keep a documentation credit and the license. Third-party licenses remain separate.
-- The curated catalogue contains 53 examples across 11 categories. The handbook, bookmarks, and direct links still open all 112 standalone examples.
+- The curated catalogue contains 53 examples across 11 categories. The handbook, bookmarks, and direct links still open all 114 standalone examples.
 
 ## Start in the Playground
 
@@ -79,14 +79,13 @@ The [Library](https://palcchi.github.io/retouch-ui/#/explore) provides a curated
 
 [Open the whole-site responsive preview](https://palcchi.github.io/retouch-ui/preview.html) to inspect the actual site at 320, 390, 768, 1024, 1200, and 1440 CSS pixels. This changes an iframe viewport rather than scaling a screenshot.
 
-### Interaction studies — 7
+### Interaction studies — 6
 
 - [An action becomes a space](https://palcchi.github.io/retouch-ui/#/playground?sample=study-morph) — The same Create capsule physically opens into an editable composer and returns to its original shape.
 - [Pull, then let go](https://palcchi.github.io/retouch-ui/#/playground?sample=study-spring) — A directly manipulated puck returns with a real spring, using two distinct damping presets.
 - [One set, two arrangements](https://palcchi.github.io/retouch-ui/#/playground?sample=study-layout) — Three persistent items move between Grid and List through measured layout animation.
 - [A save that answers](https://palcchi.github.io/retouch-ui/#/playground?sample=study-feedback) — An explicit local save moves through pending, success, error, and undo without losing its meaning.
 - [Progress you can read](https://palcchi.github.io/retouch-ui/#/playground?sample=study-progress) — A precise SVG ring, numeric value, and four markers advance from the same explicit progress state.
-- [A dock that responds](https://palcchi.github.io/retouch-ui/#/playground?sample=study-dock) — Four tools magnify near the pointer, keep a persistent selection, and change a live canvas specimen.
 - [A little more depth](https://palcchi.github.io/retouch-ui/#/playground?sample=study-stack) — A stack of original design notes supports next, previous, keyboard input, and horizontal swipes.
 
 ### App widgets — 6
@@ -98,13 +97,14 @@ The [Library](https://palcchi.github.io/retouch-ui/#/explore) provides a curated
 - [Audio player](https://palcchi.github.io/retouch-ui/#/playground?sample=app-music) — A real local audio player with play, pause, seek, and two tracks. Three compositions preserve the same working state.
 - [Quick note](https://palcchi.github.io/retouch-ui/#/playground?sample=app-notes) — A small editable note with explicit local saving and a recoverable storage error. Three compositions preserve the same working state.
 
-### Motion — 5
+### Motion — 6
 
-- [Morphing share button](https://palcchi.github.io/retouch-ui/#/example/shape-morph) — One button changes its actual geometry into an action panel, then springs back.
 - [Shared element](https://palcchi.github.io/retouch-ui/#/example/shared-element) — The same icon moves from a compact row into its detail view through FLIP.
 - [Drag & reorder](https://palcchi.github.io/retouch-ui/#/example/drag-reorder) — Reorder three items with drag lift, FLIP movement, or equivalent move buttons.
+- [Inertia card stack](https://palcchi.github.io/retouch-ui/#/example/card-stack) — Browse three views of a camera and open the selected frame for its details.
 - [Magnetic app dock](https://palcchi.github.io/retouch-ui/#/example/dock-magnification) — Recognizable app marks magnify smoothly on proximity, with the same response on keyboard focus.
 - [Refractive glass](https://palcchi.github.io/retouch-ui/#/example/liquid-distortion) — A lens bends a scene and separates color at the rim behind a crisp floating toolbar.
+- [Object study · Vintage camera](https://palcchi.github.io/retouch-ui/#/example/spatial-camera) — Examine a textured camera from the front, side, or top, then orbit it for a closer look.
 
 ### Components — 8
 
@@ -157,7 +157,7 @@ The [Library](https://palcchi.github.io/retouch-ui/#/explore) provides a curated
 
 - [Heuristic repair lab](https://palcchi.github.io/retouch-ui/#/example/heuristic-review) — Inspect ten usability concerns by repairing a small interface in context.
 - [Information architecture lab](https://palcchi.github.io/retouch-ui/#/example/information-architecture) — Sort content into categories and test whether the labels suggest the right destination.
-- [Writing & task evidence](https://palcchi.github.io/retouch-ui/#/example/writing-metrics-lab) — Compare actionable interface copy and calculate task outcomes from editable example runs.
+- [Composition review](https://palcchi.github.io/retouch-ui/#/example/composition-review) — Compare an editorial cover with a compact reference sheet and keep the same selected view.
 
 ### Quality — 3
 
@@ -255,7 +255,7 @@ GitHub Pages uses the GitHub Actions workflow. Pushes to main check the source, 
 
 ## Scope
 
-- The cross-stack collection contains 4 concepts in 9 targets (36 implementations). It does not imply that all 112 vanilla examples have been ported to every framework.
+- The cross-stack collection contains 4 concepts in 9 targets (36 implementations). It does not imply that all 114 vanilla examples have been ported to every framework.
 - Native source, JavaScript bundling, SDK compilation, simulator execution, and physical-device QA are separate validation levels. Read each implementation manifest and VALIDATION.md where present for the actual evidence.
 - The Fieldwork pages are authored examples with sample pricing and local interactions. Signup creates no account, takes no payment, and sends no data. Design differences are not measured conversion improvements.
 

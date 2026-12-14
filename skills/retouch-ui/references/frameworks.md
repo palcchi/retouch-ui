@@ -13,7 +13,7 @@ The [framework collection](https://palcchi.github.io/retouch-ui/#/implementation
 | `custom-select` | Useful choice context, unavailable choices, explicit committed selection, cancel/dismiss, focus return, platform-appropriate selection controls. |
 | `study-morph` | Compact action expands to an editable composer; title validation, preserved draft on close, local success, reversible finite motion. |
 
-These are 36 implementations, not 112 ports per framework. The [vanilla library](https://palcchi.github.io/retouch-ui/#/explore) separately contains 112 HTML/CSS/JavaScript examples. Check the catalog if counts change.
+These are 36 explicitly listed implementations. The [vanilla library](https://palcchi.github.io/retouch-ui/#/explore) separately contains HTML/CSS/JavaScript examples. Check the catalog if counts change.
 
 ## Platform decisions
 

@@ -131,7 +131,7 @@ test('card-stack cancellation leaves keyboard activation usable and follows the 
     const details=t.$('#stack-inspect'),project=t.$('.stack-project'),close=t.$('#stack-close-project');
     details.click();
     assert.equal(project.open,true);
-    assert.equal(t.$('#stack-project-title').textContent,'Work, collected.');
+    assert.equal(t.$('#stack-project-title').textContent,'The winding side');
     assert.equal(t.d.activeElement,close);
     close.click();
     assert.equal(project.open,false);

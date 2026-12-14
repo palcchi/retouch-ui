@@ -348,7 +348,7 @@ const readme = [
   '',
   '## Scope',
   '',
-  '- The cross-stack collection contains 4 concepts in 9 targets (36 implementations). It does not imply that all 112 vanilla examples have been ported to every framework.',
+  `- The cross-stack collection contains 4 concepts in 9 targets (36 implementations). It does not imply that all ${demos.length} vanilla examples have been ported to every framework.`,
   '- Native source, JavaScript bundling, SDK compilation, simulator execution, and physical-device QA are separate validation levels. Read each implementation manifest and VALIDATION.md where present for the actual evidence.',
   '- The Fieldwork pages are authored examples with sample pricing and local interactions. Signup creates no account, takes no payment, and sends no data. Design differences are not measured conversion improvements.',
   '',

@@ -92,3 +92,11 @@ The Supported stacks and Get component views use monochrome [Simple Icons 16.41.
 ## Field Notes audio
 
 Field Notes is an original synthesized track created for the Retouch UI Audio player. It is released with the repository’s original material under the Retouch UI Attribution License 1.0. The player also retains the separately credited Samplelib track.
+
+## Vintage camera studies
+
+[Vintage Video Camera](https://polyhaven.com/a/vintage_video_camera) is by James Ray Cock and Jenelle van Heerden, distributed by Poly Haven under [CC0](https://polyhaven.com/license). The catalogue, deck, composition study, and standalone files credit the source.
+
+- [camera-images.js](../src/demos/camera-images.js) contains four resized WebP stills from the asset's preview and front, side, and top renders.
+- [camera-mesh.js](../src/demos/camera-mesh.js) contains quantized positions, normals, and UVs, original triangle indices, and a reduced WebP diffuse texture from the 1K glTF package. It retains the two original mesh groups. The sample viewer supplies its own simplified lighting and opaque lens finish.
+- The published studies render these embedded derivatives without requesting assets from the source site.
