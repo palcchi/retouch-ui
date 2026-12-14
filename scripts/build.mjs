@@ -32,7 +32,7 @@ for(const file of comparisonFiles){
   await writeFile(target,code);
 }
 let index=await readFile(path.join(root,'index.html'),'utf8');
-index=index.replace(/\.\/src\/(font|styles|mascot|playground|library|implementations|navigation)\.css/g,`./src/$1.css?v=${version}`).replace('./src/app.js',`./src/app.js?v=${version}`).replace('</head>',`<meta name="retouch-build" content="${version}">\n</head>`);
+index=index.replace(/\.\/src\/(font|styles|mascot|playground|library|studio|implementations|navigation)\.css/g,`./src/$1.css?v=${version}`).replace('./src/app.js',`./src/app.js?v=${version}`).replace('</head>',`<meta name="retouch-build" content="${version}">\n</head>`);
 await writeFile(path.join(out,'index.html'),index);
 let preview=await readFile(path.join(root,'preview.html'),'utf8');preview=preview.replaceAll('./index.html',`./index.html?v=${version}`).replace(/(data-src=")(\.\/comparisons\/(?:generic\/|retouch\/)?)"/g,`$1$2?v=${version}"`);await writeFile(path.join(out,'preview.html'),preview);
 await writeFile(path.join(out,'.nojekyll'),'');

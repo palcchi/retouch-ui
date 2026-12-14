@@ -2,6 +2,8 @@
 
 Retouch UI has a vanilla ES-module shell and original catalog. Five separate web starters publish their compiled framework runtimes; four native starters provide native source and platform setup. The term native study below refers to the Playground’s in-page DOM studies, not a SwiftUI, Flutter, Compose, or React Native executable. The Playground opens on six featured app widgets, each with three named compositions. All twelve widgets retain their deep links. A second collection contains ten UI-pattern studies and nine optional lessons with Pip. A shared view keeps the live widget over a blurred board, with floating Preview, Code, and Design guide navigation. Pip uses animated expressions and optional floating chat bubbles. The Library surfaces 53 examples across eleven categories. All 112 example IDs and standalone exports remain available to the handbook, bookmarks, and direct links. Widget versions belong to their existing examples. Existing example and handbook routes remain available.
 
+The Studio archive opens at the site root and at `#/studio`. Its Canvas, Index, and artwork inspector share one collection and selection. Each library category links to a Studio walkthrough. Artwork edits are browser-local. The landscape photograph reuses the existing credited Playground asset. The other poster artwork uses original CSS geometry and lettering.
+
 Use the current catalogue and lesson exports as the authority for counts. Documentation is generated from those sources; do not maintain a separate list of examples by hand.
 
 ## Source structure and example metadata
