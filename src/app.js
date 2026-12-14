@@ -103,7 +103,7 @@ function hydrateFrames(){
   observer?.disconnect();
   observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
     const frame=entry.target, demo=byId.get(frame.dataset.demo);
-    if(entry.isIntersecting&&demo&&!frame.srcdoc){frame.srcdoc=buildDemoDocument(demo,{...settings(),compact:true});frame.onload=()=>frame.contentWindow?.postMessage({type:'retouch-settings',...settings(),paused:!!libraryInspector?.isOpen()&&libraryInspector.activeId()!==demo.id},'*');}
+    if(entry.isIntersecting&&demo&&!frame.srcdoc){frame.srcdoc=buildDemoDocument(demo,{...settings(),compact:true,surface:'transparent'});frame.onload=()=>frame.contentWindow?.postMessage({type:'retouch-settings',...settings(),paused:!!libraryInspector?.isOpen()&&libraryInspector.activeId()!==demo.id},'*');}
     if(frame.srcdoc&&frame.id!=='live-demo')frame.contentWindow?.postMessage({type:'retouch-settings',paused:libraryInspector?.isOpen()||!entry.isIntersecting},'*');
   }),{rootMargin:'160px'});
   $$('iframe[data-demo]:not(#live-demo)').forEach(frame=>observer.observe(frame));

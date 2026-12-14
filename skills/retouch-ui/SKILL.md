@@ -55,6 +55,10 @@ This skill uses ordinary files and does not require a particular AI provider, MC
 
 Use [assets/tokens.css](assets/tokens.css) as an adaptable starter, not a replacement for an established design system. Its colors and timing values are project choices, not universal standards.
 
+### Build landing pages around a product decision
+
+Put a concrete promise, the primary action, and recognizable product evidence in the opening composition. Compare a centered opening with a split layout at the actual available widths before choosing. If the product preview is dense, give it a full row and keep its text at a readable size. Use the reference’s strongest structure while applying the current brief’s typography, spacing, and accent. Remove decorative eyebrows, generic slogans, and repeated actions that push the evidence below the fold.
+
 ## Design the complete interaction
 
 For each feature, record its initial state, available actions, intermediate feedback, resulting state, recovery, and persistence rules. Make the primary task clear before adding transitions.
@@ -82,6 +86,8 @@ Implement with native elements first. Use a custom widget only when its addition
 5. Keep content and controls usable while movement happens. Avoid long stagger chains and indefinite decorative loops.
 6. Cancel timers, listeners, and animation frames when replacing or removing a view.
 7. Test repeated input and dynamic reduced-motion changes. Do not make state completion depend on an animation-end event that may never fire.
+
+When motion should be prominent, give the transition one recognizable sequence. For an inspector, fade the page blur from zero, bring in title and controls, and let the live object settle in place. Use a longer backdrop reveal for a clear scene change and shorter transitions for controls. Keep embedded frames mounted and interactive during the reveal. For a landing page, let the product evidence follow the hero copy, then use object continuity for real state changes such as grid to list. Verify the first frame, halfway frame, settled frame, interrupted input, and reduced-motion result in the browser. Keep these effects bounded and skip any entrance on a frequently repeated control.
 
 Use [assets/motion.js](assets/motion.js) for a portable cancellable spring, WAAPI wrapper, motion preference check, and view-transition fallback. Preserve the framework's lifecycle and animation facilities if they already solve the problem well. Do not call a cubic-bezier transition a physical spring.
 

@@ -6,7 +6,7 @@ import {pipMarkup, bindPip} from './playground-mascot.js';
 import {bindPlaygroundViewport} from './playground-viewport.js';
 import {mountPipCompanion} from './playground-companion.js';
 import {buildDemoDocument} from './runtime.js';
-import {renderComponentSource} from './implementation-targets.js';
+import {bindComponentSource,renderComponentSource} from './implementation-targets.js';
 import {attributionText,attributionUrl} from './attribution.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -193,11 +193,10 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
       const choice=widgetMap.get(demo.id)?.root.querySelector('[data-aw-variant-choice="'+button.dataset.guideVariant+'"]');
       choice?.click();setTab('preview');choice?.focus({preventScroll:true});
     });
-    on(dialog.querySelector('[data-copy-component]'),'click',copySource);
+    bindComponentSource(dialog.querySelector('#pg-panel-code'),demo,{copy:copySource,webSource:()=>buildDemoDocument(demo,{standalone:true})});
   }
-  async function copySource() {
-    const demo=widgetMap.get(currentId)?.demo;if(!demo)return;
-    const text=buildDemoDocument(demo,{standalone:true}),button=dialog.querySelector('[data-copy-component]');
+  async function copySource(text) {
+    const button=dialog.querySelector('[data-copy-component]');
     let copied=false;
     try{await navigator.clipboard.writeText(text);copied=true;}
     catch {
@@ -205,7 +204,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
       dialog.append(input);input.select();try{copied=document.execCommand('copy');}catch{}input.remove();button?.focus({preventScroll:true});
     }
     const status=dialog.querySelector('#pg-copy-status');
-    if(status)status.textContent=copied?'Copied. Ready for your project.':'Copy unavailable. Download the example instead.';
+    if(status)status.textContent=copied?'Copied to clipboard.':'Copy unavailable. Use the download link.';
   }
   function setTab(next, {writeURL=true, learning=true}={}) {
     if(!['preview','code','guide'].includes(next))next='preview';

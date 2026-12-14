@@ -11,7 +11,8 @@ export function connectPreviewBridge(applyTheme: (theme: 'light' | 'dark') => vo
   addEventListener('message', event => {
     if (event.source !== parent || event.origin !== location.origin || event.data?.type !== 'retouch-settings') return;
     document.body.dataset.embedded = 'true';
-    const { theme, motion, paused } = event.data;
+    const { theme, motion, paused, surface } = event.data;
+    if (surface === 'transparent' || surface === 'default') document.documentElement.dataset.surface = surface;
     if ((theme === 'dark' || theme === 'light') && theme !== lastHostTheme) { lastHostTheme = theme; applyTheme(theme); }
     if (motion === 'system' || motion === 'reduce') document.documentElement.dataset.motion = motion;
     if (typeof paused === 'boolean') document.documentElement.dataset.paused = String(paused);

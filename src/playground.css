@@ -47,7 +47,34 @@
 /* Native modality, without a surrounding modal box. */
 .pg-inspecting{overflow:hidden}
 .pg-inspector{position:fixed;inset:var(--pg-visual-top,0px) 0 auto;margin:0;width:100%;max-width:none;height:var(--pg-visual-height,100dvh);max-height:none;padding:0;border:0;border-radius:0;background:transparent;color:#202024;box-shadow:none;overflow:hidden}
-.pg-inspector::backdrop{background:rgba(239,239,243,.65);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.pg-inspector::backdrop{
+  background:rgba(239,239,243,.58);
+  -webkit-backdrop-filter:blur(22px);
+  backdrop-filter:blur(22px);
+}
+@keyframes pg-backdrop-reveal{
+  from{opacity:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
+  to{opacity:1;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+}
+@keyframes pg-inspector-control-reveal{
+  from{opacity:.25;translate:0 var(--pg-control-offset,10px)}
+  to{opacity:1;translate:0 0}
+}
+@media(prefers-reduced-motion:no-preference){
+  :root:not([data-motion="reduce"]) .pg-inspector[open]::backdrop{
+    animation:pg-backdrop-reveal 620ms cubic-bezier(.2,.65,.22,1) both;
+  }
+  :root:not([data-motion="reduce"]) .pg-inspector[open] .pg-inspector-header,
+  :root:not([data-motion="reduce"]) .pg-inspector[open] .pg-floating-nav,
+  :root:not([data-motion="reduce"]) .pg-inspector[open] .lib-preview-controls{
+    animation:pg-inspector-control-reveal 380ms cubic-bezier(.2,.8,.2,1) both;
+  }
+  .pg-inspector-header{--pg-control-offset:-12px}
+  .pg-floating-nav{--pg-control-offset:16px;animation-delay:70ms}
+}
+@media(prefers-reduced-transparency:reduce){
+  .pg-inspector[open]::backdrop{animation:none!important;background:var(--page)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
 .pg-inspector-header{max-width:1060px;width:100%;margin:0 auto;padding:28px 24px 0;position:relative;z-index:2;pointer-events:none}
 .pg-inspector-heading>span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#656570;display:block}
 .pg-inspector-heading h2{font-size:20px;line-height:1.35;letter-spacing:-.5px;margin:6px 0 0;font-weight:550}

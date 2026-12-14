@@ -40,7 +40,7 @@ export function mountImplementationLibrary(home,{settings,notify,copyText,onTogg
   coachResize?.observe(companion.element);on(view,'resize',updateBoardClearance);updateBoardClearance();
   abort.signal.addEventListener('abort',()=>{coachResize?.disconnect();home.classList.remove('impl-home');home.style.removeProperty('--impl-coach-clearance');},{once:true});
   bindPip(home,{signal:abort.signal});bindPlaygroundViewport({document,signal:abort.signal});
-  const send=(frame,extra={})=>frame?.contentWindow?.postMessage({type:'retouch-settings',...settings(),...extra},view.location.origin);
+  const send=(frame,extra={})=>frame?.contentWindow?.postMessage({type:'retouch-settings',...settings(),surface:'transparent',...extra},view.location.origin);
   const route=(id,tab='preview')=>implementationRoute(selected,id,tab);
   const ownedRoute=hash=>{
     const [pathname,query='']=String(hash).split('?');if(pathname!=='#/implementations')return null;
