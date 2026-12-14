@@ -96,3 +96,8 @@ a.lib-stack-link:hover,a.lib-stack-link[aria-current]{background:var(--subtle)}
   }
   .lib-preview-dialog .pg-companion-inside[data-expanded="false"] .pg-pip-caption{display:none}
 }
+
+.lib-source-picker{display:grid;gap:5px;margin:12px 0;color:var(--soft-ink);font-size:12px}
+.lib-source-picker select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);padding:6px 9px;font-size:16px}
+.lib-source-code{margin:12px 0 0;max-height:28rem;overflow:auto;overscroll-behavior:contain;padding:15px;border-radius:8px;background:var(--code-bg);color:#f4f4f6;font:12px/1.65 ui-monospace,monospace;white-space:pre;tab-size:2}
+.lib-source [data-source-status]:empty{display:none}

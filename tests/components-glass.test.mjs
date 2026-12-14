@@ -127,7 +127,17 @@ test('a canceled pull does not consume the next keyboard refresh',()=>{
 test('card-stack cancellation leaves keyboard activation usable and follows the active card',()=>{
   const t=mount('card-stack');try{
     const front=t.$('.stacked-card');front.focus();t.pointer(front,'pointerdown',20,20);t.pointer(front,'pointermove',50,20);t.pointer(front,'pointercancel',50,20);front.click();
-    assert.equal(t.$('#stack-count').textContent,'2 / 3');assert.equal(t.d.activeElement,[...t.root.querySelectorAll('.stacked-card')][1]);assert.deepEqual(t.errors,[]);
+    assert.equal(t.$('#stack-count').textContent,'2 / 3');assert.equal(t.d.activeElement,[...t.root.querySelectorAll('.stacked-card')][1]);
+    const details=t.$('#stack-inspect'),project=t.$('.stack-project'),close=t.$('#stack-close-project');
+    details.click();
+    assert.equal(project.open,true);
+    assert.equal(t.$('#stack-project-title').textContent,'Work, collected.');
+    assert.equal(t.d.activeElement,close);
+    close.click();
+    assert.equal(project.open,false);
+    assert.equal(t.d.activeElement,details);
+    assert.equal(t.$('#stack-count').textContent,'2 / 3');
+    assert.deepEqual(t.errors,[]);
   }finally{t.close();}
 });
 
