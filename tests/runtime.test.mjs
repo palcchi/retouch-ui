@@ -90,6 +90,27 @@ test('loading more examples preserves existing interactive frame nodes',async()=
     assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
 });
+test('preview sizing accepts its mounted frame and current width without replacing live state',async()=>{
+  const {dom,document,window,errors}=await createHost('#/category/flows');
+  try{
+    const frame=document.querySelector('iframe[data-demo]'),card=frame.closest('.demo-card'),child=frame.contentWindow;
+    Object.defineProperty(frame,'clientWidth',{configurable:true,value:400});
+    frame.dataset.testDraft='Keep this work';
+    const resize=(data,source=child)=>window.dispatchEvent(new window.MessageEvent('message',{source,data:{type:'retouch-preview-resize',width:400,compact:true,...data}}));
+    resize({height:680});assert.equal(card.style.getPropertyValue('--demo-height'),'680px');
+    resize({height:900},window);assert.equal(card.style.getPropertyValue('--demo-height'),'680px','An unrelated sender cannot resize a preview.');
+    resize({height:900,width:390});assert.equal(card.style.getPropertyValue('--demo-height'),'680px','An obsolete measurement from another width is ignored.');
+    resize({height:NaN});resize({height:-1});resize({height:900,compact:false});
+    assert.equal(card.style.getPropertyValue('--demo-height'),'680px');
+    card.querySelector('.demo-open').click();await tick();
+    assert.equal(document.querySelector('#live-demo'),frame);assert.equal(frame.contentWindow,child);
+    resize({height:850,compact:false});
+    assert.equal(frame.parentElement.style.getPropertyValue('--lib-content-height'),'850px');
+    resize({height:120,compact:true});
+    assert.equal(frame.parentElement.style.getPropertyValue('--lib-content-height'),'850px','Late gallery measurements cannot shrink the inspected view.');
+    assert.equal(frame.dataset.testDraft,'Keep this work');assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
 test('mobile navigation hands focus back on the current route and search shortcut',async()=>{
   const {dom,window,document,errors}=await createHost('#/explore',true);
   try{
@@ -157,7 +178,8 @@ test('the component action copies the complete attributed standalone export',asy
     document.querySelector('[data-copy-component]').click();await tick();
     assert.equal(copied.at(-1),buildDemoDocument(demo,{standalone:true}));
     assert.equal(document.querySelector('.lib-source-actions a[download]').getAttribute('href'),'./examples/shape-morph.html');
-    assert.equal(document.querySelector('#panel-code a[href^="#/implementations"]'),null);
+    assert.match(document.querySelector('#panel-code [data-source-context]').textContent,/currently ships as HTML, CSS and JavaScript/);
+    assert.equal(document.querySelector('#panel-code a[href="#/implementations"]').textContent,'Explore the 4 patterns with framework implementations.');
     assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
 });

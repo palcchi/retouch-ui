@@ -2,6 +2,8 @@
 
 This report records build-specific implementation and browser evidence for [Retouch UI](https://palcchi.github.io/retouch-ui/). The **v3.4 whole-library audit** is implemented and deployed, with a final narrow-navigation refinement recorded below. It contains 112 examples across 11 categories, a shared Library inspector, custom select controls, authored optical refraction, mouse-following Pip, and mobile viewport refinements. Exact source, build, CI, and rendered evidence are identified below. Earlier results remain tied to their own builds and are not relabeled as new device coverage.
 
+The latest [14 December 2026 audit repair](#audit-repair--14-december-2026) records adaptive previews, interaction clearance, focused composition changes, and framework source parity. Its evidence is separate from the earlier release history below.
+
 The prior CSS build `d3a041f3bbb3` completed its [deployment workflow](https://github.com/palcchi/retouch-ui/actions/runs/49153116993) successfully. Its final affected-layout review was superseded by the broader v3.4 pass. Build `5fd048fad4ce` remains the last separately recorded 36-version phone sweep; that evidence is retained below.
 
 
@@ -449,3 +451,50 @@ Commit `adbea1bd4e207a37f2c163c8f024c4022f20c0cc` passed [Pages run 49165022235]
 The live gallery and comparison both reported build `25f825e26f22`. With Pip left expanded, the browser measured its bubble at **324.39px high** and the implementation-page reserve at **371px**. Activating the final React Morphing composer Inspect link opened that exact inspector without minimizing Pip or activating its tip controls. Comparison frames carried the same version, and the initial desktop status correctly described both designs at the same viewport setting.
 
 The installation page's Cursor selection copied exactly `npx skills add palcchi/retouch-ui --skill retouch-ui -a cursor`. The common rich-selection instructions use “option” and “choice” because the web examples select a teammate while native examples can select a workspace.
+
+## Audit repair — 14 December 2026
+
+### Scope and verification
+
+Candidate build **`1d54f9533401`**, based on `9e433367672d9bc77d366e5e671e706617d6e085`, preserves **112 Library examples across 11 categories**, all 36 app-widget versions, and existing example routes. The two additional direct-link examples remain in the **114 standalone exports**. This repair addresses the identified layout and interaction defects; it is not a new numerical audit score or a claim that every demo was redesigned.
+
+- `npm run check` passed syntax, unique IDs, related links, and standalone serialization for all 114 exports.
+- `npm test` passed **196/196 tests**, with no failures or skips. The aggregate includes ten tests mounting the actual compiled web components, plus retained lifecycle, navigation, accessibility semantics, export, state, and responsive regressions.
+- `npm run build` passed checks and production compilation for React, Vue, Svelte, Next.js, and Tailwind, then generated nine target projects, 36 explicit implementation records, and complete source archives.
+- `npm run docs` regenerated the catalogue references. `git diff --check` passed.
+- Native source was not changed or revalidated with platform SDKs in this repair. The four native targets keep their existing platform-specific scope and validation records.
+
+### What changed
+
+The shared preview runtime now measures intrinsic specimen height. The host validates the sending iframe, current width, compact mode, and finite bounds before changing the stage height. Small controls occupy less empty space; forms and flows receive the height needed for their actions and results. Gallery and Inspector use the same concise title. The same iframe remains mounted during inspection, preserving its draft and interaction state.
+
+Pip protects visible menus, selection lists, dialogs, marked inline action panels, and focused editing/range/color/file controls. It docks in a clear corner and temporarily hides when there is no clear position. Frame references stay local to the host, and no field contents cross the bridge. Hidden or detached frames release their blockers.
+
+The responsive lab reports its actual available width instead of pretending that a requested 640px specimen fits inside a narrower card. Its smallest title wraps with a real space. Stack-study subtitles wrap correctly; Motion tuning and app-widget compositions no longer depend on an iframe viewport-height feedback loop. Onboarding and checkout expose their primary actions. Native upload inputs remain accessible within a designed chooser. Product, gallery, and masonry reuse an already licensed and credited photograph. Narrow Kanban uses contained board scrolling; practice selectors retain readable, complete values.
+
+The five web custom-select ports share the Website refresh task, team choices, assignment status, unavailable-team state, and Reset behavior. Compiled preview links use the same build revision as their displayed source and ZIP. Coverage is explicit: **four patterns in nine targets**, not 112 examples in every framework. Native source cards do not pretend to be browser previews.
+
+### Rendered browser checks
+
+The checks below used Chromium and the repository's responsive iframe harness. Widths are CSS pixels; scrollbar gutters can reduce an iframe's document client width. These checks do not establish physical iOS/Android keyboard, touch, pinch-zoom, assistive-technology, or all-browser coverage.
+
+| Surface | Observed result |
+| --- | --- |
+| Adaptive preview and state | Small initial Motion previews measured about 260–269px. Opening Share, entering Inspect, and returning retained the open panel. The expanded specimen and frame settled to the same height. |
+| Responsive lab | The requested 640px specimen reported 444px when that was the available space. At 240px, “A responsive component” wrapped correctly; content and frame settled to 872px, and the enclosing 504px document had no horizontal overflow. |
+| Pip clearance | Moving over an open Share panel and the expanded Spring sliders left Pip docked outside the controls. Stiffness changed from 320 to 330. After Share closed and its transition settled, cursor following resumed without a stale blocker. The custom dropdown also remained clear while hovering and committing Theo. |
+| Forms at 320px, dark | Inspector client and scroll width both measured 320px. All fields and Create example profile appeared in the 499px stage. A draft entered in Inspect remained present after closing to the gallery. |
+| Checkout | Totals and Finish fit in the 740px gallery stage. Three prints plus Express produced IDR 1,522,000. Completing the example shrank the stage to 379px; Edit restored the order. |
+| Product at 390px | The document had no horizontal overflow; finish, quantity, and Add controls were visible. Forest changed the frame color, and two prints produced IDR 998,000. |
+| Narrow Kanban and practice | A 564px board scrolled inside its 297px area while the document stayed within its 339px viewport. Practice selects were 261px wide with 16px text, displaying the full “Complex interactive motion” value. |
+| Widgets and studies | Checked widget cards settled at 304/305px. All ten Study cards used compact intrinsic sizing; the 390px Stack inspector had matching client/scroll width and retained its selected note when returning to the gallery. |
+| Compiled web dropdowns | All five targets committed a selection and reset to Mira with trigger focus. React additionally passed Escape, disabled-option skip, typeahead, and unavailable-team retention; Svelte Tab committed the explored option and advanced focus. Tailwind's final open border and hover surface matched its semantic tokens. |
+
+### Captured evidence
+
+| Screenshot | Evidence |
+| --- | --- |
+| [Responsive lab at 240px](screenshots/audit-fix-2026-12-14-quality-240-fixed.jpg) | Wrapped title, actual width, and reachable Save action. |
+| [Complete checkout](screenshots/audit-fix-2026-12-14-checkout-complete-card.jpg) | Totals, delivery options, confirmation, and final action inside the preview. |
+| [Product at 390px](screenshots/audit-fix-2026-12-14-product-390.jpg) | Photo, finish, quantity, and collection action in a narrow composition. |
+| [Compiled React dropdown](screenshots/audit-fix-2026-12-14-compiled-react-dropdown.jpg) | Actual framework preview with the matching assignment and team choices. |

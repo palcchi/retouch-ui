@@ -10,3 +10,6 @@
 /* Let the final Inspect and footer links scroll above the floating board tip. */
 .impl-home>.site-footer{padding-bottom:var(--impl-coach-clearance,0px)}
 .impl-home .impl-card .demo-meta a,.impl-home>.site-footer a{scroll-margin-bottom:var(--impl-coach-clearance,0px)}
+.lib-source .lib-source-context{font-size:13px;line-height:1.65;color:var(--muted);margin:0 0 18px}
+.lib-source-context a{text-decoration:underline;text-underline-offset:3px}
+.lib-source-preview{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-size:13px}

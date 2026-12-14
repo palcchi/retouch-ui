@@ -9,6 +9,7 @@
         "src/components/ThemeSystem.svelte",
         "src/data.ts",
         "src/styles.css",
+        "src/custom-select.css",
         "src/font.css",
         "package.json",
         "tsconfig.json",
@@ -35,6 +36,7 @@
         "src/components/LayoutStudy.svelte",
         "src/data.ts",
         "src/styles.css",
+        "src/custom-select.css",
         "src/font.css",
         "package.json",
         "tsconfig.json",
@@ -61,6 +63,7 @@
         "src/components/CustomSelect.svelte",
         "src/data.ts",
         "src/styles.css",
+        "src/custom-select.css",
         "src/font.css",
         "package.json",
         "tsconfig.json",
@@ -78,7 +81,7 @@
         "licenses/THIRD-PARTY-NOTICES.txt",
         "licenses/inventory.json"
       ],
-      "description": "An original Svelte + TypeScript implementation with local state, keyboard/touch controls, and complete project source."
+      "description": "The Library task-assignment dropdown in Svelte + TypeScript: the same people, project, unavailable state, Reset action, and keyboard selection contract."
     },
     {
       "id": "study-morph",
@@ -87,6 +90,7 @@
         "src/components/MorphStudy.svelte",
         "src/data.ts",
         "src/styles.css",
+        "src/custom-select.css",
         "src/font.css",
         "package.json",
         "tsconfig.json",

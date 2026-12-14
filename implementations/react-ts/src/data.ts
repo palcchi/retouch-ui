@@ -14,8 +14,9 @@ export const initialTasks = [
   { id: 'ship', title: 'Polish the final details', team: 'Release notes', label: 'Ship', color: 'blue', done: false }
 ];
 export const people = [
-  { id: 'mira', name: 'Mira Ross', role: 'Design lead', initials: 'MR', color: 'violet', disabled: false },
-  { id: 'theo', name: 'Theo Park', role: 'Product designer', initials: 'TP', color: 'mint', disabled: false },
-  { id: 'eli', name: 'Eli Stone', role: 'Away this week', initials: 'ES', color: 'peach', disabled: true },
-  { id: 'aya', name: 'Aya Chen', role: 'Design engineer', initials: 'AC', color: 'blue', disabled: false }
+  { id: 'mira', name: 'Mira Ross', role: 'Product designer', initials: 'MR', color: '#dbe8e4', disabled: false },
+  { id: 'theo', name: 'Theo Park', role: 'Design engineer', initials: 'TP', color: '#e2e3f2', disabled: false },
+  { id: 'aya', name: 'Aya Chen', role: 'Content designer', initials: 'AC', color: '#f1e2d5', disabled: false },
+  { id: 'eli', name: 'Eli Reed', role: 'On leave · unavailable', initials: 'ER', color: '#e4e4e7', disabled: true },
+  { id: 'jules', name: 'Jules Ford', role: 'Research lead', initials: 'JF', color: '#e4e9d4', disabled: false }
 ];

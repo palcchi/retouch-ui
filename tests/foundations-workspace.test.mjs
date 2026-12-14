@@ -89,7 +89,7 @@ test('settings Revert restores the saved snapshot including temporarily hidden d
 test('checkout validation names the failed confirmation and preserves the editable order',()=>{
   const e=openExample('checkout-flow');try{
     change(e,'#checkout-quantity','3');e.$('#checkout-submit').click();assert.equal(e.document.activeElement.id,'checkout-agree');assert.equal(e.$('#checkout-agree').getAttribute('aria-invalid'),'true');
-    e.$('#checkout-agree').click();assert.equal(e.$('#checkout-agree').hasAttribute('aria-invalid'),false);e.$('#checkout-submit').click();assert.equal(e.$('#checkout-success').hidden,false);assert.match(e.$('#checkout-receipt').textContent,/3 Arc lamp/);
+    e.$('#checkout-agree').click();assert.equal(e.$('#checkout-agree').hasAttribute('aria-invalid'),false);e.$('#checkout-submit').click();assert.equal(e.$('#checkout-success').hidden,false);assert.match(e.$('#checkout-receipt').textContent,/3 Alpine print/);
     e.$('#checkout-edit').click();assert.equal(e.$('#checkout-quantity').value,'3');assert.equal(e.document.activeElement.id,'checkout-quantity');assert.deepEqual(e.errors,[]);
   }finally{e.close();}
 });

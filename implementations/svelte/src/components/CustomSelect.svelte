@@ -6,15 +6,31 @@
   const choices = $derived(empty ? [] : people), enabled = $derived(choices.map((person, index) => person.disabled ? -1 : index).filter(index => index >= 0)), person = $derived(people.find(item => item.id === selected)!);
   let query = '', timer: ReturnType<typeof setTimeout> | undefined, disposed = false;
   function close() { open = false; clearTimeout(timer); query = ''; }
-  function reveal() { if (open) return; active = Math.max(0, choices.findIndex(item => item.id === selected)); open = true; }
+  function reveal() { if (open) return; active = choices.findIndex(item => item.id === selected && !item.disabled); open = true; }
   function commit(index: number) { const next = choices[index]; if (!next || next.disabled) return; selected = next.id; close(); }
   function focusTrigger() { trigger?.focus({ preventScroll: true }); }
+  function reset() { close(); empty = false; selected = people[0].id; active = 0; focusTrigger(); }
+  function explore(event: PointerEvent, index: number) { if (event.pointerType === 'mouse' && !choices[index]?.disabled) active = index; }
   $effect(() => {
     if (!open || !popup) return;
     const element = popup, controller = new AbortController(), signal = controller.signal;
     try { element.showPopover?.(); } catch { /* Fixed-position fallback. */ }
-    function place() { if (!trigger) return; const viewport = visualViewport, width = viewport?.width ?? innerWidth, height = viewport?.height ?? innerHeight, left = viewport?.offsetLeft ?? 0, top = viewport?.offsetTop ?? 0, anchor = trigger.getBoundingClientRect(), narrow = width < 600 || matchMedia('(pointer:coarse)').matches, popupWidth = Math.max(0, Math.min(narrow ? width - 24 : Math.max(anchor.width, 300), width - 24)), maxHeight = Math.max(0, height - 24), measured = Math.min(element.scrollHeight, maxHeight); position = `width:${popupWidth}px;max-height:${maxHeight}px;left:${narrow ? left + 12 : Math.max(left + 12, Math.min(anchor.left, left + width - popupWidth - 12))}px;top:${narrow ? top + height - measured - 12 : Math.max(top + 12, Math.min(anchor.bottom + 8, top + height - measured - 12))}px`; }
-    place(); addEventListener('resize', place, { signal }); addEventListener('scroll', place, { signal, capture: true }); visualViewport?.addEventListener('resize', place, { signal }); visualViewport?.addEventListener('scroll', place, { signal }); document.addEventListener('pointerdown', event => { if (!element.contains(event.target as Node) && !trigger?.contains(event.target as Node)) close(); }, { signal });
+    function place() {
+      if (!trigger) return;
+      const viewport = window.visualViewport, width = viewport?.width ?? innerWidth, height = viewport?.height ?? innerHeight;
+      const left = viewport?.offsetLeft ?? 0, top = viewport?.offsetTop ?? 0;
+      const anchor = trigger.getBoundingClientRect(), narrow = width <= 520 || matchMedia('(pointer:coarse)').matches;
+      const popupWidth = Math.max(0, Math.min(narrow ? width - 24 : Math.max(anchor.width, 300), width - 24));
+      const maxHeight = Math.max(0, height - 24);
+      element.style.width = popupWidth + 'px'; element.style.maxHeight = maxHeight + 'px';
+      const measured = Math.min(element.getBoundingClientRect().height || element.scrollHeight, maxHeight);
+      const popupTop = narrow ? Math.max(top + 12, top + height - measured - 12)
+        : anchor.bottom + measured + 8 <= top + height - 12 ? anchor.bottom + 8 : Math.max(top + 12, anchor.top - measured - 8);
+      position = 'width:' + popupWidth + 'px;max-height:' + maxHeight + 'px;left:'
+        + (narrow ? left + 12 : Math.max(left + 12, Math.min(anchor.left, left + width - popupWidth - 12)))
+        + 'px;top:' + popupTop + 'px';
+    }
+    place(); addEventListener('resize', place, { signal }); addEventListener('scroll', place, { signal, capture: true }); window.visualViewport?.addEventListener('resize', place, { signal }); window.visualViewport?.addEventListener('scroll', place, { signal }); document.addEventListener('pointerdown', event => { if (!element.contains(event.target as Node) && !trigger?.contains(event.target as Node)) close(); }, { signal });
     return () => { controller.abort(); try { element.hidePopover?.(); } catch { /* Already dismissed. */ } };
   });
   $effect(() => { const index = active; if (open) tick().then(() => { if (!disposed && open) document.getElementById(id + '-option-' + index)?.scrollIntoView({ block: 'nearest' }); }); });
@@ -30,8 +46,50 @@
   function optionKey(event: KeyboardEvent, index: number) { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); commit(index); focusTrigger(); } }
 </script>
 
-<section class="specimen select-specimen" aria-label="Assign a review"><div class="specimen-heading"><span class="eyebrow">Make it a team effort</span><span class="subtle-chip">01 / Review</span></div><div class="review-art" aria-hidden="true"><span class="review-sheet"><i></i><i></i><i></i></span><span class="review-dot">✳</span></div><div class="section-heading"><div><h2>A second pair of eyes.</h2><p>Choose who takes the next design review.</p></div></div>
-  <span class="field-label" id={id + '-label'}>Assign to</span><button bind:this={trigger} type="button" class="select-trigger" role="combobox" aria-haspopup="listbox" aria-labelledby={id + '-label ' + id + '-value'} aria-expanded={open} aria-controls={open ? id + '-list' : undefined} aria-activedescendant={open && choices[active] ? id + '-option-' + active : undefined} aria-describedby={id + '-help'} onclick={() => open ? close() : reveal()} onkeydown={keydown} onblur={blur}><span class={'avatar ' + person.color} aria-hidden="true">{person.initials}</span><span class="person-copy"><strong id={id + '-value'}>{person.name}</strong><small>{person.role}</small></span><span aria-hidden="true">⌄</span></button>
-  {#if open}<div bind:this={popup} class="select-popup" popover="manual" style={position}><div class="popup-heading"><span>Choose a teammate</span><button type="button" class="icon-button" aria-label="Close choices" onclick={() => { close(); focusTrigger(); }}>×</button></div><ul id={id + '-list'} role="listbox" aria-labelledby={id + '-label'}>{#each choices as item, index (item.id)}<li id={id + '-option-' + index} role="option" aria-selected={selected === item.id} aria-disabled={item.disabled} data-active={index === active} tabindex="-1" onpointerdown={event => event.preventDefault()} onclick={() => { commit(index); focusTrigger(); }} onkeydown={event => optionKey(event, index)}><span class={'avatar ' + item.color} aria-hidden="true">{item.initials}</span><span class="person-copy"><strong>{item.name}</strong><small>{item.role}</small></span><span class="option-mark" aria-hidden="true">{selected === item.id ? '✓' : item.disabled ? '—' : ''}</span></li>{/each}</ul>{#if empty}<p class="empty-state">No teammates are available. Your current assignment is kept.</p>{/if}</div>{/if}
-  <p class="quiet-note" id={id + '-help'}>↑ ↓ explore · Enter selects · Escape cancels</p><div class="assignment"><span class="assignment-dot"></span><p role="status"><strong>{person.name.split(' ')[0]}</strong> owns the next review.</p></div><label class="check-option"><input type="checkbox" bind:checked={empty} onchange={close} />Try an unavailable team</label>
+<section class="cs-widget" aria-label="Task assignment">
+  <div class="cs-project">
+    <span class="cs-project-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16v13H4zM8 3h8v4H8zM4 12h16" /></svg></span>
+    <div><span class="cs-overline">IN THE STUDIO</span><h2>Website refresh</h2></div>
+    <span class="cs-project-count">04 / 08</span>
+  </div>
+  <div class="cs-progress" aria-hidden="true"><span></span></div>
+  <div class="cs-field">
+    <span class="cs-label" id={id + '-label'}>Assign to</span>
+    <button bind:this={trigger} type="button" class="cs-trigger" role="combobox" aria-haspopup="listbox"
+      aria-labelledby={id + '-label ' + id + '-value'} aria-expanded={open}
+      aria-controls={open ? id + '-list' : undefined}
+      aria-activedescendant={open && choices[active] ? id + '-option-' + active : undefined}
+      aria-describedby={id + '-help'} onclick={() => open ? close() : reveal()} onkeydown={keydown} onblur={blur}>
+      <span class="cs-person" style:background={person.color} aria-hidden="true">{person.initials}</span>
+      <span><strong id={id + '-value'}>{person.name}</strong><small>{person.role}</small></span>
+      <svg class="cs-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 8 4 4 4-4" /></svg>
+    </button>
+    {#if open}
+      <div bind:this={popup} class="cs-popup" popover="manual" style={position}>
+        <div class="cs-popup-heading"><span>Choose an assignee</span><button type="button" tabindex="-1" aria-label="Close assignee choices" onclick={() => { close(); focusTrigger(); }}>×</button></div>
+        <ul id={id + '-list'} role="listbox" aria-labelledby={id + '-label'}>
+          {#each choices as item, index (item.id)}
+            <li id={id + '-option-' + index} role="option" aria-selected={selected === item.id}
+              aria-disabled={item.disabled} data-active={index === active} tabindex="-1"
+              onpointerdown={event => event.preventDefault()} onpointermove={event => explore(event, index)}
+              onclick={() => { commit(index); focusTrigger(); }} onkeydown={event => optionKey(event, index)}>
+              <span class="cs-person" style:background={item.color} aria-hidden="true">{item.initials}</span>
+              <span><strong>{item.name}</strong><small>{item.role}</small></span>
+              <span class="cs-check" aria-hidden="true">{selected === item.id ? '✓' : ''}</span>
+            </li>
+          {/each}
+        </ul>
+        {#if empty}<p class="cs-empty-message">No one is available right now. Your current assignment is kept.</p>{/if}
+        <div class="cs-popup-footer"><span>Type a name to jump to it</span><kbd>Esc</kbd></div>
+      </div>
+    {/if}
+  </div>
+  <p class="cs-help" id={id + '-help'}>One owner. A clear next step.</p>
+  <div class="cs-assignment"><span class="cs-assignment-dot" aria-hidden="true"></span>
+    <span role="status">{empty ? 'No available people. The existing assignment is preserved.' : person.name.split(' ')[0] + ' owns the next design review.'}</span>
+  </div>
+  <div class="cs-example-controls">
+    <label><input type="checkbox" bind:checked={empty} onchange={close} />Preview an unavailable team</label>
+    <button type="button" onclick={reset}>Reset</button>
+  </div>
 </section>

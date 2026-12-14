@@ -21,7 +21,7 @@ export function mountPipCompanion({home,dialog,signal,initialExpanded,onGuide=()
     if(disposed)return;
     // Reserve only the visible phone chat. Short-height and keyboard layouts
     // hide it; desktop places it beside the preview instead of below it.
-    const reserve=inside&&expanded&&!touring&&!companion.hidden&&view.innerWidth<=700&&view.innerHeight>600&&
+    const reserve=inside&&expanded&&!touring&&!companion.hidden&&companion.dataset.pipObscured!=='true'&&view.innerWidth<=700&&view.innerHeight>600&&
       !document.documentElement.classList.contains('pg-keyboard-open');
     if(!reserve){dialog.style.removeProperty(clearanceProperty);return;}
     const bounds=companion.getBoundingClientRect();
@@ -87,6 +87,7 @@ export function mountPipCompanion({home,dialog,signal,initialExpanded,onGuide=()
       $('[data-pip-follow-preference]').hidden=!state.available;
       $('[data-pip-follow-toggle]').setAttribute('aria-pressed',String(state.enabled));
       $('[data-pip-follow-value]').textContent=state.enabled?'On':'Off';
+      updateClearance();
     }
   });
   render();setExpanded(expanded);

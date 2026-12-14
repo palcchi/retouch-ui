@@ -9,6 +9,7 @@
         "src/components/ThemeSystem.tsx",
         "src/data.ts",
         "src/styles.css",
+        "src/custom-select.css",
         "src/font.css",
         "package.json",
         "tsconfig.json",
@@ -38,6 +39,7 @@
         "src/components/LayoutStudy.tsx",
         "src/data.ts",
         "src/styles.css",
+        "src/custom-select.css",
         "src/font.css",
         "package.json",
         "tsconfig.json",
@@ -67,6 +69,7 @@
         "src/components/CustomSelect.tsx",
         "src/data.ts",
         "src/styles.css",
+        "src/custom-select.css",
         "src/font.css",
         "package.json",
         "tsconfig.json",
@@ -87,7 +90,7 @@
         "licenses/THIRD-PARTY-NOTICES.txt",
         "licenses/inventory.json"
       ],
-      "description": "An original Next.js \u00b7 React + TypeScript implementation with local state, keyboard/touch controls, and complete project source."
+      "description": "The Library task-assignment dropdown in Next.js \u00b7 React + TypeScript: the same people, project, unavailable state, Reset action, and keyboard selection contract."
     },
     {
       "id": "study-morph",
@@ -96,6 +99,7 @@
         "src/components/MorphStudy.tsx",
         "src/data.ts",
         "src/styles.css",
+        "src/custom-select.css",
         "src/font.css",
         "package.json",
         "tsconfig.json",

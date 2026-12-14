@@ -15,7 +15,7 @@
 .lib-preview-dialog .pg-inspector-body>[role="tabpanel"]{max-width:1132px}
 .lib-preview-dialog .lib-live-panel.pg-preview-layout{display:flex;flex-direction:column;align-items:stretch;gap:20px;min-width:0;width:100%;max-width:1132px}
 .lib-frame-stage{position:relative;min-width:0;width:100%}
-.lib-preview-dialog[data-inspecting] .lib-frame-stage{height:var(--lib-preview-height,540px);flex:none;overflow:auto;scrollbar-width:thin;overscroll-behavior-x:contain;background:transparent}
+.lib-preview-dialog[data-inspecting] .lib-frame-stage{height:var(--lib-content-height,var(--lib-preview-height,540px));flex:none;overflow:auto;scrollbar-width:thin;overscroll-behavior-x:contain;background:transparent}
 .lib-preview-dialog[data-inspecting] iframe{display:block;border:0;width:100%;height:100%;max-height:100%;max-width:none;margin-inline:auto;background:transparent;contain:size}
 .lib-preview-placeholder{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:16px}
 .lib-preview-placeholder p{margin:0;color:var(--muted);font-size:13px}
@@ -44,7 +44,7 @@
 .rt-select-option.is-active,.rt-select-option:hover{background:var(--subtle)}.rt-select-option[aria-selected="true"]{font-weight:600}.rt-select-option[aria-selected="true"]:after{content:'✓';margin-left:auto}.rt-select-option[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
 @media(max-width:900px){.lib-preview-dialog .pg-inspector-body{padding-inline:20px}.lib-preview-dialog.pg-chat-expanded .lib-live-panel{max-width:none}}
 @media(max-width:700px){
-  .lib-preview-dialog[data-inspecting]{--lib-footer-space:calc(92px + env(safe-area-inset-bottom))}.demo-grid,.demo-grid[data-apps-only="true"]{grid-template-columns:minmax(0,1fr);gap:30px}.demo-cover,.demo-card[data-app-size="large"] .demo-cover{height:min(var(--demo-height,440px),max(305px,70dvh));border-radius:20px}.catalog-result{font-size:11px;gap:12px;flex-wrap:wrap}.filter-button{min-height:44px;font-size:12px}
+  .lib-preview-dialog[data-inspecting]{--lib-footer-space:calc(92px + env(safe-area-inset-bottom))}.demo-grid,.demo-grid[data-apps-only="true"]{grid-template-columns:minmax(0,1fr);gap:30px}.demo-cover,.demo-card[data-app-size="large"] .demo-cover{height:var(--demo-height,340px);border-radius:20px}.catalog-result{font-size:11px;gap:12px;flex-wrap:wrap}.filter-button{min-height:44px;font-size:12px}
   .lib-preview-dialog .pg-inspector-body{padding-inline:10px}.lib-preview-dialog .lib-live-panel{gap:14px}.lib-inspector-header{gap:12px;padding-inline:20px}.lib-inspector-header .pg-inspector-heading>span{font-size:10px}.lib-inspector-header .pg-inspector-heading h2{font-size:18px}
   .lib-preview-controls{justify-content:center;gap:7px}.rt-select-trigger,.rt-select-option{min-height:44px}.rt-select{min-width:125px}.lib-preview-controls>.icon-button,.lib-standalone{width:44px;height:44px}
   .lib-try{padding-inline:8px}.lib-try>p{font-size:15px}.lib-try ol{font-size:13px}.impl-code .code-block{font-size:12px}.impl-code .code-actions{width:100%;justify-content:flex-end}.impl-code .button{min-height:44px}
@@ -73,7 +73,7 @@ a.lib-stack-link:hover,a.lib-stack-link[aria-current]{background:var(--subtle)}
 .lib-source .lib-source-credit{font-size:12px;margin:20px 0 0}
 .lib-source-credit a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px),(max-height:600px){
-  .lib-preview-dialog[data-inspecting] .lib-frame-stage{height:clamp(190px,calc(var(--pg-visual-height,100dvh) - 208px),var(--lib-preview-height,540px))}
+  .lib-preview-dialog[data-inspecting] .lib-frame-stage{height:var(--lib-content-height,clamp(190px,calc(var(--pg-visual-height,100dvh) - 208px),var(--lib-preview-height,540px)))}
   .lib-preview-dialog.pg-chat-expanded{--lib-footer-space:calc(92px + env(safe-area-inset-bottom))}
   .lib-preview-dialog.pg-chat-expanded .pg-inspector-body{padding-bottom:max(24px,calc(var(--pg-companion-clearance,101px) - 65px));scroll-padding-bottom:max(24px,calc(var(--pg-companion-clearance,101px) - 65px))}
   .pg-keyboard-open .lib-preview-dialog .pg-inspector-body{--lib-footer-space:76px;padding-bottom:24px;scroll-padding-bottom:24px}

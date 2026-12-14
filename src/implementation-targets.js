@@ -51,9 +51,11 @@ export function renderComponentSource(demo) {
   return '<section class="lib-source" data-source-example="'+demo.id+'"><h3>Get '+title+'</h3>'+
     (ports.length?'<label class="lib-source-picker">Implementation <select data-source-stack><option value="web">HTML + CSS + JavaScript</option>'+ports.map(target=>'<option value="'+target.id+'">'+target.label+'</option>').join('')+'</select></label>':'')+
     '<p data-source-description>Standalone web example · HTML, CSS and JavaScript in one file.</p>'+
+    '<p class="lib-source-context" data-source-context>'+(ports.length?'This file reproduces the Library preview. Choose a framework to inspect its implementation and matching preview.':'This example currently ships as HTML, CSS and JavaScript. <a href="#/implementations">Explore the '+implementationPatterns.length+' patterns with framework implementations.</a>')+'</p>'+
     '<div class="lib-source-actions"><button type="button" class="button primary" data-copy-component>Copy component</button>'+
     '<a class="button" data-source-download href="./examples/'+demo.id+'.html" download="retouch-'+demo.id+'.html">Download HTML</a>'+
     '<button class="button" type="button" data-show-source aria-expanded="false">Show code</button></div>'+
+    '<a class="text-link lib-source-preview" data-source-preview target="_blank" rel="noopener" hidden>Open implementation preview ↗</a>'+
     '<label class="lib-source-picker" data-source-files hidden>Project file <select aria-label="Project file"></select></label>'+
     '<p data-source-status role="status"></p><pre class="lib-source-code" data-source-code tabindex="0" aria-label="Component source" hidden><code></code></pre>'+
     '<p class="lib-source-credit"><a href="#/credits">Reuse terms and attribution</a></p></section>';
@@ -66,6 +68,7 @@ export function bindComponentSource(panel,{copy,webSource,signal}) {
   const select=find('[data-source-stack]'), filePicker=find('[data-source-files]');
   const files=filePicker.querySelector('select');
   const description=find('[data-source-description]'), status=find('[data-source-status]');
+  const context=find('[data-source-context]'), preview=find('[data-source-preview]');
   const button=find('[data-show-source]'), copyButton=find('[data-copy-component]'), download=find('[data-source-download]');
   const code=find('[data-source-code]');
   const webURL=download.getAttribute('href'),webName=download.getAttribute('download');
@@ -92,10 +95,13 @@ export function bindComponentSource(panel,{copy,webSource,signal}) {
     status.textContent='';
     delete button.dataset.retry;
     filePicker.hidden=true;
+    preview.hidden=true;
+    preview.removeAttribute('href');
     show(false);
     if(!target){
       source=webSource;
       description.textContent='Standalone web example · HTML, CSS and JavaScript in one file.';
+      context.textContent='This file reproduces the Library preview, including its styles and behavior.';
       download.href=webURL;
       download.download=webName;
       download.textContent='Download HTML';
@@ -104,7 +110,12 @@ export function bindComponentSource(panel,{copy,webSource,signal}) {
       copyButton.textContent='Copy component';
       return;
     }
-    description.textContent=target.label+' · '+target.language+' · framework implementation';
+    description.textContent=target.label+' · '+target.language+' · '+(target.family==='web'?'web implementation':'native adaptation');
+    context.textContent=target.family==='native'
+      ? 'Platform-native controls and source. The Library Preview tab shows the HTML example; run this project in its platform tools and read its validation notes.'
+      : example==='custom-select'
+        ? 'The same task-assignment design and controls, implemented in '+target.label+'. Open its compiled preview to review this exact project.'
+        : 'A framework adaptation of this interaction. Its composition can differ from the HTML example; open the matching preview to see what this source renders.';
     download.hidden=true;
     button.disabled=copyButton.disabled=true;
     copyButton.textContent='Copy file';
@@ -131,6 +142,11 @@ export function bindComponentSource(panel,{copy,webSource,signal}) {
       download.textContent='Project ZIP';
       download.hidden=false;
       button.disabled=copyButton.disabled=false;
+      if(target.family==='web'){
+        preview.href=implementationPreviewURL(id,example,version);
+        preview.textContent='Open '+target.label+' preview ↗';
+        preview.hidden=false;
+      }
       status.textContent='';
       show(true);
     }catch{

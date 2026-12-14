@@ -160,6 +160,76 @@ test('validated frame pointer events drive both following and gaze while editabl
   }finally{unbind();host.dispose();}
 });
 
+test('an open menu docks Pip outside its bounds and closing it restores following without moving focus',async()=>{
+  const host=createHost();
+  try{
+    const trigger=host.document.querySelector('#action'),menu=host.document.createElement('div');
+    trigger.setAttribute('aria-haspopup','menu');trigger.setAttribute('aria-expanded','false');
+    menu.setAttribute('role','menu');menu.hidden=true;host.document.body.append(menu);
+    menu.getBoundingClientRect=()=>({left:1130,top:720,right:1280,bottom:900,width:150,height:180});
+    host.pointer(400,300);host.settle();trigger.focus();
+    trigger.setAttribute('aria-expanded','true');menu.hidden=false;await Promise.resolve();
+    assert.equal(host.frames.size,0);assert.equal(host.element.dataset.pipFollow,undefined);
+    assert.equal(host.element.dataset.pipAvoiding,'true','The default dock would cover the menu, so it moves to a clear corner.');
+    assert.ok(Math.abs(Number.parseFloat(host.element.style.getPropertyValue('--pip-dock-y')))>100);
+    assert.equal(host.document.activeElement,trigger);
+    host.pointer(1170,780,{target:menu});assert.equal(host.frames.size,0,'Pointer movement over an open menu cannot restart following.');
+    menu.hidden=true;trigger.setAttribute('aria-expanded','false');await Promise.resolve();
+    assert.equal(host.element.dataset.pipAvoiding,undefined);assert.equal(host.element.style.getPropertyValue('--pip-dock-y'),'');
+    host.pointer(400,300);assert.equal(host.frames.size,1);assert.equal(host.document.activeElement,trigger);
+  }finally{host.dispose();}
+});
+
+test('frame blockers are independent and disappear when their preview is removed, hidden, or scrolled away',async()=>{
+  const host=createHost();
+  try{
+    const first=host.document.createElement('iframe'),second=host.document.createElement('iframe');
+    host.document.querySelector('main').append(first,second);
+    const send=(frame,editing)=>host.document.dispatchEvent(new host.window.CustomEvent('retouch:pip-editing',{detail:{frame,editing}}));
+    send(first,true);send(second,false);host.pointer(300,200);assert.equal(host.frames.size,0,'An idle sibling cannot clear another frame’s open popup.');
+    first.remove();await Promise.resolve();host.pointer(300,200);assert.equal(host.frames.size,1,'A removed preview cannot leave a stale blocker.');
+    send(second,true);assert.equal(host.frames.size,0);second.hidden=true;await Promise.resolve();host.pointer(320,220);assert.equal(host.frames.size,1);
+    second.hidden=false;second.focus();send(second,true);assert.equal(host.frames.size,0);
+    second.getBoundingClientRect=()=>({left:0,top:-300,right:500,bottom:-20,width:500,height:280});
+    host.document.dispatchEvent(new host.window.Event('scroll'));host.pointer(340,240);assert.equal(host.frames.size,1,'A focused but offscreen preview no longer owns the visible interaction area.');
+    second.getBoundingClientRect=()=>({left:0,top:0,right:500,bottom:280,width:500,height:280});
+    host.api.dock();host.pointer(340,240);assert.equal(host.frames.size,0,'A newly visible focused frame needs a fresh classified state.');
+    send(second,false);host.pointer(340,240);assert.equal(host.frames.size,1);
+  }finally{host.dispose();}
+});
+
+test('an interaction occupying every corner suspends Pip temporarily and cleanup releases its presentation state',()=>{
+  const host=createHost();
+  try{
+    const iframe=host.document.createElement('iframe');host.document.querySelector('main').append(iframe);
+    iframe.getBoundingClientRect=()=>({left:0,top:0,right:1280,bottom:900,width:1280,height:900});
+    const send=editing=>host.document.dispatchEvent(new host.window.CustomEvent('retouch:pip-editing',{detail:{frame:iframe,editing}}));
+    send(true);assert.equal(host.element.dataset.pipObscured,'true');assert.equal(host.element.dataset.pipFollow,undefined);
+    send(false);assert.equal(host.element.dataset.pipObscured,undefined);host.pointer(300,200);assert.equal(host.frames.size,1);
+    send(true);host.controller.abort();assert.equal(host.element.dataset.pipObscured,undefined);assert.equal(host.element.dataset.pipAvoiding,undefined);
+    send(false);host.pointer(400,300);assert.equal(host.frames.size,0);
+  }finally{host.dispose();}
+});
+
+test('focused value controls and revealed action surfaces suspend following without changing their semantics',async()=>{
+  const host=createHost();
+  try{
+    const input=host.document.createElement('input');host.document.querySelector('main').append(input);
+    for(const type of ['range','color','file']){
+      input.type=type;input.focus();host.pointer(300,220);assert.equal(host.frames.size,0,type+' keeps a stable dock while focused.');
+      input.blur();host.pointer(300,220);assert.equal(host.frames.size,1);host.api.dock();
+    }
+    const disclosure=host.document.createElement('details');
+    disclosure.innerHTML='<summary>Tune values</summary><section data-pip-protect><button>Apply</button></section>';
+    host.document.querySelector('main').append(disclosure);
+    host.pointer(300,220);assert.equal(host.frames.size,1,'A closed disclosure does not block the companion.');
+    disclosure.open=true;await Promise.resolve();assert.equal(host.frames.size,0);
+    host.pointer(320,240);assert.equal(host.frames.size,0,'Visible grouped actions keep their own interaction area.');
+    disclosure.open=false;await Promise.resolve();host.pointer(320,240);assert.equal(host.frames.size,1);
+    assert.equal(disclosure.querySelector('section').getAttribute('role'),null,'Protecting an inline region does not turn it into a modal.');
+  }finally{host.dispose();}
+});
+
 test('retargeting the same coach clears the previous dialog and preserves dismissal and current context',()=>{
   const dom=new JSDOM('<main><input aria-label="Draft"></main><dialog open id="first"></dialog><dialog open id="second"></dialog>',{url:'https://retouch.example/',pretendToBeVisual:true});
   const {window}=dom,document=window.document,home=document.querySelector('main'),first=document.querySelector('#first'),second=document.querySelector('#second');

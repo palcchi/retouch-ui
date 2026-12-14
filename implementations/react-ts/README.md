@@ -25,6 +25,14 @@ The dropdown supports active versus committed selection, Arrow/Home/End keys, ty
 
 `npm run check` type-checks the source; `npm run build` produces the actual runnable preview. Compiler checks alone do not establish browser, screen-reader, or real-device coverage. Test focus, popover fallback, touch, keyboard resize, pinch zoom, and reduced motion in your supported environments. Preview navigation starts another example; task state is preserved within an example, not transferred between examples or frameworks.
 
+## Match the source to its preview
+
+The `custom-select` implementation follows the Library task-assignment design: Website refresh, the 04 / 08 project count, five named people, unavailable-team preview, and Reset. Keep `src/custom-select.css` beside `src/styles.css`; the latter imports it. Reset restores the initial assignee and returns focus to the choice control.
+
+Appearance, Layout, and Morph are framework adaptations of the same interaction contracts. Their composition can differ from the standalone HTML examples. In the Library source selector, **Open implementation preview** opens the compiled project that matches the selected source and ZIP. Review that preview when reusing a framework file.
+
+The repository's mounted-component regression tests compile the shipped components and verify dropdown state, disabled choices, keyboard commit/cancel, Reset, composer validation, and retained drafts in JSDOM. These checks do not measure browser layout or replace browser, screen-reader, or physical-device review.
+
 ## Attribution
 
 [Built with Retouch UI](https://palcchi.github.io/retouch-ui/).

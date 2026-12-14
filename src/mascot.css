@@ -104,6 +104,11 @@
 .pg-companion[data-pip-follow="true"] .pg-pip-caption { display:none; }
 .pg-companion[data-pip-follow="true"] .pg-pip-toggle { pointer-events:none; }
 .pg-companion[data-pip-follow="true"][data-pip-follow-held="true"] .pg-pip-toggle { pointer-events:auto; }
+/* A dock can move aside once when it would cover an active control or popup.
+   If every corner is occupied, suspend it until the interaction closes. */
+.pg-companion[data-pip-avoiding="true"] { transform:translate3d(var(--pip-dock-x,0px),var(--pip-dock-y,0px),0); }
+.pg-companion[data-pip-obscured="true"] { visibility:hidden;pointer-events:none; }
+.pg-companion[data-pip-obscured="true"] * { pointer-events:none!important; }
 .pg-chat-preferences { margin-top:5px;padding-top:5px;border-top:1px solid #80808020; }
 .pg-pip-follow-option { display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:34px;padding:0;border:0;background:transparent;color:#686873;font:inherit;font-size:10px; }
 .pg-pip-follow-option [data-pip-follow-value] { color:#38383f;font-size:9px; }

@@ -33,3 +33,34 @@ test('only unconsumed Escape crosses from a live preview to its parent inspector
     choice.dataset.open='false';choice.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));assert.equal(messages.length,1);assert.equal(messages[0].type,'retouch-preview-escape');
   }finally{w.close();}
 });
+
+test('an embedded popup docks help until it closes without sending field contents',async()=>{
+  const dom=new JSDOM('<main id="demo-root"><button aria-haspopup="listbox" aria-expanded="false">Choose</button><input value="private draft"><input type="range"><section data-pip-protect hidden>Share actions</section><div role="dialog" hidden>Dialog actions</div></main>',{runScripts:'outside-only',pretendToBeVisual:true});
+  const w=dom.window,messages=[];
+  w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
+  Object.defineProperty(w,'parent',{value:{postMessage:message=>messages.push(message)}});
+  const button=w.document.querySelector('button');button.getClientRects=()=>[{width:100,height:40}];
+  const tick=()=>new Promise(resolve=>setTimeout(resolve,25));
+  try{
+    w.eval('('+demoRuntime.toString()+')();');
+    button.setAttribute('aria-expanded','true');await tick();
+    assert.deepEqual(JSON.parse(JSON.stringify(messages.at(-1))),{type:'retouch-editor-focus',editing:true});
+    button.setAttribute('aria-expanded','false');await tick();
+    assert.deepEqual(JSON.parse(JSON.stringify(messages.at(-1))),{type:'retouch-editor-focus',editing:false});
+    for(const selector of ['[data-pip-protect]','[role="dialog"]']){
+      const panel=w.document.querySelector(selector);panel.getClientRects=()=>[{width:200,height:100}];
+      panel.hidden=false;await tick();assert.equal(messages.at(-1).editing,true);
+      panel.hidden=true;await tick();assert.equal(messages.at(-1).editing,false);
+    }
+    w.document.querySelector('input[type="range"]').focus();
+    assert.equal(messages.at(-1).editing,true,'Focused sliders protect their controls and labels.');
+    button.focus();await tick();assert.equal(messages.at(-1).editing,false);
+    w.document.querySelector('input').focus();
+    assert.equal(messages.at(-1).editing,true);
+    assert.equal(JSON.stringify(messages).includes('private draft'),false);
+    w.dispatchEvent(new w.Event('blur'));assert.equal(messages.at(-1).editing,false);
+    w.dispatchEvent(new w.PageTransitionEvent('pagehide'));
+    const count=messages.length;button.setAttribute('aria-expanded','true');await tick();
+    assert.equal(messages.length,count,'Disposed frames stop observing popup state.');
+  }finally{w.close();}
+});
