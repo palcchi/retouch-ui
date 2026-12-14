@@ -49,18 +49,24 @@
 .pg-inspector{position:fixed;inset:var(--pg-visual-top,0px) 0 auto;margin:0;width:100%;max-width:none;height:var(--pg-visual-height,100dvh);max-height:none;padding:0;border:0;border-radius:0;background:transparent;color:#202024;box-shadow:none;overflow:hidden}
 .pg-inspector::backdrop{
   background:rgba(239,239,243,.58);
-  -webkit-backdrop-filter:blur(22px);
-  backdrop-filter:blur(22px);
 }
+/* Filter the board itself so its blur paints in WebKit's native dialog top layer. */
+body:has(.pg-inspector[open]) :is(.site-area,.sidebar,.topbar){filter:blur(18px)}
 @keyframes pg-backdrop-reveal{
-  from{opacity:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
-  to{opacity:1;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+  from{opacity:0}
+  to{opacity:1}
 }
 @keyframes pg-inspector-control-reveal{
   from{opacity:.25;translate:0 var(--pg-control-offset,10px)}
   to{opacity:1;translate:0 0}
 }
 @media(prefers-reduced-motion:no-preference){
+  :root:not([data-motion="reduce"]) body :is(.site-area,.topbar){
+    transition:filter 620ms cubic-bezier(.2,.65,.22,1);
+  }
+  :root:not([data-motion="reduce"]) .sidebar{
+    transition:transform 250ms cubic-bezier(.22,1,.36,1),filter 620ms cubic-bezier(.2,.65,.22,1);
+  }
   :root:not([data-motion="reduce"]) .pg-inspector[open]::backdrop{
     animation:pg-backdrop-reveal 620ms cubic-bezier(.2,.65,.22,1) both;
   }
@@ -74,7 +80,8 @@
   .pg-floating-nav{--pg-control-offset:16px;--pg-control-delay:95ms}
 }
 @media(prefers-reduced-transparency:reduce){
-  .pg-inspector[open]::backdrop{animation:none!important;background:var(--page)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  body:has(.pg-inspector[open]) :is(.site-area,.sidebar,.topbar){filter:none}
+  .pg-inspector[open]::backdrop{animation:none!important;background:var(--page)!important}
 }
 .pg-inspector-header{max-width:1060px;width:100%;margin:0 auto;padding:28px 24px 0;position:relative;z-index:2;pointer-events:none}
 .pg-inspector-heading>span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#656570;display:block}
