@@ -67,10 +67,11 @@
   :root:not([data-motion="reduce"]) .pg-inspector[open] .pg-inspector-header,
   :root:not([data-motion="reduce"]) .pg-inspector[open] .pg-floating-nav,
   :root:not([data-motion="reduce"]) .pg-inspector[open] .lib-preview-controls{
-    animation:pg-inspector-control-reveal 380ms cubic-bezier(.2,.8,.2,1) both;
+    animation:pg-inspector-control-reveal 380ms cubic-bezier(.2,.8,.2,1) var(--pg-control-delay,0ms) both;
   }
   .pg-inspector-header{--pg-control-offset:-12px}
-  .pg-floating-nav{--pg-control-offset:16px;animation-delay:70ms}
+  .lib-preview-controls{--pg-control-delay:45ms}
+  .pg-floating-nav{--pg-control-offset:16px;--pg-control-delay:95ms}
 }
 @media(prefers-reduced-transparency:reduce){
   .pg-inspector[open]::backdrop{animation:none!important;background:var(--page)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
