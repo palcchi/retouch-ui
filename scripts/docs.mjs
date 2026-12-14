@@ -66,7 +66,7 @@ await writeFile(path.join(referenceRoot, 'examples.md'), [
     + 'Versions belong to their existing examples; they do not inflate the example count. Existing example and handbook links remain available.',
   '',
   'Use each pattern directly. Playground Inspect actions or non-control card space open a shared view over the blurred board. Across the full Library, each title or Inspect link opens its live iframe in place inside the same dialog, preserving the browsing context. '
-    + 'A floating navbar switches Preview, Code, and Design guide. Preview keeps the live study itself as the active object; the guide explains anatomy, principles, adaptation, accessibility, performance, and scope. '
+    + 'A floating navbar switches Preview, Get component, and Design guide. Preview keeps the live study itself as the active object; the guide explains anatomy, principles, adaptation, accessibility, performance, and scope. '
     + 'Pip is an original CSS/HTML circle with capsule eyes, subtle blinks, bounded gaze, and brief reactions. Its collapsed avatar can optionally follow a desktop mouse, then docks for reading, touch, editing, zoom, and reduced motion. '
     + 'Floating chat bubbles provide contextual guidance, while the optional lesson explains one observed interaction at a time.',
   '',
@@ -164,11 +164,11 @@ const readme = [
   '',
   '## What is new',
   '',
-  '- **[Framework implementations](' + live + '#/implementations):** four explicit concepts in React, Vue, Svelte, Next.js, Tailwind, SwiftUI, React Native, Flutter, and Jetpack Compose. Five targets have compiled web previews; native targets provide real native source with platform setup and validation notes. Each has a complete project ZIP and actual source viewer.',
+  '- **[Supported stacks](' + live + '#/implementations):** four explicit concepts in React, Vue, Svelte, Next.js, Tailwind, SwiftUI, React Native, Flutter, and Jetpack Compose. Five targets have compiled web previews; native targets provide real native source with platform setup and validation notes. Each has a complete project ZIP and actual source viewer.',
   '- **[Landing-page comparison](' + live + 'comparisons/):** two complete Fieldwork pages from one brief, with the same content and functioning tasks. Compare a credible generic baseline with the Retouch-guided composition. This is an authored study, not a universal benchmark.',
   '- **[Easy agent installation](docs/installation.md):** install the portable skill with the Skills CLI, or download the complete folder. It adapts to the host agent and existing framework.',
   '',
-  '- The same inspection experience now covers foundations, layouts, components, motion, states, flows, accessibility, practice, and quality. Each Library iframe expands in place inside its existing native dialog, preserving its draft, selection, timer, and browsing context. Floating **Preview**, **Code**, and **Design guide** controls keep the specimen central.',
+  '- The same inspection experience now covers foundations, layouts, components, motion, states, flows, accessibility, practice, and quality. Each Library iframe expands in place inside its existing native dialog, preserving its draft, selection, timer, and browsing context. Floating **Preview**, **Get component**, and **Design guide** controls keep the specimen central.',
   '- The new **Custom dropdown, complete** example includes keyboard exploration, typeahead, disabled choices, an unavailable-team state, cancellation, and a touch-friendly popup that follows the visible viewport. The searchable combobox and contextual menus also complete their keyboard, touch, and recovery paths.',
   '- **Refractive glass**, the Glass study, and the visual-language lab now use a real SVG displacement map over a bounded authored scene. Clear/Frosted/Solid or independent material controls expose the mechanism. Foreground controls stay crisp, with an intentional blur/tint or solid fallback.',
   '- Pip can optionally follow a desktop mouse while its bubble is minimized. The avatar settles beside the pointer and pauses near its control. Touch, tablet-sized views, keyboard navigation, editing, zoom, reading, and reduced motion keep help at a stable dock. The Follow cursor preference remains under your control.',
@@ -182,7 +182,7 @@ const readme = [
   '## Start in the Playground',
   '',
   'Start with **App widgets**, or switch to **UI studies**. Operate a widget directly. Use its **Look inside** action, or click non-control card space, '
-    + 'to open the shared view. Preview keeps the same live object; Code exposes its implementation; Design guide explains anatomy, principles, application, accessibility, performance, and a small challenge. '
+    + 'to open the shared view. Preview keeps the same live object; Get component offers copy and download, with stack links where ports are available; Design guide explains anatomy, principles, application, accessibility, performance, and a small challenge. '
     + 'The floating navigation stays separate from the active content. Close to return to the board with the study state and context preserved.',
   '',
   'Choose **Learn with Pip** for the optional tour. It opens the UI studies collection:',
@@ -226,7 +226,7 @@ const readme = [
   '',
   'The [Library](' + live + '#/explore) provides directly interactive specimens across every category, the '
     + appStudies.length + ' app widgets with their version controls, and established example detail pages. '
-    + 'Click or drag inside a specimen. Open its title or **Inspect** for a modal Preview, Code, and Design guide over the blurred catalogue. The same iframe stays attached to its original parent while the existing dialog enters the top layer. Closing returns to the catalogue context; tab changes do not add extra history entries. '
+    + 'Click or drag inside a specimen. Open its title or **Inspect** for a modal Preview, Get component, and Design guide over the blurred catalogue. The same iframe stays attached to its original parent while the existing dialog enters the top layer. Closing returns to the catalogue context; tab changes do not add extra history entries. '
     + 'Adjust the preview width, animation speed, or reduced-motion preference, and save useful examples locally. Restart is the explicit action that reloads an example.',
   '',
   '[Open the whole-site responsive preview](' + live + 'preview.html) to inspect the actual site at 320, 390, 768, 1024, 1200, and 1440 CSS pixels. '
@@ -270,7 +270,7 @@ const readme = [
   '',
   'The complete package is in [skills/retouch-ui](skills/retouch-ui) and the [skill ZIP](' + live + 'downloads/retouch-ui-skill.zip). For manual installation, keep its references, assets, scripts, license, and notice together in the host agent’s supported directory.',
   '',
-  '> Use $retouch-ui to build this interface. Preserve the product identity, refine typography and hierarchy, complete loading/empty/error/success states, add motion with a purpose, and verify mobile, keyboard, and reduced-motion behavior.',
+  '> Use $retouch-ui to build this interface. Use my existing stack, clean modern typography, neutral surfaces, and the accent color in the brief. Use an aligned bento where the content benefits. Complete the interaction states and verify mobile, keyboard, and reduced-motion behavior.',
   '',
   'The skill includes a workflow, ' + referenceCount
     + ' references, semantic starter tokens, cancellable spring/WAAPI utilities, and a focused source-review helper. '

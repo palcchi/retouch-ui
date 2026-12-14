@@ -5,8 +5,8 @@ import {pgIcon} from './playground-assets.js';
 import {pipMarkup, bindPip} from './playground-mascot.js';
 import {bindPlaygroundViewport} from './playground-viewport.js';
 import {mountPipCompanion} from './playground-companion.js';
-import {buildDemoDocument, demoBaseCSS, sourceAttributionHeader} from './runtime.js';
-import {formatHTML, formatCSS} from './code-format.js';
+import {buildDemoDocument} from './runtime.js';
+import {renderComponentSource} from './implementation-targets.js';
 import {attributionText,attributionUrl} from './attribution.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -41,7 +41,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
   const cleanups = [];
   let storage;try{storage=window.localStorage;}catch{}
   let progress = readTourProgress(storage);
-  let currentId = null, wantedId = null, activeTab = 'preview', codeTab = 'html';
+  let currentId = null, wantedId = null, activeTab = 'preview';
   let returnFocus = null, transition = null, moveSequence = 0, destroyed = false;
   let tourActive = false, lessonComplete = false, lessonTarget = null, coachTimer = 0;
   let closingRequested = false;
@@ -89,7 +89,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
   dialog.innerHTML =
     '<header class="pg-inspector-header"><div class="pg-inspector-heading"><span id="pg-inspector-eyebrow">Inside the interaction</span><h2 id="pg-inspector-title">Component</h2></div></header>'+
     '<div class="pg-inspector-body" id="pg-inspector-body"></div>'+
-    '<nav class="pg-floating-nav" aria-label="Component inspector"><div class="pg-capsule" role="tablist" aria-label="Component views">'+[['preview','Preview','play'],['code','Code','code'],['guide','Design guide','book-open']].map(([id,label,icon])=>'<button type="button" role="tab" id="pg-tab-'+id+'" data-inspector-tab="'+id+'" aria-controls="pg-panel-'+id+'" aria-selected="'+(id==='preview')+'" tabindex="'+(id==='preview'?0:-1)+'">'+pgIcon(icon)+'<span>'+label+'</span></button>').join('')+'</div><span class="pg-nav-divider" aria-hidden="true"></span>'+
+    '<nav class="pg-floating-nav" aria-label="Component inspector"><div class="pg-capsule" role="tablist" aria-label="Component views">'+[['preview','Preview','play'],['code','Get component','download-simple'],['guide','Design guide','book-open']].map(([id,label,icon])=>'<button type="button" role="tab" id="pg-tab-'+id+'" data-inspector-tab="'+id+'" aria-controls="pg-panel-'+id+'" aria-selected="'+(id==='preview')+'" tabindex="'+(id==='preview'?0:-1)+'">'+pgIcon(icon)+'<span>'+label+'</span></button>').join('')+'</div><span class="pg-nav-divider" aria-hidden="true"></span>'+
     iconButton(settings().theme==='dark'?'sun':'moon',settings().theme==='dark'?'Switch to light mode':'Switch to dark mode','data-inspector-theme')+
     iconButton('x','Close component','data-inspector-close')+'</nav><div id="pg-inspector-coach"></div><div id="pg-dialog-announcement" class="sr-only" role="status" aria-live="polite"></div>';
   document.body.append(dialog);
@@ -186,36 +186,18 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     dialog.querySelector('#pg-inspector-eyebrow').textContent=lesson.eyebrow||'Inside the component';
     dialog.querySelector('#pg-inspector-body').innerHTML=
       '<section id="pg-panel-preview" role="tabpanel" aria-labelledby="pg-tab-preview"><div class="pg-preview-layout"><div class="pg-preview-stage" data-preview-kind="'+(demo.category==='apps'?'app':'study')+'" data-preview-size="'+sizeFor(demo)+'"><div id="pg-preview-slot"></div></div></div></section>'+
-      '<section id="pg-panel-code" role="tabpanel" aria-labelledby="pg-tab-code" hidden><div class="pg-code-toolbar"><div class="pg-code-tabs" aria-label="Source format">'+[['html','HTML'],['css','CSS'],['js','JavaScript'],['complete','Full example']].map(([id,label])=>'<button type="button" data-pg-code="'+id+'" aria-pressed="'+(id===codeTab)+'">'+label+'</button>').join('')+'</div><div class="pg-code-actions"><button type="button" data-pg-download>'+pgIcon('download-simple')+'<span>Download</span></button><button type="button" data-pg-copy>'+pgIcon('copy')+'<span>Copy</span></button></div></div>'+
-      '<pre class="pg-code-block" tabindex="0" aria-label="Example source"><code id="pg-code-source"></code></pre><p class="pg-code-note"><span id="pg-copy-status" role="status">The source starts from the initial example state.</span> The full example includes its behavior, typography, icons, and license. <a href="#/credits">Reuse with attribution</a>.</p></section>'+
+      '<section id="pg-panel-code" role="tabpanel" aria-labelledby="pg-tab-code" hidden>'+renderComponentSource(demo)+'<p class="sr-only" id="pg-copy-status" role="status"></p></section>'+
       '<section id="pg-panel-guide" role="tabpanel" aria-labelledby="pg-tab-guide" hidden>'+renderGuide(demo,lesson)+'</section>';
     companion.setContext(demo,lesson);
     for(const button of dialog.querySelectorAll('[data-guide-variant]'))on(button,'click',()=>{
       const choice=widgetMap.get(demo.id)?.root.querySelector('[data-aw-variant-choice="'+button.dataset.guideVariant+'"]');
       choice?.click();setTab('preview');choice?.focus({preventScroll:true});
     });
-    for(const button of dialog.querySelectorAll('[data-pg-code]')) on(button,'click',()=>{
-      codeTab=button.dataset.pgCode;
-      for(const other of dialog.querySelectorAll('[data-pg-code]'))other.setAttribute('aria-pressed',String(other===button));
-      updateCode();
-    });
-    on(dialog.querySelector('[data-pg-copy]'),'click',copySource);
-    on(dialog.querySelector('[data-pg-download]'),'click',downloadSource);
-    updateCode();
-  }
-  function sourceFor(demo, kind=codeTab) {
-    if(kind==='html')return sourceAttributionHeader('html')+'\n'+formatHTML(demo.html);
-    if(kind==='css')return sourceAttributionHeader('css')+'\n/* Geist is embedded in the complete example. Public assets: docs/asset-credits.md. */\n'+formatCSS(demoBaseCSS.slice(demoBaseCSS.indexOf(':root'))+'\n'+demo.css);
-    if(kind==='js')return sourceAttributionHeader('js')+'\n('+demo.setup.toString()+')();';
-    return buildDemoDocument(demo,{standalone:true,...settings()});
-  }
-  function updateCode() {
-    const demo=widgetMap.get(currentId||wantedId)?.demo;
-    if(demo&&dialog.querySelector('#pg-code-source'))dialog.querySelector('#pg-code-source').textContent=sourceFor(demo);
+    on(dialog.querySelector('[data-copy-component]'),'click',copySource);
   }
   async function copySource() {
     const demo=widgetMap.get(currentId)?.demo;if(!demo)return;
-    const text=sourceFor(demo),button=dialog.querySelector('[data-pg-copy]');
+    const text=buildDemoDocument(demo,{standalone:true}),button=dialog.querySelector('[data-copy-component]');
     let copied=false;
     try{await navigator.clipboard.writeText(text);copied=true;}
     catch {
@@ -223,14 +205,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
       dialog.append(input);input.select();try{copied=document.execCommand('copy');}catch{}input.remove();button?.focus({preventScroll:true});
     }
     const status=dialog.querySelector('#pg-copy-status');
-    if(status)status.textContent=copied?'Copied. Ready for your project.':'Select the source and use your browser’s copy command.';
-  }
-  function downloadSource() {
-    const demo=widgetMap.get(currentId)?.demo;if(!demo)return;
-    const url=URL.createObjectURL(new Blob([sourceFor(demo,'complete')],{type:'text/html;charset=utf-8'}));
-    const link=document.createElement('a');link.href=url;link.download='retouch-'+demo.id+'.html';dialog.append(link);link.click();link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-    dialog.querySelector('#pg-copy-status').textContent='HTML prepared. This study is ready to run.';
+    if(status)status.textContent=copied?'Copied. Ready for your project.':'Copy unavailable. Download the example instead.';
   }
   function setTab(next, {writeURL=true, learning=true}={}) {
     if(!['preview','code','guide'].includes(next))next='preview';
@@ -241,7 +216,6 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
       dialog.querySelector('#pg-panel-'+tab.dataset.inspectorTab)?.toggleAttribute('hidden',!selected);
     }
     if(writeURL&&currentId)history.replaceState(history.state,'','#/playground?sample='+encodeURIComponent(currentId)+(next==='preview'?'':'&tab='+next));
-    if(next==='code')updateCode();
     companion?.move(dialog.open,next);
     if(learning)completeFor({type:'tab',tab:next,id:currentId});
     if(tourActive)positionCoach();
@@ -258,7 +232,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     moveWidget(item.root,()=>{
       currentId=id;
       dialog.querySelector('#pg-dialog-announcement').textContent='';
-      codeTab='html';renderInspector(item.demo);
+      renderInspector(item.demo);
       item.article.classList.add('pg-open');
       dialog.querySelector('#pg-preview-slot').append(item.root);
       item.root.dataset.expanded='true';

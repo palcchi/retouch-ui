@@ -141,32 +141,23 @@ test('clipboard fallback returns focus and reports the actual copy result',async
   const {dom,document,errors}=await createHost('#/example/spring-lab');
   try{
     document.querySelector('#tab-code').click();
-    const button=document.querySelector('#copy-code');button.focus();button.click();await tick();
+    const button=document.querySelector('[data-copy-component]');button.focus();button.click();await tick();
     assert.equal(document.activeElement,button);
     assert.equal(document.querySelector('#site-status').textContent,'Copied to clipboard.');
     assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
 });
-test('code copy matches attributed snippets and the complete standalone export',async()=>{
+test('the component action copies the complete attributed standalone export',async()=>{
   const {dom,window,document,errors}=await createHost('#/example/shape-morph');
   const demo=byId.get('shape-morph');
   const copied=[];
   window.navigator.clipboard.writeText=async text=>{copied.push(text);};
   try{
     document.querySelector('#tab-code').click();
-    const expected={
-      html:sourceAttributionHeader('html')+'\n'+formatHTML(demo.html),
-      css:sourceAttributionHeader('css')+'\n/* Geist font and license are included in the complete HTML export. */\n'+formatCSS(demoBaseCSS.slice(demoBaseCSS.indexOf(':root'))+'\n\n'+demo.css),
-      js:sourceAttributionHeader('js')+'\n('+demoRuntime.toString()+')();\n\n('+demo.setup.toString()+')();',
-      complete:buildDemoDocument(demo,{theme:'light',motion:'system',speed:1,standalone:true})
-    };
-    for(const tab of ['html','css','js','complete']){
-      document.querySelector('[data-code="'+tab+'"]').click();
-      assert.equal(document.querySelector('#code-content').textContent,expected[tab],tab+' display');
-      document.querySelector('#copy-code').click();await tick();
-      assert.equal(copied.at(-1),expected[tab],tab+' copy');
-    }
-    assert.equal(document.querySelector('.code-actions a[download]').getAttribute('href'),'./examples/shape-morph.html');
+    document.querySelector('[data-copy-component]').click();await tick();
+    assert.equal(copied.at(-1),buildDemoDocument(demo,{standalone:true}));
+    assert.equal(document.querySelector('.lib-source-actions a[download]').getAttribute('href'),'./examples/shape-morph.html');
+    assert.equal(document.querySelector('#panel-code a[href^="#/implementations"]'),null);
     assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
 });
@@ -199,7 +190,7 @@ test('library coach navigation moves focus out of hidden content and preserves p
     assert.equal(document.activeElement.id,'tab-guide');assert.equal(document.querySelector('.pg-companion').hidden,true);
     document.querySelector('#tab-preview').click();assert.equal(sent.at(-1).speed,.5);assert.equal(speed.value,'0.5');
     let parent=null;document.execCommand=()=>{parent=document.activeElement.closest('dialog');return !!parent;};
-    document.querySelector('#tab-code').click();document.querySelector('#copy-code').focus();document.querySelector('#copy-code').click();await tick();
+    document.querySelector('#tab-code').click();document.querySelector('[data-copy-component]').focus();document.querySelector('[data-copy-component]').click();await tick();
     assert.equal(parent,document.querySelector('dialog[data-inspecting]'));assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
 });

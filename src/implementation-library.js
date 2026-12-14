@@ -1,4 +1,4 @@
-import {implementationPatterns as patterns,implementationTargets as targets,implementationPatternById,implementationTargetById,implementationPreviewURL,implementationAssetURL,implementationRoute} from './implementation-targets.js';
+import {implementationPatterns as patterns,implementationTargets as targets,implementationPatternById,implementationTargetById,implementationPreviewURL,implementationAssetURL,implementationRoute,stackMark} from './implementation-targets.js';
 import {icon} from './icons.js';
 import {enhanceSelect} from './ui-select.js';
 import {mountPipCompanion} from './playground-companion.js';
@@ -6,7 +6,7 @@ import {bindPip} from './playground-mascot.js';
 import {bindPlaygroundViewport} from './playground-viewport.js';
 
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const introduction={id:'implementations',title:'Same principles. Your stack.',summary:'Choose a framework, try one of four real implementations, and inspect the exact source behind it.',steps:['Choose the stack you use.','Try a live web example, or open the native source and setup instructions.','Use Code to copy a file or download the complete project.']};
+const introduction={id:'implementations',title:'Supported stacks',summary:'Choose your stack to find a ready-to-use component and its project files.',steps:['Choose the stack you use.','Try a live web example, or open the native source and setup instructions.','Use Code to copy a file or download the complete project.']};
 const repo='https://github.com/palcchi/retouch-ui/tree/main/implementations/';
 
 /** Each compiled preview stays in its original dialog and keeps its framework state. */
@@ -16,10 +16,11 @@ export function mountImplementationLibrary(home,{settings,notify,copyText,onTogg
   const version=document.querySelector('meta[name="retouch-build"]')?.content;
   const previewURL=(target,id)=>implementationPreviewURL(target,id,version);
   const assetURL=url=>implementationAssetURL(url,version);
-  let selected='react-ts',active=null,disposed=false,previousOverflow='',animation=null,lastSeenRoute=null;
+  let selected='react-ts',active=null,disposed=false,previousOverflow='',lastSeenRoute=null;
   const on=(node,event,fn,signal=abort.signal)=>node.addEventListener(event,fn,{signal});
   const placeholder=document.createElement('dialog');
-  home.innerHTML='<header class="prose-head impl-head"><span class="eyebrow">FRAMEWORK IMPLEMENTATIONS</span><h1>Good interaction.<br>In your language.</h1><p>Four complete patterns, rebuilt in nine stacks. Explore the interaction first, then take the actual source and a complete starter project.</p><div class="impl-facts"><span>5 web targets</span><span>4 native targets</span><span>36 implementations</span></div></header><div class="impl-toolbar"><div><label for="implementation-target">Your stack</label><select id="implementation-target">'+targets.map(target=>'<option value="'+target.id+'">'+target.label+(target.family==='native'?' · native':'')+'</option>').join('')+'</select></div><p data-impl-description></p><a class="text-link" href="./comparisons/">See the landing-page comparison '+icon('arrow')+'</a></div><p class="impl-coverage">This is a focused cross-stack collection. The <a href="#/explore">112-example library</a> remains available in HTML, CSS, and JavaScript.</p><div data-implementation-boards></div><footer class="site-footer"><span>Built with <a href="#/credits">Retouch UI</a></span><div><a href="#/skill">Install the skill</a><a href="#/credits">Credits & reuse</a></div></footer>';
+  home.innerHTML='<header class="prose-head impl-head"><h1>Supported stacks</h1><p>Four components with ready-to-use source. Pick your stack to preview the web versions or get the native project files.</p></header><nav class="lib-stack-row" aria-label="Supported stacks">'+targets.map(target=>'<a class="lib-stack-link" href="'+implementationRoute(target.id)+'" title="'+esc(target.label)+'">'+stackMark(target.id)+'<span>'+esc(target.label)+'</span></a>').join('')+'</nav><div class="impl-toolbar"><div><label for="implementation-target">Your stack</label><select id="implementation-target">'+targets.map(target=>'<option value="'+target.id+'">'+target.label+'</option>').join('')+'</select></div><p data-impl-description></p><a class="text-link" href="#/explore">Browse all components '+icon('arrow')+'</a></div><div data-implementation-boards></div><footer class="site-footer"><span>Built with <a href="#/credits">Retouch UI</a></span><div><a href="#/skill">Install the skill</a><a href="#/credits">Credits &amp; reuse</a></div></footer>';
+
   const selector=home.querySelector('#implementation-target');
   const selectorUI=enhanceSelect(selector,{signal:abort.signal});
   const companion=mountPipCompanion({home,dialog:placeholder,signal:abort.signal,onGuide:()=>{if(active)setTab('guide');else view.location.hash='#/skill';},onTour:()=>{view.location.hash='#/skill';}});
@@ -72,6 +73,7 @@ export function mountImplementationLibrary(home,{settings,notify,copyText,onTogg
     const target=implementationTargetById.get(id)||targets[0];
     if(selected!==target.id)close({restoreFocus:false});
     selected=target.id;selector.value=selected;selectorUI.refresh();
+    home.querySelectorAll('.lib-stack-link').forEach(link=>{if(link.getAttribute('href')===implementationRoute(selected))link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
     for(const [key,board] of boards){board.hidden=key!==selected;board.querySelectorAll('iframe').forEach(frame=>send(frame,{paused:key!==selected||!!active&&(active.frame!==frame||active.tab!=='preview')}));}
     const board=boards.get(selected)||makeBoard(target);board.hidden=false;
     home.querySelector('[data-impl-description]').textContent=target.detail;
@@ -90,12 +92,12 @@ export function mountImplementationLibrary(home,{settings,notify,copyText,onTogg
     if(routeChange)view.history.replaceState(view.history.state,'',route(current.pattern.id,tab));
   }
   function close({restoreFocus=true}={}){
-    if(!active)return;const current=active;active=null;animation?.cancel();animation=null;current.abort.abort();
+    if(!active)return;const current=active;active=null;current.abort.abort();
     companion.move(false);companion.setDialog(placeholder);companion.setContext(introduction);
     updateBoardClearance();
     current.dialog.close();current.dialog.classList.remove('pg-inspector');delete current.dialog.dataset.inspecting;current.dialog.removeAttribute('aria-modal');current.dialog.removeAttribute('aria-labelledby');
     current.body.classList.remove('pg-inspector-body');current.preview.classList.remove('pg-preview-layout');current.preview.hidden=false;current.preview.removeAttribute('role');current.preview.removeAttribute('id');current.preview.removeAttribute('aria-labelledby');
-    current.frame?.style.removeProperty('height');current.frame?.style.removeProperty('width');current.chrome.forEach(node=>node.remove());current.dialog.setAttribute('open','');
+    current.frame?.style.removeProperty('--lib-preview-height');current.frame?.style.removeProperty('width');current.chrome.forEach(node=>node.remove());current.dialog.setAttribute('open','');
     document.body.style.overflow=previousOverflow;
     boards.get(selected)?.querySelectorAll('iframe').forEach(frame=>send(frame,{paused:false}));
     if(restoreFocus&&current.trigger?.isConnected)current.trigger.focus({preventScroll:true});
@@ -113,11 +115,11 @@ export function mountImplementationLibrary(home,{settings,notify,copyText,onTogg
   function open(pattern,tab){
     if(active?.pattern.id===pattern.id&&active.target.id===selected){setTab(tab,{routeChange:false});return;}
     close({restoreFocus:false});const target=implementationTargetById.get(selected),board=boards.get(selected),dialog=board.querySelector('[data-implementation-dialog="'+pattern.id+'"]');
-    const body=dialog.querySelector('.lib-dialog-body'),preview=dialog.querySelector('.lib-live-panel'),frame=dialog.querySelector('iframe'),from=dialog.getBoundingClientRect(),localAbort=new view.AbortController();
+    const body=dialog.querySelector('.lib-dialog-body'),preview=dialog.querySelector('.lib-live-panel'),frame=dialog.querySelector('iframe'),localAbort=new view.AbortController();
     const card=dialog.closest('.demo-card'),focused=document.activeElement,trigger=card.contains(focused)&&focused.matches('a[href]')?focused:card.querySelector('.demo-open'),uid='impl-'+target.id+'-'+pattern.id;
     previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.close();dialog.classList.add('pg-inspector');dialog.dataset.inspecting='true';dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby',uid+'-title');
     body.classList.add('pg-inspector-body');preview.classList.add('pg-preview-layout');preview.id=uid+'-preview';preview.setAttribute('role','tabpanel');preview.setAttribute('aria-labelledby',uid+'-tab-preview');
-    if(frame)frame.style.height='600px';
+    if(frame)frame.style.setProperty('--lib-preview-height','600px');
     const header=document.createElement('header');header.className='pg-inspector-header lib-inspector-header';header.innerHTML='<div class="pg-inspector-heading"><span>'+esc(target.label)+' / '+esc(pattern.category)+'</span><h2 id="'+uid+'-title">'+esc(pattern.title)+'</h2></div><button class="icon-button" type="button" data-impl-close aria-label="Close implementation">'+icon('close')+'</button>';
     const controls=document.createElement('div');controls.className='lib-preview-controls';
     controls.innerHTML=frame?'<select aria-label="Preview width"><option value="auto">Fit screen</option><option value="390">Phone · 390</option><option value="768">Tablet · 768</option><option value="1200">Desktop · 1200</option></select><button type="button" class="icon-button" data-impl-restart aria-label="Restart implementation">'+icon('refresh')+'</button><a class="lib-standalone" href="'+previewURL(selected,pattern.id)+'" target="_blank" rel="noopener" aria-label="Open implementation standalone">'+icon('external')+'</a>':'<a class="button" href="'+assetURL('./downloads/retouch-'+selected+'.zip')+'" download>'+icon('download')+' Complete native project</a>';
@@ -132,8 +134,8 @@ export function mountImplementationLibrary(home,{settings,notify,copyText,onTogg
     on(dialog,'cancel',event=>{event.preventDefault();requestClose();},localAbort.signal);on(dialog,'click',event=>{if(event.target===dialog)requestClose();},localAbort.signal);
     const tabs=[...nav.querySelectorAll('[data-impl-tab]')];tabs.forEach((button,index)=>{on(button,'click',()=>setTab(button.dataset.implTab),localAbort.signal);on(button,'keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?2:(index+(event.key==='ArrowRight'?1:2))%3;tabs[next].focus();setTab(tabs[next].dataset.implTab);},localAbort.signal);});
     if(frame){const width=controls.querySelector('select');enhanceSelect(width,{signal:localAbort.signal});on(width,'change',()=>{frame.style.width=width.value==='auto'?'100%':width.value+'px';},localAbort.signal);on(controls.querySelector('[data-impl-restart]'),'click',()=>{frame.src=previewURL(selected,pattern.id);notify('Implementation restarted.');},localAbort.signal);}
+    if(frame)frame.loading='eager';
     dialog.showModal();boards.get(selected).querySelectorAll('iframe').forEach(other=>send(other,{paused:other!==frame}));companion.setDialog(dialog);companion.setContext(pattern);setTab(tab,{routeChange:false});
-    const to=preview.getBoundingClientRect();if(current.tab==='preview'&&to.width>0&&from.width>0&&settings().motion!=='reduce'&&!view.matchMedia('(prefers-reduced-motion:reduce)').matches&&from.bottom>0&&from.top<view.innerHeight&&preview.animate)animation=preview.animate([{transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+(from.width/to.width)+')',transformOrigin:'0 0',opacity:.65},{transform:'none',transformOrigin:'0 0',opacity:1}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
     header.querySelector('button').focus({preventScroll:true});
   }
   async function loadSource(current){

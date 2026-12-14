@@ -39,7 +39,7 @@ test('gallery controls remain directly interactive',async()=>{
   assert.doesNotMatch(css,/\.demo-open\s*\{[^}]*position\s*:\s*absolute/);
   const script=await readFile(new URL('../src/app.js',import.meta.url),'utf8');
   const inspector=await readFile(new URL('../src/library-inspector.js',import.meta.url),'utf8');
-  assert.ok(inspector.includes('sourceModule||sourceModules'));
+  assert.ok(inspector.includes('renderComponentSource(demo)'));
   assert.ok(script.includes('!entry.isIntersecting'));
   assert.ok(inspector.includes('paused:true'));
 });
