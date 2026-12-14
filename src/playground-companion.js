@@ -3,11 +3,11 @@ import {pgIcon} from './playground-assets.js';
 import {bindPipFollow} from './playground-follow.js';
 
 /** Authored, contextual help. The same companion moves into the dialog's top layer. */
-export function mountPipCompanion({home,dialog,signal,onGuide=()=>{},onTour=()=>{}}) {
+export function mountPipCompanion({home,dialog,signal,initialExpanded,onGuide=()=>{},onTour=()=>{}}) {
   const document=home.ownerDocument,view=document.defaultView;
   const abort=new view.AbortController();
   let disposed=false,inside=false,touring=false,collection='apps',demo=null,lesson={},tip=0,activeTab='preview';
-  let expanded=view.innerWidth>700,userDismissed=false,follow=null,followEnabled=true;
+  let expanded=initialExpanded??(view.innerWidth>700),userDismissed=false,follow=null,followEnabled=true;
   try{followEnabled=view.localStorage.getItem('retouch.pip.follow')!=='off';}catch{}
   const companion=document.createElement('aside');
   companion.className='pg-companion';companion.setAttribute('aria-label','Tips from Pip');

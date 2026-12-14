@@ -88,7 +88,7 @@ test('dock restores and saves selection with keyboard focus and bounded magnific
   const t=mount('study-dock',{savedTool:'draw',reduce:false});try{
     assert.equal(t.$('[data-tool="draw"]').getAttribute('aria-pressed'),'true');assert.equal(t.$('.is-dock-tool-name').textContent,'Draw');assert.equal(t.$('.is-dock-canvas').dataset.selectedTool,'draw');assert.match(t.$('.is-dock-canvas').getAttribute('aria-label'),/drawn path/);
     const draw=t.$('[data-tool="draw"]');draw.focus();draw.dispatchEvent(new t.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));assert.equal(t.d.activeElement,t.$('[data-tool="style"]'));t.d.activeElement.click();
-    assert.equal(t.w.localStorage.getItem('retouch.study.dock.v1'),'style');assert.equal(t.$('.is-dock-tool-name').textContent,'Style');assert.equal(t.$('.is-dock-canvas').dataset.selectedTool,'style');assert.match(t.$('.is-dock-canvas').getAttribute('aria-label'),/applied lime color/);t.advance(1000);assert.equal(t.frames.size,0);assert.notEqual(t.$('[data-tool="style"]').style.transform,'scale(1)');
+    assert.equal(t.w.localStorage.getItem('retouch.study.dock.v1'),'style');assert.equal(t.$('.is-dock-tool-name').textContent,'Style');assert.equal(t.$('.is-dock-canvas').dataset.selectedTool,'style');assert.match(t.$('.is-dock-canvas').getAttribute('aria-label'),/applied slate color/);t.advance(1000);assert.equal(t.frames.size,0);assert.notEqual(t.$('[data-tool="style"] .is-icon').style.transform,'translateY(0px) scale(1)');
   }finally{t.close();}
 });
 

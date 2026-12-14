@@ -1,10 +1,9 @@
-import {demos, byId, orderedDemos} from './catalog.js';
-import {buildDemoDocument} from './runtime.js';
+import {libraryDemos, byId, orderedDemos} from './catalog.js';
 import {icon, categories} from './icons.js';
 import {renderSkill, renderTokens, renderGuide, renderStacks, bindContent} from './content.js';
 import {handbookTopics} from './handbook-data.js';
 import {mountPlayground} from './playground.js';
-import {mountLibraryInspector} from './library-inspector.js';
+import {loadLibraryPreview, mountLibraryInspector} from './library-inspector.js';
 import {renderCredits} from './credits.js';
 
 const $ = selector => document.querySelector(selector);
@@ -23,9 +22,9 @@ const storedFavorites=readStore('favorites',[]);
 const favorites=new Set(Array.isArray(storedFavorites)?storedFavorites.filter(id=>byId.has(id)):[]);
 let query='',activeFilter='all',visibleCount=12,observer=null,currentDemo=null;
 let previewSpeed=1,drawerOpen=false,toastTimer=null,lastExplore='#/explore',savedCatalog=null;
-let playground=null,libraryInspector=null,contentCleanup=null,catalogTitle="Components, made tangible.";
+let playground=null,libraryInspector=null,contentCleanup=null,catalogTitle='Component library';
 const categoryName=id=>categories.find(c=>c.id===id)?.title || id;
-const countFor=id=>demos.filter(d=>d.category===id).length;
+const countFor=id=>libraryDemos.filter(d=>d.category===id).length;
 const compactTitle=demo=>demo.shortTitle || demo.title;
 
 export function notify(message) {
@@ -39,7 +38,7 @@ export async function copyText(text) {
     const previousFocus=document.activeElement;
     const input=document.createElement('textarea');input.value=text;input.setAttribute('aria-label','Code to copy');input.style.cssText='position:fixed;width:1px;height:1px;opacity:0';(previousFocus?.closest?.('dialog[open]')||document.body).append(input);input.select();
     let ok=false;try{ok=document.execCommand('copy');}catch{}input.remove();if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
-    notify(ok?'Copied to clipboard.':'Select the code and copy it manually.');return ok;
+    notify(ok?'Copied to clipboard.':'Copy is unavailable in this browser.');return ok;
   }
 }
 function settings(){return {theme,motion,speed:previewSpeed};}
@@ -60,9 +59,9 @@ function shell(){
     '<nav class="topnav" aria-label="Main sections"><a href="#/playground" data-top="playground">Playground</a><a href="#/explore" data-top="explore">Library</a><a href="#/handbook" data-top="handbook">Handbook</a><a href="#/skill" data-top="skill">Skill</a></nav>'+
     '<div class="top-actions"><button class="header-search" id="open-search" aria-label="Search examples">'+icon('search')+'<span>Search components</span><kbd>⌘ K</kbd></button><a class="icon-button" href="'+repo+'" target="_blank" rel="noopener" aria-label="GitHub repository">'+icon('github')+'</a><button class="icon-button" id="theme-toggle" aria-label="Switch to dark mode">'+icon('moon')+'</button></div></div></header>'+
     '<div class="workspace"><aside class="sidebar" id="sidebar"><div class="mobile-sidebar-head">'+brand()+'<button class="icon-button" id="close-menu" aria-label="Close navigation">'+icon('close')+'</button></div><nav aria-label="Library navigation">'+
-    '<div class="sidebar-section"><a class="side-link" href="#/playground" data-route="playground"><span>Interaction playground</span></a><a class="side-link" href="#/explore" data-route="explore">'+icon('grid')+'<span>All examples</span><span class="nav-count">'+demos.length+'</span></a><a class="side-link" href="#/favorites" data-route="favorites">'+icon('bookmark')+'<span>Saved</span><span class="nav-count" id="favorite-count">'+favorites.size+'</span></a></div>'+
+    '<div class="sidebar-section"><a class="side-link" href="#/playground" data-route="playground"><span>Interaction playground</span></a><a class="side-link" href="#/explore" data-route="explore">'+icon('grid')+'<span>All examples</span><span class="nav-count">'+libraryDemos.length+'</span></a><a class="side-link" href="#/favorites" data-route="favorites">'+icon('bookmark')+'<span>Saved</span><span class="nav-count" id="favorite-count">'+favorites.size+'</span></a></div>'+
     '<div class="sidebar-section"><p class="nav-label">Explore</p>'+categories.map(c=>'<a class="side-link" href="#/category/'+c.id+'" data-route="category/'+c.id+'"><span>'+c.title+'</span><span class="nav-count">'+countFor(c.id)+'</span></a>').join('')+'</div>'+
-    '<div class="sidebar-section"><p class="nav-label">Resources</p><a class="side-link" href="#/implementations" data-route="implementations"><span>Supported stacks</span></a><a class="side-link" href="./comparisons/"><span>Landing-page comparison</span></a><a class="side-link" href="#/handbook" data-route="handbook"><span>UI/UX handbook</span><span class="nav-count">43</span></a><a class="side-link" href="#/tokens" data-route="tokens"><span>Design tokens</span></a><a class="side-link" href="#/guide" data-route="guide"><span>Design guidelines</span></a><a class="side-link" href="#/skill" data-route="skill"><span>Agent skill</span>'+icon('arrow')+'</a><a class="side-link" href="#/credits" data-route="credits"><span>Credits & reuse</span></a></div></nav>'+
+    '<div class="sidebar-section"><p class="nav-label">Resources</p><a class="side-link" href="#/implementations" data-route="implementations"><span>Supported stacks</span></a><a class="side-link" href="./comparisons/workspace/"><span>Workspace demo</span></a><a class="side-link" href="./comparisons/"><span>Landing-page comparison</span></a><a class="side-link" href="#/handbook" data-route="handbook"><span>UI/UX handbook</span><span class="nav-count">43</span></a><a class="side-link" href="#/tokens" data-route="tokens"><span>Design tokens</span></a><a class="side-link" href="#/guide" data-route="guide"><span>Design guidelines</span></a><a class="side-link" href="#/skill" data-route="skill"><span>Agent skill</span>'+icon('arrow')+'</a><a class="side-link" href="#/credits" data-route="credits"><span>Credits & reuse</span></a></div></nav>'+
     '<div class="sidebar-bottom"><button id="motion-toggle" class="motion-preference" aria-pressed="false">'+icon('motion')+'<span>Reduced motion</span><span class="mini-switch" aria-hidden="true"></span></button><span class="sidebar-version">Retouch UI · 3.5</span></div></aside>'+
     '<button class="mobile-scrim" id="mobile-scrim" aria-label="Close navigation" tabindex="-1"></button><div class="site-area" id="site-area"><main class="content" id="main" tabindex="-1"></main></div></div>';
   $('#theme-toggle').onclick=toggleTheme;
@@ -95,15 +94,17 @@ function favoriteButton(demo,detail=false){
   return '<button class="'+(detail?'button detail-save':'icon-button demo-favorite')+'" data-favorite="'+demo.id+'" aria-label="'+(saved?'Remove ':'Save ')+esc(demo.title)+(saved?' from':' to')+' collection" aria-pressed="'+saved+'">'+icon('bookmark')+(detail?'<span>'+(saved?'Saved':'Save')+'</span>':'')+'</button>';
 }
 function card(demo){
-  const height=demo.cardHeight||(demo.category==='apps'?(demo.size==='large'?422:298):440);
-  return '<article class="demo-card" style="--demo-height:'+height+'px"'+(demo.category==='apps'?' data-app-size="'+demo.size+'"':'')+'><div class="demo-cover"><dialog open class="lib-preview-dialog" data-library-dialog="'+demo.id+'" aria-label="Try '+esc(demo.title)+'"><div class="lib-dialog-body"><section class="lib-live-panel"><div class="lib-frame-stage"><iframe data-demo="'+demo.id+'" title="Try '+esc(demo.title)+'" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" allow="clipboard-write"></iframe></div></section></div></dialog></div><div class="demo-meta"><div class="demo-title-row"><h3><a class="demo-open" href="#/example/'+demo.id+'">'+esc(compactTitle(demo))+'</a></h3>'+favoriteButton(demo)+'</div><div class="demo-meta-bottom"><span>'+categoryName(demo.category)+(demo.variants?' · '+demo.variants.length+' versions':'')+'</span><a href="#/example/'+demo.id+'" aria-label="Inspect '+esc(demo.title)+'">Inspect '+icon('arrow')+'</a></div></div></article>';
+  const height=demo.cardHeight||(demo.category==='apps'?(demo.size==='large'?390:292):(['flows','layouts','practice'].includes(demo.category)?390:320));
+  return '<article class="demo-card" style="--demo-height:'+height+'px"'+(demo.category==='apps'?' data-app-size="'+demo.size+'"':'')+'><div class="demo-cover"><dialog open class="lib-preview-dialog" data-library-dialog="'+demo.id+'" aria-label="Try '+esc(demo.title)+'"><div class="lib-dialog-body"><section class="lib-live-panel"><div class="lib-frame-stage" data-preview-state="loading"><div class="lib-preview-placeholder"><p>Loading preview…</p><button type="button" data-preview-retry hidden>Retry preview</button></div><iframe data-demo="'+demo.id+'" title="Try '+esc(demo.title)+'" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" allow="clipboard-write"></iframe></div></section></div></dialog></div><div class="demo-meta"><div class="demo-title-row"><h3><a class="demo-open" href="#/example/'+demo.id+'">'+esc(compactTitle(demo))+'</a></h3>'+favoriteButton(demo)+'</div><div class="demo-meta-bottom"><span>'+categoryName(demo.category)+(demo.variants?' · '+demo.variants.length+' versions':'')+'</span><a href="#/example/'+demo.id+'" aria-label="Inspect '+esc(demo.title)+'">Inspect '+icon('arrow')+'</a></div></div></article>';
 }
 function hydrateFrames(){
   observer?.disconnect();
   observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
     const frame=entry.target, demo=byId.get(frame.dataset.demo);
-    if(entry.isIntersecting&&demo&&!frame.srcdoc){frame.srcdoc=buildDemoDocument(demo,{...settings(),compact:true,surface:'transparent'});frame.onload=()=>frame.contentWindow?.postMessage({type:'retouch-settings',...settings(),paused:!!libraryInspector?.isOpen()&&libraryInspector.activeId()!==demo.id},'*');}
-    if(frame.srcdoc&&frame.id!=='live-demo')frame.contentWindow?.postMessage({type:'retouch-settings',paused:libraryInspector?.isOpen()||!entry.isIntersecting},'*');
+    if(frame.id==='live-demo')return;
+    const visibleSettings=()=>({...settings(),compact:true,surface:'transparent',paused:!!libraryInspector?.isOpen()||!entry.isIntersecting});
+    if(entry.isIntersecting&&demo&&!frame.srcdoc)loadLibraryPreview(frame,demo,visibleSettings);
+    if(frame.srcdoc)frame.contentWindow?.postMessage({type:'retouch-settings',...visibleSettings()},'*');
   }),{rootMargin:'160px'});
   $$('iframe[data-demo]:not(#live-demo)').forEach(frame=>observer.observe(frame));
   bindFavorites();
@@ -121,10 +122,10 @@ function renderExplore(category='all',savedOnly=false,routeOverride){
   const route=routeOverride||location.hash||'#/explore';const restored=savedCatalog?.route===route;
   activeFilter=restored?savedCatalog.filter:category;query=restored?savedCatalog.query:'';visibleCount=restored?savedCatalog.visible:12;
   lastExplore=route;const info=categories.find(c=>c.id===category);
-  const title=savedOnly?'Your saved collection':info?info.title:'Components, made tangible.';
-  const summary=savedOnly?'Your saved details, ready for the next project.':info?info.description:'Thoughtful components, smooth interactions, and the code to make them yours.';
-  $('#main').innerHTML='<header class="catalog-intro"><div class="intro-path">Library'+(info?' / '+info.title:'')+'</div><h1>'+title+'</h1><p>'+summary+'</p>'+(!info&&!savedOnly?'<div class="intro-links"><a href="#/handbook">Explore the 43-topic handbook '+icon('arrow')+'</a><span>'+demos.length+' interactive examples</span></div>':'')+'</header>'+
-    '<section id="catalog" data-saved="'+savedOnly+'"><div class="catalog-toolbar"><div class="filter-row" aria-label="Filter examples">'+(savedOnly?[['all','All saved']]:[['all','All'],['motion','Motion'],['components','Components'],['layouts','Layouts'],['flows','Flows']]).map(([id,label])=>'<button class="filter-button" data-filter="'+id+'" aria-pressed="'+(activeFilter===id)+'">'+label+'</button>').join('')+'</div><label class="search-field">'+icon('search')+'<input id="catalog-search" type="search" placeholder="Search examples..." aria-label="Search by name, category, or tag" value="'+esc(query)+'"><kbd>/</kbd></label></div><div class="catalog-result"><span id="result-count" role="status" aria-live="polite"></span><span>Live previews · click to try</span></div><div id="gallery" class="demo-grid"></div><div class="load-more" id="load-more-wrap"></div></section>'+footer();
+  const title=savedOnly?'Saved examples':info?info.title:'Component library';
+  const summary=savedOnly?'Pick up where you left off with the examples you bookmarked.':info?info.description:'Try working components, layouts, and interactions. Open an example for its design guide and reusable source.';
+  $('#main').innerHTML='<header class="catalog-intro">'+(info?'<div class="intro-path"><a href="#/explore">Library</a></div>':'')+'<h1>'+title+'</h1><p>'+summary+'</p>'+(!info&&!savedOnly?'<div class="intro-links"><a href="#/handbook">Design handbook '+icon('arrow')+'</a><a href="./comparisons/workspace/">Working workspace demo '+icon('arrow')+'</a></div>':'')+'</header>'+
+    '<section id="catalog" data-saved="'+savedOnly+'"><div class="catalog-toolbar"><div class="filter-row" aria-label="Filter examples">'+(savedOnly?[['all','All saved']]:[['all','All'],...categories.filter(item=>['motion','components','layouts','flows',category].includes(item.id)).map(item=>[item.id,item.title])]).map(([id,label])=>'<button class="filter-button" data-filter="'+id+'" aria-pressed="'+(activeFilter===id)+'">'+label+'</button>').join('')+'</div><label class="search-field">'+icon('search')+'<input id="catalog-search" type="search" placeholder="Search examples..." aria-label="Search by name, category, or tag" value="'+esc(query)+'"><kbd>/</kbd></label></div><div class="catalog-result"><span id="result-count" role="status" aria-live="polite"></span><span>Interact with a preview or open its guide.</span></div><div id="gallery" class="demo-grid"></div><div class="load-more" id="load-more-wrap"></div></section>'+footer();
   $('#catalog-search').oninput=event=>{query=event.target.value;visibleCount=12;renderCatalogCards();};
   $$('[data-filter]').forEach(button=>button.onclick=()=>{
     if(category!=='all'&&!savedOnly){savedCatalog=null;location.hash=button.dataset.filter==='all'?'#/explore':'#/category/'+button.dataset.filter;return;}
@@ -136,10 +137,11 @@ function renderExplore(category='all',savedOnly=false,routeOverride){
   },onTab:(id,tab)=>history.replaceState(history.state,'','#/example/'+id+(tab==='preview'?'':'?tab='+tab))});
   catalogTitle=title;renderCatalogCards();
 }
-function renderCatalogCards(){
+function renderCatalogCards({pinnedDemo}={}){
   const savedOnly=$('#catalog').dataset.saved==='true';
   const lower=query.trim().toLowerCase();
-  const list=orderedDemos(demos.filter(d=>(activeFilter==='all'||d.category===activeFilter)&&(!savedOnly||favorites.has(d.id))&&(!lower||[d.title,d.summary,d.category,...d.tags].join(' ').toLowerCase().includes(lower))));
+  const candidates=savedOnly?[...favorites].map(id=>byId.get(id)).filter(Boolean):libraryDemos;
+  const list=orderedDemos(candidates.filter(d=>(activeFilter==='all'||d.category===activeFilter)&&(!lower||[d.title,d.summary,d.category,...d.tags].join(' ').toLowerCase().includes(lower))));
   $('#gallery').dataset.appsOnly=String(list.length>0&&list.every(d=>d.category==='apps'));
   $('#result-count').textContent=list.length+' example'+(list.length===1?'':'s');
   if(!list.length){
@@ -147,6 +149,10 @@ function renderCatalogCards(){
     $('#gallery').innerHTML='<div class="empty-state">'+icon('search')+'<h2>'+(savedOnly&&!lower?'No saved examples yet.':'No examples found.')+'</h2><p>'+(savedOnly&&!lower?'Use the bookmark icon on any example to save it here.':'Try another name or category.')+'</p><button class="button" id="reset-search">Clear filters</button></div>';
     if(savedOnly&&!favorites.size){$('#reset-search').textContent='Browse examples';$('#reset-search').onclick=()=>{location.hash='#/explore';};}else $('#reset-search').onclick=()=>{query='';activeFilter=lastExplore.startsWith('#/category/')?lastExplore.split('/')[2]:'all';$('#catalog-search').value='';$$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===activeFilter)));renderCatalogCards();$('#catalog-search').focus();};
   }else{$('#gallery').classList.remove('empty-gallery');$('#gallery').innerHTML=list.slice(0,visibleCount).map(card).join('');}
+  if(pinnedDemo&&!libraryInspector.has(pinnedDemo.id)){
+    $('#gallery').insertAdjacentHTML('afterbegin',card(pinnedDemo));
+    $('#gallery').firstElementChild.dataset.pinnedExample='';
+  }
   $('#load-more-wrap').innerHTML=visibleCount<list.length?'<button class="button" id="load-more">Show more examples '+icon('arrow')+'</button>':'';
   if($('#load-more'))$('#load-more').onclick=()=>{
     const firstNew=visibleCount;visibleCount=Math.min(list.length,visibleCount+12);
@@ -160,7 +166,7 @@ function renderCatalogCards(){
 }
 function renderExample(demo,tab='preview'){
   renderExplore(demo.category,false,'#/category/'+demo.category);
-  if(!libraryInspector.has(demo.id)){query='';activeFilter=demo.category;$('#catalog-search').value='';visibleCount=demos.length;renderCatalogCards();}
+  if(!libraryInspector.has(demo.id)){query='';activeFilter=demo.category;$('#catalog-search').value='';renderCatalogCards({pinnedDemo:demo});}
   currentDemo=demo;libraryInspector.open(demo,tab);
 }
 function guideFor(demo){
@@ -196,15 +202,18 @@ function renderRoute({focus=false}={}){
       document.documentElement.dataset.page='example';document.title=currentDemo.title+' — Retouch UI';return;
     }
     if((location.hash||'#/explore')===lastExplore){
-      libraryInspector.close();currentDemo=null;document.documentElement.dataset.page=page;document.title=catalogTitle+' — Retouch UI';return;
+      libraryInspector.close();currentDemo=null;
+      const pinned=$('[data-pinned-example]');
+      if(pinned){pinned.remove();$('#catalog-search').focus({preventScroll:true});}
+      document.documentElement.dataset.page=page;document.title=catalogTitle+' — Retouch UI';return;
     }
   }
   if($('#catalog'))savedCatalog={route:lastExplore,query,filter:activeFilter,visible:visibleCount,scroll:window.scrollY};
   contentCleanup?.();contentCleanup=null;observer?.disconnect();if(drawerOpen)toggleDrawer(false,false);
   playground?.destroy();playground=null;libraryInspector?.destroy();libraryInspector=null;currentDemo=null;
   document.documentElement.dataset.page=page||'playground';
-  let title='Components, made tangible.';
-  if(page==='playground'){playground=mountPlayground($('#main'),{notify,settings,totalExamples:demos.length,onToggleTheme:toggleTheme});title='Play with the building blocks.';}
+  let title='Component library';
+  if(page==='playground'){playground=mountPlayground($('#main'),{notify,settings,totalExamples:libraryDemos.length,onToggleTheme:toggleTheme});title='Interaction playground';}
   else if(page==='implementations'){$('#main').innerHTML=renderStacks()+footer();title='Supported stacks';}
   else if(page==='example'&&byId.has(id)){renderExample(byId.get(id),params.get('tab')||'preview');title=byId.get(id).title;}
   else if(page==='category'&&categories.some(c=>c.id===id)){renderExplore(id);title=categoryName(id);}

@@ -9,10 +9,10 @@
 [data-page="playground"] .topnav{height:auto;gap:3px;padding:4px;border:1px solid #e6e6e9;border-radius:30px;background:#ffffffb3}
 [data-page="playground"] .topnav a{padding:5px 13px;border-radius:24px;font-size:12px}
 [data-page="playground"] .topnav a.active{background:#fff;box-shadow:0 1px 5px #0000000d}
-.pg-intro{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:26px 0 27px}
+.pg-intro{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:42px 0 32px}
 .pg-eyebrow{font-size:9px;font-weight:550;letter-spacing:.12em;color:#686873;line-height:1.5}
-.pg-intro h1{font-size:32px;font-weight:550;letter-spacing:-1.2px;margin:8px 0 8px;line-height:1.18}
-.pg-intro p{font-size:13px;color:#686873;margin:0}
+.pg-intro h1{font-size:clamp(32px,5vw,54px);font-weight:615;letter-spacing:-.058em;margin:0 0 10px;line-height:1.06}
+.pg-intro p{font-size:15px;color:var(--soft-ink);margin:0;max-width:50ch}
 .pg-tour-start{display:flex;align-items:center;gap:12px;text-align:left;padding:11px 15px 11px 11px;border:1px solid #dedee3;border-radius:22px;background:#ffffffa6;flex-shrink:0;transition:background .18s,transform .18s}
 .pg-tour-start:hover{background:#fff;transform:translateY(-2px)}
 .pg-intro-pip{--pip-size:44px}
@@ -48,36 +48,37 @@
 .pg-inspecting{overflow:hidden}
 .pg-inspector{position:fixed;inset:var(--pg-visual-top,0px) 0 auto;margin:0;width:100%;max-width:none;height:var(--pg-visual-height,100dvh);max-height:none;padding:0;border:0;border-radius:0;background:transparent;color:#202024;box-shadow:none;overflow:hidden}
 .pg-inspector::backdrop{background:transparent}
-/* One filtered surface and a separate tint retain their transition on close. */
+/* Keep the modal's ancestors free of filters. WebKit composites the live frame separately. */
 body::before{
   content:"";position:fixed;inset:0;z-index:90;pointer-events:none;
-  background:#efeff3;opacity:0;
+  background:#f4f4f5b3;opacity:0;
 }
-[data-theme="dark"] body::before{background:#0f0f14}
-body:has(.pg-inspector[open]) #app{filter:blur(14px)}
-body:has(.pg-inspector[open])::before{opacity:.58}
-[data-theme="dark"] body:has(.pg-inspector[open])::before{opacity:.72}
+[data-theme="dark"] body::before{background:#101014c9}
+body:has(.pg-inspector[open])::before{opacity:1}
+body:has(.pg-inspector[open]) #app :is(.topbar,.sidebar,.catalog-intro,.catalog-toolbar,.catalog-result,.load-more,.site-footer,.pg-intro,.pg-collection-bar,.pg-app-board,.pg-board,.pg-footer,.demo-meta),
+body:has(.pg-inspector[open]) #app .demo-card:not(:has([data-inspecting])) .demo-cover{filter:var(--pg-underlay-filter,blur(12px))}
 @keyframes pg-inspector-control-reveal{
   from{opacity:.25;translate:0 var(--pg-control-offset,10px)}
   to{opacity:1;translate:0 0}
 }
 @media(prefers-reduced-motion:no-preference){
-  :root:not([data-motion="reduce"]) #app{transition:filter 320ms cubic-bezier(.4,0,.2,1)}
-  :root:not([data-motion="reduce"]) body::before{transition:opacity 320ms cubic-bezier(.4,0,.2,1)}
-  :root:not([data-motion="reduce"]) body:has(.pg-inspector[open]) #app,
-  :root:not([data-motion="reduce"]) body:has(.pg-inspector[open])::before{transition-duration:560ms}
+  :root:not([data-motion="reduce"]) body::before{transition:opacity 340ms cubic-bezier(.32,.02,.23,1)}
+  :root:not([data-motion="reduce"]) #app :is(.topbar,.catalog-intro,.catalog-toolbar,.catalog-result,.load-more,.site-footer,.pg-intro,.pg-collection-bar,.pg-app-board,.pg-board,.pg-footer,.demo-meta),
+  :root:not([data-motion="reduce"]) #app .demo-card:not(:has([data-inspecting])) .demo-cover{
+    transition:filter 420ms cubic-bezier(.32,.02,.23,1);
+  }
   :root:not([data-motion="reduce"]) .pg-inspector[open] .pg-inspector-header,
   :root:not([data-motion="reduce"]) .pg-inspector[open] .pg-floating-nav,
   :root:not([data-motion="reduce"]) .pg-inspector[open] .lib-preview-controls{
-    animation:pg-inspector-control-reveal 380ms cubic-bezier(.2,.8,.2,1) var(--pg-control-delay,0ms) both;
+    animation:pg-inspector-control-reveal 300ms cubic-bezier(.2,.8,.2,1) var(--pg-control-delay,0ms) both;
   }
   .pg-inspector-header{--pg-control-offset:-12px}
   .lib-preview-controls{--pg-control-delay:45ms}
   .pg-floating-nav{--pg-control-offset:16px;--pg-control-delay:95ms}
 }
 @media(prefers-reduced-transparency:reduce){
-  body:has(.pg-inspector[open]) #app{filter:none}
-  body:has(.pg-inspector[open])::before{opacity:1;background:var(--page)}
+  :root{--pg-underlay-filter:none}
+  body:has(.pg-inspector[open])::before{background:var(--page)}
 }
 .pg-inspector-header{max-width:1060px;width:100%;margin:0 auto;padding:28px 24px 0;position:relative;z-index:2;pointer-events:none}
 .pg-inspector-heading>span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#656570;display:block}
@@ -273,7 +274,7 @@ body:has(.pg-inspector[open])::before{opacity:.58}
 /* Two collections, one living set of components. */
 .pg-collection-bar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 24px}
 .pg-collections{display:flex;align-items:center;gap:20px;border-bottom:1px solid #ddddE3}
-.pg-collections [role="tab"]{display:flex;align-items:center;gap:8px;position:relative;padding:10px 0 13px;min-height:44px;font-size:12px;color:#777780;border-radius:0}
+.pg-collections [role="tab"]{display:flex;align-items:center;gap:8px;position:relative;padding:10px 0 13px;min-height:44px;font-size:14px;color:var(--soft-ink);border-radius:0}
 .pg-collections [role="tab"][aria-selected="true"]{color:#1c1c21}
 .pg-collections [role="tab"][aria-selected="true"]:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:currentColor;border-radius:1px}
 .pg-collections [role="tab"]>span{font:10px/1.2 ui-monospace,monospace;color:#878791}
@@ -285,7 +286,7 @@ body:has(.pg-inspector[open])::before{opacity:.58}
 .pg-card-app .pg-home-slot>.pg-widget{border-radius:28px}
 .pg-card-app .pg-card-caption{height:44px;min-height:44px;padding:10px 5px;border-radius:0;background:none;gap:8px}
 .pg-card-app .pg-card-caption:hover{background:none}
-.pg-card-app .pg-card-name{font-size:12px}
+.pg-card-app .pg-card-name{font-size:14px;letter-spacing:-.02em}
 .pg-version-count{font-size:9px;color:#7b7b85;white-space:nowrap;margin-left:auto}
 .pg-card-app .pg-card-caption>.pg-icon{margin-left:2px}
 .pg-card-app.pg-open .pg-home-slot{border-radius:28px}
@@ -362,3 +363,10 @@ body:has(.pg-inspector[open])::before{opacity:.58}
 .pg-keyboard-open .pg-chat-expanded .pg-inspector-body{bottom:76px;padding-bottom:24px;scroll-padding-bottom:24px}
 [data-motion="reduce"] .pg-chat-bubble{animation:none}[data-motion="reduce"] .pg-preview-layout{transition:none}
 @media(prefers-reduced-motion:reduce){.pg-chat-bubble{animation:none}.pg-preview-layout{transition:none}}
+@media(max-width:700px){
+  .pg-intro{align-items:flex-start;flex-direction:column;gap:14px;padding-top:28px}
+  .pg-intro h1{font-size:clamp(30px,8.3vw,44px)}
+  .pg-intro p{font-size:14px}
+  .pg-tour-start{min-height:44px;border-radius:11px}
+  .pg-card-app .pg-card-name{font-size:14px}
+}

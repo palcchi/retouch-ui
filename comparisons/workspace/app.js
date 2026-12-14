@@ -70,6 +70,10 @@ function renderTasks() {
   const filter = $('#filter').value;
   const visible = project.tasks.filter(task => (!filter || task.status === filter) &&
     [task.name, labelOf(task), task.description].some(value => value.toLowerCase().includes(query)));
+  const count = visible.length === project.tasks.length
+    ? visible.length + (visible.length === 1 ? ' task' : ' tasks')
+    : visible.length + ' of ' + project.tasks.length + ' tasks';
+  if ($('#task-count').textContent !== count) $('#task-count').textContent = count;
   $('#tasks').replaceChildren(...visible.map(task => {
     const row = el('li', 'task');
     const title = el('div');
@@ -89,7 +93,8 @@ function renderTasks() {
     row.append(title, edit);
     return row;
   }));
-  $('#empty').hidden = visible.length > 0;
+  $('#empty-state').hidden = visible.length > 0;
+  $('#clear-filters').hidden = !(query || filter);
   $('#empty').textContent = project.tasks.length ? 'No tasks match these filters.' : 'No tasks yet. Add a task to start planning.';
 }
 function render() { renderProjects(); renderTasks(); }
@@ -148,6 +153,7 @@ $('#editor-form').addEventListener('submit', event => {
     save(task ? 'Task updated.' : 'Task added.');
   }
   render();
+  if (task) opener = $('#tasks').querySelector('[data-edit="' + CSS.escape(task.id) + '"]') || $('#filter');
   editor.close();
 });
 $('#delete-task').addEventListener('click', () => {
@@ -194,6 +200,11 @@ $('#tasks').addEventListener('change', event => {
 });
 $('#search').addEventListener('input', renderTasks);
 $('#filter').addEventListener('change', renderTasks);
+$('#clear-filters').addEventListener('click', () => {
+  clearFilters();
+  renderTasks();
+  $('#search').focus();
+});
 notes.addEventListener('input', () => { drafts.set(project.id, notes.value); announce('Unsaved notes.'); });
 $('#notes-form').addEventListener('submit', event => {
   event.preventDefault();
