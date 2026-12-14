@@ -47,29 +47,25 @@
 /* Native modality, without a surrounding modal box. */
 .pg-inspecting{overflow:hidden}
 .pg-inspector{position:fixed;inset:var(--pg-visual-top,0px) 0 auto;margin:0;width:100%;max-width:none;height:var(--pg-visual-height,100dvh);max-height:none;padding:0;border:0;border-radius:0;background:transparent;color:#202024;box-shadow:none;overflow:hidden}
-.pg-inspector::backdrop{
-  background:rgba(239,239,243,.58);
+.pg-inspector::backdrop{background:transparent}
+/* One filtered surface and a separate tint retain their transition on close. */
+body::before{
+  content:"";position:fixed;inset:0;z-index:90;pointer-events:none;
+  background:#efeff3;opacity:0;
 }
-/* Filter the board itself so its blur paints in WebKit's native dialog top layer. */
-body:has(.pg-inspector[open]) :is(.site-area,.sidebar,.topbar){filter:blur(18px)}
-@keyframes pg-backdrop-reveal{
-  from{opacity:0}
-  to{opacity:1}
-}
+[data-theme="dark"] body::before{background:#0f0f14}
+body:has(.pg-inspector[open]) #app{filter:blur(14px)}
+body:has(.pg-inspector[open])::before{opacity:.58}
+[data-theme="dark"] body:has(.pg-inspector[open])::before{opacity:.72}
 @keyframes pg-inspector-control-reveal{
   from{opacity:.25;translate:0 var(--pg-control-offset,10px)}
   to{opacity:1;translate:0 0}
 }
 @media(prefers-reduced-motion:no-preference){
-  :root:not([data-motion="reduce"]) body :is(.site-area,.topbar){
-    transition:filter 620ms cubic-bezier(.2,.65,.22,1);
-  }
-  :root:not([data-motion="reduce"]) .sidebar{
-    transition:transform 250ms cubic-bezier(.22,1,.36,1),filter 620ms cubic-bezier(.2,.65,.22,1);
-  }
-  :root:not([data-motion="reduce"]) .pg-inspector[open]::backdrop{
-    animation:pg-backdrop-reveal 620ms cubic-bezier(.2,.65,.22,1) both;
-  }
+  :root:not([data-motion="reduce"]) #app{transition:filter 320ms cubic-bezier(.4,0,.2,1)}
+  :root:not([data-motion="reduce"]) body::before{transition:opacity 320ms cubic-bezier(.4,0,.2,1)}
+  :root:not([data-motion="reduce"]) body:has(.pg-inspector[open]) #app,
+  :root:not([data-motion="reduce"]) body:has(.pg-inspector[open])::before{transition-duration:560ms}
   :root:not([data-motion="reduce"]) .pg-inspector[open] .pg-inspector-header,
   :root:not([data-motion="reduce"]) .pg-inspector[open] .pg-floating-nav,
   :root:not([data-motion="reduce"]) .pg-inspector[open] .lib-preview-controls{
@@ -80,8 +76,8 @@ body:has(.pg-inspector[open]) :is(.site-area,.sidebar,.topbar){filter:blur(18px)
   .pg-floating-nav{--pg-control-offset:16px;--pg-control-delay:95ms}
 }
 @media(prefers-reduced-transparency:reduce){
-  body:has(.pg-inspector[open]) :is(.site-area,.sidebar,.topbar){filter:none}
-  .pg-inspector[open]::backdrop{animation:none!important;background:var(--page)!important}
+  body:has(.pg-inspector[open]) #app{filter:none}
+  body:has(.pg-inspector[open])::before{opacity:1;background:var(--page)}
 }
 .pg-inspector-header{max-width:1060px;width:100%;margin:0 auto;padding:28px 24px 0;position:relative;z-index:2;pointer-events:none}
 .pg-inspector-heading>span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#656570;display:block}
@@ -217,7 +213,6 @@ body:has(.pg-inspector[open]) :is(.site-area,.sidebar,.topbar){filter:blur(18px)
 [data-theme="dark"] .pg-card-number,[data-theme="dark"] .pg-card-caption>.pg-icon{color:#a7a7b6}
 [data-theme="dark"] .pg-card.pg-open .pg-home-slot{background:#292930;border-color:#50505c}
 [data-theme="dark"] .pg-inspector{color:#ededf4}
-[data-theme="dark"] .pg-inspector::backdrop{background:rgba(15,15,20,.72)}
 [data-theme="dark"] .pg-explainer-bubble,[data-theme="dark"] #pg-panel-code,[data-theme="dark"] #pg-panel-guide{background:#232329f2;border-color:#ffffff18;box-shadow:0 18px 65px #00000029}
 [data-theme="dark"] .pg-inspector-heading>span,[data-theme="dark"] .pg-inspector .pg-eyebrow,[data-theme="dark"] .pg-explainer p,[data-theme="dark"] .pg-code-note,[data-theme="dark"] #pg-copy-status,[data-theme="dark"] .pg-guide-intro p,[data-theme="dark"] .pg-anatomy p,[data-theme="dark"] .pg-guide-columns p,[data-theme="dark"] .pg-guide-columns li,[data-theme="dark"] .pg-guide-sources,[data-theme="dark"] .pg-challenge>span{color:#b7b7c5}
 [data-theme="dark"] .pg-anatomy strong{color:#f0f0f6}
