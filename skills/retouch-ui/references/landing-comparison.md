@@ -19,5 +19,3 @@ State what is held constant and what changed. Explain a small number of concrete
 ## Verify useful outcomes
 
 Try the same tasks on both versions: change a collection view, complete an item, edit content, inspect pricing arithmetic, open a question, and submit/cancel/reopen a form. Confirm shared semantics and equivalent content. Check representative desktop and mobile widths and both themes. Record actual evidence; source parity tests do not prove visual quality.
-
-The repository’s [Fieldwork comparison](https://palcchi.github.io/retouch-ui/comparisons/) demonstrates this method with a shared-workspace brief. Read its [comparison brief](https://github.com/palcchi/retouch-ui/blob/main/docs/comparison-brief.md) and current source before describing observed details. It is an authored comparison, not an independent experiment.

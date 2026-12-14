@@ -4,7 +4,6 @@ import {readFile} from 'node:fs/promises';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import {demos,libraryDemos,byId,orderedDemos,sourceModules} from '../src/catalog.js';
 import {buildDemoDocument,demoBaseCSS,demoRuntime,sourceAttributionHeader} from '../src/runtime.js';
-import {mountStudio,studioLink} from '../src/studio.js';
 import {renderCredits} from '../src/credits.js';
 import {icon,categories} from '../src/icons.js';
 import {handbookTopics} from '../src/handbook-data.js';
@@ -72,7 +71,7 @@ async function createHost(hash='#/explore',mobile=false){
   const [app,content]=await Promise.all(['app.js','content.js'].map(file=>readFile(new URL('../src/'+file,import.meta.url),'utf8')));
   const dom=new JSDOM('<a class="skip-link" href="#main">Skip navigation</a><div id="app"></div><div id="site-status" role="status"></div>',{url:'https://retouch.example/'+hash,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:consoleFor(errors)});
   const window=dom.window;shims(window,{mobile});
-  Object.assign(window,{demos,libraryDemos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics,formatHTML,formatCSS,loadLibraryPreview,mountLibraryInspector,renderCredits,mountStudio,studioLink});
+  Object.assign(window,{demos,libraryDemos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics,formatHTML,formatCSS,loadLibraryPreview,mountLibraryInspector,renderCredits});
   window.eval('(function(){'+content.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,'')+'\nObject.assign(window,{renderSkill,renderTokens,renderGuide,renderStacks,bindContent});})();');
   window.eval(app.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,''));
   await tick();
@@ -257,29 +256,6 @@ test('Supported stacks is a resource page without a second component gallery',as
   }finally{dom.window.close();}
 });
 
-test('Studio links every category and preserves one work across view changes and edits',async()=>{
-  const {dom,document,window,errors}=await createHost('#/studio?focus=motion');
-  try{
-    assert.equal(document.querySelector('.studio-paths').querySelectorAll('a').length,categories.length);
-    assert.match(document.querySelector('.studio-lesson h2').textContent,/Motion/);
-    document.querySelector('[data-view="index"]').click();
-    document.querySelector('[data-work=terrain]').click();
-    document.querySelector('[data-tool=frame]').click();
-    document.querySelector('[data-view="canvas"]').click();
-    assert.equal(document.querySelector('[data-work=terrain]').getAttribute('aria-pressed'),'true');
-    assert.equal(document.querySelector('.studio-detail-art .studio-art').dataset.framed,'true');
-    document.querySelector('[data-undo]').click();
-    assert.equal(document.querySelector('.studio-detail-art .studio-art').dataset.framed,'false');
-    const query=document.querySelector('[data-query]');
-    query.value='unmatched work';
-    query.dispatchEvent(new window.Event('input'));
-    assert.equal(document.querySelector('.studio-empty').hidden,false);
-    document.querySelector('[data-clear]').click();
-    assert.equal(document.querySelector('[data-count]').textContent,'5 / 5 works');
-    assert.deepEqual(errors,[]);
-  }finally{dom.window.close();}
-});
-
 test('the home route lists the complete original collection and search finds formerly hidden examples',async()=>{
   const {dom,document,window,errors}=await createHost('');
   try{
@@ -296,5 +272,46 @@ test('the home route lists the complete original collection and search finds for
       assert.ok(document.querySelector('#gallery iframe[data-demo="'+id+'"]'),id);
     }
     assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
+
+test('preview animation speed updates in place and a hidden browser tab keeps playback paused',()=>{
+  const dom=new JSDOM('<!doctype html><html data-paused="true"><body><div></div></body></html>',{runScripts:'outside-only',pretendToBeVisual:true});
+  const {window}=dom;
+  try{
+    shims(window);
+    window.matchMedia('(prefers-reduced-motion: reduce)').setMatches(false);
+    let hidden=false;
+    Object.defineProperty(window.document,'hidden',{get:()=>hidden});
+    window.eval('('+demoRuntime.toString()+')()');
+    const element=window.document.querySelector('body div'),rates=[];
+    function animation(){
+      return {playState:'running',finished:new Promise(()=>{}),currentTime:112,
+        pause(){this.playState='paused';},play(){this.playState='running';},
+        updatePlaybackRate(rate){rates.push(rate);},cancel(){this.playState='idle';},finish(){this.playState='finished';}};
+    }
+    element.animate=animation;
+    const active=window.animate(element,[],{duration:300});
+    assert.equal(active.playState,'paused');
+    function settings(data){
+      window.dispatchEvent(new window.MessageEvent('message',{source:window,data:{type:'retouch-settings',...data}}));
+    }
+    function tabVisibility(isHidden){
+      hidden=isHidden;
+      window.document.dispatchEvent(new window.Event('visibilitychange'));
+    }
+    tabVisibility(true);
+    settings({speed:2,paused:false});
+    assert.equal(active.playState,'paused');
+    assert.equal(active.currentTime,112);
+    assert.deepEqual(rates,[2]);
+    tabVisibility(false);
+    assert.equal(active.playState,'running');
+    active.pause();
+    settings({paused:true});
+    settings({paused:false});
+    assert.equal(active.playState,'paused','An authored pause stays in effect.');
+    settings({motion:'reduce'});
+    assert.equal(active.playState,'finished');
   }finally{dom.window.close();}
 });

@@ -10,8 +10,6 @@ For relevant changes, run `npm run check`, `npm test`, and `npm run build`. The 
 
 Keep a live preview’s mounted state when opening its inspector. Preview, Code, Design guide, and downloads must describe the same implementation. Preserve keyboard, touch, focus, zoom, reduced motion, and mobile editing behavior.
 
-The Fieldwork comparison uses the same brief, content, and interactions in both versions. Keep the baseline credible and the comparison labeled as an authored study. Do not invent customer or conversion evidence.
-
 Preserve `LICENSE`, `NOTICE`, `ATTRIBUTION.md`, and separate third-party notices. Apply one clear product credit for copied original material. Preserve the host product’s branding when using the skill elsewhere.
 
 Generate shared documentation with `npm run docs`. Do not publish build caches or dependency directories. Report actual test and deployment outcomes and remaining limitations.

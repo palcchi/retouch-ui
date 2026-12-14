@@ -66,7 +66,7 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
     '<div class="pg-collection-bar"><div class="pg-collections" role="tablist" aria-label="Playground collections"><button type="button" role="tab" id="pg-collection-apps" data-collection="apps" aria-controls="pg-app-board" aria-selected="true">App widgets <span>'+orderedApps.length+'</span></button><button type="button" role="tab" id="pg-collection-studies" data-collection="studies" aria-controls="pg-study-board" aria-selected="false" tabindex="-1">UI studies <span>'+ordered.length+'</span></button></div></div>'+
     '<section class="pg-app-board" id="pg-app-board" role="tabpanel" aria-labelledby="pg-collection-apps">'+orderedApps.map(card).join('')+'</section>'+
     '<section class="pg-board" id="pg-study-board" role="tabpanel" aria-labelledby="pg-collection-studies" hidden>'+ordered.map(card).join('')+'</section>'+
-    '<footer class="pg-footer"><a href="#/credits">Built with Retouch UI</a><div><a href="#/studio">Studio archive</a><a href="#/explore">Explore all '+totalExamples+' examples '+pgIcon('arrow-up-right')+'</a><a href="#/handbook">Read the handbook</a><a href="#/credits">Attribution &amp; licenses</a></div></footer>'+
+    '<footer class="pg-footer"><a href="#/credits">Built with Retouch UI</a><div><a href="#/explore">Explore all '+totalExamples+' examples '+pgIcon('arrow-up-right')+'</a><a href="#/handbook">Read the handbook</a><a href="#/credits">Attribution &amp; licenses</a></div></footer>'+
     '<div id="pg-coach-home"></div><div id="pg-announcement" class="sr-only" role="status" aria-live="polite"></div>';
 
   const style = document.createElement('style');

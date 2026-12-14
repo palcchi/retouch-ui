@@ -8,27 +8,41 @@ export function demoRuntime() {
   window.$$ = (selector) => Array.from(document.querySelectorAll(selector));
   window.compact = document.documentElement.dataset.compact === 'true';
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  window.motionAllowed = () => document.documentElement.dataset.motion !== 'reduce' && !preference.matches;
-  window.scaledDuration = (ms) => motionAllowed() ? ms / (Number(document.documentElement.dataset.speed) || 1) : 0;
+  const root = document.documentElement;
+  const speedFor = () => Number(root.dataset.speed) || 1;
+  window.motionAllowed = () => root.dataset.motion !== 'reduce' && !preference.matches;
+  window.scaledDuration = (ms) => motionAllowed() ? ms / speedFor() : 0;
   window.announce = (message) => { const target = $('#demo-announcement'); if (target) { target.textContent = ''; requestAnimationFrame(() => { target.textContent = message; }); } };
   window.safeStore = {
     get(key, fallback) { try { const raw = localStorage.getItem(`retouch.example.${key}`); return raw === null ? fallback : JSON.parse(raw); } catch { return fallback; } },
     set(key, value) { try { localStorage.setItem(`retouch.example.${key}`, JSON.stringify(value)); return true; } catch { announce('Storage is unavailable. Changes apply only while this page is open.'); return false; } }
   };
   const animations = new Set();
-  const paused = () => document.documentElement.dataset.paused === 'true';
+  const suspendedAnimations = new Set();
+  let hostPaused = root.dataset.paused === 'true';
+  let isPaused = hostPaused || document.hidden;
+  const paused = () => isPaused;
+  root.dataset.paused = String(isPaused);
+  function setRate(animation) {
+    const rate = speedFor();
+    if(animation.updatePlaybackRate)animation.updatePlaybackRate(rate);
+    else animation.playbackRate=rate;
+  }
   window.animate = (element, keyframes, options = {}) => {
     if (!element?.animate) return null;
     const config = typeof options === 'number' ? { duration: options } : {...options};
-    const animation = element.animate(keyframes, {...config, duration: scaledDuration(config.duration ?? 220), delay: scaledDuration(config.delay ?? 0)});
+    const useMotion = motionAllowed();
+    const animation = element.animate(keyframes, {...config, duration: useMotion ? config.duration ?? 220 : 0, delay: useMotion ? config.delay ?? 0 : 0});
+    if(speedFor()!==1)setRate(animation);
     animations.add(animation);
-    if(paused())animation.pause();
-    animation.finished.then(() => animations.delete(animation)).catch(() => animations.delete(animation));
+    if(paused()){animation.pause();suspendedAnimations.add(animation);}
+    const forget=()=>{animations.delete(animation);suspendedAnimations.delete(animation);};
+    animation.finished.then(forget,forget);
     return animation;
   };
   const springs = new Set();
-  window.spring = ({from = 0, to = 1, stiffness = 260, damping = 24, mass = 1, onUpdate = () => {}, onComplete = () => {}} = {}) => {
-    let position = from, velocity = 0, frame = 0, last = 0, elapsed = 0, cancelled = false;
+  window.spring = ({from = 0, to = 1, stiffness = 260, damping = 24, mass = 1, velocity: initialVelocity = 0, onUpdate = () => {}, onComplete = () => {}} = {}) => {
+    let position = from, velocity = Number.isFinite(initialVelocity) ? initialVelocity : 0, frame = 0, last = 0, elapsed = 0, cancelled = false;
     const finish = () => { if (cancelled) return; cancelled=true;cancelAnimationFrame(frame);springs.delete(control);onUpdate(to);onComplete(); };
     const cancel = () => { cancelled = true; cancelAnimationFrame(frame); springs.delete(control); };
     const control={cancel,finish,pause(){cancelAnimationFrame(frame);frame=0;last=0;},resume(){if(!cancelled&&!frame&&!paused())frame=requestAnimationFrame(step);}};
@@ -39,7 +53,7 @@ export function demoRuntime() {
       if (cancelled) return;
       if (!motionAllowed()) { finish(); return; }
       if (paused()) {last=0;return;}
-      const dt = Math.min((now - (last || now)) / 1000, 0.032) * (Number(document.documentElement.dataset.speed) || 1);
+      const dt = Math.min((now - (last || now)) / 1000, 0.032) * speedFor();
       last = now; elapsed += dt;
       const subdivisions = Math.max(1, Math.ceil(dt / 0.004));
       const h = dt / subdivisions;
@@ -49,12 +63,27 @@ export function demoRuntime() {
       }
       onUpdate(position);
       if ((Math.abs(position - to) < 0.001 && Math.abs(velocity) < 0.001) || elapsed > 12) finish();
-      else frame = requestAnimationFrame(step);
+      else if(!cancelled&&!paused())frame = requestAnimationFrame(step);
     }
     springs.add(control);control.resume();return cancel;
   };
   const settle=()=>{if(!motionAllowed()){for(const item of [...springs])item.finish();for(const animation of animations){try{animation.finish();}catch{animation.cancel();}}}};
   preference.addEventListener('change',settle);
+  function syncVisibility() {
+    const next = hostPaused || document.hidden;
+    if(next===isPaused)return;
+    isPaused=next;
+    root.dataset.paused=String(next);
+    if(next){
+      for(const item of animations)if(item.playState==='running'){item.pause();suspendedAnimations.add(item);}
+    }else{
+      for(const item of suspendedAnimations)if(item.playState==='paused')item.play();
+      suspendedAnimations.clear();
+    }
+    for(const item of [...springs])next?item.pause():item.resume();
+    dispatchEvent(new CustomEvent('retouch-visibility',{detail:{paused:next}}));
+  }
+  document.addEventListener('visibilitychange',syncVisibility);
   let pointerFrame=0,latestPointer=null,focusTimer=0;
   const isEditing=()=>!!document.activeElement?.matches?.('textarea,[contenteditable]:not([contenteditable="false"]),input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="file"])');
   const reportFocus=()=>{if(parent!==window)parent.postMessage({type:'retouch-editor-focus',editing:isEditing()},'*');};
@@ -74,22 +103,31 @@ export function demoRuntime() {
     // asks the host to close its inspector, across the browsing-context edge.
     event.preventDefault();parent.postMessage({type:'retouch-preview-escape'},'*');
   });
-  addEventListener('pagehide',()=>{for(const item of [...springs])item.cancel();for(const animation of animations)animation.cancel();cancelAnimationFrame(pointerFrame);clearTimeout(focusTimer);preference.removeEventListener('change',settle);});
+  const dispose=event=>{
+    if(event.persisted)return;
+    for(const item of [...springs])item.cancel();
+    for(const animation of animations)animation.cancel();
+    cancelAnimationFrame(pointerFrame);
+    clearTimeout(focusTimer);
+    preference.removeEventListener('change',settle);
+    document.removeEventListener('visibilitychange',syncVisibility);
+    removeEventListener('pagehide',dispose);
+  };
+  addEventListener('pagehide',dispose);
   addEventListener('message', (event) => {
     if (event.source !== parent || event.data?.type !== 'retouch-settings') return;
     const {theme,motion,speed,paused:nextPaused,compact:nextCompact,surface} = event.data;
-    if(typeof nextPaused === 'boolean'){
-      document.documentElement.dataset.paused=String(nextPaused);
-      for(const item of animations){if(nextPaused)item.pause();else if(item.playState==='paused')item.play();}
-      for(const item of [...springs])nextPaused?item.pause():item.resume();
-      dispatchEvent(new CustomEvent('retouch-visibility',{detail:{paused:nextPaused}}));
-    }
+    if(typeof nextPaused==='boolean')hostPaused=nextPaused;
     if(typeof nextCompact==='boolean'){window.compact=nextCompact;document.documentElement.dataset.compact=String(nextCompact);}
     if(surface==='transparent'||surface==='default')document.documentElement.dataset.surface=surface;
     if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
     if (motion === 'reduce' || motion === 'system') document.documentElement.dataset.motion = motion;
-    if ([0.5,1,1.5,2].includes(Number(speed))) document.documentElement.dataset.speed = speed;
+    if([0.5,1,1.5,2].includes(Number(speed))&&Number(speed)!==speedFor()){
+      root.dataset.speed=String(speed);
+      for(const animation of animations)setRate(animation);
+    }
     settle();
+    syncVisibility();
   });
 }
 
@@ -114,7 +152,7 @@ export function sourceAttributionHeader(format='js') {
 }
 
 export function buildDemoDocument(demo, options = {}) {
-  const settings = {theme:'light',motion:'system',speed:1,compact:false,surface:'default',...options};
+  const settings = {theme:'light',motion:'system',speed:1,compact:false,paused:false,surface:'default',...options};
   const safeTitle = demo.title.replace(/[<>&"]/g, (char) => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[char]));
   const assetBase=settings.standalone&&['apps','studies'].includes(demo.category)?'<base href="https://palcchi.github.io/retouch-ui/">\n':'';
   const inlineIcons=settings.standalone&&['apps','studies'].includes(demo.category);
@@ -127,5 +165,5 @@ export function buildDemoDocument(demo, options = {}) {
   const footer=credit?'<footer class="retouch-attribution" aria-label="Example attribution"><a href="'+escapeText(attributionUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeText(attributionText)+'</a><span aria-hidden="true">·</span><a href="https://github.com/palcchi/retouch-ui/blob/main/ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">Attribution &amp; license</a></footer>\n':'';
   const ready = settings.standalone ? '' : '\nif (parent !== window) { document.documentElement.dataset.previewReady = "true"; parent.postMessage({type:"retouch-preview-ready"}, "*"); }';
   const script = `(${demoRuntime.toString()})();\n(${demo.setup.toString()})();${ready}`.replace(/<\/script/gi,'<\\/script');
-  return `<!doctype html>\n${license}<html lang="en" data-theme="${settings.theme}" data-motion="${settings.motion}" data-speed="${settings.speed}" data-compact="${settings.compact}" data-surface="${settings.surface}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">\n<title>${safeTitle} — Retouch UI</title>\n${assetBase}<style>\n${demoBaseCSS}\n${demo.css}\n${creditStyle}</style>\n</head>\n<body>\n${sprite}<main id="demo-root">\n${markup}\n</main>\n${footer}<div id="demo-announcement" class="sr-only" role="status" aria-live="polite"></div>\n<script>\n${script}\n</script>\n</body>\n</html>`;
+  return `<!doctype html>\n${license}<html lang="en" data-theme="${settings.theme}" data-motion="${settings.motion}" data-speed="${settings.speed}" data-paused="${Boolean(settings.paused)}" data-compact="${settings.compact}" data-surface="${settings.surface}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">\n<title>${safeTitle} — Retouch UI</title>\n${assetBase}<style>\n${demoBaseCSS}\n${demo.css}\n${creditStyle}</style>\n</head>\n<body>\n${sprite}<main id="demo-root">\n${markup}\n</main>\n${footer}<div id="demo-announcement" class="sr-only" role="status" aria-live="polite"></div>\n<script>\n${script}\n</script>\n</body>\n</html>`;
 }

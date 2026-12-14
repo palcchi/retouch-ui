@@ -68,10 +68,12 @@ export function mountLibraryInspector({home,byId,settings,notify,copyText,guideF
   function setTab(value,{route=true}={}) {
     if(!active)return;
     const previousFocus=document.activeElement;
+    const previousTab=active.tab;
     const tab=['preview','code','guide'].includes(value)?value:'preview';active.tab=tab;
     active.dialog.querySelectorAll('[data-tab]').forEach(button=>{const selected=button.dataset.tab===tab;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;});
     ['preview','code','guide'].forEach(id=>active.dialog.querySelector('#panel-'+id).hidden=id!==tab);
     send(active.frame,{paused:tab!=='preview',compact:false,surface:'transparent',speed:Number(active.dialog.querySelector('#preview-speed')?.value)||1});
+    if(previousTab!==tab)active.body.scrollTop=0;
     companion.move(true,tab);
     if(previousFocus?.closest?.('[role="tabpanel"][hidden]')||companion.element.hidden&&companion.element.contains(previousFocus))active.dialog.querySelector('[data-tab="'+tab+'"]').focus({preventScroll:true});
     if(route)onTab(active.demo.id,tab);
@@ -90,9 +92,12 @@ export function mountLibraryInspector({home,byId,settings,notify,copyText,guideF
     current.frame.removeAttribute('id');current.stage.style.removeProperty('--lib-preview-height');current.frame.style.removeProperty('width');
     current.chrome.forEach(node=>node.remove());
     current.dialog.setAttribute('open','');
-    send(current.frame,{paused:false,compact:true,surface:'transparent',speed:1});
-    home.querySelectorAll('iframe[data-demo]').forEach(frame=>{if(frame!==current.frame){const rect=frame.getBoundingClientRect();send(frame,{paused:rect.bottom< -160||rect.top>view.innerHeight+160});}});
     document.body.style.overflow=previousOverflow;
+    const frames=Array.from(home.querySelectorAll('iframe[data-demo][srcdoc]'),frame=>[frame,frame.getBoundingClientRect()]);
+    frames.forEach(([frame,rect])=>{
+      const paused=rect.bottom<=0||rect.top>=view.innerHeight||rect.right<=0||rect.left>=view.innerWidth;
+      send(frame,{paused,compact:true,surface:'transparent',speed:1});
+    });
     if(restoreFocus&&current.trigger?.isConnected)current.trigger.focus({preventScroll:true});
   }
 

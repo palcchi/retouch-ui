@@ -5,7 +5,6 @@ import {handbookTopics} from './handbook-data.js';
 import {mountPlayground} from './playground.js';
 import {loadLibraryPreview, mountLibraryInspector} from './library-inspector.js';
 import {renderCredits} from './credits.js';
-import {mountStudio} from './studio.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -60,9 +59,9 @@ function shell(){
     '<nav class="topnav" aria-label="Main sections"><a href="#/playground" data-top="playground">Playground</a><a href="#/explore" data-top="explore">Library</a><a href="#/handbook" data-top="handbook">Handbook</a><a href="#/skill" data-top="skill">Skill</a></nav>'+
     '<div class="top-actions"><button class="header-search" id="open-search" aria-label="Search examples">'+icon('search')+'<span>Search components</span><kbd>⌘ K</kbd></button><a class="icon-button" href="'+repo+'" target="_blank" rel="noopener" aria-label="GitHub repository">'+icon('github')+'</a><button class="icon-button" id="theme-toggle" aria-label="Switch to dark mode">'+icon('moon')+'</button></div></div></header>'+
     '<div class="workspace"><aside class="sidebar" id="sidebar"><div class="mobile-sidebar-head">'+brand()+'<button class="icon-button" id="close-menu" aria-label="Close navigation">'+icon('close')+'</button></div><nav aria-label="Library navigation">'+
-    '<div class="sidebar-section"><a class="side-link" href="#/studio" data-route="studio">'+icon('grid')+'<span>Studio archive</span></a><a class="side-link" href="#/playground" data-route="playground"><span>Interaction playground</span></a><a class="side-link" href="#/explore" data-route="explore">'+icon('grid')+'<span>All examples</span><span class="nav-count">'+libraryDemos.length+'</span></a><a class="side-link" href="#/favorites" data-route="favorites">'+icon('bookmark')+'<span>Saved</span><span class="nav-count" id="favorite-count">'+favorites.size+'</span></a></div>'+
+    '<div class="sidebar-section"><a class="side-link" href="#/playground" data-route="playground"><span>Interaction playground</span></a><a class="side-link" href="#/explore" data-route="explore">'+icon('grid')+'<span>All examples</span><span class="nav-count">'+libraryDemos.length+'</span></a><a class="side-link" href="#/favorites" data-route="favorites">'+icon('bookmark')+'<span>Saved</span><span class="nav-count" id="favorite-count">'+favorites.size+'</span></a></div>'+
     '<div class="sidebar-section"><p class="nav-label">Explore</p>'+categories.map(c=>'<a class="side-link" href="#/category/'+c.id+'" data-route="category/'+c.id+'"><span>'+c.title+'</span><span class="nav-count">'+countFor(c.id)+'</span></a>').join('')+'</div>'+
-    '<div class="sidebar-section"><p class="nav-label">Resources</p><a class="side-link" href="#/implementations" data-route="implementations"><span>Supported stacks</span></a><a class="side-link" href="./comparisons/workspace/"><span>Workspace demo</span></a><a class="side-link" href="./comparisons/"><span>Landing-page comparison</span></a><a class="side-link" href="#/handbook" data-route="handbook"><span>UI/UX handbook</span><span class="nav-count">43</span></a><a class="side-link" href="#/tokens" data-route="tokens"><span>Design tokens</span></a><a class="side-link" href="#/guide" data-route="guide"><span>Design guidelines</span></a><a class="side-link" href="#/skill" data-route="skill"><span>Agent skill</span>'+icon('arrow')+'</a><a class="side-link" href="#/credits" data-route="credits"><span>Credits & reuse</span></a></div></nav>'+
+    '<div class="sidebar-section"><p class="nav-label">Resources</p><a class="side-link" href="#/implementations" data-route="implementations"><span>Supported stacks</span></a><a class="side-link" href="#/handbook" data-route="handbook"><span>UI/UX handbook</span><span class="nav-count">43</span></a><a class="side-link" href="#/tokens" data-route="tokens"><span>Design tokens</span></a><a class="side-link" href="#/guide" data-route="guide"><span>Design guidelines</span></a><a class="side-link" href="#/skill" data-route="skill"><span>Agent skill</span>'+icon('arrow')+'</a><a class="side-link" href="#/credits" data-route="credits"><span>Credits & reuse</span></a></div></nav>'+
     '<div class="sidebar-bottom"><button id="motion-toggle" class="motion-preference" aria-pressed="false">'+icon('motion')+'<span>Reduced motion</span><span class="mini-switch" aria-hidden="true"></span></button><span class="sidebar-version">Retouch UI · 3.5</span></div></aside>'+
     '<button class="mobile-scrim" id="mobile-scrim" aria-label="Close navigation" tabindex="-1"></button><div class="site-area" id="site-area"><main class="content" id="main" tabindex="-1"></main></div></div>';
   $('#theme-toggle').onclick=toggleTheme;
@@ -103,10 +102,11 @@ function hydrateFrames(){
   observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
     const frame=entry.target, demo=byId.get(frame.dataset.demo);
     if(frame.id==='live-demo')return;
+    frame.closest('.demo-card').toggleAttribute('data-preview-visible',entry.isIntersecting);
     const visibleSettings=()=>({...settings(),compact:true,surface:'transparent',paused:!!libraryInspector?.isOpen()||!entry.isIntersecting});
     if(entry.isIntersecting&&demo&&!frame.srcdoc)loadLibraryPreview(frame,demo,visibleSettings);
     if(frame.srcdoc)frame.contentWindow?.postMessage({type:'retouch-settings',...visibleSettings()},'*');
-  }),{rootMargin:'160px'});
+  }));
   $$('iframe[data-demo]:not(#live-demo)').forEach(frame=>observer.observe(frame));
   bindFavorites();
 }
@@ -190,11 +190,12 @@ function topicMarkup(topic){
   return '<section class="handbook-topic" id="topic-'+topic.id+'"><span class="topic-number">'+topic.id+'</span><h2>'+esc(topic.title)+'</h2><p>'+esc(topic.summary)+'</p>'+(topic.concepts?.length?'<p class="topic-concepts">'+topic.concepts.map(esc).join(' · ')+'</p>':'')+'<div class="topic-examples">'+list.map(d=>'<a href="#/example/'+d.id+'">'+icon('play')+'<span>'+esc(d.title)+'</span>'+icon('arrow')+'</a>').join('')+'</div>'+(topic.coverage?'<p class="coverage-note">'+esc(topic.coverage)+'</p>':'')+(topic.sources?.length?'<div class="topic-references">'+topic.sources.slice(0,3).map(url=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(new URL(url).hostname)+' '+icon('external')+'</a>').join('')+'</div>':'')+'</section>';
 }
 function renderRoute({focus=false}={}){
+  if(/^#\/studio(?:[/?]|$)/.test(location.hash))history.replaceState(null,'','#/explore');
   const route=location.hash.slice(1)||'/explore';
   const parts=route.split('?')[0].split('/').filter(Boolean),[page,id]=parts;
   const params=new URLSearchParams(route.split('?')[1]||'');
   $$('[data-route]').forEach(link=>{const active=link.dataset.route===parts.join('/')||(page==='example'&&link.dataset.route==='category/'+byId.get(id)?.category)||(!page&&link.dataset.route==='playground');link.classList.toggle('active',active);active?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
-  $$('[data-top]').forEach(link=>{const selected=link.dataset.top===(page==='studio'?'studio':page==='playground'?'playground':['skill','implementations'].includes(page)?'skill':['handbook','guide','tokens','credits'].includes(page)?'handbook':'explore');link.classList.toggle('active',selected);selected?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
+  $$('[data-top]').forEach(link=>{const selected=link.dataset.top===(page==='playground'?'playground':['skill','implementations'].includes(page)?'skill':['handbook','guide','tokens','credits'].includes(page)?'handbook':'explore');link.classList.toggle('active',selected);selected?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
   if(page==='playground'&&playground){playground.syncRoute(params);return;}
   if(libraryInspector&&$('#catalog')){
     if(page==='example'&&byId.has(id)&&libraryInspector.has(id)){
@@ -215,7 +216,6 @@ function renderRoute({focus=false}={}){
   document.documentElement.dataset.page=page||'playground';
   let title='Components, made tangible.';
   if(page==='playground'){playground=mountPlayground($('#main'),{notify,settings,totalExamples:libraryDemos.length,onToggleTheme:toggleTheme});title='Interaction playground';}
-  else if(page==='studio'){contentCleanup=mountStudio($('#main'),{params,byId});$('#main').insertAdjacentHTML('beforeend',footer());title='Studio archive';}
   else if(page==='implementations'){$('#main').innerHTML=renderStacks()+footer();title='Supported stacks';}
   else if(page==='example'&&byId.has(id)){renderExample(byId.get(id),params.get('tab')||'preview');title=byId.get(id).title;}
   else if(page==='category'&&categories.some(c=>c.id===id)){renderExplore(id);title=categoryName(id);}
@@ -240,7 +240,7 @@ $('.skip-link').onclick=event=>{event.preventDefault();$('#main').focus();$('#ma
 mobileMedia.addEventListener('change',()=>{
   const focused=document.activeElement,sidebar=$('#sidebar'),focusInSidebar=sidebar.contains(focused);
   const mobile=mobileMedia.matches;
-  const desktopHidesFocus=!mobile&&(focused===$('#menu-toggle')||focused?.closest?.('.mobile-sidebar-head')||(focusInSidebar&&['playground','studio'].includes(document.documentElement.dataset.page)));
+  const desktopHidesFocus=!mobile&&(focused===$('#menu-toggle')||focused?.closest?.('.mobile-sidebar-head')||(focusInSidebar&&document.documentElement.dataset.page==='playground'));
   if(drawerOpen&&!mobile)toggleDrawer(false,false);
   sidebar.inert=mobile&&!drawerOpen;
   if(sidebar.inert&&focusInSidebar)$('#menu-toggle').focus({preventScroll:true});
