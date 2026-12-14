@@ -56,25 +56,25 @@ body::before{
 [data-theme="dark"] body::before{background:#101014c9}
 body:has(.pg-inspector[open])::before{opacity:1}
 body:has(.pg-inspector[open]) #app :is(.topbar,.sidebar,.catalog-intro,.catalog-toolbar,.catalog-result,.load-more,.site-footer,.pg-intro,.pg-collection-bar,.pg-app-board,.pg-board,.pg-footer,.demo-meta),
-body:has(.pg-inspector[open]) #app .demo-card:not(:has([data-inspecting])) .demo-cover{filter:var(--pg-underlay-filter,blur(12px))}
+body:has(.pg-inspector[open]) #app .demo-card[data-preview-visible]:not(:has([data-inspecting])) .demo-cover{filter:var(--pg-underlay-filter,blur(12px))}
 @keyframes pg-inspector-control-reveal{
-  from{opacity:.25;translate:0 var(--pg-control-offset,10px)}
+  from{opacity:.65;translate:0 var(--pg-control-offset,6px)}
   to{opacity:1;translate:0 0}
 }
 @media(prefers-reduced-motion:no-preference){
-  :root:not([data-motion="reduce"]) body::before{transition:opacity 340ms cubic-bezier(.32,.02,.23,1)}
+  :root:not([data-motion="reduce"]) body::before{transition:opacity 235ms cubic-bezier(.22,.75,.25,1)}
   :root:not([data-motion="reduce"]) #app :is(.topbar,.catalog-intro,.catalog-toolbar,.catalog-result,.load-more,.site-footer,.pg-intro,.pg-collection-bar,.pg-app-board,.pg-board,.pg-footer,.demo-meta),
-  :root:not([data-motion="reduce"]) #app .demo-card:not(:has([data-inspecting])) .demo-cover{
-    transition:filter 420ms cubic-bezier(.32,.02,.23,1);
+  :root:not([data-motion="reduce"]) #app .demo-card[data-preview-visible]:not(:has([data-inspecting])) .demo-cover{
+    transition:filter 285ms cubic-bezier(.22,.75,.25,1);
   }
   :root:not([data-motion="reduce"]) .pg-inspector[open] .pg-inspector-header,
   :root:not([data-motion="reduce"]) .pg-inspector[open] .pg-floating-nav,
   :root:not([data-motion="reduce"]) .pg-inspector[open] .lib-preview-controls{
-    animation:pg-inspector-control-reveal 300ms cubic-bezier(.2,.8,.2,1) var(--pg-control-delay,0ms) both;
+    animation:pg-inspector-control-reveal 235ms cubic-bezier(.2,.8,.2,1) var(--pg-control-delay,0ms) both;
   }
-  .pg-inspector-header{--pg-control-offset:-12px}
-  .lib-preview-controls{--pg-control-delay:45ms}
-  .pg-floating-nav{--pg-control-offset:16px;--pg-control-delay:95ms}
+  .pg-inspector-header{--pg-control-offset:-7px}
+  .lib-preview-controls{--pg-control-delay:25ms}
+  .pg-floating-nav{--pg-control-offset:9px;--pg-control-delay:48ms}
 }
 @media(prefers-reduced-transparency:reduce){
   :root{--pg-underlay-filter:none}

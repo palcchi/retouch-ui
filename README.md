@@ -9,8 +9,6 @@ An original Playground with 10 interactive UI studies, 12 app widgets, 9 optiona
 ## What is new
 
 - **[Supported stacks](https://palcchi.github.io/retouch-ui/#/implementations):** a short guide to applying the skill in existing web or native projects. The packaged starter source still lives in the repository.
-- **[Workspace demo](https://palcchi.github.io/retouch-ui/comparisons/workspace/):** add projects and tasks, edit and filter work, or undo a deletion in a browser-local workspace.
-- **[Landing-page comparison](https://palcchi.github.io/retouch-ui/comparisons/):** two complete Fieldwork pages from one brief, with the same content and functioning tasks. Compare a credible generic baseline with the Retouch-guided composition. This is an authored study, not a universal benchmark.
 - **[Easy agent installation](docs/installation.md):** install the portable skill with the Skills CLI, or download the complete folder. It adapts to the host agent and existing framework.
 
 - The same inspection experience now covers foundations, layouts, components, motion, states, flows, accessibility, practice, and quality. Each Library iframe expands in place inside its existing native dialog, preserving its draft, selection, timer, and browsing context. Floating **Preview**, **Get component**, and **Design guide** controls keep the specimen central.
@@ -296,7 +294,6 @@ src/demos/                         Focused library examples
 assets/playground/                 Retained public media and asset manifest
 docs/                              Playground brief, asset credits, handbook coverage
 implementations/                   Four patterns in nine real platform projects
-comparisons/                       Two complete Fieldwork pages and comparison viewer
 docs/installation.md               CLI, manual, update, and starter instructions
 llms.txt                           Machine-readable entry points and scope
 skills/retouch-ui/                  Portable agent skill, references, assets, and audit helper
@@ -316,7 +313,6 @@ GitHub Pages uses the GitHub Actions workflow. Pushes to main check the source, 
 
 - The cross-stack collection contains 4 concepts in 9 targets (36 implementations). It does not imply that all 114 vanilla examples have been ported to every framework.
 - Native source, JavaScript bundling, SDK compilation, simulator execution, and physical-device QA are separate validation levels. Read each implementation manifest and VALIDATION.md where present for the actual evidence.
-- The Fieldwork pages are authored examples with sample pricing and local interactions. Signup creates no account, takes no payment, and sends no data. Design differences are not measured conversion improvements.
 
 - The pattern studies demonstrate working UI mechanisms. The morph draft lasts in the mounted instance; feedback and tool selection use browser-local storage; progress advances by explicit input. These states do not imply server jobs or account synchronization.
 - The retained Music example plays a real licensed clip and Focus measures elapsed time. Playback errors, pause, completion, and reset have explicit UI states.
