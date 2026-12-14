@@ -186,7 +186,8 @@ const readme = [
   '## Learn without writing code',
   '',
   '**' + courseInfo.title + '** contains ' + (courseLessons.length - 1) + ' focused lessons and one final project. '
-    + 'Pip gives an authored brief, an optional example, graduated hints, and feedback against the exercise criteria. '
+    + 'Each exercise opens a focused page. Pip introduces its case, goal, and menus through a skippable guide, then gives contextual guidance as the learner selects, edits, and tests. The Guide button replays the introduction. '
+    + 'An optional example, graduated hints, and feedback against the exercise criteria remain available. '
     + 'The guided exercise unlocks its fresh challenge only after a verified Check. Completion never advances automatically.',
   '',
   '| Lesson | Focus | Practice |',
@@ -196,7 +197,8 @@ const readme = [
   'In Edit design, tap a component in the preview or choose its name, then drag its visible sliders and watch the live result. Categorical styles use visual choices; optional Quick choices offer starting values. '
     + 'Drag preview sections or use their move arrows. Switch to Try it to test the actual form. No code editor or setup is required. '
     + 'A failed Check gives one next adjustment with Show me; the full criterion list stays available. '
-    + 'On phones, the preview stays in one workspace while Components, Pip & task, and Check use the same bottom panel. Hide the panel for more preview space or expand it for longer controls. '
+    + 'The preview and tools stay inside one viewport: a side panel on desktop and a bottom panel on phones. Components, Pip & task, and Check share that panel. Hide it for more preview space or expand it on phones for longer controls. '
+    + 'Pip responds after settled changes and completed trials; live tips can be paused. Guide state stays separate from exercise progress and never earns a pass. '
     + 'Before and Pip’s example use separate preview instances, preserving the learner’s live form and design. '
     + 'Undo and Reset exercise are reversible within the mounted exercise. Drafts, checks, hints, and optional reflections are stored in this browser; blocked storage falls back to the open session. '
     + 'The responsive, recovery, and motion lessons require actual preview interactions, not only property values. '
@@ -336,8 +338,10 @@ const readme = [
   'src/course-state.js                Versioned drafts, evidence, attempts, guarded local progress',
   'src/course-exercise.js             Direct selection, Edit/Try modes, working reservation specimen',
   'src/course-controls.js             Contextual sliders, live values, visual styles and quick choices',
-  'src/course-mobile.js               Contained phone workspace, bottom panels and viewport lifecycle',
-  'src/course-pip.js                  Stable instructor and explicit result reactions',
+  'src/course-mobile.js               Focused desktop/phone workspace, panels and viewport lifecycle',
+  'src/course-guide.js                Case orientation, menu tour, focus and separate seen state',
+  'src/course-coaching.js             Stage-specific briefs and evidence-based authored guidance',
+  'src/course-pip.js                  Visible instructor, optional live tips and result reactions',
   'src/playground.js                  Pattern/app collections, native shared view, floating guidance',
   'src/library-inspector.js           In-place iframe dialog, source, guide, history integration',
   'src/ui-select.js                   Progressively enhanced shell selection controls',

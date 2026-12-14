@@ -22,7 +22,7 @@ const version=digest.digest('hex').slice(0,12);
 // Version all source-module imports so an updated HTML entry cannot load stale code.
 for(const file of sourceFiles){if(!file.endsWith('.js'))continue;const target=path.join(out,path.relative(root,file));let code=await readFile(target,'utf8');code=code.replace(/(from\s*['"])(\.[^'"\n]+\.js)(['"])/g,`$1$2?v=${version}$3`);code=code.replace(/(\.\/examples\/[^"'`\s]+\.html)/g,`$1?v=${version}`);await writeFile(target,code);}
 let index=await readFile(path.join(root,'index.html'),'utf8');
-index=index.replace(/\.\/src\/(font|styles|mascot|playground|library|implementations|navigation|course|course-exercise|course-controls)\.css/g,`./src/$1.css?v=${version}`).replace('./src/app.js',`./src/app.js?v=${version}`).replace('</head>',`<meta name="retouch-build" content="${version}">\n</head>`);
+index=index.replace(/\.\/src\/(font|styles|mascot|playground|library|implementations|navigation|course|course-guide|course-exercise|course-controls)\.css/g,`./src/$1.css?v=${version}`).replace('./src/app.js',`./src/app.js?v=${version}`).replace('</head>',`<meta name="retouch-build" content="${version}">\n</head>`);
 await writeFile(path.join(out,'index.html'),index);
 let preview=await readFile(path.join(root,'preview.html'),'utf8');preview=preview.replaceAll('./index.html',`./index.html?v=${version}`);await writeFile(path.join(out,'preview.html'),preview);
 await writeFile(path.join(out,'.nojekyll'),'');

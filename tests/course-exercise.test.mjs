@@ -46,6 +46,25 @@ function openExercise({focus=Object.keys(model),initial={},readOnly=false,system
 }
 const microtasks=async()=>{await Promise.resolve();await Promise.resolve();};
 
+test('button guidance after confirmation reveals the retained form only when the learner edits it',()=>{
+  const e=openExercise();try{
+    const name=e.$('input[name=name]'),email=e.$('input[name=email]'),form=e.$('.ce-form');
+    name.value='Rani Sample';email.value='rani@example.com';
+    e.button('Test failure').click();e.timersNow();e.button('Try again').click();e.timersNow();
+    assert.equal(form.dataset.state,'success');const evidence=JSON.stringify(e.evidence);
+    e.api.select('buttonHeight',{reveal:true,focus:true});
+    assert.equal(e.document.activeElement,e.button('Edit details'),'Try mode points to the visible return action.');
+    assert.equal(form.dataset.state,'success','Revealing a Try action does not run it.');
+    e.api.setMode('edit');e.api.select('buttonHeight',{reveal:true,focus:true});
+    const selected=e.$('[data-course-selected=buttonHeight]');
+    assert.ok(selected);assert.equal(selected.closest('[hidden]'),null);assert.equal(selected.tagName,'BUTTON');
+    assert.equal(form.dataset.state,'idle');assert.equal(e.$('.ce-form'),form);
+    assert.equal(name.value,'Rani Sample');assert.equal(email.value,'rani@example.com');
+    assert.equal(e.document.activeElement,e.$('[data-model-key=buttonHeight]'));
+    assert.equal(JSON.stringify(e.evidence),evidence);assert.equal(e.changes.length,0,'Revealing the design never edits settings or awards proof.');
+  }finally{e.close();}
+});
+
 test('focused native controls edit one persistent specimen without losing draft or control focus',()=>{
   const e=openExercise({focus:['titleSize','bodySize','primaryStyle']});try{
     assert.deepEqual(e.$$('[data-model-key]').map(node=>node.dataset.modelKey),['titleSize','bodySize','primaryStyle']);

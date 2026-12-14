@@ -1,6 +1,6 @@
 import {pipMarkup} from './playground-mascot.js';
 
-/** Recompose the existing lesson into a phone workspace without remounting it. */
+/** Keep one focused lesson workspace at every width without remounting its work. */
 export function mountCourseMobile(container,{onEdit=()=>{}}={}) {
   const document=container.ownerDocument,view=document.defaultView;
   const abort=new view.AbortController();
@@ -8,11 +8,11 @@ export function mountCourseMobile(container,{onEdit=()=>{}}={}) {
   const workspace=$('.course-workspace'),preview=$('[data-course-preview]');
   const panels={edit:$('.course-properties'),pip:$('.course-instruction'),review:$('.course-review')};
   const query=view.matchMedia('(max-width: 740px)');
-  const header=document.querySelector('.topbar');
-  let active=false,disposed=false,panel='none',expanded=false,frame=0,lastHeight=0;
+  const comparisonQuery=view.matchMedia('(min-width: 1100px)');
+  let compact=Boolean(query.matches),comparisonTabs=Boolean(comparisonQuery.matches),disposed=false,panel=compact?'none':'edit',expanded=false,frame=0,lastHeight=0;
 
   const bar=document.createElement('div');
-  bar.className='course-mobile-actions';bar.hidden=true;bar.setAttribute('aria-label','Lesson tools');
+  bar.className='course-mobile-actions';bar.setAttribute('role','group');bar.setAttribute('aria-label','Lesson tools');
   bar.innerHTML='<button type="button" data-course-panel="edit" aria-controls="course-properties" aria-expanded="false">Components</button>'+
     '<button type="button" data-course-panel="pip" aria-controls="course-mobile-instruction" aria-expanded="false">'+pipMarkup({className:'course-mobile-pip'})+'<span>Pip &amp; task</span></button>';
   const editButton=bar.querySelector('[data-course-panel="edit"]'),pipButton=bar.querySelector('[data-course-panel="pip"]');
@@ -21,12 +21,12 @@ export function mountCourseMobile(container,{onEdit=()=>{}}={}) {
 
   const panelHead=document.createElement('div');
   panelHead.className='course-mobile-panel-head';panelHead.hidden=true;
-  panelHead.innerHTML='<h2 data-course-panel-title>Components</h2><button type="button" data-course-panel-expand aria-expanded="false" aria-label="Expand bottom panel">More room</button><button type="button" data-course-panel-close aria-label="Hide bottom panel">Hide</button>';
+  panelHead.innerHTML='<h2 data-course-panel-title>Components</h2><button type="button" data-course-panel-expand aria-expanded="false" aria-label="Expand panel">More room</button><button type="button" data-course-panel-close aria-label="Hide panel">Hide</button>';
   const title=panelHead.querySelector('h2'),expand=panelHead.querySelector('[data-course-panel-expand]'),close=panelHead.querySelector('[data-course-panel-close]');
   workspace.append(panelHead,bar);
 
-  // These simple controls move; the preview, inputs, renderer, and edit panels
-  // keep their original DOM owner at every breakpoint.
+  // Move chrome once. The preview, inputs, renderer, and edit panels retain
+  // their owners; every original location is restored only during cleanup.
   const mobileCheck=$('[data-course-check-inline]'),lessonMeta=$('.course-lesson-meta');
   const history=$('.course-canvas-footer > div'),footer=$('.course-footer');
   const editingBar=$('[data-course-preview] .ce-editing-bar'),device=$('.course-device'),previewToolbar=$('.course-preview-toolbar');
@@ -38,30 +38,42 @@ export function mountCourseMobile(container,{onEdit=()=>{}}={}) {
   const lessonTitle=document.createElement('p');lessonTitle.className='course-mobile-lesson-title';lessonTitle.textContent=$('.course-lesson-heading h1').textContent;lessonTitle.hidden=true;panels.pip.prepend(lessonTitle);
   const settings=document.createElement('div');settings.className='course-mobile-settings';settings.hidden=true;panels.pip.append(settings);
   const originalCheckLabel=mobileCheck.innerHTML;
+  const originalCheckName=mobileCheck.getAttribute('aria-label');
+  const originalPanelVisibility=new Map(Object.values(panels).map(node=>[node,node.hidden]));
+
+  container.dataset.courseFocus='true';
+  document.documentElement.classList.add('course-focus-active');
+  bar.append(mobileCheck);mobileCheck.textContent='Check';mobileCheck.setAttribute('aria-label','Check with Pip');
+  panels.pip.append(lessonMeta,footer);historyHost.append(history);
+  previewToolbar.prepend(editingBar);settings.append(device);
+  historyHost.hidden=false;lessonTitle.hidden=false;settings.hidden=false;
 
   function on(node,type,listener) {node?.addEventListener(type,listener,{signal:abort.signal});}
   function focus(node) {node?.focus({preventScroll:true});}
+  function triggerFor(key){return key==='pip'?pipButton:key==='review'?mobileCheck:editButton;}
   function updatePanels() {
+    const enlarged=compact&&expanded;
     container.dataset.coursePanel=panel;
-    container.dataset.coursePanelExpanded=String(expanded);
-    for(const [key,node] of Object.entries(panels))node.hidden=active&&key!==panel;
-    bar.hidden=!active;panelHead.hidden=!active||panel==='none';
-    editButton.setAttribute('aria-expanded',String(active&&panel==='edit'));
-    pipButton.setAttribute('aria-expanded',String(active&&panel==='pip'));
+    container.dataset.coursePanelExpanded=String(enlarged);
+    for(const [key,node] of Object.entries(panels))node.hidden=key!==panel;
+    panelHead.hidden=panel==='none';
+    editButton.setAttribute('aria-expanded',String(panel==='edit'));
+    pipButton.setAttribute('aria-expanded',String(panel==='pip'));
     title.textContent=panel==='pip'?'Pip & task':panel==='review'?'Pip’s feedback':'Components';
-    expand.setAttribute('aria-expanded',String(expanded));expand.textContent=expanded?'Less room':'More room';
-    expand.setAttribute('aria-label',expanded?'Reduce bottom panel':'Expand bottom panel');
+    expand.hidden=!compact;expand.setAttribute('aria-expanded',String(enlarged));expand.textContent=enlarged?'Less room':'More room';
+    expand.setAttribute('aria-label',enlarged?'Reduce panel':'Expand panel');
   }
   function setPanel(next,{focusPanel=false}={}) {
-    if(disposed||!active||!['none','edit','pip','review'].includes(next))return false;
-    const oldPanel=panels[panel],focused=document.activeElement;
+    if(disposed||!['none','edit','pip','review'].includes(next))return false;
+    const previous=panel,oldPanel=panels[previous],focused=document.activeElement;
     const hidesFocus=oldPanel&&oldPanel!==panels[next]&&oldPanel.contains(focused);
     if(next!==panel)expanded=false;
     panel=next;updatePanels();
     if(focusPanel&&panels[next]) {
-      const target=next==='review'?$('[data-course-feedback]'):panels[next];
+      const feedback=$('[data-course-feedback]');
+      const target=next==='review'&&feedback&&!feedback.hidden?feedback:panels[next];
       if(target&&!target.hidden){if(!target.hasAttribute('tabindex'))target.tabIndex=-1;focus(target);}
-    } else if(hidesFocus) focus(next==='pip'?pipButton:editButton);
+    } else if(hidesFocus) focus(triggerFor(next==='none'?previous:next));
     queueMeasure();return true;
   }
   function revealFocused() {
@@ -76,14 +88,11 @@ export function mountCourseMobile(container,{onEdit=()=>{}}={}) {
     else if(bounds.bottom>bottom)port.scrollTop+=bounds.bottom-bottom;
   }
   function measure() {
-    frame=0;if(disposed||!active)return;
+    frame=0;if(disposed)return;
     const vv=view.visualViewport;
     // A pinch is magnification, not a keyboard or a request to reflow the editor.
     if(vv&&Math.abs((vv.scale||1)-1)>.05)return;
-    const offset=vv?.offsetTop||0,visibleHeight=vv?.height||view.innerHeight;
-    const headerBottom=header?.getBoundingClientRect().bottom||0;
-    const top=Math.max(offset,Math.min(headerBottom,offset+visibleHeight));
-    const height=Math.max(0,visibleHeight-(top-offset));
+    const top=vv?.offsetTop||0,height=Math.max(0,vv?.height||view.innerHeight);
     const changed=Math.abs(lastHeight-height)>1;lastHeight=height;
     container.style.setProperty('--course-visual-top',top+'px');
     container.style.setProperty('--course-visual-height',height+'px');
@@ -91,69 +100,53 @@ export function mountCourseMobile(container,{onEdit=()=>{}}={}) {
     if(changed)revealFocused();
   }
   function queueMeasure(){if(!disposed&&!frame)frame=view.requestAnimationFrame(measure);}
-  function syncComparison(){if(!disposed)editingBar.hidden=active&&container.dataset.courseDisplay!=='work'?true:originalModeHidden;}
-  function syncLayout() {
+  function syncComparison(){if(!disposed)editingBar.hidden=container.dataset.courseDisplay!=='work'?true:originalModeHidden;}
+  function syncLayout({immediate=false}={}) {
     if(disposed)return;
-    const next=Boolean(query.matches);
-    if(next===active){queueMeasure();return;}
-    const focused=document.activeElement;
-    active=next;container.dataset.courseMobile=String(active);
-    document.documentElement.classList.toggle('course-mobile-active',active);
-    if(active) {
-      bar.append(mobileCheck);mobileCheck.textContent='Check';mobileCheck.setAttribute('aria-label','Check with Pip');
-      panels.pip.append(lessonMeta,footer);historyHost.append(history);
-      previewToolbar.prepend(editingBar);settings.append(device);
-      historyHost.hidden=false;lessonTitle.hidden=false;settings.hidden=false;
-      panel=Object.entries(panels).find(([,node])=>node.contains(focused))?.[0]||'none';
-    } else {
-      for(const {node,marker} of movable)marker.after(node);
-      mobileCheck.innerHTML=originalCheckLabel;mobileCheck.removeAttribute('aria-label');
-      historyHost.hidden=true;lessonTitle.hidden=true;settings.hidden=true;expanded=false;
-      container.style.removeProperty('--course-visual-top');container.style.removeProperty('--course-visual-height');
-      delete container.dataset.courseShort;
-    }
+    const next=Boolean(query.matches),nextTabs=Boolean(comparisonQuery.matches),tabsChanged=nextTabs!==comparisonTabs,focused=document.activeElement;
+    compact=next;container.dataset.courseMobile=String(compact);
+    comparisonTabs=nextTabs;
+    document.documentElement.classList.toggle('course-mobile-active',compact);
     updatePanels();
     syncComparison();
-    if(focused?.isConnected) {
-      if(active&&focused.matches('[data-course-view]'))focus($('[data-course-view-select]'));
-      else if(!active&&focused.matches('[data-course-view-select]'))focus($('[data-course-view][aria-pressed="true"]'));
-      else if(!active&&(bar.contains(focused)||panelHead.contains(focused)))focus(preview.hidden?$('[data-course-view][aria-pressed="true"]'):editingBar.querySelector('.ce-mode-button[aria-pressed="true"]'));
-      else if(focused!==document.activeElement)focus(focused);
+    if(focused?.isConnected&&container.contains(focused)) {
+      if(tabsChanged&&!comparisonTabs&&focused.matches('[data-course-view]'))focus($('[data-course-view-select]'));
+      else if(tabsChanged&&comparisonTabs&&focused.matches('[data-course-view-select]'))focus($('[data-course-view][aria-pressed="true"]'));
+      else if(!compact&&focused===expand)focus(close);
     }
-    if(active)measure();
+    if(immediate)measure();else queueMeasure();
   }
   on(editButton,'click',()=>{
     if(panel==='edit')setPanel('none');else {setPanel('edit');onEdit();}
   });
   on(pipButton,'click',()=>setPanel(panel==='pip'?'none':'pip',{focusPanel:panel!=='pip'}));
-  const triggerFor=key=>key==='pip'?pipButton:key==='review'?mobileCheck:editButton;
   on(close,'click',()=>{const previous=panel;setPanel('none');focus(triggerFor(previous));});
-  on(expand,'click',()=>{expanded=!expanded;updatePanels();queueMeasure();});
+  on(expand,'click',()=>{if(!compact||panel==='none')return;expanded=!expanded;updatePanels();queueMeasure();});
   on(container,'keydown',event=>{
-    if(active&&panel!=='none'&&event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();const previous=panel;setPanel('none');focus(triggerFor(previous));}
+    if(panel!=='none'&&event.key==='Escape'&&!event.defaultPrevented&&container.dataset.courseGuideActive!=='true'){event.preventDefault();const previous=panel;setPanel('none');focus(triggerFor(previous));}
   });
   on(preview,'focusin',event=>{
-    if(active&&event.target.matches('input:not([readonly]),textarea:not([readonly])'))setPanel('none');
+    if(event.target.matches('input:not([readonly]),textarea:not([readonly])'))setPanel('none');
   });
   on(view,'resize',queueMeasure);
   on(view.visualViewport,'resize',queueMeasure);on(view.visualViewport,'scroll',queueMeasure);
-  const headerObserver=header&&view.ResizeObserver?new view.ResizeObserver(queueMeasure):null;
-  headerObserver?.observe(header);
   query.addEventListener?.('change',syncLayout);
-  syncLayout();
+  comparisonQuery.addEventListener?.('change',syncLayout);
+  syncLayout({immediate:true});
 
   function destroy() {
-    if(disposed)return;disposed=true;abort.abort();query.removeEventListener?.('change',syncLayout);headerObserver?.disconnect();
+    if(disposed)return;disposed=true;abort.abort();query.removeEventListener?.('change',syncLayout);comparisonQuery.removeEventListener?.('change',syncLayout);
     if(frame)view.cancelAnimationFrame(frame);
     for(const {node,marker} of movable){marker.after(node);marker.remove();}
-    mobileCheck.innerHTML=originalCheckLabel;mobileCheck.removeAttribute('aria-label');
+    mobileCheck.innerHTML=originalCheckLabel;
+    if(originalCheckName===null)mobileCheck.removeAttribute('aria-label');else mobileCheck.setAttribute('aria-label',originalCheckName);
     editingBar.hidden=originalModeHidden;
-    for(const node of Object.values(panels))node.hidden=false;
+    for(const [node,hidden] of originalPanelVisibility)node.hidden=hidden;
     if(originalPipId)panels.pip.id=originalPipId;else panels.pip.removeAttribute('id');
     bar.remove();panelHead.remove();historyHost.remove();lessonTitle.remove();settings.remove();
-    document.documentElement.classList.remove('course-mobile-active');
-    for(const key of ['courseMobile','coursePanel','coursePanelExpanded','courseShort'])delete container.dataset[key];
+    document.documentElement.classList.remove('course-focus-active','course-mobile-active');
+    for(const key of ['courseFocus','courseMobile','coursePanel','coursePanelExpanded','courseShort'])delete container.dataset[key];
     container.style.removeProperty('--course-visual-top');container.style.removeProperty('--course-visual-height');
   }
-  return {get active(){return active;},get panel(){return panel;},setPanel,syncComparison,refresh:queueMeasure,destroy};
+  return {get active(){return !disposed;},get compact(){return compact;},get panel(){return panel;},setPanel,syncComparison,refresh:queueMeasure,destroy};
 }

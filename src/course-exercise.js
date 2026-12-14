@@ -34,7 +34,7 @@ function normalizeModel(value) {
 
 function cloneModel(model) { return {...model,order:[...model.order]}; }
 
-export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise={},model,readOnly=false,onChange,onEvidence,onSelection,onModeChange,notify}={}) {
+export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise={},model,readOnly=false,onChange,onCommit,onEvidence,onSelection,onModeChange,notify}={}) {
   if (!previewHost?.ownerDocument || !controlsHost?.ownerDocument) throw new TypeError('Course exercise hosts are required.');
   const document = previewHost.ownerDocument, view = document.defaultView;
   const prefix = 'course-exercise-'+(++exerciseSequence);
@@ -196,7 +196,8 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
 
   const controlsController = mountCourseControls(controlsHost,{
     focusKeys,model:cloneModel(currentModel),readOnly:locked,
-    onChange:(patch,key)=>{if(!locked && !destroyed)commit(patch,key);},
+    onChange:(patch,key)=>{if(!locked && !destroyed)commit(patch,key,{settled:false});},
+    onCommit:detail=>{if(!locked&&!destroyed)onCommit?.(cloneModel(currentModel),detail);},
     onSelect:(key,detail)=>{
       if (locked || destroyed) return;
       setMode('edit');selectControl(key,{reveal:true,revealControls:false,block:detail?.block});
@@ -206,13 +207,16 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
   function firstKey(keys) {
     return keys.includes(selectedKey) && focusKeys.has(selectedKey) ? selectedKey : keys.find(key=>focusKeys.has(key));
   }
+  function visiblePrimaryAction() {
+    return !submit.closest('[hidden]')?submit:!retry.closest('[hidden]')?retry:edit;
+  }
   function targetForKey(key) {
     if (selectedTarget && previewHost.contains(selectedTarget) && !selectedTarget.closest('[hidden]')) return selectedTarget;
     const targets={
       titleSize:title,bodySize:description,lineHeight:description,measure:description,ink:description,
       groupGap:blocks.details,padding:card,sectionGap:card,
-      primaryStyle:submit.hidden?(retry.hidden?form:retry):submit,
-      buttonHeight:submit.hidden?(retry.hidden?form:retry):submit,
+      primaryStyle:visiblePrimaryAction(),
+      buttonHeight:visiblePrimaryAction(),
       layout:formBody.hidden?blocks.details:fields,
       inlineError:form,preserveInput:form,recovery:form,
       motionStyle:confirmation.hidden?blocks.booking:confirmation,
@@ -272,12 +276,15 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
   function focusTrialTarget(key) {
     if (stateKeys.includes(key)) return key==='recovery' && !retry.hidden ? retry : failureButton;
     if (motionKeys.includes(key)) return key==='respectReduced' ? reducedButton : replayButton;
-    if (['primaryStyle','buttonHeight'].includes(key)) return submit.hidden ? (retry.hidden?edit:retry) : submit;
+    if (['primaryStyle','buttonHeight'].includes(key)) return visiblePrimaryAction();
     return null;
   }
   function selectControl(key,{reveal=false,focus=false,target,block,revealControls=reveal}={}) {
     if (destroyed || !focusKeys.has(key)) return;
     selectedKey=key;selectedTarget=target || null;
+    // Choosing the button for editing returns to the same entered form, so its
+    // size/style has a visible specimen even after a successful trial.
+    if(!locked&&interactionMode==='edit'&&phase==='success'&&['primaryStyle','buttonHeight'].includes(key))resetTrial();
     if (block && blockOrder.includes(block)) selectedBlock=block;
     controlsController.select(key,{focus:focus && interactionMode==='edit' && !locked,reveal:revealControls});
     refreshEditableTargets();renderSelection();
@@ -458,10 +465,11 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
     }
     currentModel=normalized;modelRevision++;applyModel();
   }
-  function commit(patch,key) {
+  function commit(patch,key,{settled=true}={}) {
     if (locked || destroyed) return;
     replaceModel({...currentModel,...patch});selectControl(key);
     onChange?.(cloneModel(currentModel));
+    if(settled)onCommit?.(cloneModel(currentModel),{key,keys:Object.keys(patch)});
     // The parent invalidates old evidence in onChange before this measurement.
     queueMeasure();
   }

@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import {mountCourse} from '../src/course.js';
 import {COURSE_PROGRESS_KEY} from '../src/course-state.js';
+import {COURSE_GUIDE_STORAGE_KEY} from '../src/course-guide.js';
 
 // These exercise the real host, controls, checks, and storage boundary together.
 // They do not establish rendered layout, physical-device input, or screen-reader output.
-function createHost({lessonId='hierarchy',stage='practice',saved,storageFails=false,controlTimers=false,mobile=false,withVisualViewport=mobile,height=800}={}) {
+function createHost({lessonId='hierarchy',stage='practice',saved,savedGuide,storageFails=false,controlTimers=false,mobile=false,withVisualViewport=mobile,height=800,dismissGuide=true}={}) {
   const errors=[],notifications=[],console=new VirtualConsole();
   console.on('jsdomError',error=>errors.push(error.cause?.message||error.message));
-  const dom=new JSDOM('<main id="course-host"></main>',{url:'https://retouch.example/#/learn',pretendToBeVisual:true,virtualConsole:console});
+  const dom=new JSDOM('<main id="course-host" tabindex="-1"></main>',{url:'https://retouch.example/#/learn',pretendToBeVisual:true,virtualConsole:console});
   const w=dom.window,d=w.document,container=d.querySelector('main'),frames=new Map(),queries=new Map(),timers=new Map(),scrollCalls=[];
   let frameId=0,timerId=0,api;
   w.innerWidth=mobile?390:1280;w.innerHeight=height;
@@ -47,16 +48,23 @@ function createHost({lessonId='hierarchy',stage='practice',saved,storageFails=fa
     visualViewport.dispatchEvent(new w.Event(type));
   }
   w.ResizeObserver=class{observe(){}unobserve(){}disconnect(){}};
+  // JSDOM does not implement the native top layer; model its open/close events only.
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;this.querySelector('[autofocus]')?.focus();};
+  w.HTMLDialogElement.prototype.close=function(){if(this.open){this.open=false;this.dispatchEvent(new w.Event('close'));}};
   w.Element.prototype.scrollIntoView=function(options){scrollCalls.push({node:this,options});};
   w.Element.prototype.animate=function(){return{finished:Promise.resolve(),cancel(){},finish(){},pause(){},play(){},playState:'finished'};};
   if(storageFails)Object.defineProperty(w,'localStorage',{value:{getItem:()=>null,setItem(){throw new Error('Storage is unavailable');},removeItem(){}},configurable:true});
   if(saved!==undefined)w.localStorage.setItem(COURSE_PROGRESS_KEY,saved);
+  if(savedGuide!==undefined)w.localStorage.setItem(COURSE_GUIDE_STORAGE_KEY,savedGuide);
   const $=selector=>container.querySelector(selector);
   function mount(id,nextStage='practice') {
     api?.destroy();
     const hash=id?'#/learn/'+id+(nextStage==='challenge'?'?stage=challenge':''):'#/learn';
     w.history.replaceState(null,'',hash);
     api=mountCourse(container,{lessonId:id,stage:nextStage,notify:message=>notifications.push(message)});
+    container.focus({preventScroll:true});
+    // Existing design tests explicitly dismiss orientation; guide tests leave it fresh.
+    if(dismissGuide&&api.replayGuide?.())$('dialog.course-guide [data-guide-action="skip"]').click();
     return api;
   }
   function control(key) {
@@ -66,7 +74,10 @@ function createHost({lessonId='hierarchy',stage='practice',saved,storageFails=fa
     return input;
   }
   function openControls(){
-    if(container.dataset.courseMobile==='true'&&container.dataset.coursePanel!=='edit')$('[data-course-panel="edit"]').click();
+    if(container.dataset.courseFocus==='true'&&container.dataset.coursePanel!=='edit')$('[data-course-panel="edit"]').click();
+  }
+  function openInstruction(){
+    if(container.dataset.courseFocus==='true'&&container.dataset.coursePanel!=='pip')$('[data-course-panel="pip"]').click();
   }
   function set(key,value) {
     openControls();
@@ -105,9 +116,14 @@ function createHost({lessonId='hierarchy',stage='practice',saved,storageFails=fa
   return {w,d,container,$,control,set,preset,chooseComponent,input,mount,resize,resizeVisualViewport,errors,notifications,frames,scrollCalls,
     click(selector){const button=$(selector);assert.ok(button,selector+' is present');button.click();return button;},
     clickMode(mode){return this.click('[data-course-preview] .ce-mode-button[data-mode="'+mode+'"], .course-preview-toolbar .ce-mode-button[data-mode="'+mode+'"]');},
-    check(){return this.click('[data-course-check]');},
+    check(){return this.click('[data-course-check-inline]');},
     checkInline(){return this.click('[data-course-check-inline]');},
+    hint(){openInstruction();return this.click('.course-pip-hint');},
+    example(){openInstruction();return this.click('.course-pip-example');},
+    replayGuide(){return api.replayGuide?.()||false;},
+    get guideActive(){return Boolean(api.guideActive);},
     saved(){return w.localStorage.getItem(COURSE_PROGRESS_KEY);},
+    guideSaved(){return w.localStorage.getItem(COURSE_GUIDE_STORAGE_KEY);},
     progress(){return JSON.parse(this.saved());},
     framesNow(){const pending=[...frames.values()];frames.clear();pending.forEach(callback=>callback(0));},
     mediaListeners(query){return queries.get(query)?.listeners.size||0;},
@@ -124,10 +140,10 @@ function meetHierarchyBrief(h,{challenge=false}={}) {
   h.set('primaryStyle','solid');
 }
 
-function assertMobilePanel(h,panel){
+function assertPanel(h,panel){
   assert.equal(h.container.dataset.coursePanel,panel);
   for(const [name,selector] of [['edit','.course-properties'],['pip','.course-instruction'],['review','.course-review']]){
-    assert.equal(h.$(selector).hidden,name!==panel,name+' visibility follows the selected bottom panel');
+    assert.equal(h.$(selector).hidden,name!==panel,name+' visibility follows the selected workspace panel');
   }
   assert.equal(h.$('.course-mobile-panel-head').hidden,panel==='none');
   for(const name of ['edit','pip'])assert.equal(h.$('button[data-course-panel="'+name+'"]').getAttribute('aria-expanded'),String(name===panel));
@@ -232,12 +248,14 @@ test('evidence guidance enters Try it without fabricating failure or retry, whic
     h.input('[data-course-preview] input[name="name"]','Ari Sample');
     h.input('[data-course-preview] input[name="email"]','ari@example.com');
     const failure=[...h.container.querySelectorAll('[data-course-preview] .ce-test-actions button')].find(button=>button.textContent==='Test failure');
-    assert.ok(failure);failure.click();
+    assert.ok(failure);const beforeFailureTeaching=h.$('.course-pip-coach-message').textContent;failure.click();
     assert.equal(h.$('[data-course-preview] .ce-form').dataset.state,'pending');
     assert.equal(stage().evidence.testedFailure,false,'Starting a request is not a completed failure test.');
+    assert.equal(h.$('.course-pip-coach-message').textContent,beforeFailureTeaching);
     h.timersNow();
     assert.equal(h.$('[data-course-preview] .ce-form').dataset.state,'error');
     assert.equal(stage().evidence.testedFailure,true);assert.equal(stage().evidence.testedRetry,false);
+    assert.notEqual(h.$('.course-pip-coach-message').textContent,beforeFailureTeaching,'Pip reacts after the actual failure evidence exists.');
     h.checkInline();assert.equal(h.$('[data-course-fix]').dataset.courseFix,'testedRetry');
     h.clickMode('edit');
     const beforeRetryGuidance=h.saved();h.click('[data-course-fix="testedRetry"]');
@@ -246,12 +264,14 @@ test('evidence guidance enters Try it without fabricating failure or retry, whic
     assert.equal(stage().evidence.testedRetry,false);assert.equal(stage().passed,false);
     assert.equal(h.$('[data-course-preview] input[name="name"]').value,'Ari Sample');
     assert.equal(h.$('[data-course-preview] input[name="email"]').value,'ari@example.com');
-    h.click('[data-course-preview] .ce-retry');
+    const beforeRetryTeaching=h.$('.course-pip-coach-message').textContent;h.click('[data-course-preview] .ce-retry');
     assert.equal(h.$('[data-course-preview] .ce-form').dataset.state,'pending');
     assert.equal(stage().evidence.testedRetry,false);
+    assert.equal(h.$('.course-pip-coach-message').textContent,beforeRetryTeaching);
     h.timersNow();
     assert.equal(h.$('[data-course-preview] .ce-form').dataset.state,'success');
     assert.equal(stage().evidence.testedRetry,true);assert.equal(stage().passed,false);
+    assert.notEqual(h.$('.course-pip-coach-message').textContent,beforeRetryTeaching);
     assert.equal(h.$('[data-course-stage="challenge"]').disabled,true);
     h.checkInline();
     assert.equal(stage().passed,true);assert.equal(stage().attempts,3);
@@ -268,7 +288,7 @@ test('Before and Pip’s example keep the learner’s live DOM, entered form det
     h.clickMode('try');
     const name=h.input('[data-course-preview] input[name="name"]','Ari Sample');
     const email=h.input('[data-course-preview] input[name="email"]','ari@example.com');
-    h.click('.course-pip-example');await h.flush();
+    h.example();await h.flush();
     assert.equal(h.$('[data-course-preview]').hidden,true);assert.equal(h.$('[data-course-comparison]').hidden,false);
     assert.notEqual(h.$('[data-course-comparison] .ce-form'),form);
     assert.equal(h.$('.course-pip-example').getAttribute('aria-pressed'),'true');
@@ -290,17 +310,24 @@ test('Before and Pip’s example keep the learner’s live DOM, entered form det
   }finally{h.close();}
 });
 
-test('Pip’s hints remain available in the instruction while the learner edits, including after the final hint',async()=>{
+test('Pip keeps hints during slider input and teaches after a committed edit or distinct selection',async()=>{
   const h=createHost();
   try{
+    h.chooseComponent('heading');
     const message=h.$('.course-pip-message'),intro=message.textContent;
-    h.click('.course-pip-hint');const firstHint=message.textContent;assert.notEqual(firstHint,intro);
+    h.hint();const firstHint=message.textContent;assert.notEqual(firstHint,intro);
     h.set('titleSize',28);await h.flush();assert.equal(message.textContent,firstHint);
-    h.click('.course-pip-hint');h.click('.course-pip-hint');
+    h.hint();h.hint();
     const finalHint=message.textContent;assert.notEqual(finalHint,firstHint);assert.equal(h.$('.course-pip-hint').disabled,true);
-    h.set('bodySize',17);await h.flush();assert.equal(message.textContent,finalHint);
-    h.check();assert.equal(h.$('[data-course-feedback]').dataset.passed,'false');
-    h.set('primaryStyle','outline');await h.flush();assert.equal(message.textContent,finalHint,'Editing restores useful guidance rather than a stale check verdict.');
+    const heading=h.set('titleSize',30);await h.flush();assert.equal(message.textContent,finalHint,'Dragging a slider does not announce every input tick.');
+    heading.dispatchEvent(new h.w.Event('change',{bubbles:true}));await h.flush();
+    const committed=message.textContent;assert.notEqual(committed,finalHint,'A settled change receives new contextual teaching.');
+    assert.equal(h.$('.course-pip-coach-message').textContent,committed);
+    const saved=h.saved();h.chooseComponent('text');await h.flush();
+    assert.notEqual(message.textContent,committed);assert.equal(h.saved(),saved,'Selecting another component changes the teaching, not exercise progress.');
+    h.check();assert.equal(h.$('[data-course-feedback]').dataset.passed,'false');const checkedMessage=message.textContent;
+    h.set('primaryStyle','outline');await h.flush();assert.notEqual(message.textContent,checkedMessage);
+    assert.equal(h.$('[data-course-feedback]').hidden,true);assert.equal(h.$('.course-pip-hint').disabled,true);
     assert.deepEqual(h.errors,[]);
   }finally{h.close();}
 });
@@ -378,14 +405,14 @@ test('mobile panels open from the canvas, preserve the live editor, and return f
   const h=createHost({mobile:true,withVisualViewport:false});
   try{
     assert.equal(h.container.dataset.courseMobile,'true');assert.ok(h.d.documentElement.classList.contains('course-mobile-active'));
-    assertMobilePanel(h,'none');
+    assertPanel(h,'none');
     assert.equal(h.$('.course-mobile-actions').hidden,false);
     assert.equal(h.$('[data-course-check-inline]').parentElement,h.$('.course-mobile-actions'));
     assert.equal(h.$('[data-course-check-inline]').textContent,'Check');
     assert.equal(h.container.style.getPropertyValue('--course-visual-height'),'800px','The workspace also works without visualViewport.');
     const preview=h.$('[data-course-preview] .course-exercise-preview'),form=h.$('.ce-form'),controls=h.$('[data-course-controls] .course-exercise-controls');
     const initial=h.saved();h.click('[data-course-preview] .ce-title');
-    assertMobilePanel(h,'edit');
+    assertPanel(h,'edit');
     assert.equal(h.$('[data-component-choice="heading"]').getAttribute('aria-pressed'),'true');
     assert.equal(h.saved(),initial,'Selecting the heading does not edit or check the design.');
     const slider=h.control('titleSize');assert.equal(slider.closest('details'),null,'The primary numeric editor is a visible slider.');
@@ -394,16 +421,16 @@ test('mobile panels open from the canvas, preserve the live editor, and return f
     h.click('[data-course-panel-expand]');
     assert.equal(h.container.dataset.coursePanelExpanded,'true');assert.equal(h.$('[data-course-panel-expand]').getAttribute('aria-expanded'),'true');
     const pipTrigger=h.$('button[data-course-panel="pip"]');pipTrigger.focus();pipTrigger.click();
-    assertMobilePanel(h,'pip');assert.equal(h.container.dataset.coursePanelExpanded,'false');
+    assertPanel(h,'pip');assert.equal(h.container.dataset.coursePanelExpanded,'false');
     assert.equal(h.d.activeElement,h.$('.course-instruction'));
     h.d.activeElement.dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
-    assertMobilePanel(h,'none');assert.equal(h.d.activeElement,pipTrigger);
+    assertPanel(h,'none');assert.equal(h.d.activeElement,pipTrigger);
     const editTrigger=h.$('button[data-course-panel="edit"]');editTrigger.focus();editTrigger.click();
-    assertMobilePanel(h,'edit');assert.equal(h.d.activeElement,editTrigger,'Opening Components leaves ordinary trigger focus intact.');
+    assertPanel(h,'edit');assert.equal(h.d.activeElement,editTrigger,'Opening Components leaves ordinary trigger focus intact.');
     h.click('button[data-course-panel="pip"]');h.click('.course-edit-jump');
-    assertMobilePanel(h,'edit');assert.equal(h.d.activeElement,slider,'Start editing focuses the primary slider without opening Quick choices.');
+    assertPanel(h,'edit');assert.equal(h.d.activeElement,slider,'Start editing focuses the primary slider without opening Quick choices.');
     h.click('[data-course-panel-close]');
-    assertMobilePanel(h,'none');assert.equal(h.d.activeElement,h.$('button[data-course-panel="edit"]'));
+    assertPanel(h,'none');assert.equal(h.d.activeElement,h.$('button[data-course-panel="edit"]'));
     assert.equal(h.$('[data-course-preview] .course-exercise-preview'),preview);assert.equal(h.$('.ce-form'),form);
     assert.equal(h.$('[data-course-controls] .course-exercise-controls'),controls);assert.equal(h.control('titleSize'),slider);
     assert.equal(h.saved(),edited,'Opening, resizing, and hiding panels preserve the existing draft and progress.');
@@ -416,57 +443,61 @@ test('mobile Check and Show me keep feedback and numeric editing inside the work
   const h=createHost({mobile:true});
   try{
     const check=h.$('[data-course-check-inline]');h.checkInline();
-    assertMobilePanel(h,'review');
+    assertPanel(h,'review');
     assert.equal(h.d.activeElement,h.$('[data-course-feedback]'));
     assert.equal(h.$('[data-course-feedback]').dataset.passed,'false');
     assert.equal(h.$('.course-result-details').open,false);
     const failed=h.saved();h.click('[data-course-fix="titleSize"]');
-    assertMobilePanel(h,'edit');
+    assertPanel(h,'edit');
     assert.equal(h.d.activeElement,h.control('titleSize'),'Numeric guidance focuses the actual range, without opening numeric presets.');
     assert.equal(h.control('titleSize').closest('[hidden]'),null);
     assert.equal(h.$('[data-component-panel="heading"] .cc-quick-choices').open,false);
     assert.equal(h.saved(),failed,'Show me does not edit the model, add an attempt, or complete a criterion.');
     h.set('titleSize',32);h.preset('primaryStyle','solid');h.checkInline();
-    assertMobilePanel(h,'review');assert.equal(h.d.activeElement,h.$('[data-course-feedback]'));
+    assertPanel(h,'review');assert.equal(h.d.activeElement,h.$('[data-course-feedback]'));
     assert.equal(h.$('[data-course-feedback]').dataset.passed,'true');
     assert.equal(h.$('[data-course-stage="challenge"]').disabled,false);
     assert.equal(h.$('[data-course-next]').hidden,false);assert.equal(h.$('[data-course-next]').getAttribute('href'),'#/learn/hierarchy?stage=challenge');
     const passed=h.saved();h.click('[data-course-panel-close]');
-    assertMobilePanel(h,'none');assert.equal(h.d.activeElement,check,'Hiding a check result returns to its Check trigger.');
+    assertPanel(h,'none');assert.equal(h.d.activeElement,check,'Hiding a check result returns to its Check trigger.');
     assert.equal(h.saved(),passed);
     h.checkInline();
     h.$('[data-course-feedback]').dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
-    assertMobilePanel(h,'none');assert.equal(h.d.activeElement,check);
+    assertPanel(h,'none');assert.equal(h.d.activeElement,check);
     assert.deepEqual(h.scrollCalls,[],'Checking and following feedback do not jump to the old page-level review or editor.');
     assert.deepEqual(h.errors,[]);
   }finally{h.close();}
 });
 
-test('breakpoint changes restore desktop DOM positions while preserving selection, form input, caret, and Undo',()=>{
+test('focused workspace keeps the same owners, panel, form input, caret, and Undo across widths',()=>{
   const h=createHost();
   try{
-    const editingBar=h.$('[data-course-preview] .ce-editing-bar'),device=h.$('.course-device'),tryButton=editingBar.querySelector('[data-mode="try"]');
-    const movable=[h.$('[data-course-check-inline]'),h.$('.course-lesson-meta'),h.$('[data-course-undo]').parentElement,h.$('.course-footer'),editingBar,device];
-    const positions=movable.map(node=>({node,parent:node.parentNode,next:node.nextSibling}));
-    const checkLabel=movable[0].innerHTML,preview=h.$('[data-course-preview] .course-exercise-preview'),form=h.$('.ce-form'),controls=h.$('[data-course-controls] .course-exercise-controls');
+    assert.equal(h.container.dataset.courseFocus,'true');assert.equal(h.container.dataset.courseMobile,'false');assertPanel(h,'edit');
+    assert.equal(h.$('[data-course-panel-expand]').hidden,true);
+    const editingBar=h.$('.course-preview-toolbar .ce-editing-bar'),device=h.$('.course-device'),tryButton=editingBar.querySelector('[data-mode="try"]');
+    const check=h.$('[data-course-check-inline]'),meta=h.$('.course-lesson-meta'),history=h.$('[data-course-undo]').parentElement,footer=h.$('.course-footer');
+    const chrome=[check,meta,history,footer,editingBar,device],positions=chrome.map(node=>({node,parent:node.parentNode,next:node.nextSibling}));
+    const preview=h.$('[data-course-preview] .course-exercise-preview'),form=h.$('.ce-form'),controls=h.$('[data-course-controls] .course-exercise-controls');
+    const canvasFooter=h.$('.course-canvas-footer'),header=h.$('.course-lesson-head'),toolbar=h.$('.course-preview-toolbar'),modeHelp=h.$('.ce-mode-help');
+    assert.equal(check.parentElement,h.$('.course-mobile-actions'));assert.equal(meta.parentElement,h.$('.course-instruction'));
+    assert.equal(device.parentElement,h.$('.course-mobile-settings'));assert.equal(editingBar.parentElement,toolbar);
     h.preset('titleSize',32);h.clickMode('try');
+    assertPanel(h,'none');
     const name=h.input('[data-course-preview] input[name="name"]','Ari Sample');
     const email=h.input('[data-course-preview] input[name="email"]','ari@example.com');
     name.focus();name.setSelectionRange(1,6);const saved=h.saved();
     h.resize({width:390});h.framesNow();
-    assert.equal(h.container.dataset.courseMobile,'true');assertMobilePanel(h,'none');
-    assert.equal(movable[0].parentElement,h.$('.course-mobile-actions'));
-    assert.equal(h.$('.course-instruction').contains(movable[1]),true);assert.equal(h.$('.course-instruction').contains(movable[3]),true);
-    assert.equal(h.$('.course-properties').contains(movable[2]),true);
-    assert.equal(editingBar.parentElement,h.$('.course-preview-toolbar'));assert.equal(device.parentElement,h.$('.course-mobile-settings'));
-    assert.equal(h.$('.course-preview-toolbar .ce-mode-button[data-mode="try"]'),tryButton,'The toolbar uses the original mode controls.');
+    assert.equal(h.container.dataset.courseMobile,'true');assertPanel(h,'none');
+    for(const {node,parent,next} of positions){assert.equal(node.parentNode,parent);assert.equal(node.nextSibling,next);}
+    assert.equal(h.$('.course-preview-toolbar .ce-mode-button[data-mode="try"]'),tryButton);
     assert.equal(h.d.activeElement,name);assert.equal(name.selectionStart,1);assert.equal(name.selectionEnd,6);
     assert.equal(h.saved(),saved);
     h.resize({width:1280});h.framesNow();
     assert.equal(h.container.dataset.courseMobile,'false');assert.equal(h.d.documentElement.classList.contains('course-mobile-active'),false);
+    assert.equal(h.d.documentElement.classList.contains('course-focus-active'),true);assertPanel(h,'none');
     for(const {node,parent,next} of positions){assert.equal(node.parentNode,parent);assert.equal(node.nextSibling,next);}
-    assert.equal(movable[0].innerHTML,checkLabel);assert.equal(movable[0].getAttribute('aria-label'),null);
-    for(const selector of ['.course-properties','.course-instruction','.course-review'])assert.equal(h.$(selector).hidden,false);
+    assert.equal(check.textContent,'Check');assert.equal(check.getAttribute('aria-label'),'Check with Pip');
+    assert.equal(h.container.style.getPropertyValue('--course-visual-height'),'800px','Viewport containment also remains active at wide sizes.');
     assert.equal(h.$('[data-course-preview] .course-exercise-preview'),preview);assert.equal(h.$('.ce-form'),form);
     assert.equal(h.$('[data-course-controls] .course-exercise-controls'),controls);
     assert.equal(h.$('[data-component-choice="heading"]').getAttribute('aria-pressed'),'true');
@@ -474,18 +505,26 @@ test('breakpoint changes restore desktop DOM positions while preserving selectio
     assert.equal(name.value,'Ari Sample');assert.equal(email.value,'ari@example.com');assert.equal(name.selectionStart,1);assert.equal(name.selectionEnd,6);
     assert.equal(h.saved(),saved);assert.equal(h.container.querySelectorAll('.course-mobile-actions').length,1);
     assert.equal(h.mediaListeners('(max-width: 740px)'),1);
-    assert.equal(h.$('[data-course-undo]').disabled,false);h.click('[data-course-undo]');
+    assert.equal(h.mediaListeners('(min-width: 1100px)'),1);
+    h.click('button[data-course-panel="edit"]');assert.equal(h.$('[data-course-undo]').disabled,false);h.click('[data-course-undo]');
     assert.equal(h.control('titleSize').value,'20','The original edit remains in Undo history after both layout changes.');
     assert.equal(h.$('.ce-form'),form);assert.equal(name.value,'Ari Sample');assert.equal(email.value,'ari@example.com');
+    h.click('button[data-course-panel="pip"]');assertPanel(h,'pip');
     const deviceSelect=device.querySelector('select');deviceSelect.focus();const afterUndo=h.saved();
     h.resize({width:390});h.framesNow();
-    assertMobilePanel(h,'pip');assert.equal(h.d.activeElement,deviceSelect,'Moving a focused preview-size control opens its destination panel.');
+    assertPanel(h,'pip');assert.equal(h.d.activeElement,deviceSelect,'The existing panel and its focused device control survive resizing.');
     assert.equal(deviceSelect.closest('[hidden]'),null);assert.equal(h.saved(),afterUndo);
-    assert.equal(editingBar.parentElement,h.$('.course-preview-toolbar'));assert.equal(device.parentElement,h.$('.course-mobile-settings'));
+    h.resize({width:1000});h.framesNow();assertPanel(h,'pip');assert.equal(h.d.activeElement,deviceSelect);
+    h.resize({width:1280});h.framesNow();assertPanel(h,'pip');assert.equal(h.d.activeElement,deviceSelect);
+    for(const {node,parent,next} of positions){assert.equal(node.parentNode,parent);assert.equal(node.nextSibling,next);}
     h.destroy();
-    for(const {node,parent,next} of positions.slice(4)){assert.equal(node.parentNode,parent);assert.equal(node.nextSibling,next);}
+    assert.equal(check.parentElement,canvasFooter);assert.equal(history.parentElement,canvasFooter);assert.equal(check.previousElementSibling,history);
+    assert.equal(meta.parentElement,header);assert.equal(footer.parentElement,h.container);
+    assert.equal(editingBar.parentElement,preview);assert.equal(editingBar.nextElementSibling,modeHelp);assert.equal(device.parentElement,toolbar);
+    assert.match(check.textContent,/Check with Pip/);assert.equal(check.getAttribute('aria-label'),null);
     assert.equal(editingBar.querySelector('[data-mode="try"]'),tryButton);assert.equal(editingBar.hidden,false);
     assert.equal(h.$('.course-mobile-settings'),null,'Cleanup restores the device control before removing its mobile wrapper.');
+    assert.equal(h.d.documentElement.classList.contains('course-focus-active'),false);
     assert.deepEqual(h.errors,[]);
   }finally{h.close();}
 });
@@ -494,9 +533,9 @@ test('mobile trial guidance and viewport events preserve evidence, focus, and li
   const h=createHost({lessonId:'states',mobile:true});
   try{
     h.set('inlineError',true);h.set('preserveInput',true);h.set('recovery',true);h.checkInline();
-    assertMobilePanel(h,'review');
+    assertPanel(h,'review');
     const untested=h.saved();h.click('[data-course-fix="testedFailure"]');
-    assertMobilePanel(h,'none');
+    assertPanel(h,'none');
     assert.equal(h.$('[data-course-preview] .course-exercise-preview').dataset.mode,'try');
     assert.equal(h.d.activeElement.textContent,'Test failure');
     assert.equal(h.saved(),untested,'Try guidance cannot fabricate interaction evidence or reopen the editing sheet.');
@@ -508,7 +547,7 @@ test('mobile trial guidance and viewport events preserve evidence, focus, and li
     assert.equal(h.container.style.getPropertyValue('--course-visual-height'),initialHeight,'Measurement is batched until the next animation frame.');
     h.framesNow();
     assert.equal(h.container.style.getPropertyValue('--course-visual-height'),'350px');assert.equal(h.container.style.getPropertyValue('--course-visual-top'),'26px');
-    assert.equal(h.container.dataset.courseMobile,'true');assert.equal(h.container.dataset.courseShort,'true');assertMobilePanel(h,'none');
+    assert.equal(h.container.dataset.courseMobile,'true');assert.equal(h.container.dataset.courseShort,'true');assertPanel(h,'none');
     assert.equal(h.d.activeElement,name);assert.equal(name.selectionStart,2);assert.equal(name.selectionEnd,5);
     assert.equal(h.saved(),saved,'A height change cannot complete phone, failure, or retry evidence.');
     h.resizeVisualViewport({height:175,offsetTop:80,scale:2});h.framesNow();
@@ -521,17 +560,123 @@ test('mobile trial guidance and viewport events preserve evidence, focus, and li
     const staleCheck=h.$('[data-course-check-inline]');h.click('button[data-course-panel="pip"]');
     assert.ok(h.frames.size>0);h.destroy();
     assert.equal(h.frames.size,0);assert.equal(h.mediaListeners('(max-width: 740px)'),0);
+    assert.equal(h.mediaListeners('(min-width: 1100px)'),0);
     assert.equal(h.container.style.getPropertyValue('--course-visual-height'),'');assert.equal(h.container.style.getPropertyValue('--course-visual-top'),'');
     assert.equal(h.container.dataset.courseMobile,undefined);assert.equal(h.container.dataset.coursePanel,undefined);
+    assert.equal(h.container.dataset.courseFocus,undefined);assert.equal(h.d.documentElement.classList.contains('course-focus-active'),false);
     assert.equal(h.d.documentElement.classList.contains('course-mobile-active'),false);
     h.resizeVisualViewport({height:680});h.resize({width:1280});h.resize({width:390});staleCheck.click();
     assert.equal(h.frames.size,0,'Disposed media and viewport listeners cannot queue work.');assert.equal(h.saved(),saved);
     h.mount('states');assert.equal(h.mediaListeners('(max-width: 740px)'),1);
-    assert.equal(h.container.querySelectorAll('.course-mobile-actions').length,1);assertMobilePanel(h,'none');
+    assert.equal(h.container.querySelectorAll('.course-mobile-actions').length,1);assertPanel(h,'none');
     h.framesNow();h.resizeVisualViewport({height:700});assert.equal(h.frames.size,1);h.framesNow();
     assert.equal(h.container.style.getPropertyValue('--course-visual-height'),'700px');
     assert.equal(h.control('preserveInput').checked,true);assert.equal(h.progress().lessons.states.practice.passed,false);
     assert.deepEqual(h.errors,[]);
+  }finally{h.close();}
+});
+
+test('focused layout belongs only to valid lessons and releases its viewport state on course home',()=>{
+  const h=createHost({lessonId:null,withVisualViewport:true});
+  try{
+    assert.equal(h.container.dataset.courseFocus,undefined);assert.equal(h.d.documentElement.classList.contains('course-focus-active'),false);
+    h.mount('hierarchy');assertPanel(h,'edit');
+    assert.equal(h.container.dataset.courseFocus,'true');assert.equal(h.container.dataset.courseMobile,'false');
+    assert.equal(h.container.querySelectorAll('.course-lesson-head').length,1);assert.equal(h.$('[data-course-panel-expand]').hidden,true);
+    const preview=h.$('[data-course-preview] .course-exercise-preview'),saved=h.saved();h.framesNow();
+    h.resizeVisualViewport({height:680,offsetTop:10});h.resizeVisualViewport({height:660});
+    assert.equal(h.frames.size,1);h.framesNow();
+    assert.equal(h.container.style.getPropertyValue('--course-visual-height'),'660px');assert.equal(h.container.style.getPropertyValue('--course-visual-top'),'10px');
+    assert.equal(h.$('[data-course-preview] .course-exercise-preview'),preview);assert.equal(h.saved(),saved);
+    h.mount(null);
+    assert.ok(h.$('.course-home'));assert.equal(h.$('.course-lesson-head'),null);
+    assert.equal(h.container.dataset.courseFocus,undefined);assert.equal(h.container.dataset.courseMobile,undefined);
+    assert.equal(h.d.documentElement.classList.contains('course-focus-active'),false);assert.equal(h.d.documentElement.classList.contains('course-mobile-active'),false);
+    assert.equal(h.container.style.getPropertyValue('--course-visual-height'),'');assert.equal(h.container.style.getPropertyValue('--course-visual-top'),'');
+    assert.equal(h.mediaListeners('(max-width: 740px)'),0);assert.equal(h.mediaListeners('(min-width: 1100px)'),0);
+    h.mount('unavailable-lesson');assert.ok(h.$('.course-home'));assert.equal(h.container.dataset.courseFocus,undefined);
+    assert.equal(h.guideActive,false);assert.equal(h.d.documentElement.classList.contains('course-focus-active'),false);
+    h.mount('spacing');assertPanel(h,'edit');h.resize({width:390});h.framesNow();
+    assertPanel(h,'edit');assert.equal(h.container.dataset.courseMobile,'true','A width change keeps the panel the learner already had open.');
+    h.mount(null);assert.equal(h.d.documentElement.classList.contains('course-focus-active'),false);assert.equal(h.d.documentElement.classList.contains('course-mobile-active'),false);
+    assert.deepEqual(h.errors,[]);
+  }finally{h.close();}
+});
+
+test('panel expansion survives resizing and Escape closes the guide without dismissing the workspace panel',()=>{
+  const h=createHost({mobile:true});
+  try{
+    h.click('button[data-course-panel="edit"]');const expand=h.$('[data-course-panel-expand]');expand.focus();expand.click();
+    assert.equal(h.container.dataset.coursePanelExpanded,'true');assertPanel(h,'edit');
+    h.resize({width:1280});h.framesNow();
+    assertPanel(h,'edit');assert.equal(expand.hidden,true);assert.equal(h.container.dataset.coursePanelExpanded,'false');
+    assert.equal(h.d.activeElement,h.$('[data-course-panel-close]'),'Focus leaves the compact-only control when it becomes hidden.');
+    h.resize({width:390});h.framesNow();
+    assertPanel(h,'edit');assert.equal(expand.hidden,false);assert.equal(h.container.dataset.coursePanelExpanded,'true');
+    const saved=h.saved(),guideButton=h.$('[data-course-guide]');guideButton.focus();assert.equal(h.replayGuide(),true);
+    assert.equal(h.guideActive,true);assert.equal(h.container.dataset.courseGuideActive,'true');
+    h.$('.course-guide-title').dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+    assert.equal(h.guideActive,false);assert.equal(h.container.dataset.courseGuideActive,undefined);assertPanel(h,'edit');
+    assert.equal(h.container.dataset.coursePanelExpanded,'true');assert.equal(h.d.activeElement,guideButton);
+    assert.equal(h.saved(),saved,'Opening and closing onboarding cannot modify the design or its result.');
+    const close=h.$('[data-course-panel-close]');close.focus();close.dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+    assertPanel(h,'none');assert.equal(h.d.activeElement,h.$('button[data-course-panel="edit"]'));
+    assert.deepEqual(h.errors,[]);
+  }finally{h.close();}
+});
+
+test('automatic orientation uses the resolved stage and cannot complete or assist an exercise',async()=>{
+  const h=createHost({stage:'challenge',dismissGuide:false});
+  try{
+    assert.equal(h.w.location.hash,'#/learn/hierarchy');assert.equal(h.guideActive,false);
+    const initial=h.saved(),preview=h.$('[data-course-preview] .course-exercise-preview');await h.flush();
+    const guide=h.$('dialog.course-guide');
+    assert.equal(h.guideActive,true);assert.equal(guide.open,true);assert.equal(guide.dataset.courseGuide,'focus-v1:hierarchy:practice');
+    assert.equal(guide.dataset.guideStep,'case');assert.equal(h.d.activeElement,h.$('.course-guide-title'));
+    assert.equal(guide.getAttribute('aria-modal'),'true');assert.ok(h.d.getElementById(guide.getAttribute('aria-labelledby')));
+    assert.ok(h.$('.course-guide-body').textContent.includes(h.$('.course-case p').textContent));
+    const practiceCase=h.$('.course-guide-body').textContent;
+    assert.equal(h.$('[data-guide-action="back"]').disabled,true);assert.equal(h.saved(),initial);
+    for(const step of ['preview','components','try','check']){
+      h.click('[data-guide-action="next"]');assert.equal(guide.dataset.guideStep,step);
+      assert.equal(h.$('[data-course-preview] .course-exercise-preview'),preview);assert.equal(h.saved(),initial);
+    }
+    assert.equal(preview.dataset.mode,'edit','Explaining Try it does not run the exercise interaction.');
+    h.click('[data-guide-action="next"]');
+    assert.equal(h.guideActive,false);assertPanel(h,'edit');assert.equal(h.d.activeElement,h.control('titleSize'));
+    assert.equal(h.saved(),initial,'Finishing orientation does not edit, evaluate, use a hint, or award evidence.');
+    assert.equal(h.$('[data-course-stage="challenge"]').disabled,true);
+    h.mount('hierarchy');await h.flush();assert.equal(h.guideActive,false,'An already seen stage does not start another automatic guide.');
+    meetHierarchyBrief(h);h.check();h.mount('hierarchy','challenge');const challengeInitial=h.saved();await h.flush();
+    assert.equal(h.guideActive,true);assert.equal(h.$('dialog.course-guide').dataset.courseGuide,'focus-v1:hierarchy:challenge');
+    assert.notEqual(h.$('.course-guide-body').textContent,practiceCase);assert.equal(h.saved(),challengeInitial);
+    h.click('[data-guide-action="next"]');h.click('[data-guide-action="skip"]');
+    assert.equal(h.guideActive,false);assert.equal(h.saved(),challengeInitial);
+    const state=h.progress().lessons.hierarchy;
+    assert.equal(state.practice.passed,true);assert.equal(state.challenge.passed,false);assert.equal(state.challenge.attempts,0);
+    assert.equal(state.practice.hintsUsed,0);assert.equal(state.challenge.hintsUsed,0);
+    assert.deepEqual(JSON.parse(h.guideSaved()).seen.sort(),['focus-v1:hierarchy:challenge','focus-v1:hierarchy:practice']);
+    assert.deepEqual(h.scrollCalls,[]);assert.deepEqual(h.errors,[]);
+  }finally{h.close();}
+});
+
+test('replaying the guide from a non-default slider restores its focus, selection, scroll, and unfinished design',()=>{
+  const h=createHost();
+  try{
+    h.set('bodySize',17);const slider=h.control('bodySize');slider.focus();
+    const properties=h.$('.course-properties'),previewHost=h.$('[data-course-preview]'),preview=h.$('[data-course-preview] .course-exercise-preview'),form=h.$('.ce-form');
+    properties.scrollTop=120;previewHost.scrollTop=80;
+    const before=h.saved(),message=h.$('.course-pip-coach-message').textContent;
+    assert.equal(h.$('[data-component-choice="text"]').getAttribute('aria-pressed'),'true');
+    assert.equal(h.replayGuide(),true);assert.equal(h.guideActive,true);assert.equal(h.d.activeElement,h.$('.course-guide-title'));
+    for(let step=0;step<5;step++)h.click('[data-guide-action="next"]');
+    assert.equal(h.guideActive,false);assertPanel(h,'edit');
+    assert.equal(h.d.activeElement,slider,'Native dialog autofocus during onOpen must not replace the original control as the return target.');
+    assert.equal(h.$('[data-component-choice="text"]').getAttribute('aria-pressed'),'true');assert.equal(slider.value,'17');
+    assert.equal(h.$('[data-course-preview] .course-exercise-preview'),preview);assert.equal(h.$('.ce-form'),form);
+    assert.equal(properties.scrollTop,120);assert.equal(previewHost.scrollTop,80);assert.deepEqual(h.scrollCalls,[]);
+    assert.equal(h.saved(),before);assert.equal(h.$('.course-pip-coach-message').textContent,message);
+    assert.equal(h.$('[data-course-stage="challenge"]').disabled,true);assert.deepEqual(h.errors,[]);
   }finally{h.close();}
 });
 
@@ -541,11 +686,11 @@ test('mobile comparison keeps the learner draft and form while preventing checks
     h.click('[data-course-preview] .ce-title');h.set('titleSize',35);
     const preview=h.$('[data-course-preview] .course-exercise-preview'),form=h.$('.ce-form'),controls=h.$('[data-course-controls] .course-exercise-controls'),slider=h.control('titleSize'),editingBar=h.$('.course-preview-toolbar .ce-editing-bar');
     assert.ok(editingBar);assert.equal(editingBar.hidden,false);
-    h.clickMode('try');assertMobilePanel(h,'none');
+    h.clickMode('try');assertPanel(h,'none');
     const name=h.input('[data-course-preview] input[name="name"]','Ari Sample');
     const email=h.input('[data-course-preview] input[name="email"]','ari@example.com');
     const draft=h.progress().lessons.hierarchy.practice.draft;
-    h.click('button[data-course-panel="pip"]');h.click('.course-pip-example');
+    h.click('button[data-course-panel="pip"]');h.example();
     assert.equal(h.container.dataset.courseDisplay,'example');assert.equal(editingBar.hidden,true,'The relocated learner modes stay hidden while comparing.');
     assert.equal(h.$('[data-course-preview]').hidden,true);assert.equal(h.$('[data-course-comparison]').hidden,false);
     assert.equal(h.$('[data-course-controls]').hidden,true);assert.equal(h.$('[data-course-check-inline]').disabled,true);
@@ -555,15 +700,16 @@ test('mobile comparison keeps the learner draft and form while preventing checks
     view.value='before';view.dispatchEvent(new h.w.Event('change',{bubbles:true}));
     assert.equal(h.container.dataset.courseDisplay,'before');assert.equal(editingBar.hidden,true);
     assert.equal(h.$('[data-course-check-inline]').disabled,true);assert.equal(h.$('[data-course-preview] .course-exercise-preview'),preview);
-    h.$('button[data-course-panel="pip"]').focus();h.resize({width:1280});h.framesNow();
-    assert.equal(editingBar.parentElement,preview);assert.equal(editingBar.hidden,false,'Desktop restores the original hidden flag; the learner preview still hides its modes.');
+    const pipTrigger=h.$('button[data-course-panel="pip"]');pipTrigger.focus();h.resize({width:1280});h.framesNow();
+    assert.equal(editingBar.parentElement,h.$('.course-preview-toolbar'));assert.equal(editingBar.hidden,true,'The relocated learner modes remain hidden in wide comparison views.');
     assert.equal(h.$('[data-course-preview]').hidden,true);
-    assert.equal(h.d.activeElement,h.$('[data-course-view="before"]'),'Desktop focus returns to the visible comparison control instead of the hidden learner mode.');
-    h.resize({width:390});h.framesNow();
-    assert.equal(editingBar.parentElement,h.$('.course-preview-toolbar'));assert.equal(editingBar.hidden,true);
-    assert.equal(h.d.activeElement,view,'Mobile focus follows the comparison control into its visible select.');
-    view.focus();h.resize({width:1280});h.framesNow();
-    assert.equal(h.d.activeElement,h.$('[data-course-view="before"]'),'A focused mobile comparison select maps back to the desktop tab.');
+    assert.equal(h.d.activeElement,pipTrigger,'Persistent lesson actions retain focus instead of being replaced on wide layouts.');
+    h.$('[data-course-view="before"]').focus();h.resize({width:1000});h.framesNow();
+    assert.equal(h.d.activeElement,view,'Comparison uses the visible select below 1100 px, even above the compact breakpoint.');
+    h.resize({width:390});h.framesNow();assert.equal(h.d.activeElement,view);
+    h.resize({width:1000});h.framesNow();assert.equal(h.d.activeElement,view);
+    h.resize({width:1100});h.framesNow();
+    assert.equal(h.d.activeElement,h.$('[data-course-view="before"]'),'The exact 1100 px boundary maps focus to the visible comparison tab.');
     h.resize({width:390});h.framesNow();assert.equal(h.d.activeElement,view);
     view.value='work';view.dispatchEvent(new h.w.Event('change',{bubbles:true}));
     assert.equal(h.container.dataset.courseDisplay,'work');assert.equal(editingBar.hidden,false);
@@ -571,12 +717,47 @@ test('mobile comparison keeps the learner draft and form while preventing checks
     assert.equal(h.$('[data-course-preview] .ce-form'),form);assert.equal(h.$('[data-course-controls] .course-exercise-controls'),controls);assert.equal(h.control('titleSize'),slider);
     assert.equal(preview.dataset.mode,'try');assert.equal(name.value,'Ari Sample');assert.equal(email.value,'ari@example.com');
     assert.deepEqual(h.progress().lessons.hierarchy.practice.draft,draft);
-    h.click('button[data-course-panel="edit"]');assertMobilePanel(h,'edit');assert.equal(preview.dataset.mode,'edit');
+    h.click('button[data-course-panel="edit"]');assertPanel(h,'edit');assert.equal(preview.dataset.mode,'edit');
     assert.equal(slider.closest('[hidden]'),null);
     assert.equal(slider.value,'35');assert.equal(h.control('primaryStyle').value,'text');
     h.checkInline();assert.equal(h.$('[data-course-feedback]').dataset.passed,'false','The passing example cannot replace the learner’s incomplete draft.');
     assert.equal(h.$('[data-course-stage="challenge"]').disabled,true);
     const ids=[...h.container.querySelectorAll('[id]')].map(node=>node.id);assert.equal(new Set(ids).size,ids.length);
     assert.deepEqual(h.errors,[]);
+  }finally{h.close();}
+});
+
+test('replayed orientation describes the visible comparison without changing view, help counts, or proof',()=>{
+  const h=createHost({mobile:true});try{
+    for(const view of ['before','example']){
+      const select=h.$('[data-course-view-select]');select.value=view;select.dispatchEvent(new h.w.Event('change',{bubbles:true}));
+      const before=h.saved();assert.equal(h.replayGuide(),true);
+      h.click('[data-guide-action=next]');
+      assert.match(h.$('.course-guide-body').textContent,/read-only/);
+      assert.equal(h.$('[data-course-comparison]').hidden,false);assert.equal(h.$('[data-course-preview]').hidden,true);
+      h.click('[data-guide-action=next]');assert.match(h.$('.course-guide-body').textContent,/Return to My work/);assertPanel(h,'none');
+      h.click('[data-guide-action=skip]');
+      assert.equal(h.container.dataset.courseDisplay,view);assert.equal(h.saved(),before);
+      assert.equal(h.$('[data-course-check-inline]').disabled,true);
+    }
+    assert.deepEqual(h.errors,[]);
+  }finally{h.close();}
+});
+
+test('repeating completed recovery trials gives new context without recording another check',()=>{
+  const h=createHost({lessonId:'states',controlTimers:true});try{
+    for(const key of ['inlineError','preserveInput','recovery'])h.set(key,true);
+    h.clickMode('try');
+    const failure=[...h.container.querySelectorAll('.ce-test-actions button')].find(node=>node.textContent==='Test failure');
+    failure.click();h.timersNow();h.click('.ce-retry');h.timersNow();h.check();
+    assert.equal(h.progress().lessons.states.practice.passed,true);
+    const saved=h.saved();h.clickMode('edit');h.clickMode('try');
+    failure.click();const pending=h.$('.course-pip-coach-message').textContent;
+    assert.doesNotMatch(pending,/failure test finished/);h.timersNow();
+    assert.match(h.$('.course-pip-coach-message').textContent,/failure test finished/);
+    assert.equal(h.saved(),saved,'Previously recorded proof and attempts remain unchanged.');
+    h.click('.ce-retry');h.timersNow();
+    assert.match(h.$('.course-pip-coach-message').textContent,/retry reached confirmation/);
+    assert.equal(h.saved(),saved);assert.deepEqual(h.errors,[]);
   }finally{h.close();}
 });

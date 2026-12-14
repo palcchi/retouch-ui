@@ -8,9 +8,9 @@ const initial={titleSize:20,bodySize:18,lineHeight:1.4,measure:60,padding:16,gro
 function open({focusKeys,model=initial,readOnly=false,echo=true}={}) {
   const dom=new JSDOM('<main><section class="course-properties"><div id="controls"></div></section></main>',{pretendToBeVisual:true});
   const {window}=dom,document=window.document,host=document.querySelector('#controls');
-  const changes=[],selections=[],selectionEvents=[];
+  const changes=[],commits=[],selections=[],selectionEvents=[];
   let current={...model,order:[...model.order]},api;
-  api=mountCourseControls(host,{focusKeys,model:current,readOnly,onSelect:(key,detail)=>{selections.push(key);selectionEvents.push({key,detail,order:[...current.order]});},onChange:(patch,key)=>{
+  api=mountCourseControls(host,{focusKeys,model:current,readOnly,onCommit:detail=>commits.push({...detail,model:{...current}}),onSelect:(key,detail)=>{selections.push(key);selectionEvents.push({key,detail,order:[...current.order]});},onChange:(patch,key)=>{
     changes.push({patch,key});current={...current,...patch};
     if(echo)api.update({model:current});
   }});
@@ -38,8 +38,19 @@ function open({focusKeys,model=initial,readOnly=false,echo=true}={}) {
       return{top,bottom:top+50,left:0,right:280,width:280,height:50};
     };
   }
-  return{dom,window,document,host,$,$$,api,changes,selections,selectionEvents,event,native,preset,geometry,get model(){return current;},close(){api.destroy();window.close();}};
+  return{dom,window,document,host,$,$$,api,changes,commits,selections,selectionEvents,event,native,preset,geometry,get model(){return current;},close(){api.destroy();window.close();}};
 }
+
+test('slider preview stays live while teaching waits for a settled change; choices settle once',()=>{
+  const c=open({focusKeys:['titleSize','primaryStyle']});try{
+    const range=c.native('titleSize',28);c.native('titleSize',31);c.native('titleSize',33);
+    assert.equal(c.model.titleSize,33);assert.equal(c.changes.length,3);assert.equal(c.commits.length,0);
+    c.event(range,'change');assert.equal(c.commits.length,1);assert.equal(c.commits[0].model.titleSize,33);
+    c.$('[data-component-choice=button]').click();c.preset('primaryStyle','solid');
+    assert.equal(c.commits.length,2);assert.equal(c.commits[1].model.primaryStyle,'solid');
+    c.preset('primaryStyle','solid');assert.equal(c.commits.length,2,'An unchanged choice does not repeat coaching.');
+  }finally{c.close();}
+});
 
 test('component selection shows one contextual panel and preserves precise controls across updates',()=>{
   const c=open({focusKeys:['titleSize','bodySize','primaryStyle']});try{

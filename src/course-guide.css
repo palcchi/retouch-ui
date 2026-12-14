@@ -1,0 +1,107 @@
+.course-guide {
+  --cg-surface: #fff;
+  --cg-ink: #171717;
+  --cg-muted: #656565;
+  --cg-line: #dedede;
+  --cg-accent: #2563eb;
+  position: fixed;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--cg-ink);
+  font-family: inherit;
+  color-scheme: light;
+}
+.course-guide[open] { display: block; }
+.course-guide::backdrop { background: rgb(0 0 0 / .16); }
+.course-guide *,.course-guide *::before,.course-guide *::after { box-sizing: border-box; }
+.course-guide [hidden] { display: none !important; }
+.course-guide-ring {
+  position: fixed;
+  z-index: 0;
+  border: 2px solid var(--cg-accent);
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px var(--cg-surface);
+  pointer-events: none;
+}
+.course-guide-coach {
+  position: fixed;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  gap: 12px;
+  width: min(380px,calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  min-width: 0;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid var(--cg-line);
+  border-radius: 14px;
+  background: var(--cg-surface);
+  color: var(--cg-ink);
+  box-shadow: 0 12px 48px rgb(0 0 0 / .12);
+}
+.course-guide-head { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; }
+.course-guide-identity { display: flex; min-width: 0; align-items: center; gap: 8px; font-size: 11px; font-weight: 550; line-height: 1.4; }
+.course-guide-identity > span:last-child { min-width: 0; }
+.course-guide-pip { --pip-fill: #2563eb; --pip-eye-fill: #fff; width: 30px; height: 30px; flex: 0 0 30px; }
+.course-guide button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 13px;
+  border: 1px solid var(--cg-line);
+  border-radius: 7px;
+  background: var(--cg-surface);
+  color: var(--cg-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.course-guide .course-guide-skip { flex: 0 0 auto; padding-inline: 6px; border-color: transparent; color: var(--cg-muted); font-size: 12px; }
+.course-guide-copy { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.course-guide-position { margin: 0 0 7px; color: var(--cg-muted); font-size: 11px; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.course-guide-title { margin: 0 0 9px; color: var(--cg-ink); font-size: 20px; font-weight: 650; line-height: 1.2; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.course-guide-body { margin: 0; color: var(--cg-muted); font-size: 14px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.course-guide-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.course-guide .course-guide-next { margin-left: auto; border-color: var(--cg-ink); background: var(--cg-ink); color: var(--cg-surface); }
+.course-guide button:hover:not(:disabled) { border-color: var(--cg-ink); }
+.course-guide button:disabled { opacity: .4; cursor: default; }
+.course-guide :focus-visible { outline: 2px solid var(--cg-accent); outline-offset: 3px; }
+.course-guide-title:focus { outline: none; }
+
+:root[data-theme="dark"] .course-guide {
+  --cg-surface: #171717;
+  --cg-ink: #f3f3f3;
+  --cg-muted: #b0b0b0;
+  --cg-line: #3a3a3a;
+  --cg-accent: #93c5fd;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .course-guide::backdrop { background: rgb(0 0 0 / .3); }
+@media (max-width:400px),(max-height:540px) {
+  .course-guide-coach { gap: 10px; padding: 12px; border-radius: 12px; }
+  .course-guide-identity { gap: 6px; font-size: 10px; }
+  .course-guide-pip { width: 26px; height: 26px; flex-basis: 26px; }
+  .course-guide-title { font-size: 18px; }
+  .course-guide-body { font-size: 13px; line-height: 1.55; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .course-guide * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+:root[data-motion="reduce"] .course-guide * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+@media (forced-colors:active) {
+  .course-guide { --cg-surface: Canvas; --cg-ink: CanvasText; --cg-muted: CanvasText; --cg-line: ButtonBorder; --cg-accent: Highlight; }
+  .course-guide-coach { box-shadow: none; }
+  .course-guide-ring { border-color: Highlight; outline: 2px solid Canvas; box-shadow: none; }
+  .course-guide button:disabled { color: GrayText; opacity: 1; }
+}

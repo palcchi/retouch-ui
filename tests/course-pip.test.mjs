@@ -13,13 +13,14 @@ function createHost(options={}) {
   window.clearTimeout=id=>timers.delete(id);
   window.setInterval=()=>{throw Error('An instructor must not poll.');};
   window.requestAnimationFrame=()=>{throw Error('The instructor panel must remain stationary.');};
+  const dock=document.createElement('div');document.querySelector('main').append(dock);
   const api=mountCoursePip(document.querySelector('main'),{
     lessonTitle:'Spacing and rhythm',message:'Compare the space between related controls.',
-    onExample:active=>examples.push(active),onHint:()=>hints.push('requested'),...options
+    onExample:active=>examples.push(active),onHint:()=>hints.push('requested'),dockHost:options.dock?dock:undefined,...options
   });
   const panel=document.querySelector('.course-pip'),face=panel.querySelector('.pip-face');
   const example=panel.querySelector('.course-pip-example'),hint=panel.querySelector('.course-pip-hint');
-  return {window,document,api,panel,face,example,hint,timers,listeners,examples,hints,
+  return {window,document,api,panel,face,example,hint,dock,timers,listeners,examples,hints,
     async flush(){await Promise.resolve();await Promise.resolve();await Promise.resolve();},
     motion(value){media.matches=value;for(const fn of listeners)fn();},
     finish(){for(const [id,{fn}] of [...timers])if(timers.delete(id))fn();},
@@ -47,6 +48,27 @@ test('course actions request examples and hints while their actual state remains
     assert.equal(h.hint.textContent,'Review the last hint');assert.equal(h.hint.disabled,true);assert.equal(h.hints.length,1);
     h.api.update({hintDisabled:false});h.hint.click();assert.equal(h.hints.length,2);
     assert.equal(h.document.querySelector('.course-pip'),h.panel,'Updates retain one mounted instructor.');
+  }finally{h.dispose();}
+});
+
+test('the live coach preserves editing focus, has one speaking region, and can be paused and resumed',async()=>{
+  const opened=[],actions=[],toggles=[];
+  const h=createHost({dock:true,onOpen:()=>opened.push(true),onAction:value=>actions.push(value),onTipsChange:value=>toggles.push(value)});
+  try{
+    await h.flush();h.hint.focus();
+    const coach=h.dock.querySelector('.course-pip-coach'),message=coach.querySelector('.course-pip-coach-message'),full=h.panel.querySelector('.course-pip-message');
+    assert.equal(message.getAttribute('aria-live'),'polite');assert.equal(full.getAttribute('aria-live'),'off');
+    h.api.update({message:'The heading is larger now.',action:{type:'select',key:'bodySize',label:'Select Text'}});
+    assert.equal(h.document.activeElement,h.hint);assert.equal(actions.length,0);
+    h.panel.querySelector('.course-pip-next-action').click();assert.equal(actions.length,1);
+    coach.querySelector('button').click();assert.equal(opened.length,1);
+    h.api.update({guideActive:true});assert.equal(message.getAttribute('aria-live'),'off');
+    h.api.update({guideActive:false});assert.equal(message.getAttribute('aria-live'),'polite');
+    h.panel.querySelector('.course-pip-tips').click();
+    assert.equal(coach.hidden,true);assert.equal(h.api.tipsEnabled,false);assert.equal(full.getAttribute('aria-live'),'polite');
+    h.panel.querySelector('.course-pip-tips').click();assert.equal(coach.hidden,false);assert.deepEqual(toggles,[false,true]);
+    h.document.documentElement.dataset.motion='reduce';await h.flush();assert.equal(coach.dataset.motion,'reduce');
+    h.api.destroy();assert.equal(coach.isConnected,false);assert.equal(h.listeners.size,0);assert.equal(h.timers.size,0);
   }finally{h.dispose();}
 });
 

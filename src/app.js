@@ -252,7 +252,7 @@ mobileMedia.addEventListener('change',()=>{
 addEventListener('hashchange',()=>renderRoute({focus:true}));
 addEventListener('keydown',event=>{
   if(event.key==='Escape'&&drawerOpen){toggleDrawer(false);return;}
-  if(playground?.isOpen()||libraryInspector?.isOpen())return;
+  if(course?.focused||playground?.isOpen()||libraryInspector?.isOpen())return;
   if(event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
   if(event.key==='/'||((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k')){event.preventDefault();focusSearch();}
 });

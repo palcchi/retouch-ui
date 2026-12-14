@@ -60,7 +60,7 @@ function normalize(value) {
   return result;
 }
 
-export function mountCourseControls(host,{focusKeys,model,readOnly=false,onChange,onSelect}={}) {
+export function mountCourseControls(host,{focusKeys,model,readOnly=false,onChange,onCommit,onSelect}={}) {
   if (!host?.ownerDocument) throw new TypeError('A course controls host is required.');
   const document = host.ownerDocument, view = document.defaultView;
   const controller = new view.AbortController(), signal = controller.signal;
@@ -142,7 +142,7 @@ export function mountCourseControls(host,{focusKeys,model,readOnly=false,onChang
     select(key);
     onSelect?.(key,detail);
   }
-  function commit(patch,key,{notifySelection=true}={}) {
+  function commit(patch,key,{notifySelection=true,settled=true}={}) {
     if (destroyed || locked) return;
     const allowed = Object.fromEntries(Object.entries(patch).filter(([field])=>focused.has(field) && definitionByKey.has(field)));
     if (!Object.keys(allowed).length) return;
@@ -154,6 +154,7 @@ export function mountCourseControls(host,{focusKeys,model,readOnly=false,onChang
     current = next;
     render();
     onChange?.(changed,key);
+    if(settled)onCommit?.({key,keys:Object.keys(changed)});
   }
   function choiceSet(panel,label) {
     const fieldset = element('fieldset','cc-choice-set');
@@ -289,7 +290,10 @@ export function mountCourseControls(host,{focusKeys,model,readOnly=false,onChang
     on(input,field.type==='range'?'input':'change',()=>{
       if (locked || destroyed) {render();return;}
       const value = field.type==='range' ? Number(input.value) : field.type==='checkbox' ? input.checked : input.value;
-      commit({[field.key]:value},field.key,{notifySelection:false});
+      commit({[field.key]:value},field.key,{notifySelection:false,settled:field.type!=='range'});
+    });
+    if(field.type==='range')on(input,'change',()=>{
+      if(!locked&&!destroyed)onCommit?.({key:field.key,keys:[field.key]});
     });
     on(input,'focus',()=>{if (!destroyed && !programmaticFocus) userSelect(field.key);});
     parent.append(control);
