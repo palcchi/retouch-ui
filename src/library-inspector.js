@@ -136,7 +136,7 @@ export function mountLibraryInspector({home,byId,settings,notify,copyText,guideF
       on(button,'click',()=>setTab(button.dataset.tab),localAbort.signal);
       on(button,'keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?2:(index+(event.key==='ArrowRight'?1:2))%3;tabs[next].focus();setTab(tabs[next].dataset.tab);},localAbort.signal);
     });
-    bindComponentSource(code,{copy:copyText,webSource:()=>buildDemoDocument(demo,{standalone:true})});
+    bindComponentSource(code,{copy:copyText,webSource:()=>buildDemoDocument(demo,{standalone:true}),signal:localAbort.signal});
     const width=controls.querySelector('#preview-width'),speed=controls.querySelector('#preview-speed');
     enhanceSelect(width,{signal:localAbort.signal});enhanceSelect(speed,{signal:localAbort.signal});
     on(width,'change',()=>{frame.style.width=width.value==='auto'?'100%':width.value+'px';},localAbort.signal);

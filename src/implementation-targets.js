@@ -46,15 +46,99 @@ export function stackMark(id) {
 }
 
 export function renderComponentSource(demo) {
-  return '<section class="lib-source"><h3>Get '+demo.title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</h3>'+
-    '<p data-source-description>Standalone web example · HTML, CSS and JavaScript</p>'+
+  const title=demo.title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const ports=implementationPatternById.has(demo.id)?implementationTargets:[];
+  return '<section class="lib-source" data-source-example="'+demo.id+'"><h3>Get '+title+'</h3>'+
+    (ports.length?'<label class="lib-source-picker">Implementation <select data-source-stack><option value="web">HTML + CSS + JavaScript</option>'+ports.map(target=>'<option value="'+target.id+'">'+target.label+'</option>').join('')+'</select></label>':'')+
+    '<p data-source-description>Standalone web example · HTML, CSS and JavaScript in one file.</p>'+
     '<div class="lib-source-actions"><button type="button" class="button primary" data-copy-component>Copy component</button>'+
     '<a class="button" data-source-download href="./examples/'+demo.id+'.html" download="retouch-'+demo.id+'.html">Download HTML</a>'+
-    '</div>'+
-
+    '<button class="button" type="button" data-show-source aria-expanded="false">Show code</button></div>'+
+    '<label class="lib-source-picker" data-source-files hidden>Project file <select aria-label="Project file"></select></label>'+
+    '<p data-source-status role="status"></p><pre class="lib-source-code" data-source-code tabindex="0" aria-label="Component source" hidden><code></code></pre>'+
     '<p class="lib-source-credit"><a href="#/credits">Reuse terms and attribution</a></p></section>';
 }
 
-export function bindComponentSource(panel,{copy,webSource}) {
-  panel.querySelector('[data-copy-component]').addEventListener('click',()=>copy(webSource()));
+export function bindComponentSource(panel,{copy,webSource,signal}) {
+  const root=panel.querySelector('[data-source-example]');
+  const find=selector=>root.querySelector(selector);
+  const document=root.ownerDocument,view=document.defaultView;
+  const select=find('[data-source-stack]'), filePicker=find('[data-source-files]');
+  const files=filePicker.querySelector('select');
+  const description=find('[data-source-description]'), status=find('[data-source-status]');
+  const button=find('[data-show-source]'), copyButton=find('[data-copy-component]'), download=find('[data-source-download]');
+  const code=find('[data-source-code]');
+  const webURL=download.getAttribute('href'),webName=download.getAttribute('download');
+  const example=root.dataset.sourceExample;
+  const version=document.querySelector('meta[name="retouch-build"]')?.content;
+  const cache=new Map();
+  let request=0,entries=[],source=webSource,visible=false;
+  const on=(element,event,handler)=>element?.addEventListener(event,handler,{signal});
+
+  function show(value) {
+    visible=value;
+    button.setAttribute('aria-expanded',String(value));
+    button.textContent=value?'Hide code':'Show code';
+    code.hidden=!value;
+    code.querySelector('code').textContent=value?source():'';
+  }
+  on(button,'click',()=>{if(button.dataset.retry==='true')load();else show(!visible);});
+  on(copyButton,'click',()=>copy(source()));
+  on(files,'change',()=>{source=()=>entries.find(file=>file.path===files.value)?.content||'';show(visible);});
+  on(select,'change',load);
+
+  async function load() {
+    const token=++request,id=select.value,target=implementationTargetById.get(id);
+    status.textContent='';
+    delete button.dataset.retry;
+    filePicker.hidden=true;
+    show(false);
+    if(!target){
+      source=webSource;
+      description.textContent='Standalone web example · HTML, CSS and JavaScript in one file.';
+      download.href=webURL;
+      download.download=webName;
+      download.textContent='Download HTML';
+      download.hidden=false;
+      button.disabled=copyButton.disabled=false;
+      copyButton.textContent='Copy component';
+      return;
+    }
+    description.textContent=target.label+' · '+target.language+' · framework implementation';
+    download.hidden=true;
+    button.disabled=copyButton.disabled=true;
+    copyButton.textContent='Copy file';
+    status.textContent='Loading project source…';
+    try{
+      let data=cache.get(id);
+      if(!data){
+        const response=await view.fetch(implementationAssetURL('./implementations/'+id+'/source.json',version),{signal});
+        if(!response.ok)throw new Error('Source unavailable');
+        data=await response.json();
+      }
+      if(token!==request||!root.isConnected||signal?.aborted)return;
+      const demo=data.demos?.find(item=>item.id===example);
+      if(data.target!==id||!Array.isArray(demo?.files)||!Array.isArray(data.files))throw new Error('Source unavailable');
+      const fileIndex=new Map(data.files.filter(file=>typeof file?.path==='string'&&typeof file.content==='string').map(file=>[file.path,file]));
+      entries=[...new Set([demo.entry,...demo.files])].map(path=>fileIndex.get(path)).filter(Boolean);
+      if(!entries.length||entries[0].path!==demo.entry)throw new Error('Source unavailable');
+      cache.set(id,data);
+      files.replaceChildren(...entries.map(file=>new view.Option(file.path,file.path)));
+      source=()=>entries.find(file=>file.path===files.value)?.content||'';
+      filePicker.hidden=entries.length<2;
+      download.href=implementationAssetURL('./downloads/retouch-'+id+'.zip',version);
+      download.download='retouch-'+id+'.zip';
+      download.textContent='Project ZIP';
+      download.hidden=false;
+      button.disabled=copyButton.disabled=false;
+      status.textContent='';
+      show(true);
+    }catch{
+      if(token!==request||!root.isConnected||signal?.aborted)return;
+      status.textContent='Source could not load. Choose the stack again to retry.';
+      button.textContent='Retry source';
+      button.dataset.retry='true';
+      button.disabled=false;
+    }
+  }
 }
