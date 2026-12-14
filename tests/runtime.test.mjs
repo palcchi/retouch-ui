@@ -95,7 +95,7 @@ test('mobile navigation hands focus back on the current route and search shortcu
   const {dom,window,document,errors}=await createHost('#/explore',true);
   try{
     document.querySelector('#menu-toggle').click();
-    const link=document.querySelector('#sidebar a[href="#/explore"]');link.focus();link.click();await tick();
+    const link=document.querySelector('#sidebar a[data-route="explore"]');link.focus();link.click();await tick();
     assert.equal(document.querySelector('#sidebar').classList.contains('open'),false);
     assert.equal(document.activeElement.id,'main');
     document.querySelector('#menu-toggle').click();
@@ -109,7 +109,7 @@ test('mobile navigation hands focus back on the current route and search shortcu
 test('navigation breakpoint changes transfer only focus that would become hidden or inert',async()=>{
   const {dom,window,document,errors}=await createHost('#/explore');
   try{
-    const media=window.matchMedia('(max-width:900px)'),menu=document.querySelector('#menu-toggle'),sidebar=document.querySelector('#sidebar'),link=sidebar.querySelector('a[href="#/explore"]'),primary=document.querySelector('.topnav [aria-current="page"]'),search=document.querySelector('#catalog-search');
+    const media=window.matchMedia('(max-width:900px)'),menu=document.querySelector('#menu-toggle'),sidebar=document.querySelector('#sidebar'),link=sidebar.querySelector('a[data-route="explore"]'),primary=document.querySelector('.topnav [aria-current="page"]'),search=document.querySelector('#catalog-search');
     link.focus();media.setMatches(true);
     assert.equal(sidebar.inert,true);assert.equal(document.activeElement,menu);
     media.setMatches(false);assert.equal(document.activeElement,primary);
@@ -233,10 +233,10 @@ test('a stalled preview can retry in the same frame and only reports ready after
   }finally{dom.window.close();}
 });
 
-test('an older example opens from a direct link without returning to the curated catalog',async()=>{
-  const {dom,document,errors}=await createHost('#/example/confetti-burst');
+test('a spatial study still opens from a historical direct link and closes to the full catalog',async()=>{
+  const {dom,document,errors}=await createHost('#/example/spatial-camera');
   try{
-    assert.equal(document.querySelector('#live-demo').dataset.demo,'confetti-burst');
+    assert.equal(document.querySelector('#live-demo').dataset.demo,'spatial-camera');
     assert.ok(document.querySelector('[data-pinned-example]'));
     document.querySelector('[data-inspector-close]').click();
     assert.equal(document.querySelector('[data-pinned-example]'),null);
@@ -280,25 +280,21 @@ test('Studio links every category and preserves one work across view changes and
   }finally{dom.window.close();}
 });
 
-test('the library index keeps live preview state and retired examples still resolve',async()=>{
-  const {dom,document,window,errors}=await createHost('#/explore');
+test('the home route lists the complete original collection and search finds formerly hidden examples',async()=>{
+  const {dom,document,window,errors}=await createHost('');
   try{
-    const card=document.querySelector('[data-spatial-lead]');
-    const frame=card.querySelector('iframe');
-    frame.srcdoc='<textarea>Unsaved draft</textarea>';
-    const child=frame.contentDocument;
-    const index=document.querySelector('[data-catalog-view-choice="index"]');
-    index.click();
-    assert.equal(document.querySelector('#catalog').dataset.catalogView,'index');
-    assert.equal(index.getAttribute('aria-pressed'),'true');
-    assert.equal(document.querySelector('[data-spatial-lead] iframe'),frame);
-    card.querySelector('.demo-open').focus();
-    card.querySelector('.demo-open').click();await tick();
-    assert.equal(document.querySelector('#live-demo'),frame);
-    assert.equal(frame.contentDocument,child);
-    assert.equal(frame.srcdoc,'<textarea>Unsaved draft</textarea>');
-    window.location.hash='#/example/writing-metrics-lab';await tick();
-    assert.equal(document.querySelector('#live-demo')?.dataset.demo,'writing-metrics-lab');
+    assert.equal(document.documentElement.dataset.page,'explore');
+    assert.equal(document.querySelector('#result-count').textContent,'112 examples');
+    const expected=new Set(libraryDemos.map(demo=>demo.id));
+    assert.equal(expected.size,112);
+    while(document.querySelector('#load-more'))document.querySelector('#load-more').click();
+    assert.deepEqual(new Set([...document.querySelectorAll('#gallery iframe')].map(frame=>frame.dataset.demo)),expected);
+    for(const id of ['confetti-burst','study-dock','writing-metrics-lab']){
+      const search=document.querySelector('#catalog-search');
+      search.value=byId.get(id).title;
+      search.dispatchEvent(new window.Event('input',{bubbles:true}));
+      assert.ok(document.querySelector('#gallery iframe[data-demo="'+id+'"]'),id);
+    }
     assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
 });

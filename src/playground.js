@@ -1,6 +1,5 @@
 import {interactionDemos} from './demos/interaction-studies.js';
 import {appWidgetDemos} from './demos/app-widgets.js';
-import {libraryDemos} from './catalog.js';
 import {playgroundLessons, widgetLessons} from './playground-learning.js';
 import {pgIcon} from './playground-assets.js';
 import {pipMarkup, bindPip} from './playground-mascot.js';
@@ -19,7 +18,6 @@ const ordered = [...interactionDemos].sort((a,b)=>boardOrder.indexOf(a.id)-board
 const appOrder=['app-music','app-focus','app-activity','app-weather','app-calendar','app-meeting','app-flight','app-charging','app-connectivity','app-tasks','app-notes','app-team'];
 const orderedApps=[...appWidgetDemos].sort((a,b)=>appOrder.indexOf(a.id)-appOrder.indexOf(b.id));
 const allWidgets=[...ordered,...orderedApps];
-const featuredApps=new Set(libraryDemos.filter(demo=>demo.category==='apps').map(demo=>demo.id));
 const collectionFor=id=>id?.startsWith('app-')?'apps':'studies';
 const sizeFor=demo=>demo.category==='apps'?demo.size:large.has(demo.id)?'large':wide.has(demo.id)?'wide':'square';
 
@@ -58,14 +56,14 @@ export function mountPlayground(container, {notify=()=>{}, settings=()=>({motion
   };
   const introLabel = () => progress.done?'Replay the tour':progress.visited?'Continue the tour':'Show me around';
   const iconButton = (name,label,attr) => '<button class="pg-icon-button" type="button" aria-label="'+escape(label)+'" '+attr+'>'+pgIcon(name)+'</button>';
-  const card = demo => '<article class="pg-card'+(demo.category==='apps'?' pg-card-app pg-app-'+demo.size:large.has(demo.id)?' pg-card-large':wide.has(demo.id)?' pg-card-wide':'')+'" data-widget-id="'+demo.id+'" aria-label="'+escape(demo.title)+'"'+(demo.category==='apps'&&!featuredApps.has(demo.id)?' hidden':'')+'>'+
+  const card = demo => '<article class="pg-card'+(demo.category==='apps'?' pg-card-app pg-app-'+demo.size:large.has(demo.id)?' pg-card-large':wide.has(demo.id)?' pg-card-wide':'')+'" data-widget-id="'+demo.id+'" aria-label="'+escape(demo.title)+'">'+
     '<div class="pg-home-slot"><div class="pg-widget" data-app-widget="'+demo.id+'"></div></div>'+
     '<button class="pg-card-caption" type="button" data-inspect-widget="'+demo.id+'" aria-label="Look inside '+escape(demo.title)+'"><span class="pg-card-name">'+escape(demo.shortTitle||demo.title)+'</span>'+(demo.category==='apps'?'<span class="pg-version-count">'+(demo.variants?.length||3)+' versions</span>':'')+pgIcon('arrow-up-right')+'</button></article>';
 
   container.innerHTML =
     '<section class="pg-intro" aria-labelledby="pg-title"><div><h1 id="pg-title">Interaction playground</h1><p id="pg-intro-description">Use the widgets directly, then inspect the layout, states, and source.</p></div>'+
     '<button class="pg-tour-start" id="pg-start-tour" type="button">'+pipMarkup({className:'pg-intro-pip'})+'<span><strong>'+introLabel()+'</strong><small>Guided tour with Pip</small></span>'+pgIcon('arrow-right')+'</button></section>'+
-    '<div class="pg-collection-bar"><div class="pg-collections" role="tablist" aria-label="Playground collections"><button type="button" role="tab" id="pg-collection-apps" data-collection="apps" aria-controls="pg-app-board" aria-selected="true">App widgets <span>'+featuredApps.size+'</span></button><button type="button" role="tab" id="pg-collection-studies" data-collection="studies" aria-controls="pg-study-board" aria-selected="false" tabindex="-1">UI studies <span>'+ordered.length+'</span></button></div></div>'+
+    '<div class="pg-collection-bar"><div class="pg-collections" role="tablist" aria-label="Playground collections"><button type="button" role="tab" id="pg-collection-apps" data-collection="apps" aria-controls="pg-app-board" aria-selected="true">App widgets <span>'+orderedApps.length+'</span></button><button type="button" role="tab" id="pg-collection-studies" data-collection="studies" aria-controls="pg-study-board" aria-selected="false" tabindex="-1">UI studies <span>'+ordered.length+'</span></button></div></div>'+
     '<section class="pg-app-board" id="pg-app-board" role="tabpanel" aria-labelledby="pg-collection-apps">'+orderedApps.map(card).join('')+'</section>'+
     '<section class="pg-board" id="pg-study-board" role="tabpanel" aria-labelledby="pg-collection-studies" hidden>'+ordered.map(card).join('')+'</section>'+
     '<footer class="pg-footer"><a href="#/credits">Built with Retouch UI</a><div><a href="#/studio">Studio archive</a><a href="#/explore">Explore all '+totalExamples+' examples '+pgIcon('arrow-up-right')+'</a><a href="#/handbook">Read the handbook</a><a href="#/credits">Attribution &amp; licenses</a></div></footer>'+

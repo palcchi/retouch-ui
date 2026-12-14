@@ -2,7 +2,7 @@
 
 Read `DEVELOPMENT.md` and the relevant instructions in `skills/retouch-ui/SKILL.md` before changing the interface. Preserve existing behavior and keep all public UI, accessible names, examples, and authored documentation in English.
 
-The shell and standalone examples use HTML, CSS, and JavaScript. The gallery curates these examples through the manifest in src/catalog.js. `implementations/` contains four explicit patterns in nine targets; do not claim every vanilla example is ported. Five web starters compile into real previews. Four native starters provide native source and platform instructions. Keep validation status tied to actual evidence.
+The shell and standalone examples use HTML, CSS, and JavaScript. The gallery lists the full original collection from src/catalog.js. Historical studies also retain their direct links and exports. `implementations/` contains four explicit patterns in nine targets; do not claim every vanilla example is ported. Five web starters compile into real previews. Four native starters provide native source and platform instructions. Keep validation status tied to actual evidence.
 
 Use the existing stack in each directory. Native targets must use native controls, not WebViews. Tailwind is the styling layer around React and TypeScript. Keep dependencies pinned and platform version families compatible.
 

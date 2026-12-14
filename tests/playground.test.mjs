@@ -150,11 +150,11 @@ test('Pip gaze is bounded and event-driven, honors reduced motion, and cleans up
   }finally{cleanup();window.close();}
 });
 
-test('the playground highlights six widgets and keeps legacy widgets and the native inspector reachable',async()=>{
+test('the playground displays all twelve widgets and keeps the native inspector reachable',async()=>{
   const host=await createPlayground();
   try{
     assert.deepEqual(host.$$('#pg-app-board [data-widget-id]').map(article=>article.dataset.widgetId),appIds);
-    assert.deepEqual(host.$$('#pg-app-board [data-widget-id]:not([hidden])').map(article=>article.dataset.widgetId),['app-music','app-focus','app-weather','app-calendar','app-tasks','app-notes']);
+    assert.deepEqual(host.$$('#pg-app-board [data-widget-id]:not([hidden])').map(article=>article.dataset.widgetId),appIds);
     assert.deepEqual(host.$$('#pg-study-board [data-widget-id]').map(article=>article.dataset.widgetId),studyIds);
     assert.equal(host.$$('[data-widget-id]').length,22);
     assert.equal(host.$('#pg-app-board').hidden,false);assert.equal(host.$('#pg-study-board').hidden,true);

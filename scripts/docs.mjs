@@ -17,7 +17,7 @@ const skillRoot = flag >= 0
 const live = 'https://palcchi.github.io/retouch-ui/';
 const patternStudies = demos.filter(demo => demo.category === 'studies');
 const appStudies = demos.filter(demo => demo.category === 'apps');
-const featuredAppCount = libraryDemos.filter(demo => demo.category === 'apps').length;
+const libraryAppCount = libraryDemos.filter(demo => demo.category === 'apps').length;
 const appVersionCount = appStudies.reduce((total, demo) => total + (demo.variants?.length || 0), 0);
 const referenceRoot = path.join(skillRoot, 'references');
 const ticks = String.fromCharCode(96).repeat(3);
@@ -58,12 +58,12 @@ await mkdir(referenceRoot, {recursive: true});
 await writeFile(path.join(referenceRoot, 'examples.md'), [
   '# Working examples',
   '',
-  'Open the [Playground](' + live + '#/playground) to try ' + featuredAppCount
+  'Open the [Playground](' + live + '#/playground) to try ' + libraryAppCount
     + ' app widgets or switch to [UI studies](' + live + '#/playground?collection=studies) for '
     + patternStudies.length + ' focused mechanisms and Pip’s optional ' + playgroundLessons.length + '-lesson tour. '
-    + 'The curated [catalogue](' + live + '#/explore) contains ' + libraryDemos.length
+    + 'The [catalogue](' + live + '#/explore) contains ' + libraryDemos.length
     + ' examples across ' + categories.length + ' categories, including '
-    + featuredAppCount + ' app widgets with switchable compositions. '
+    + libraryAppCount + ' app widgets with switchable compositions. '
     + 'Versions belong to their existing examples; they do not inflate the example count. Existing example and handbook links remain available.',
   '',
   'Use each pattern directly. Playground Inspect actions or non-control card space open a shared view over the blurred board. Across the full Library, each title or Inspect link opens its live iframe in place inside the same dialog, preserving the browsing context. '
@@ -114,7 +114,7 @@ await writeFile(path.join(referenceRoot, 'examples.md'), [
   '',
   '## App-widget scope',
   '',
-  'The Playground and Library feature ' + featuredAppCount + ' app widgets. The earlier widgets still open through their direct links. '
+  'The Playground and Library feature ' + libraryAppCount + ' app widgets. '
     + 'The focus countdown measures elapsed time and the music player plays a real licensed sample clip. '
     + 'Weather and flight details are fixed sample data. Connection and meeting controls update local interface state without changing the device network, starting a call, or accessing a microphone or camera. '
     + 'Activity and charging progress are labeled simulations. Tasks, calendar records, profiles, and notes are local examples with explicit save boundaries. '
@@ -156,7 +156,7 @@ const readme = [
   '**Patterns, app widgets, and the decisions behind them.**',
   '',
   'An original Playground with ' + patternStudies.length + ' interactive UI studies, '
-    + featuredAppCount + ' featured app widgets, '
+    + libraryAppCount + ' app widgets, '
     + playgroundLessons.length + ' optional lessons with Pip, and ' + libraryDemos.length + ' catalog examples across '
     + categories.length + ' categories. Try a mechanism, inspect its source, and understand the design choice behind it.',
   '',
@@ -179,12 +179,12 @@ const readme = [
   '- The ' + appStudies.length + ' app widgets retain ' + appVersionCount + ' named, switchable compositions. Versions share one state, working controls, and lifecycle. UI studies retains ' + patternStudies.length + ' focused mechanisms and the optional ' + playgroundLessons.length + '-lesson Pip tour.',
   '- Light and dark themes cover the shell, studies, app-widget versions, floating navigation, and help. The code and design guide describe the actual mechanism, accessibility contract, and simulation boundaries.',
   '- Reuse now has explicit original-material terms: Retouch UI Attribution License 1.0. Public products retain one readable linked credit; packages and skills keep a documentation credit and the license. Third-party licenses remain separate.',
-  '- The curated catalogue contains ' + libraryDemos.length + ' examples across ' + categories.length + ' categories. The handbook, bookmarks, and direct links still open all ' + demos.length + ' standalone examples.',
+  '- The catalogue contains ' + libraryDemos.length + ' examples across ' + categories.length + ' categories. The handbook, bookmarks, and direct links still open all ' + demos.length + ' standalone examples.',
   '',
   '## Start in the Playground',
   '',
   'Start with **App widgets**, or switch to **UI studies**. Operate a widget directly. Use its **Look inside** action, or click non-control card space, '
-    + 'to open the shared view. Preview keeps the same live object; Get component offers the runnable HTML as a copy or download; Design guide explains anatomy, principles, application, accessibility, performance, and a small challenge. '
+    + 'to open the shared view. Preview keeps the same live object; Get component shows the runnable HTML and offers copy and download; Design guide explains anatomy, principles, application, accessibility, performance, and a small challenge. '
     + 'The floating navigation stays separate from the active content. Close to return to the board with the study state and context preserved.',
   '',
   'Choose **Learn with Pip** for the optional tour. It opens the UI studies collection:',
@@ -226,8 +226,8 @@ const readme = [
   '',
   '## Explore the library',
   '',
-  'The [Library](' + live + '#/explore) provides a curated set of directly interactive specimens, including '
-    + featuredAppCount + ' app widgets with their version controls. Established example detail pages remain available. '
+  'The [Library](' + live + '#/explore) provides directly interactive specimens for every category, including '
+    + libraryAppCount + ' app widgets with their version controls. Established example detail pages remain available. '
     + 'Click or drag inside a specimen. Open its title or **Inspect** for a modal Preview, Get component, and Design guide over the blurred catalogue. The same iframe stays attached to its original parent while the existing dialog enters the top layer. Closing returns to the catalogue context; tab changes do not add extra history entries. '
     + 'Adjust the preview width, animation speed, or reduced-motion preference, and save useful examples locally. Restart is the explicit action that reloads an example.',
   '',
