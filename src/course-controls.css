@@ -194,8 +194,9 @@
 .cc-duration-track { display: block; width: 100%; height: 5px; border-radius: 2px; background: #e5e5e5; }
 .cc-duration-fill { display: block; height: 100%; border-radius: inherit; background: #525252; }
 
-.cc-fine-tune { margin-top: 4px; border-top: 1px solid var(--cc-line); }
-.cc-fine-tune > summary {
+.cc-primary-fields { display: grid; min-width: 0; gap: 16px; margin-bottom: 16px; }
+.cc-fine-tune,.cc-quick-choices { margin-top: 4px; border-top: 1px solid var(--cc-line); }
+.cc-fine-tune > summary,.cc-quick-choices > summary {
   min-height: 44px;
   padding: 13px 0;
   color: var(--cc-muted);
@@ -204,7 +205,8 @@
   line-height: 1.5;
   cursor: pointer;
 }
-.cc-fine-tune > summary:hover { color: var(--cc-ink); }
+.cc-fine-tune > summary:hover,.cc-quick-choices > summary:hover { color: var(--cc-ink); }
+.cc-quick-choice-fields { padding: 4px 0 8px; }
 .cc-fine-tune-fields { display: grid; min-width: 0; gap: 21px; padding: 8px 0 20px; }
 .cc-field { min-width: 0; margin: 0; }
 .cc-field-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 7px; }
@@ -296,3 +298,50 @@ input.cc-native-input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 20
   .cc-component-title { font-size: 14px; margin-bottom: 8px; }
   .cc-component-instruction { display: none; }
 }
+
+/* The mobile workspace owns the panel height and its single scrollport. */
+.course-page[data-course-mobile="true"] .cc-component-chooser {
+  flex-wrap: nowrap;
+  max-width: 100%;
+  gap: 5px;
+  margin-bottom: 4px;
+  padding: 0;
+  overflow-x: auto;
+}
+.course-page[data-course-mobile="true"] .cc-component-choice { flex: 0 0 auto; min-height: 44px; }
+.course-page[data-course-mobile="true"] .cc-component-choice:focus-visible { outline-offset: -4px; }
+.course-page[data-course-mobile="true"] :is(.cc-component-title, .cc-choice-set:only-of-type > .cc-choice-label, .cc-field-toggle .cc-field-help, .cc-primary-fields .cc-field-help) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.course-page[data-course-mobile="true"] .cc-component-instruction { display: none; }
+.course-page[data-course-mobile="true"] .cc-choice-set { margin-bottom: 4px; }
+.course-page[data-course-mobile="true"] .cc-choice-label { margin-bottom: 4px; }
+.course-page[data-course-mobile="true"] .cc-preset-grid { gap: 6px; }
+.course-page[data-course-mobile="true"] .cc-preset {
+  min-height: 68px;
+  gap: 4px;
+  padding: 4px 5px 6px;
+}
+.course-page[data-course-mobile="true"] .cc-preset-visual { height: 36px; flex-basis: 36px; padding: 1px 4px; }
+.course-page[data-course-mobile="true"] .cc-visual-text { gap: calc(var(--cc-sample-leading, 5px) * .4); }
+.course-page[data-course-mobile="true"] .cc-sample-phone { width: 28px; height: 32px; gap: 3px; padding: 4px 3px; }
+.course-page[data-course-mobile="true"] .cc-primary-fields { gap: 4px; margin-bottom: 4px; }
+.course-page[data-course-mobile="true"] .cc-primary-fields > .cc-field { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 1.25fr); gap: 0 10px; align-items: center; }
+.course-page[data-course-mobile="true"] .cc-primary-fields .cc-field-top { flex-direction: column; align-items: flex-start; gap: 0; margin: 0; }
+.course-page[data-course-mobile="true"] :is(.cc-fine-tune,.cc-quick-choices) { margin-top: 0; }
+.course-page[data-course-mobile="true"] :is(.cc-fine-tune,.cc-quick-choices) > summary { min-height: 44px; padding-block: 11px; }
+.course-page[data-course-mobile="true"] .cc-fine-tune-fields { gap: 14px; padding-block: 4px 12px; }
+.course-page[data-course-mobile="true"] .cc-field-toggle { margin-bottom: 4px; }
+.course-page[data-course-mobile="true"] .cc-order-list { gap: 4px; }
+.course-page[data-course-mobile="true"] .cc-order-row { gap: 0; padding: 0; }
+.course-page[data-course-mobile="true"] .cc-order-row[data-drop="before"]::after { top: -4px; }
+.course-page[data-course-mobile="true"] .cc-order-row[data-drop="after"]::after { bottom: -4px; }
+.course-page[data-course-mobile="true"] .cc-controls-message { margin-top: 6px; }

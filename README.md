@@ -39,7 +39,7 @@ An original Playground with 10 interactive UI studies, 12 app widgets, 9 optiona
 | 8 | [Put the story in a useful order](https://palcchi.github.io/retouch-ui/#/learn/composition) | Place the purpose and important conditions before the commitment. |
 | 9 | [Build the photo-walk invitation](https://palcchi.github.io/retouch-ui/#/learn/capstone) | Bring the principles together in a new reservation task. |
 
-In Edit design, click a component in the preview or choose its name, then use visual options to change it. Fine-tune keeps the precise native inputs available. Drag preview sections or use their move arrows. Switch to Try it to test the actual form. No code editor or setup is required. A failed Check gives one next adjustment with Show me; the full criterion list stays available. Before and Pip’s example use separate preview instances, preserving the learner’s live form and design. Undo and Reset exercise are reversible within the mounted exercise. Drafts, checks, hints, and optional reflections are stored in this browser; blocked storage falls back to the open session. The responsive, recovery, and motion lessons require actual preview interactions, not only property values. The reservation is a local practice simulation. These deterministic checks evaluate authored constraints, not beauty or universal accessibility. Read the [course contract](docs/course.md) for scope and state boundaries.
+In Edit design, tap a component in the preview or choose its name, then drag its visible sliders and watch the live result. Categorical styles use visual choices; optional Quick choices offer starting values. Drag preview sections or use their move arrows. Switch to Try it to test the actual form. No code editor or setup is required. A failed Check gives one next adjustment with Show me; the full criterion list stays available. On phones, the preview stays in one workspace while Components, Pip & task, and Check use the same bottom panel. Hide the panel for more preview space or expand it for longer controls. Before and Pip’s example use separate preview instances, preserving the learner’s live form and design. Undo and Reset exercise are reversible within the mounted exercise. Drafts, checks, hints, and optional reflections are stored in this browser; blocked storage falls back to the open session. The responsive, recovery, and motion lessons require actual preview interactions, not only property values. The reservation is a local practice simulation. These deterministic checks evaluate authored constraints, not beauty or universal accessibility. Read the [course contract](docs/course.md) for scope and state boundaries.
 
 ## Start in the Playground
 
@@ -299,7 +299,8 @@ src/course.js                      Visual course, comparison, checks, hints, lea
 src/course-data.js                 Authored lesson briefs and measurable criteria
 src/course-state.js                Versioned drafts, evidence, attempts, guarded local progress
 src/course-exercise.js             Direct selection, Edit/Try modes, working reservation specimen
-src/course-controls.js             Contextual component choices, visual presets, precise controls
+src/course-controls.js             Contextual sliders, live values, visual styles and quick choices
+src/course-mobile.js               Contained phone workspace, bottom panels and viewport lifecycle
 src/course-pip.js                  Stable instructor and explicit result reactions
 src/playground.js                  Pattern/app collections, native shared view, floating guidance
 src/library-inspector.js           In-place iframe dialog, source, guide, history integration

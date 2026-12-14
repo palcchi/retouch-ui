@@ -2,6 +2,7 @@ import {courseInfo, courseLessons, getCourseLesson, createInitialModel, evaluate
 import {readCourseProgress, saveCourseProgress, getLessonProgress, updateCourseDraft, recordEvaluation, getNextLessonId} from './course-state.js';
 import {mountCourseExercise} from './course-exercise.js';
 import {mountCoursePip} from './course-pip.js';
+import {mountCourseMobile} from './course-mobile.js';
 import {pipMarkup, bindPip} from './playground-mascot.js';
 import {icon} from './icons.js';
 import {byId} from './catalog.js';
@@ -55,7 +56,7 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
   const all = selector => [...container.querySelectorAll(selector)];
   const on = (node, type, callback) => node?.addEventListener(type, callback, {signal:abort.signal});
   let progress = session.progress;
-  let exerciseController, comparisonController, instructor, unbindPip;
+  let exerciseController, comparisonController, instructor, unbindPip, mobileWorkspace;
   let disposed = false;
   container.classList.add('course-page');
 
@@ -85,7 +86,7 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
       return state.practice.attempts || state.challenge.attempts || !sameModel(state.practice.draft,createInitialModel(item.id,'practice'));
     });
     container.innerHTML = '<section class="course-home" aria-labelledby="course-home-title">'+
-      '<div class="course-home-intro"><div><p class="course-kicker">LEARN WITH PIP / 01</p><h1 id="course-home-title">Learn UI<br>by changing it.</h1><p class="course-home-deck">Click a component. Choose a look. See what changes. Learn to make clearer interfaces with Pip beside you.</p><div class="course-home-actions"><a class="course-button course-button-primary" href="'+lessonLink(nextId,nextMode)+'">'+(completed===courseLessons.length?'Revisit the course':started?'Continue learning':'Start learning')+icon('arrow')+'</a><span>No code. No setup.</span></div></div>'+
+      '<div class="course-home-intro"><div><p class="course-kicker">LEARN WITH PIP / 01</p><h1 id="course-home-title">Learn UI<br>by changing it.</h1><p class="course-home-deck">Pick a component. Move a slider. See what changes. Learn to make clearer interfaces with Pip beside you.</p><div class="course-home-actions"><a class="course-button course-button-primary" href="'+lessonLink(nextId,nextMode)+'">'+(completed===courseLessons.length?'Revisit the course':started?'Continue learning':'Start learning')+icon('arrow')+'</a><span>No code. No setup.</span></div></div>'+
       '<div class="course-welcome"><div class="course-welcome-pip">'+pipMarkup({className:'course-hero-pip',mood:'curious'})+'</div><p class="course-welcome-title">A little change.<br>A clearer interface.</p><p>“I’ll show you what to look for.<br>You make the design decisions.”</p><span>Pip · your instructor</span></div></div>'+
       '<div class="course-overview"><div><span class="course-kicker">YOUR FIRST COURSE</span><h2>'+escape(courseInfo.title)+'</h2><p>8 focused lessons + a final project. Every lesson has a guided exercise and a fresh challenge.</p></div><div class="course-overview-progress"><span><strong>'+completed+'</strong> / '+courseLessons.length+' completed</span><progress max="'+courseLessons.length+'" value="'+completed+'" aria-label="Completed lessons"></progress><small data-course-storage>'+storageLabel()+'</small></div></div>'+
       (completed===courseLessons.length?'<section class="course-finished"><span>'+icon('check')+'</span><div><h2>You’ve completed UI Foundations.</h2><p>You checked your work in all 18 exercises. Revisit a lesson, compare your decisions, or find another pattern in the library.</p></div><a class="course-button" href="#/explore">Explore the library '+icon('arrow')+'</a></section>':'')+
@@ -96,7 +97,7 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
         const status=done?(assisted?'Completed with help':'Completed independently'):state.practice.passed?'Challenge ready':state.practice.attempts?'In progress':'Ready to start';
         return '<li><a href="'+lessonLink(item.id,mode)+'"'+(done?' data-complete':'')+'><span class="course-row-number">'+(done?icon('check'):String(item.number).padStart(2,'0'))+'</span><span class="course-row-content"><span class="course-row-title">'+escape(item.title)+(item.id==='capstone'?'<span class="course-project-label">Final project</span>':'')+'</span><span class="course-row-summary">'+escape(item.summary)+'</span></span><span class="course-row-status">'+status+'</span>'+icon('arrow')+'</a></li>';
       }).join('')+'</ol>'+
-      '<div class="course-method"><div><span>01 / SELECT</span><h3>Pick a component.</h3><p>Click a heading, a button, or a section in the preview. Pip shows you where to begin.</p></div><div><span>02 / CHANGE</span><h3>Choose how it looks.</h3><p>Try visual options and watch your design change. Drag sections when you want to change their order.</p></div><div><span>03 / CHECK</span><h3>Ask Pip to check.</h3><p>Get one clear next step, make an adjustment, and try again. Your work stays with you.</p></div></div>'+
+      '<div class="course-method"><div><span>01 / SELECT</span><h3>Pick a component.</h3><p>Tap a heading, a button, or a section in the preview. Pip shows you where to begin.</p></div><div><span>02 / CHANGE</span><h3>Slide and explore.</h3><p>Drag a slider and watch your design change. Pick a button style or rearrange sections when the task calls for it.</p></div><div><span>03 / CHECK</span><h3>Ask Pip to check.</h3><p>Get one clear next step, make an adjustment, and try again. Your work stays with you.</p></div></div>'+
       '<p class="course-scope">Pip’s lessons and hints are authored. Checks cover the exercise criteria; they do not rate the beauty of a design. Your progress is local to this browser.</p></section>'+footer();
     unbindPip = bindPip(container,{signal:abort.signal});
     return {title:courseInfo.title, updateSettings(){}, destroy};
@@ -110,6 +111,7 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
   let model = clone(getLessonProgress(progress,lesson.id)[mode].draft);
   let result = getLessonProgress(progress,lesson.id)[mode].passed ? evaluateExercise(lesson.id,mode,model,getLessonProgress(progress,lesson.id)[mode].evidence) : null;
   let hintIndex = 0, lastHint = '', selectionInstruction = '';
+  container.dataset.courseDisplay='work';
   save({...progress,currentLesson:lesson.id});
 
   container.innerHTML = '<header class="course-lesson-head"><a class="course-back" href="#/learn">'+icon('arrowleft')+' All lessons</a><div class="course-lesson-heading"><div><p class="course-kicker">UI FOUNDATIONS / '+(lesson.id==='capstone'?'FINAL PROJECT':'LESSON '+String(lesson.number).padStart(2,'0'))+'</p><h1>'+escape(lesson.title)+'</h1></div><label class="course-jump"><span>Jump to lesson</span><select aria-label="Jump to lesson">'+courseLessons.map(item=>'<option value="'+item.id+'"'+(item.id===lesson.id?' selected':'')+'>'+String(item.number).padStart(2,'0')+' · '+escape(item.title)+'</option>').join('')+'</select></label></div><div class="course-lesson-meta"><div class="course-stage-switch" aria-label="Exercise stage"><button type="button" data-course-stage="practice" aria-pressed="'+(mode==='practice')+'">1. Guided exercise</button><button type="button" data-course-stage="challenge" aria-pressed="'+(mode==='challenge')+'"'+(!getLessonProgress(progress,lesson.id).practice.passed?' disabled':'')+'>2. Your challenge</button></div><span data-course-storage>'+storageLabel()+'</span></div></header>'+
@@ -150,6 +152,7 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
     if(!['work','before','example'].includes(next))return;
     if(next==='example' && display!=='example')setHintCount();
     display=next;
+    container.dataset.courseDisplay=next;
     $('[data-course-view-select]').value=next;
     const comparing=next!=='work';
     $('[data-course-preview]').hidden=comparing;
@@ -163,6 +166,8 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
     $('[data-course-reset]').disabled=comparing;
     $('[data-course-undo]').disabled=comparing||!history.length;
     instructor.update({exampleActive:next==='example'});
+    mobileWorkspace?.syncComparison();
+    if(comparing)mobileWorkspace?.setPanel('none');
     if(comparing) {
       const compareModel=next==='example'?exercise.example:createInitialModel(lesson.id,mode);
       if(!comparisonController)comparisonController=mountCourseExercise($('[data-course-comparison]'),$('[data-course-comparison-controls]'),{lesson,exercise,model:clone(compareModel),readOnly:true,notify});
@@ -211,11 +216,16 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
     instructor.update({message:lastHint,mood:'curious',hintLabel:hintIndex===exercise.hints.length-1?'All hints shown':'Next hint',hintDisabled:hintIndex===exercise.hints.length-1});
     hintIndex++;
   }});
-  exerciseController=mountCourseExercise($('[data-course-preview]'),$('[data-course-controls]'),{lesson,exercise,model:clone(model),onChange:next=>setDraft(next),onEvidence:captureEvidence,notify,onSelection:selection=>{
+  exerciseController=mountCourseExercise($('[data-course-preview]'),$('[data-course-controls]'),{lesson,exercise,model:clone(model),onChange:next=>setDraft(next),onEvidence:captureEvidence,notify,onModeChange:next=>mobileWorkspace?.setPanel(next==='try'?'none':'edit'),onSelection:selection=>{
     selectionInstruction=selection?.instruction||'';
     if(!lastHint&&!result&&selectionInstruction)instructor.update({message:selectionInstruction,mood:'curious'});
+    if(selection?.mode==='edit')mobileWorkspace?.setPanel('edit');
   }});
   exerciseController.setViewport(viewport);
+  mobileWorkspace=mountCourseMobile(container,{onEdit:()=>{
+    if(display!=='work')showView('work');
+    exerciseController.setMode('edit');
+  }});
   const reflection=$('#course-reflection');
   reflection.value=getLessonProgress(progress,lesson.id).reflection||'';
   on(reflection,'input',()=>{
@@ -232,7 +242,7 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
   all('[data-course-view]').forEach(button=>on(button,'click',()=>showView(button.dataset.courseView)));
   on($('[data-course-view-select]'),'change',event=>showView(event.target.value));
   on($('[data-course-return]'),'click',()=>{showView('work');$('[data-course-controls] input, [data-course-controls] select, [data-course-controls] button')?.focus();});
-  on($('.course-edit-jump'),'click',event=>{event.preventDefault();if(display!=='work')showView('work');editor.scrollIntoView({block:'start',behavior:'instant'});exerciseController.setMode('edit');exerciseController.select(lesson.focus[0],{reveal:true,focus:true});});
+  on($('.course-edit-jump'),'click',event=>{event.preventDefault();if(display!=='work')showView('work');if(mobileWorkspace.active)mobileWorkspace.setPanel('edit');else editor.scrollIntoView({block:'start',behavior:'instant'});exerciseController.setMode('edit');exerciseController.select(lesson.focus[0],{reveal:true,focus:true});});
   on($('[data-course-undo]'),'click',()=>{
     if(!history.length)return;
     setDraft(history.pop(),{undo:true});
@@ -253,7 +263,10 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
     updateReview();
     const nextCheck=result.checks.find(check=>!check.passed),target=criterionTargets[nextCheck?.id];
     instructor.update({message:result.passed?(mode==='practice'?'You’ve made the important changes. Try the next brief and see if the idea carries over.':'You’ve met the brief. Notice how your decisions help the person using this interface.'):target?'Let’s take one step at a time. '+(target.mode==='try'?'Use Try it to test the '+target.label.toLowerCase()+'.':'Select '+target.label+' and try another option.'):'Look at the feedback and try another adjustment.',mood:result.passed?'celebrate':'curious'});
-    $('[data-course-feedback]').scrollIntoView({block:'nearest',behavior:'instant'});
+    if(mobileWorkspace.active) {
+      mobileWorkspace.setPanel('review');
+      $('.course-review').scrollTop=0;
+    } else $('[data-course-feedback]').scrollIntoView({block:'nearest',behavior:'instant'});
     $('[data-course-feedback]').focus({preventScroll:true});
   };
   all('[data-course-check],[data-course-check-inline]').forEach(button=>on(button,'click',checkWork));
@@ -263,7 +276,8 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
     const target=criterionTargets[button.dataset.courseFix];
     if(!target)return;
     if(display!=='work')showView('work');
-    editor.scrollIntoView({block:'start',behavior:'instant'});
+    if(mobileWorkspace.active)mobileWorkspace.setPanel(target.mode==='try'?'none':'edit');
+    else editor.scrollIntoView({block:'start',behavior:'instant'});
     exerciseController.setMode(target.mode||'edit');
     exerciseController.select(target.key,{reveal:true,focus:true});
     if(target.viewport){
@@ -278,11 +292,13 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
     if(disposed)return;
     disposed=true;
     abort.abort();
+    mobileWorkspace?.destroy();
     exerciseController?.destroy();
     comparisonController?.destroy();
     instructor?.destroy();
     unbindPip?.();
     container.classList.remove('course-page');
+    delete container.dataset.courseDisplay;
   }
   return {title:lesson.title+' · '+courseInfo.title,updateSettings(){},destroy};
 }

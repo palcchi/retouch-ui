@@ -6,11 +6,11 @@ import {mountCourseExercise} from '../src/course-exercise.js';
 const model={titleSize:32,bodySize:16,lineHeight:1.55,measure:48,padding:24,groupGap:8,sectionGap:24,ink:'#171717',primaryStyle:'solid',layout:'adaptive',buttonHeight:48,inlineError:true,preserveInput:true,recovery:true,motionStyle:'fade',duration:180,respectReduced:true,order:['intro','details','note','booking']};
 const exercise={eyebrow:'A SMALL WORKSHOP',title:'Make a clear first impression.',description:'A practical session about typography, spacing, and the next useful action.',details:['Thursday · 10:00–11:00','Online · 12 places'],note:'Bring one interface you would like to improve.'};
 
-function openExercise({focus=Object.keys(model),initial={},readOnly=false,systemReduced=false,compactEditing=false,lessonId='test'}={}){
+function openExercise({focus=Object.keys(model),initial={},readOnly=false,systemReduced=false,compactEditing=false,lessonId='test',onSelection}={}){
   const dom=new JSDOM('<main><div id="preview"></div><div id="controls"></div></main>',{url:'https://retouch.example/learn',pretendToBeVisual:true});
   const window=dom.window,document=window.document,$=selector=>document.querySelector(selector),$$=selector=>[...document.querySelectorAll(selector)];
   let timerId=0,frameId=0,availableWidth=600;
-  const timers=new Map(),frames=new Map(),observers=[],animations=[],changes=[],evidence=[],events=[],notices=[],selections=[];
+  const timers=new Map(),frames=new Map(),observers=[],animations=[],changes=[],evidence=[],events=[],notices=[],selections=[],modes=[];
   window.setTimeout=(fn,delay=0)=>{const id=++timerId;timers.set(id,{fn,delay});return id;};
   window.clearTimeout=id=>timers.delete(id);
   window.requestAnimationFrame=fn=>{const id=++frameId;frames.set(id,fn);return id;};
@@ -31,12 +31,15 @@ function openExercise({focus=Object.keys(model),initial={},readOnly=false,system
   };
   const api=mountCourseExercise($('#preview'),$('#controls'),{lesson:{id:lessonId,focus},exercise,model:{...model,...initial},readOnly,
     onChange(next){changes.push(next);events.push('change');},
-    onEvidence(next){evidence.push(next);events.push('evidence');},onSelection:next=>selections.push(next),notify:text=>notices.push(text)});
+    onEvidence(next){evidence.push(next);events.push('evidence');},
+    onSelection(next){selections.push(next);onSelection?.(next);},
+    onModeChange(next){modes.push({mode:next,rendered:$('.course-exercise-preview').dataset.mode,fieldsReadOnly:$$('.ce-field input').every(input=>input.readOnly)});},
+    notify:text=>notices.push(text)});
   function framesNow(){const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(0));}
   function timersNow(){const pending=[...timers.values()];timers.clear();pending.forEach(({fn})=>fn());}
   function change(key,value){const input=$('[data-model-key="'+key+'"]');if(input.type==='checkbox')input.checked=value;else input.value=value;input.dispatchEvent(new window.Event(input.type==='range'?'input':'change',{bubbles:true}));return input;}
   function button(name){return $$('button').find(node=>node.textContent===name || node.getAttribute('aria-label')===name);}
-  return{dom,window,document,$,$$,api,changes,evidence,events,notices,selections,animations,timers,frames,observers,media,listeners,framesNow,timersNow,change,button,
+  return{dom,window,document,$,$$,api,changes,evidence,events,notices,selections,modes,animations,timers,frames,observers,media,listeners,framesNow,timersNow,change,button,
     width(next){availableWidth=next;observers.forEach(observer=>observer.callback());},
     reduced(next){media.matches=next;listeners.forEach(fn=>fn({matches:next}));},
     close(){api.destroy();window.close();}};
@@ -97,23 +100,54 @@ test('any design change cancels pending evidence; teardown releases all owned wo
   }finally{e.close();}
 });
 
-test('control focus reveals its specimen inside a bounded preview on desktop as well as phone',()=>{
+test('selection reveals only clipped targets, with nearest movement inside the canvas and sticky clearance',()=>{
   const e=openExercise({focus:['titleSize','bodySize','buttonHeight','padding']});try{
     const host=e.$('#preview');Object.defineProperties(host,{clientHeight:{value:240},scrollHeight:{value:1000},clientTop:{value:0}});
     host.getBoundingClientRect=()=>({top:100,height:240,width:320});
-    const positions=[['.ce-card',0],['.ce-title',24],['.ce-description',180],['.ce-primary',850]];
-    for(const [selector,top] of positions)e.$(selector).getBoundingClientRect=()=>({top:100+top-host.scrollTop,height:44,width:280});
+    const positions=[['.ce-card',0,900],['.ce-title',24,44],['.ce-description',180,44],['.ce-primary',850,44]];
+    for(const [selector,top,height] of positions)e.$(selector).getBoundingClientRect=()=>({top:100+top-host.scrollTop,height,width:280});
     e.window.HTMLElement.prototype.scrollIntoView=function(){throw new Error('Do not scroll the document.');};
     e.document.documentElement.scrollTop=75;
-    const body=e.$('[data-model-key=bodySize]');body.focus();assert.equal(host.scrollTop,168);assert.equal(e.document.activeElement,body);
-    e.change('bodySize','18');assert.equal(host.scrollTop,168,'range input does not keep scrolling');
-    e.$('[data-model-key=buttonHeight]').focus();assert.equal(host.scrollTop,760,'bottom targets clamp to the scrollport end');
-    e.$('[data-model-key=padding]').focus();assert.equal(host.scrollTop,0);assert.equal(e.document.documentElement.scrollTop,75);
+    const body=e.$('[data-model-key=bodySize]');body.focus();assert.equal(host.scrollTop,0,'an already-visible target stays in place');assert.equal(e.document.activeElement,body);
+    e.change('bodySize','18');assert.equal(host.scrollTop,0,'range input does not keep scrolling');
+    e.$('[data-model-key=buttonHeight]').focus();assert.equal(host.scrollTop,666,'a target below the canvas moves only enough to expose its bottom edge');
+    e.$('[data-model-key=padding]').focus();assert.equal(host.scrollTop,666,'an oversized selected card already covering the canvas stays in place');assert.equal(e.document.documentElement.scrollTop,75);
     e.$('.ce-title').click();assert.equal(host.scrollTop,12,'explicit specimen selection uses the same local reveal');
     const focused=e.document.activeElement;e.change('titleSize','36');assert.equal(e.document.activeElement,focused);assert.equal(host.scrollTop,12);
     const modeBar=e.$('.ce-editing-bar');modeBar.style.position='sticky';Object.defineProperty(modeBar,'offsetHeight',{value:50});
+    host.scrollTop=120;
     body.focus();assert.equal(host.scrollTop,118,'revealed content stays below the visible mode controls');
+    e.api.select('bodySize',{reveal:true});assert.equal(host.scrollTop,118,'repeating the selection has no extra movement');
     assert.equal(e.document.documentElement.scrollTop,75);assert.equal(e.document.activeElement,body);
+  }finally{e.close();}
+});
+
+test('selection notifies the shell before measuring a canvas shortened by its context panel',()=>{
+  let height=300;
+  const e=openExercise({focus:['bodySize'],onSelection:()=>{height=180;}});try{
+    const host=e.$('#preview');Object.defineProperties(host,{clientHeight:{get:()=>height},scrollHeight:{value:1000},clientTop:{value:0}});
+    host.getBoundingClientRect=()=>({top:100,height,width:320});
+    e.$('.ce-description').getBoundingClientRect=()=>({top:280-host.scrollTop,height:44,width:280});
+    e.api.select('bodySize',{reveal:true});
+    assert.equal(e.selections.at(-1).mode,'edit');assert.equal(host.scrollTop,56,'the target is revealed against the new 180px canvas');
+    e.api.select('bodySize',{reveal:true});assert.equal(host.scrollTop,56);
+  }finally{e.close();}
+});
+
+test('mode notifications describe actual rendered transitions and selections retain their current mode',()=>{
+  const e=openExercise({focus:['inlineError','preserveInput','recovery','motionStyle','duration']});try{
+    assert.deepEqual(e.modes,[],'mounting does not announce a transition');
+    e.api.setMode('edit');e.api.setMode('not-a-mode');assert.deepEqual(e.modes,[]);
+    const tryButton=e.$('.ce-mode-button[data-mode=try]');tryButton.click();e.api.setMode('try');
+    e.api.select('recovery',{reveal:true,focus:true});assert.equal(e.selections.at(-1).mode,'try');
+    e.button('Test failure').click();e.timersNow();assert.equal(e.modes.length,1,'request progress does not repeat the mode notification');
+    e.api.setMode('edit');e.api.select('preserveInput');assert.equal(e.selections.at(-1).mode,'edit');
+    e.api.update({model:{...model,titleSize:36}});assert.equal(e.modes.length,2);
+    e.api.update({readOnly:true});e.api.setMode('edit');e.api.update({readOnly:true});
+    e.api.update({readOnly:false});e.api.replay();e.api.replay();
+    assert.deepEqual(e.modes.map(event=>event.mode),['try','edit','try','edit','try']);
+    assert.ok(e.modes.every(event=>event.rendered===event.mode && event.fieldsReadOnly===(event.mode==='edit')),'callbacks run after form editability agrees with the mode');
+    e.api.destroy();tryButton.click();e.api.setMode('edit');assert.equal(e.modes.length,5);
   }finally{e.close();}
 });
 

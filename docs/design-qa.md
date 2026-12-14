@@ -586,3 +586,27 @@ These are browser and responsive-frame checks, not physical-device keyboard, tou
 
 - [Desktop component editor](screenshots/course-direct-2026-12-14-desktop.jpg)
 - [Phone component editor](screenshots/course-direct-2026-12-14-mobile.jpg)
+
+## Mobile workspace and primary sliders — 14 December 2026
+
+User feedback identified repeated vertical travel between the preview, component controls, Pip, and review. A subsequent clarification preferred continuous sliders over a small set of numeric presets. This update retains component selection and puts numeric sliders directly in each contextual panel. Categorical choices remain visual; numeric presets are optional Quick choices. The 18 exercise tasks, introductions, and hints describe the actual controls. Models, accepted ranges, examples, lesson IDs, and evaluation rules are unchanged.
+
+Narrow lessons now occupy the available viewport below the shared navigation. Components, Pip & task, and Check share one bottom panel; Hide maximizes the canvas and More room expands the panel. Edit/Try and comparison controls share one toolbar. Preview size moves into Pip & task. The same preview, form, sliders, and mode controls remain mounted across viewport changes. Check and Show me use the local panel without scrolling the document. The Learn home page keeps its ordinary page flow.
+
+### Verification
+
+The full automated suite passed **256/256 tests**, with no failures, skips, or cancellations. The controls, renderer, and shell suites cover visible arbitrary slider values, silent selection, live outputs, nearest reveal, mode callbacks, panel focus, actual failure/retry evidence, comparison safety, DOM/caret preservation across breakpoints, viewport batching and pinch exclusion, and teardown. The full build checked and compiled React, Vue, Svelte, Next.js, and Tailwind. Final packaging reused those unchanged compiled projects after shell focus refinements; source checks, generated documentation, and whitespace checks passed.
+
+| Rendered scenario | Observed result |
+|---|---|
+| 390 × 844 phone viewport | The previous page measured 1739px tall. The new lesson document measured 844px, with a 560px preview when the panel was hidden. Opening controls and local feedback kept document scroll at zero. |
+| 320 × 667 phone viewport | Document width/scroll width were 320/320 and height/scroll height were 667/667. The visible Heading slider retained its 44px input area. Consolidating the mode toolbar made the complete selected title visible. |
+| Actual slider drag | A native pointer drag changed Heading size from 33px to 37px, and the computed preview font size matched 37px. The document did not scroll. Keyboard increments also updated the live value. |
+| Check and Show me | Hierarchy returned 3/4 in the bottom feedback panel. Show me selected Button locally; choosing Solid and checking again returned 4/4. |
+| Short viewport and Try mode | At 390 × 480, the document remained 480px tall, Try mode collapsed the edit panel, entered form values were retained, and the bottom actions remained in view. An actual simulated failure, retry, and Check completed Recovery with 5/5. |
+| Tablet and breakpoint changes | At 768 × 900, the editor returned to its two-column composition, the mode bar returned inside the preview, the document lock was removed, and width/scroll width were 753/753 including the desktop scrollbar. |
+| Light/dark and comparison | Both themes rendered readable controls and blue Pip. Expanded Pip guidance remained in the panel. Showing Pip’s example hid the learner mode bar, disabled Check, and kept the document contained; My work restored the existing editor. |
+
+Capture: [Phone slider workspace](screenshots/course-mobile-sliders-2026-12-14.jpg).
+
+These browser checks used CSS-sized frames and native desktop pointer/keyboard input. Synthetic visual-viewport tests cover lifecycle logic; they do not establish physical iOS/Android keyboard, touch, pinch-zoom, or screen-reader validation. Long specimens and expanded panel content deliberately retain local scrolling. No native platform SDKs were rebuilt for this change.

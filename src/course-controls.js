@@ -27,10 +27,10 @@ export const courseFieldDefinitions = [
 ];
 
 export const courseComponents = [
-  {id:'heading',name:'Heading',keys:['titleSize'],instruction:'Choose a size. Watch how the title leads the page.'},
-  {id:'text',name:'Text',keys:['bodySize','lineHeight','measure','ink'],instruction:'Choose how the paragraph reads, then compare the preview.'},
-  {id:'button',name:'Button',keys:['primaryStyle','buttonHeight'],instruction:'Choose the look and size of the main action.'},
-  {id:'spacing',name:'Spacing',keys:['padding','groupGap','sectionGap'],instruction:'Compare the space inside groups and between sections.'},
+  {id:'heading',name:'Heading',keys:['titleSize'],instruction:'Move the slider. Watch how the title leads the page.'},
+  {id:'text',name:'Text',keys:['bodySize','lineHeight','measure','ink'],instruction:'Adjust the text, then compare how comfortably it reads.'},
+  {id:'button',name:'Button',keys:['primaryStyle','buttonHeight'],instruction:'Adjust the main action and compare it in the preview.'},
+  {id:'spacing',name:'Spacing',keys:['padding','groupGap','sectionGap'],instruction:'Move the sliders to compare space inside and between groups.'},
   {id:'layout',name:'Layout',keys:['layout'],instruction:'Choose how the form fits when the preview gets narrow.'},
   {id:'form',name:'Form',keys:['inlineError','preserveInput','recovery'],instruction:'Choose what happens when a reservation fails.'},
   {id:'motion',name:'Motion',keys:['motionStyle','duration','respectReduced'],instruction:'Choose how confirmation appears, then replay it in Try it.'},
@@ -122,7 +122,8 @@ export function mountCourseControls(host,{focusKeys,model,readOnly=false,onChang
     let focusTarget = null;
     if (focus) {
       const related = presets.filter(preset=>Object.hasOwn(preset.patch,key) && !preset.node.disabled);
-      focusTarget = related.find(preset=>preset.node.getAttribute('aria-pressed')==='true')?.node || related[0]?.node;
+      if (input?.type==='range' && !input.disabled) focusTarget=input;
+      focusTarget ||= related.find(preset=>preset.node.getAttribute('aria-pressed')==='true')?.node || related[0]?.node;
       if (!focusTarget && input?.type==='checkbox' && !input.disabled) focusTarget=input;
       if (!focusTarget && key==='order') focusTarget=orderList.querySelector('button:not(:disabled)');
       focusTarget ||= choices.get(component.id);
@@ -185,17 +186,17 @@ export function mountCourseControls(host,{focusKeys,model,readOnly=false,onChang
     for (let index=0;index<count;index++) visual.append(element('span','cc-sample-line'));
   }
 
-  function buildPresets(component,panel) {
+  function buildPresets(component,panel,quickChoices) {
     const has = key=>component.keys.includes(key);
     if (component.id==='heading') {
-      const grid = choiceSet(panel,'Size');
+      const grid = choiceSet(quickChoices,'Size');
       for (const [label,size] of [['Small',28],['Medium',32],['Large',36]]) preset(grid,{label,description:label+' heading, '+size+' px',patch:{titleSize:size},key:'titleSize',kind:'heading',decorate:visual=>{
         visual.textContent='Title';visual.style.fontSize=size*.6+'px';
       }});
     }
     if (component.id==='text') {
       if (['bodySize','lineHeight','measure'].some(has)) {
-        const grid = choiceSet(panel,'Reading style');
+        const grid = choiceSet(quickChoices,'Reading style');
         for (const [label,size,lineHeight,measure] of [['Compact',16,1.5,42],['Regular',17,1.6,48],['Open',18,1.75,52]]) {
           const patch = {bodySize:size,lineHeight,measure};
           preset(grid,{label,description:label+' text: '+numericDescription(patch),patch,key:'bodySize',kind:'text',decorate:visual=>{
@@ -220,14 +221,14 @@ export function mountCourseControls(host,{focusKeys,model,readOnly=false,onChang
         }});
       }
       if (has('buttonHeight')) {
-        const grid = choiceSet(panel,'Height');
+        const grid = choiceSet(quickChoices,'Height');
         for (const [label,height] of [['Compact',44],['Comfortable',48],['Roomy',56]]) preset(grid,{label,description:label+' button, height '+height+' px',patch:{buttonHeight:height},key:'buttonHeight',kind:'button',decorate:visual=>{
           const sample = element('span','cc-sample-button cc-button-outline','Reserve');sample.style.minHeight=height*.6+'px';visual.append(sample);
         }});
       }
     }
     if (component.id==='spacing') {
-      const grid = choiceSet(panel,'Spacing style');
+      const grid = choiceSet(quickChoices,'Spacing style');
       for (const [label,padding,groupGap,sectionGap] of [['Compact',20,8,20],['Roomy',24,10,24],['Spacious',28,12,28]]) {
         const patch = {padding,groupGap,sectionGap};
         preset(grid,{label,description:label+' spacing: '+numericDescription(patch),patch,key:'padding',kind:'spacing',decorate:visual=>{
@@ -255,7 +256,7 @@ export function mountCourseControls(host,{focusKeys,model,readOnly=false,onChang
         }});
       }
       if (has('duration')) {
-        const grid = choiceSet(panel,'Timing');
+        const grid = choiceSet(quickChoices,'Timing');
         for (const [label,duration] of [['Quick',120],['Steady',180],['Longer',220]]) preset(grid,{label,description:label+' confirmation, duration '+duration+' milliseconds',patch:{duration},key:'duration',kind:'duration',decorate:visual=>{
           const bar = element('span','cc-duration-track');const fill=element('span','cc-duration-fill');fill.style.width=duration/220*100+'%';bar.append(fill);visual.append(bar);
         }});
@@ -405,10 +406,20 @@ export function mountCourseControls(host,{focusKeys,model,readOnly=false,onChang
     panel.append(title,element('p','cc-component-instruction',instruction));
     on(choice,'click',()=>userSelect(component.keys[0]));
     choices.set(component.id,choice);panels.set(component.id,panel);chooser.append(choice);panelHost.append(panel);
-    buildPresets(component,panel);
+    const quickChoices=element('div','cc-quick-choice-fields');
+    buildPresets(component,panel,quickChoices);
+    const rangeKeys=component.keys.filter(key=>definitionByKey.get(key).type==='range');
+    if (rangeKeys.length) {
+      const fields=element('div','cc-primary-fields');
+      for (const key of rangeKeys) buildInput(definitionByKey.get(key),fields);
+      panel.append(fields);
+    }
     for (const key of component.keys.filter(key=>definitionByKey.get(key).type==='checkbox')) buildInput(definitionByKey.get(key),panel);
     if (component.keys.includes('order')) buildOrder(panel);
-    const fineKeys=component.keys.filter(key=>['range','select'].includes(definitionByKey.get(key).type));
+    if (quickChoices.children.length) {
+      const details=element('details','cc-quick-choices');details.append(element('summary','','Quick choices'),quickChoices);panel.append(details);
+    }
+    const fineKeys=component.keys.filter(key=>definitionByKey.get(key).type==='select');
     if (fineKeys.length) {
       const details=element('details','cc-fine-tune');details.append(element('summary','','Fine-tune'));
       const fields=element('div','cc-fine-tune-fields');
@@ -425,7 +436,9 @@ export function mountCourseControls(host,{focusKeys,model,readOnly=false,onChang
       if (field.type==='checkbox') input.checked=current[key];
       else if (input.value!==String(current[key])) input.value=String(current[key]);
       input.disabled=locked;
-      if (output) output.value=format(field,current[key]);
+      if (output) {
+        const value=format(field,current[key]);output.value=value;input.setAttribute('aria-valuetext',value);
+      }
     }
     for (const {node,patch} of presets) {
       node.disabled=locked;

@@ -25,13 +25,20 @@ function open({focusKeys,model=initial,readOnly=false,echo=true}={}) {
     if(input.type==='checkbox')input.checked=value;else input.value=String(value);
     event(input,input.type==='range'?'input':'change');return input;
   }
+  function preset(key,value) {
+    const choice=$('[data-preset-key="'+key+'"][data-preset-value="'+value+'"]');
+    assert.equal(choice.closest('[data-component-panel]').hidden,false,'choose the component before its preset');
+    const disclosure=choice.closest('details');
+    if(disclosure && !disclosure.open)disclosure.querySelector('summary').click();
+    choice.click();return choice;
+  }
   function geometry() {
     for(const row of $$('.ce-order-row'))row.getBoundingClientRect=()=>{
       const index=[...row.parentElement.children].indexOf(row),top=index*54;
       return{top,bottom:top+50,left:0,right:280,width:280,height:50};
     };
   }
-  return{dom,window,document,host,$,$$,api,changes,selections,selectionEvents,event,native,geometry,get model(){return current;},close(){api.destroy();window.close();}};
+  return{dom,window,document,host,$,$$,api,changes,selections,selectionEvents,event,native,preset,geometry,get model(){return current;},close(){api.destroy();window.close();}};
 }
 
 test('component selection shows one contextual panel and preserves precise controls across updates',()=>{
@@ -40,17 +47,19 @@ test('component selection shows one contextual panel and preserves precise contr
     assert.deepEqual(c.$$('[data-component-panel]:not([hidden])').map(node=>node.dataset.componentPanel),['heading']);
     const range=c.$('[data-model-key=titleSize]');
     assert.equal(range.labels[0].textContent,'Heading size');
-    assert.equal(range.closest('details').open,false);
+    assert.equal(range.closest('details'),null,'the slider is a primary control');
+    assert.ok(range.closest('.cc-primary-fields'));
     c.$('[data-component-choice=text]').click();
     assert.deepEqual(c.selections,['bodySize']);assert.deepEqual(c.changes,[]);
     assert.equal(c.$('[data-component-panel=text]').hidden,false);
     c.api.select('titleSize',{focus:true});
-    assert.equal(c.document.activeElement.dataset.presetValue,'28');
-    assert.equal(range.closest('details').open,false,'a Show me action does not open numeric controls');
+    assert.equal(c.document.activeElement,range);
+    assert.equal(range.value,'20','Show me does not choose a value for the learner');
+    assert.ok(c.$$('.cc-quick-choices').every(node=>!node.open),'a Show me action does not open secondary presets');
     assert.deepEqual(c.selections,['bodySize'],'programmatic focus remains silent');
     c.api.update({model:{...c.model,titleSize:32}});
     c.api.select('titleSize',{focus:true});
-    assert.equal(c.document.activeElement.dataset.presetValue,'32');
+    assert.equal(c.document.activeElement,range);
     assert.equal(c.$('[data-model-key=titleSize]'),range);
     assert.equal(range.value,'32');assert.deepEqual(c.changes,[]);
     c.api.select('not-an-editable-key');assert.equal(c.$('.course-component-controls').dataset.selectedComponent,'heading');
@@ -61,11 +70,12 @@ test('visual presets produce one focused patch, accurate pressed state, and no a
   const c=open({focusKeys:['titleSize','bodySize','primaryStyle']});try{
     assert.equal(c.$$('[data-preset-key=titleSize][aria-pressed=true]').length,0,'custom starting values are not silently replaced');
     const medium=c.$('[data-preset-key=titleSize][data-preset-value="32"]');
-    medium.click();assert.deepEqual(c.changes,[{patch:{titleSize:32},key:'titleSize'}]);
+    assert.equal(medium.closest('details').open,false);
+    c.preset('titleSize','32');assert.deepEqual(c.changes,[{patch:{titleSize:32},key:'titleSize'}]);
     assert.equal(medium.getAttribute('aria-pressed'),'true');assert.equal(c.$('[data-model-key=titleSize]').value,'32');
     medium.click();assert.equal(c.changes.length,1,'selecting the same preset does not create another edit');
     c.$('[data-component-choice=text]').click();
-    c.$('[data-preset-key=bodySize][data-preset-value="16"]').click();
+    c.preset('bodySize','16');
     assert.deepEqual(c.changes.at(-1),{patch:{bodySize:16},key:'bodySize'});
     assert.equal(c.model.lineHeight,initial.lineHeight);assert.equal(c.model.measure,initial.measure);
     c.api.update({model:{...c.model,titleSize:31}});
@@ -77,26 +87,27 @@ test('visual presets produce one focused patch, accurate pressed state, and no a
 
 test('reading and spacing choices can edit related active fields in one transaction',()=>{
   const c=open({focusKeys:['bodySize','lineHeight','measure','padding','groupGap','sectionGap']});try{
-    c.$('[data-preset-key=bodySize][data-preset-value="17"]').click();
+    c.preset('bodySize','17');
     assert.deepEqual(c.changes,[{patch:{bodySize:17,lineHeight:1.6,measure:48},key:'bodySize'}]);
     c.$('[data-component-choice=spacing]').click();
-    const spacious=c.$('[data-preset-key=padding][data-preset-value="28"]');spacious.click();
+    const spacious=c.preset('padding','28');
     assert.deepEqual(c.changes.at(-1),{patch:{padding:28,sectionGap:28},key:'padding'});
     assert.equal(c.$('[data-model-key=groupGap]').value,'12');assert.equal(spacious.getAttribute('aria-pressed'),'true');
     assert.equal(c.changes.length,2);
   }finally{c.close();}
 });
 
-test('Fine-tune focus selects once and continuous range changes do not repeat selection or steal focus',()=>{
+test('primary slider focus selects once and arbitrary range values stay live without opening secondary choices',()=>{
   const c=open({focusKeys:['titleSize','bodySize']});try{
     c.api.select('bodySize');
-    const range=c.$('[data-model-key=bodySize]');range.closest('details').open=true;range.focus();
+    const range=c.$('[data-model-key=bodySize]');range.focus();
     assert.deepEqual(c.selections,['bodySize']);
-    c.native('bodySize',16);c.native('bodySize',17);c.native('bodySize',18);
+    c.native('bodySize',14);c.native('bodySize',15);c.native('bodySize',19);
     assert.equal(c.changes.length,3);assert.deepEqual(c.selections,['bodySize']);
-    assert.equal(c.document.activeElement,range);assert.equal(range.closest('details').open,true);
+    assert.equal(c.document.activeElement,range);assert.equal(range.closest('details'),null);
+    assert.equal(c.model.bodySize,19);assert.ok(c.$$('.cc-quick-choices').every(node=>!node.open));
     assert.equal(range.getAttribute('min'),'11');assert.equal(range.getAttribute('max'),'20');
-    assert.equal(c.$('output[for="'+range.id+'"]').value,'18 px');
+    assert.equal(c.$('output[for="'+range.id+'"]').value,'19 px');assert.equal(range.getAttribute('aria-valuetext'),'19 px');
   }finally{c.close();}
 });
 
@@ -109,7 +120,7 @@ test('form and motion choices are labelled edits only, and silent checkbox focus
     preserve.click();assert.deepEqual(c.changes,[{patch:{preserveInput:true},key:'preserveInput'}]);
     c.$('[data-component-choice=motion]').click();
     c.$('[data-preset-key=motionStyle][data-preset-value=fade]').click();
-    c.$('[data-preset-key=duration][data-preset-value="180"]').click();
+    c.preset('duration','180');
     assert.deepEqual(c.changes.slice(1),[{patch:{motionStyle:'fade'},key:'motionStyle'},{patch:{duration:180},key:'duration'}]);
     assert.equal(c.model.respectReduced,false,'choosing timing does not silently enable another behavior');
     assert.equal(c.$('[role=status]').textContent,'','editing does not claim completion');
@@ -176,7 +187,7 @@ test('read-only updates cancel active gestures and teardown removes every old in
     const preset=c.$('[data-preset-key=titleSize][data-preset-value="32"]'),range=c.$('[data-model-key=titleSize]'),handle=c.$('.ce-order-grip');
     c.event(handle,'dragstart',{dataTransfer:{setData(){}}});c.api.update({readOnly:true});
     assert.equal(c.$('.is-dragging'),null);assert.equal(preset.disabled,true);assert.equal(range.disabled,true);assert.equal(handle.draggable,false);
-    preset.click();c.native('titleSize',40);c.native('inlineError',true);assert.deepEqual(c.changes,[]);
+    c.preset('titleSize','32');c.native('titleSize',40);c.native('inlineError',true);assert.deepEqual(c.changes,[]);
     assert.equal(range.value,'20');assert.equal(c.$('[data-model-key=inlineError]').checked,false);
     c.api.update({readOnly:false});assert.equal(c.$('[data-model-key=titleSize]'),range);
     preset.click();assert.equal(c.changes.length,1);
@@ -212,6 +223,7 @@ test('independent mounted controls retain unique labels and the shared native fi
       const input=c.$('[data-model-key="'+field.key+'"]');
       assert.equal(input.labels[0].textContent,field.label);
       assert.ok(input.id);assert.notEqual(input.id,extra.querySelector('[data-model-key="'+field.key+'"]').id);
+      if(field.type==='range')assert.equal(input.closest('details'),null,field.key+' is primary');
     }
   }finally{comparison?.destroy();c.close();}
 });

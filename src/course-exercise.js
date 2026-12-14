@@ -34,7 +34,7 @@ function normalizeModel(value) {
 
 function cloneModel(model) { return {...model,order:[...model.order]}; }
 
-export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise={},model,readOnly=false,onChange,onEvidence,onSelection,notify}={}) {
+export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise={},model,readOnly=false,onChange,onEvidence,onSelection,onModeChange,notify}={}) {
   if (!previewHost?.ownerDocument || !controlsHost?.ownerDocument) throw new TypeError('Course exercise hosts are required.');
   const document = previewHost.ownerDocument, view = document.defaultView;
   const prefix = 'course-exercise-'+(++exerciseSequence);
@@ -223,15 +223,20 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
     return targets[key];
   }
   function selectionInfo(key) {
-    if (key==='titleSize') return {label:'Heading',instruction:'Choose a heading size. Watch how clearly the title leads the card.'};
-    if (['bodySize','lineHeight','measure','ink'].includes(key)) return {label:'Text',instruction:'Choose a reading style, then fine-tune the text if you need to.'};
-    if (key==='padding') return {label:'Outer padding',instruction:'Give the content room inside the edges of the card.'};
-    if (key==='groupGap') return {label:'Session details',instruction:'Keep related details together with a consistent small gap.'};
-    if (key==='sectionGap') return {label:'Section spacing',instruction:'Add a larger pause between the sections of the card.'};
-    if (['primaryStyle','buttonHeight'].includes(key)) return {label:'Primary button',instruction:'Choose a clear button style and a comfortable tap target.'};
+    if (key==='titleSize') return {label:'Heading',instruction:'Drag Heading size and watch how clearly the title leads the card.'};
+    if (['bodySize','lineHeight','measure','ink'].includes(key)) return {label:'Text',instruction:{
+      bodySize:'Drag Body size to make the paragraph comfortable to read.',
+      lineHeight:'Drag Line spacing to adjust the room between lines.',
+      measure:'Drag Text width to compare shorter and longer lines.',
+      ink:'Choose a text color and compare its contrast.'
+    }[key]};
+    if (key==='padding') return {label:'Outer padding',instruction:'Drag Outer padding to give the content room inside the card.'};
+    if (key==='groupGap') return {label:'Session details',instruction:'Drag Within a group to keep related details close together.'};
+    if (key==='sectionGap') return {label:'Section spacing',instruction:'Drag Between sections to add a clearer pause between parts of the card.'};
+    if (['primaryStyle','buttonHeight'].includes(key)) return {label:'Primary button',instruction:key==='buttonHeight'?'Drag Button height to give the action a comfortable tap area.':'Choose a style that makes the primary action easy to find.'};
     if (key==='layout') return {label:'Layout',instruction:'Choose a layout, then check how it fits in Phone view.'};
     if (stateKeys.includes(key)) return {label:'Form',instruction:'Choose the form behavior, then use Try it to test a failure and recovery.'};
-    if (motionKeys.includes(key)) return {label:'Motion',instruction:'Choose the confirmation movement, then replay it in Try it.'};
+    if (motionKeys.includes(key)) return {label:'Motion',instruction:key==='duration'?'Drag Duration, then replay the confirmation in Try it.':key==='respectReduced'?'Choose whether to respect reduced motion, then test it in Try it.':'Choose the confirmation movement, then replay it in Try it.'};
     return {label:'Sections',instruction:'Drag a section handle or use its arrows to change the reading order.'};
   }
   function revealPreviewTarget(key,explicitTarget) {
@@ -240,8 +245,18 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
     if (!target || !previewHost.contains(target)) return;
     const port=previewHost.getBoundingClientRect(),bounds=target.getBoundingClientRect();
     const chrome=view.getComputedStyle(editingBar).position==='sticky'?editingBar.offsetHeight:0;
-    const top=previewHost.scrollTop+bounds.top-port.top-previewHost.clientTop-chrome-12;
-    previewHost.scrollTop=Math.max(0,Math.min(previewHost.scrollHeight-previewHost.clientHeight,top));
+    const visibleTop=port.top+previewHost.clientTop+chrome+12;
+    const visibleBottom=port.top+previewHost.clientTop+previewHost.clientHeight-12;
+    const available=visibleBottom-visibleTop,bottom=bounds.top+bounds.height;
+    if (available<=0 || bounds.height<=0) return;
+    let movement=0;
+    if (bounds.height>available) {
+      // A large form or section can already span the whole useful canvas.
+      if (bounds.top>visibleTop) movement=bounds.top-visibleTop;
+      else if (bottom<visibleBottom) movement=bottom-visibleBottom;
+    } else if (bounds.top<visibleTop) movement=bounds.top-visibleTop;
+    else if (bottom>visibleBottom) movement=bottom-visibleBottom;
+    if (movement) previewHost.scrollTop=Math.max(0,Math.min(previewHost.scrollHeight-previewHost.clientHeight,previewHost.scrollTop+movement));
   }
   function renderSelection() {
     for (const node of [card,...card.querySelectorAll('[data-course-selected]')]) {
@@ -266,10 +281,10 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
     if (block && blockOrder.includes(block)) selectedBlock=block;
     controlsController.select(key,{focus:focus && interactionMode==='edit' && !locked,reveal:revealControls});
     refreshEditableTargets();renderSelection();
+    if (!locked) onSelection?.({key,mode:interactionMode,...selectionInfo(key)});
     const trialTarget=interactionMode==='try' && focus ? focusTrialTarget(key) : null;
     if (reveal) revealPreviewTarget(key,trialTarget || target);
     trialTarget?.focus({preventScroll:true});
-    if (!locked) onSelection?.({key,...selectionInfo(key)});
   }
   function refreshEditableTargets() {
     for (const node of [card,...card.querySelectorAll('[data-course-editable]')]) delete node.dataset.courseEditable;
@@ -315,9 +330,11 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
   }
   function setMode(mode) {
     if (destroyed || !['edit','try'].includes(mode)) return;
+    const previousMode=interactionMode;
     interactionMode=locked?'try':mode;
     if (interactionMode!=='edit') clearDrag();
     renderInteractionMode();queueMeasure();
+    if (interactionMode!==previousMode) onModeChange?.(interactionMode);
   }
   function resolveCanvasSelection(event) {
     const origin=event.target;
@@ -627,12 +644,14 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
   return {
     update(next={}) {
       if (destroyed) return;
+      const previousMode=interactionMode;
       if (next.exercise) {currentExercise=next.exercise;applyContent();}
       if (typeof next.readOnly==='boolean' && locked!==next.readOnly) {
         locked=next.readOnly;interactionMode=locked?'try':'edit';
       }
       if (next.model) replaceModel(next.model);else applyModel();
       phoneEvidenceRevision=-1;queueMeasure();
+      if (interactionMode!==previousMode) onModeChange?.(interactionMode);
     },
     setViewport,
     select:selectControl,
