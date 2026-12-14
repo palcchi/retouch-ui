@@ -8,15 +8,17 @@ Eight focused lessons and a final project each contain a guided exercise and a t
 
 Pip is a stable instructor beside the task. It gives authored explanations, staged hints, and an optional example. The shell remains black and white in light and dark themes; Pip is cobalt blue with white eyes. Blue also identifies useful focus, progress, and teaching signals. The white exercise surface stays white in both shell themes so its ink contrast has one explicit reference surface.
 
-Learners change native visual controls and see the specimen update. Reordering has named Move up and Move down alternatives. No code editor, account, external design tool, AI request, or setup is needed. The existing library remains available for deeper examples and implementation details.
+Learners start in **Edit design**. Clicking a heading, text, button, or relevant region selects it in the specimen and opens only that component’s choices. A named component chooser provides the same path through keyboard and touch. Visual presets are the first controls; precise native inputs remain under **Fine-tune**. Several choices can be valid, and selecting a component alone never changes the design or earns a pass.
 
-Portrait phone layouts keep a bounded preview and a separately scrollable control panel visible together. Focusing a property reveals its corresponding specimen area inside the preview without moving document focus. Short viewports retain the ordinary document flow. The final project groups its controls into named disclosures so learners can focus on one set of decisions at a time.
+**Try it** enables the specimen’s real form controls. In Edit design, clicking the specimen’s reservation button selects its design instead of submitting the form. Switching modes preserves the same form, entered values, and model. In section-order lessons, learners can drag the actual preview blocks or use named Move up and Move down alternatives. No code editor, account, external design tool, AI request, or setup is needed. The existing library remains available for deeper examples and implementation details.
+
+Desktop and portrait phone layouts keep a bounded preview and a separately scrollable control panel visible together. Selecting a component can reveal its corresponding specimen area inside the preview without scrolling the document. Short phone viewports retain the ordinary document flow. The final project uses the same component chooser, showing one contextual panel at a time.
 
 ## Exercise and comparison state
 
 `src/course-data.js` defines full initial and example models, content, a task, an explanation, three hints, and focused properties for both stages of every lesson. The challenge changes the content and starting design; some briefs also change the numeric constraints.
 
-`src/course-exercise.js` owns the working specimen, controls, form trial, motion, and viewport measurement. Model edits update existing controls and preserve focus. The learner instance stays mounted while Before or Pip’s example uses a separate read-only comparison instance. Returning to My work restores the same live learner form and design; looking at a comparison cannot contribute completion evidence.
+`src/course-exercise.js` owns the working specimen, direct selection, Edit/Try modes, form trial, motion, and viewport measurement. `src/course-controls.js` owns the contextual component chooser, visual presets, precise controls, and panel section ordering. Model edits update existing controls and preserve focus. The learner instance stays mounted while Before or Pip’s example uses a separate read-only comparison instance. Returning to My work restores the same live learner form and design; looking at a comparison cannot contribute completion evidence.
 
 Undo keeps a bounded history of design snapshots during the mounted exercise. Reset restores the exercise’s initial design and can itself be undone. Neither action silently restores an earlier pass: the resulting work must be checked again. The transient form trial is a local simulation; it does not reserve a real event or transmit entered values.
 
@@ -29,6 +31,8 @@ The responsive exercise requires inspection of a measured phone preview. The rec
 The guided stage must pass before its challenge can count as complete. A matching Check unlocks the next action; it never moves the learner automatically. Editing a design invalidates its checked status and test evidence until it is checked again. Invalidating a guided stage also invalidates the dependent challenge completion while retaining its draft.
 
 Pip reacts to the validated result. Hints and examples count as help, and completed lessons distinguish independent work from assisted work. The last hint remains readable while making an adjustment. The criteria are available without consuming a hint. Optional reflection notes are learner text, not automatically graded responses.
+
+A failed Check presents one next adjustment with **Show me**, which selects the relevant component. All criteria remain available in a disclosure. Interaction requirements open Phone or Try it as appropriate; the failure, retry, and motion checks still require actual interaction evidence. The visible **Check with Pip** shortcut evaluates the same current draft as the review action.
 
 ## Persistence and lifecycle
 

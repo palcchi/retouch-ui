@@ -1,7 +1,8 @@
 /** A scoped, no-code workshop specimen. Model edits never remount its form. */
+import {courseFieldDefinitions,blockNames,mountCourseControls} from './course-controls.js';
+
 let exerciseSequence = 0;
 
-const blockNames = {intro:'Introduction',details:'Session details',note:'Preparation note',booking:'Booking form'};
 const blockOrder = Object.keys(blockNames);
 const defaults = {
   titleSize:32,bodySize:16,lineHeight:1.55,measure:48,padding:24,groupGap:8,sectionGap:24,
@@ -9,26 +10,7 @@ const defaults = {
   inlineError:true,preserveInput:true,recovery:true,motionStyle:'fade',duration:180,
   respectReduced:true,order:blockOrder
 };
-const definitions = [
-  {key:'titleSize',group:'Type',label:'Heading size',type:'range',min:16,max:48,step:1,unit:'px'},
-  {key:'bodySize',group:'Type',label:'Body size',type:'range',min:11,max:20,step:1,unit:'px'},
-  {key:'lineHeight',group:'Type',label:'Line spacing',type:'range',min:1.1,max:1.9,step:.05,unit:'×'},
-  {key:'measure',group:'Type',label:'Text width',type:'range',min:24,max:80,step:1,unit:'ch',help:'Limit the width of longer paragraphs.'},
-  {key:'padding',group:'Spacing',label:'Outer padding',type:'range',min:8,max:40,step:1,unit:'px'},
-  {key:'groupGap',group:'Spacing',label:'Within a group',type:'range',min:4,max:28,step:1,unit:'px'},
-  {key:'sectionGap',group:'Spacing',label:'Between sections',type:'range',min:8,max:48,step:1,unit:'px'},
-  {key:'ink',group:'Color',label:'Text color',type:'select',options:[['#171717','Near black'],['#525252','Medium gray'],['#a3a3a3','Light gray']],help:'The specimen stays white so you can compare text contrast.'},
-  {key:'primaryStyle',group:'Primary action',label:'Button style',type:'select',options:[['solid','Solid'],['outline','Outline'],['text','Text only']]},
-  {key:'buttonHeight',group:'Primary action',label:'Button height',type:'range',min:28,max:56,step:1,unit:'px'},
-  {key:'layout',group:'Layout',label:'Small-screen layout',type:'select',options:[['adaptive','Adapt to available space'],['fixed','Keep two fixed columns']],help:'Try Phone to inspect the actual available width.'},
-  {key:'inlineError',group:'Form behavior',label:'Show specific inline feedback',type:'checkbox',help:'Explain the problem beside the form action.'},
-  {key:'preserveInput',group:'Form behavior',label:'Keep entered details',type:'checkbox',help:'Retain the name and email after a failed request.'},
-  {key:'recovery',group:'Form behavior',label:'Offer a retry action',type:'checkbox',help:'Give a failed request a clear way to recover.'},
-  {key:'motionStyle',group:'Motion',label:'Confirmation movement',type:'select',options:[['fade','Fade'],['slide','Small slide'],['bounce','Large bounce']]},
-  {key:'duration',group:'Motion',label:'Duration',type:'range',min:0,max:1600,step:20,unit:'ms'},
-  {key:'respectReduced',group:'Motion',label:'Respect reduced motion',type:'checkbox',help:'Show the final confirmation immediately in the reduced-motion test.'},
-  {key:'order',group:'Content order',label:'Reading order',type:'order'}
-];
+const definitions = courseFieldDefinitions;
 const stateKeys = ['inlineError','preserveInput','recovery'];
 const motionKeys = ['motionStyle','duration','respectReduced'];
 
@@ -52,7 +34,7 @@ function normalizeModel(value) {
 
 function cloneModel(model) { return {...model,order:[...model.order]}; }
 
-export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise={},model,readOnly=false,onChange,onEvidence,notify}={}) {
+export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise={},model,readOnly=false,onChange,onEvidence,onSelection,notify}={}) {
   if (!previewHost?.ownerDocument || !controlsHost?.ownerDocument) throw new TypeError('Course exercise hosts are required.');
   const document = previewHost.ownerDocument, view = document.defaultView;
   const prefix = 'course-exercise-'+(++exerciseSequence);
@@ -63,11 +45,13 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
   let measureFrame = 0, requestTimer = 0, requestSequence = 0;
   let phase = 'idle', pendingKind = null, lastFailurePreserved = null, validationShown = false, selectedKey = null;
   let animation = null, motionTimer = 0, motionSequence = 0, activeMotion = null;
-  let draggedKey = null;
-  const controls = new Map(), groups = new Map(), orderRows = new Map();
+  let draggedKey = null, selectedBlock = currentModel.order[0], selectedTarget = null;
+  let interactionMode = locked ? 'try' : 'edit';
+  const sectionTools = new Map();
   const focusKeys = new Set(Array.isArray(lesson.focus) ? lesson.focus : definitions.map(field=>field.key));
   const hasStateControls = stateKeys.some(key=>focusKeys.has(key));
   const hasMotionControls = motionKeys.some(key=>focusKeys.has(key));
+  const sectionsOnly = lesson.id==='composition' || (focusKeys.size===1 && focusKeys.has('order'));
   const reducedPreference = view.matchMedia?.('(prefers-reduced-motion: reduce)');
   const frame = callback => view.requestAnimationFrame ? view.requestAnimationFrame(callback) : view.setTimeout(callback,0);
   const cancelFrame = id => view.cancelAnimationFrame ? view.cancelAnimationFrame(id) : view.clearTimeout(id);
@@ -78,7 +62,7 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
     if (text!==undefined) node.textContent = text;
     return node;
   }
-  function on(node,event,handler) { node.addEventListener(event,handler,{signal}); }
+  function on(node,event,handler,options={}) { node.addEventListener(event,handler,{...options,signal}); }
   function emit(evidence) { if (!destroyed && !locked) onEvidence?.(evidence); }
   function tell(message) { if (!destroyed) {trialMessage.textContent=message;notify?.(message);} }
 
@@ -88,12 +72,25 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
   const localLabel = element('span','','Local practice');
   const sizeLabel = element('span','ce-size-label','Desktop · up to 600 px');
   meta.append(localLabel,sizeLabel);
+  const editingBar = element('div','ce-editing-bar');
+  const modeGroup = element('div','ce-mode-group');
+  modeGroup.setAttribute('role','group');modeGroup.setAttribute('aria-label','Canvas interaction mode');
+  const editModeButton = element('button','ce-mode-button','Edit design');
+  const tryModeButton = element('button','ce-mode-button','Try it');
+  editModeButton.type=tryModeButton.type='button';
+  editModeButton.dataset.mode='edit';tryModeButton.dataset.mode='try';
+  modeGroup.append(editModeButton,tryModeButton);
+  const selectionLabel = element('span','ce-selection-label');
+  selectionLabel.setAttribute('role','status');selectionLabel.setAttribute('aria-live','polite');
+  editingBar.append(modeGroup,selectionLabel);
+  const modeHelp = element('p','ce-mode-help');modeHelp.id=prefix+'-mode-help';
   const canvas = element('div','ce-canvas');
   const viewport = element('div','ce-viewport');
   viewport.dataset.viewport = viewportMode;
   viewport.style.width = '600px';
   const card = element('article','ce-card');
   card.setAttribute('aria-label','Workshop registration');
+  card.setAttribute('aria-describedby',modeHelp.id);
   const blocks = Object.fromEntries(blockOrder.map(key=>{
     const node = element(key==='note'?'aside':'section','ce-block ce-'+key);
     node.dataset.courseBlock = key;
@@ -194,29 +191,23 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
   const trialMessage = element('p','ce-trial-message');
   trialMessage.setAttribute('role','status');
   trialMessage.setAttribute('aria-live','polite');
-  previewRoot.append(meta,canvas,testTools,trialMessage);
+  previewRoot.append(meta,editingBar,modeHelp,canvas,testTools,trialMessage);
   previewHost.replaceChildren(previewRoot);
 
-  const controlsRoot = element('div','course-exercise-controls');
-  const controlsMessage = element('p','ce-controls-message');
-  controlsMessage.setAttribute('role','status');
-  controlsMessage.setAttribute('aria-live','polite');
-  const orderList = element('ol','ce-order-list');
-  const groupForKey = new Map();
-  function group(name) {
-    if (groups.has(name)) return groups.get(name);
-    const fieldset = element('fieldset','ce-control-group');
-    const legend = element('legend','',name);
-    fieldset.append(legend);controlsRoot.append(fieldset);groups.set(name,fieldset);
-    return fieldset;
+  const controlsController = mountCourseControls(controlsHost,{
+    focusKeys,model:cloneModel(currentModel),readOnly:locked,
+    onChange:(patch,key)=>{if(!locked && !destroyed)commit(patch,key);},
+    onSelect:(key,detail)=>{
+      if (locked || destroyed) return;
+      setMode('edit');selectControl(key,{reveal:true,revealControls:false,block:detail?.block});
+    }
+  });
+
+  function firstKey(keys) {
+    return keys.includes(selectedKey) && focusKeys.has(selectedKey) ? selectedKey : keys.find(key=>focusKeys.has(key));
   }
-  function format(field,value) {
-    const number = field.key==='lineHeight' ? Number(value).toFixed(2).replace(/0$/,'') : String(value);
-    return number+' '+field.unit;
-  }
-  function revealPreviewTarget(key,explicitTarget) {
-    if (!view.matchMedia?.('(max-width: 740px) and (min-height: 650px)').matches) return;
-    if (previewHost.clientHeight<=0 || previewHost.scrollHeight<=previewHost.clientHeight+1) return;
+  function targetForKey(key) {
+    if (selectedTarget && previewHost.contains(selectedTarget) && !selectedTarget.closest('[hidden]')) return selectedTarget;
     const targets={
       titleSize:title,bodySize:description,lineHeight:description,measure:description,ink:description,
       groupGap:blocks.details,padding:card,sectionGap:card,
@@ -227,115 +218,182 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
       motionStyle:confirmation.hidden?blocks.booking:confirmation,
       duration:confirmation.hidden?blocks.booking:confirmation,
       respectReduced:confirmation.hidden?blocks.booking:confirmation,
-      order:card
+      order:blocks[selectedBlock] || blocks[currentModel.order[0]]
     };
-    const target=explicitTarget || targets[key];
+    return targets[key];
+  }
+  function selectionInfo(key) {
+    if (key==='titleSize') return {label:'Heading',instruction:'Choose a heading size. Watch how clearly the title leads the card.'};
+    if (['bodySize','lineHeight','measure','ink'].includes(key)) return {label:'Text',instruction:'Choose a reading style, then fine-tune the text if you need to.'};
+    if (key==='padding') return {label:'Outer padding',instruction:'Give the content room inside the edges of the card.'};
+    if (key==='groupGap') return {label:'Session details',instruction:'Keep related details together with a consistent small gap.'};
+    if (key==='sectionGap') return {label:'Section spacing',instruction:'Add a larger pause between the sections of the card.'};
+    if (['primaryStyle','buttonHeight'].includes(key)) return {label:'Primary button',instruction:'Choose a clear button style and a comfortable tap target.'};
+    if (key==='layout') return {label:'Layout',instruction:'Choose a layout, then check how it fits in Phone view.'};
+    if (stateKeys.includes(key)) return {label:'Form',instruction:'Choose the form behavior, then use Try it to test a failure and recovery.'};
+    if (motionKeys.includes(key)) return {label:'Motion',instruction:'Choose the confirmation movement, then replay it in Try it.'};
+    return {label:'Sections',instruction:'Drag a section handle or use its arrows to change the reading order.'};
+  }
+  function revealPreviewTarget(key,explicitTarget) {
+    if (previewHost.clientHeight<=0 || previewHost.scrollHeight<=previewHost.clientHeight+1) return;
+    const target=explicitTarget || targetForKey(key);
     if (!target || !previewHost.contains(target)) return;
     const port=previewHost.getBoundingClientRect(),bounds=target.getBoundingClientRect();
-    const top=previewHost.scrollTop+bounds.top-port.top-previewHost.clientTop-12;
+    const chrome=view.getComputedStyle(editingBar).position==='sticky'?editingBar.offsetHeight:0;
+    const top=previewHost.scrollTop+bounds.top-port.top-previewHost.clientTop-chrome-12;
     previewHost.scrollTop=Math.max(0,Math.min(previewHost.scrollHeight-previewHost.clientHeight,top));
   }
-  function selectControl(key,{reveal=false,target}={}) {
-    if (!focusKeys.has(key)) return;
-    const disclosure=groups.get(groupForKey.get(key))?.closest('details');
-    if(reveal&&disclosure)disclosure.open=true;
-    selectedKey = key;
-    for (const [name,node] of groups) node.classList.toggle('is-selected',name===groupForKey.get(key));
-    for (const [id,node] of Object.entries(blocks)) node.classList.toggle('is-selected',key==='order' && id===draggedKey);
-    if (reveal) revealPreviewTarget(key,target);
+  function renderSelection() {
+    for (const node of [card,...card.querySelectorAll('[data-course-selected]')]) {
+      delete node.dataset.courseSelected;node.classList.remove('ce-selected-target');
+    }
+    const active=interactionMode==='edit' && !locked && selectedKey;
+    const target=active ? targetForKey(selectedKey) : null;
+    if (target) {target.dataset.courseSelected=selectedKey;target.classList.add('ce-selected-target');}
+    selectionLabel.hidden=!active;
+    selectionLabel.textContent=active ? selectionInfo(selectedKey).label+' selected' : '';
+    for (const [key,{select}] of sectionTools) select.setAttribute('aria-pressed',String(Boolean(active && selectedKey==='order' && selectedBlock===key)));
   }
-  for (const field of definitions.filter(field=>focusKeys.has(field.key))) {
-    const fieldset = group(field.group);
-    groupForKey.set(field.key,field.group);
-    if (field.type==='order') {
-      const hint = element('p','ce-control-help','Move sections with the arrows. Their reading order changes in the preview too.');
-      for (const key of blockOrder) {
-        const row = element('li','ce-order-row');row.dataset.orderBlock = key;
-        const grip = element('span','ce-order-grip','⠿');
-        grip.draggable = true;grip.setAttribute('aria-hidden','true');grip.title = 'Drag to reorder';
-        const label = element('span','ce-order-name',blockNames[key]);
-        const actions = element('div','ce-order-actions');
-        const up = element('button','','↑'), down = element('button','','↓');
-        up.type = down.type = 'button';
-        up.setAttribute('aria-label','Move '+blockNames[key]+' up');
-        down.setAttribute('aria-label','Move '+blockNames[key]+' down');
-        up.dataset.move = 'up';down.dataset.move = 'down';
-        on(up,'click',()=>moveBlock(key,-1,up));on(down,'click',()=>moveBlock(key,1,down));
-        on(up,'focus',()=>selectControl('order',{reveal:true,target:blocks[key]}));
-        on(down,'focus',()=>selectControl('order',{reveal:true,target:blocks[key]}));
-        on(grip,'dragstart',event=>{
-          if (locked || destroyed) {event.preventDefault();return;}
-          draggedKey=key;row.classList.add('is-dragging');
-          event.dataTransfer?.setData('text/plain',key);
-          if (event.dataTransfer) event.dataTransfer.effectAllowed='move';
-          selectControl('order');
-        });
-        on(row,'dragover',event=>{
-          if (!draggedKey || locked || draggedKey===key) return;
-          event.preventDefault();clearDropTargets();
-          const after=event.clientY>row.getBoundingClientRect().top+row.getBoundingClientRect().height/2;
-          row.dataset.drop=after?'after':'before';
-          if (event.dataTransfer) event.dataTransfer.dropEffect='move';
-        });
-        on(row,'drop',event=>{
-          if (!draggedKey || locked || draggedKey===key) return;
-          event.preventDefault();
-          const moving=draggedKey,after=row.dataset.drop==='after';
-          const next=currentModel.order.filter(id=>id!==moving),index=next.indexOf(key);
-          next.splice(index+(after?1:0),0,moving);
-          clearDrag();commit({order:next},'order');
-          controlsMessage.textContent=blockNames[moving]+' moved '+(after?'after ':'before ')+blockNames[key]+'.';
-          orderRows.get(moving)?.up.focus({preventScroll:true});
-        });
-        on(grip,'dragend',clearDrag);
-        actions.append(up,down);row.append(grip,label,actions);orderRows.set(key,{row,up,down,grip});
+  function focusTrialTarget(key) {
+    if (stateKeys.includes(key)) return key==='recovery' && !retry.hidden ? retry : failureButton;
+    if (motionKeys.includes(key)) return key==='respectReduced' ? reducedButton : replayButton;
+    if (['primaryStyle','buttonHeight'].includes(key)) return submit.hidden ? (retry.hidden?edit:retry) : submit;
+    return null;
+  }
+  function selectControl(key,{reveal=false,focus=false,target,block,revealControls=reveal}={}) {
+    if (destroyed || !focusKeys.has(key)) return;
+    selectedKey=key;selectedTarget=target || null;
+    if (block && blockOrder.includes(block)) selectedBlock=block;
+    controlsController.select(key,{focus:focus && interactionMode==='edit' && !locked,reveal:revealControls});
+    refreshEditableTargets();renderSelection();
+    const trialTarget=interactionMode==='try' && focus ? focusTrialTarget(key) : null;
+    if (reveal) revealPreviewTarget(key,trialTarget || target);
+    trialTarget?.focus({preventScroll:true});
+    if (!locked) onSelection?.({key,...selectionInfo(key)});
+  }
+  function refreshEditableTargets() {
+    for (const node of [card,...card.querySelectorAll('[data-course-editable]')]) delete node.dataset.courseEditable;
+    if (locked || sectionsOnly) return;
+    function mark(node,keys) {const key=firstKey(keys);if(key)node.dataset.courseEditable=key;}
+    mark(title,['titleSize']);
+    mark(description,['bodySize','lineHeight','measure','ink']);mark(note,['bodySize','lineHeight','measure','ink']);
+    mark(blocks.details,['groupGap','layout']);mark(fields,['layout']);
+    mark(form,[...stateKeys,...motionKeys]);mark(confirmation,motionKeys);
+    mark(submit,['primaryStyle','buttonHeight']);mark(retry,['primaryStyle','buttonHeight']);
+    mark(card,['padding','sectionGap']);
+  }
+  function renderInteractionMode() {
+    const editing=interactionMode==='edit' && !locked;
+    previewRoot.dataset.mode=interactionMode;modeGroup.hidden=locked;
+    editModeButton.setAttribute('aria-pressed',String(editing));
+    tryModeButton.setAttribute('aria-pressed',String(!editing));
+    modeHelp.textContent=editing
+      ? (sectionsOnly?'Drag a section by its handle, or move it with the arrows.':'Click a part of the card to edit it, or choose a component in the editor.')
+      : 'Use the form and test buttons. This is local practice; nothing is sent.';
+    for (const input of Object.values(inputs)) {
+      input.readOnly=editing;
+      if (editing) input.tabIndex=-1;else input.removeAttribute('tabindex');
+    }
+    const actionKey=firstKey(['primaryStyle','buttonHeight',...stateKeys,...motionKeys,'layout']);
+    for (const button of [submit,retry,edit]) {
+      if (editing) {
+        button.tabIndex=actionKey && !sectionsOnly?0:-1;
+        button.setAttribute('aria-label',actionKey?'Edit '+selectionInfo(actionKey).label.toLowerCase():'Switch to Try it to use this action');
+        button.disabled=false;
+      } else {
+        button.removeAttribute('tabindex');button.removeAttribute('aria-label');
+        button.disabled=(button!==edit && phase==='pending');
       }
-      fieldset.append(hint,orderList);
-      continue;
     }
-    const wrapper = element('div','ce-control');wrapper.dataset.controlKey=field.key;
-    const caption = element('label','ce-control-label',field.label);
-    const input = element(field.type==='select'?'select':'input');
-    input.id=prefix+'-control-'+field.key;input.dataset.modelKey=field.key;caption.htmlFor=input.id;
-    let output = null;
-    if (field.type==='select') {
-      for (const [value,label] of field.options) {const option=element('option','',label);option.value=value;input.append(option);}
-      wrapper.append(caption,input);
-    } else if (field.type==='checkbox') {
-      input.type='checkbox';wrapper.classList.add('ce-control-toggle');
-      const toggle = element('div','ce-toggle-line');toggle.append(caption,input);wrapper.append(toggle);
-    } else {
-      input.type='range';input.min=field.min;input.max=field.max;input.step=field.step;
-      output=element('output','ce-control-value');output.htmlFor=input.id;output.setAttribute('aria-hidden','true');
-      const row=element('div','ce-control-caption');row.append(caption,output);wrapper.append(row,input);
+    for (const [key,{bar,up,down,grip}] of sectionTools) {
+      bar.hidden=!editing;
+      const index=currentModel.order.indexOf(key);
+      up.disabled=locked || index===0;down.disabled=locked || index===currentModel.order.length-1;
+      grip.draggable=editing;
     }
-    if (field.help) {const help=element('p','ce-control-help',field.help);help.id=input.id+'-help';input.setAttribute('aria-describedby',help.id);wrapper.append(help);}
-    on(input,field.type==='range'?'input':'change',()=>{
-      if (locked || destroyed) return;
-      const value=field.type==='checkbox'?input.checked:field.type==='range'?Number(input.value):input.value;
-      commit({[field.key]:value},field.key);
-    });
-    on(input,'focus',()=>selectControl(field.key,{reveal:true}));
-    controls.set(field.key,{input,output,field});fieldset.append(wrapper);
+    refreshEditableTargets();renderSelection();
   }
-  controlsRoot.append(controlsMessage);controlsHost.replaceChildren(controlsRoot);
-
-  function clearDropTargets() { for (const {row} of orderRows.values()) delete row.dataset.drop; }
+  function setMode(mode) {
+    if (destroyed || !['edit','try'].includes(mode)) return;
+    interactionMode=locked?'try':mode;
+    if (interactionMode!=='edit') clearDrag();
+    renderInteractionMode();queueMeasure();
+  }
+  function resolveCanvasSelection(event) {
+    const origin=event.target;
+    if (!(origin instanceof view.Element) || sectionsOnly) return null;
+    if (origin===card) {
+      const rect=card.getBoundingClientRect(),padding=currentModel.padding;
+      const edge=event.clientX<rect.left+padding || event.clientX>rect.right-padding || event.clientY<rect.top+padding || event.clientY>rect.bottom-padding;
+      const key=firstKey(edge?['padding','sectionGap']:['sectionGap','padding']);
+      return key ? {key,target:card} : null;
+    }
+    const target=origin.closest('[data-course-editable]');
+    if (!target || target===card || !card.contains(target)) return null;
+    return {key:target.dataset.courseEditable,target};
+  }
+  function clearDropTargets() {for(const node of Object.values(blocks))delete node.dataset.drop;}
   function clearDrag() {
     draggedKey=null;clearDropTargets();
-    for (const {row} of orderRows.values()) row.classList.remove('is-dragging');
-    for (const node of Object.values(blocks)) node.classList.remove('is-selected');
+    for (const node of Object.values(blocks)) node.classList.remove('is-dragging');
   }
   function moveBlock(key,direction,origin) {
-    if (locked || destroyed) return;
+    if (locked || destroyed || interactionMode!=='edit') return;
     const next=[...currentModel.order],index=next.indexOf(key),destination=index+direction;
     if (destination<0 || destination>=next.length) return;
     [next[index],next[destination]]=[next[destination],next[index]];
-    commit({order:next},'order');
-    const row=orderRows.get(key),target=origin.disabled?(direction<0?row.down:row.up):origin;
-    target.focus({preventScroll:true});
-    controlsMessage.textContent=blockNames[key]+' is section '+(destination+1)+' of '+next.length+'.';
+    selectedBlock=key;commit({order:next},'order');
+    const tools=sectionTools.get(key),target=origin.disabled?(direction<0?tools.down:tools.up):origin;
+    target.focus({preventScroll:true});selectControl('order',{reveal:true,block:key});
+    tell(blockNames[key]+' is section '+(destination+1)+' of '+next.length+'.');
   }
+  if (focusKeys.has('order')) {
+    for (const key of blockOrder) {
+      const bar=element('div','ce-section-tools');bar.dataset.canvasBlock=key;
+      bar.setAttribute('role','group');bar.setAttribute('aria-label','Section controls for '+blockNames[key]);
+      const grip=element('span','ce-section-grip','⠿');grip.dataset.canvasDrag=key;grip.draggable=true;
+      grip.setAttribute('aria-hidden','true');grip.title='Drag '+blockNames[key]+' to reorder';
+      const select=element('button','ce-section-select',blockNames[key]);select.type='button';select.dataset.canvasSelect=key;
+      select.setAttribute('aria-label','Select '+blockNames[key]+' section');
+      const actions=element('div','ce-section-actions');
+      const up=element('button','','↑'),down=element('button','','↓');up.type=down.type='button';
+      up.dataset.canvasMove='up';down.dataset.canvasMove='down';
+      up.setAttribute('aria-label','Move '+blockNames[key]+' up in the card');
+      down.setAttribute('aria-label','Move '+blockNames[key]+' down in the card');
+      on(select,'click',()=>selectControl('order',{reveal:true,block:key}));
+      on(up,'click',()=>moveBlock(key,-1,up));on(down,'click',()=>moveBlock(key,1,down));
+      for (const button of [select,up,down]) on(button,'focus',()=>selectControl('order',{block:key}));
+      on(grip,'dragstart',event=>{
+        if (locked || destroyed || interactionMode!=='edit') {event.preventDefault();return;}
+        draggedKey=key;blocks[key].classList.add('is-dragging');
+        event.dataTransfer?.setData('text/plain',key);
+        if(event.dataTransfer)event.dataTransfer.effectAllowed='move';
+        selectControl('order',{block:key});
+      });
+      on(blocks[key],'dragover',event=>{
+        if (!draggedKey || locked || draggedKey===key || interactionMode!=='edit') return;
+        event.preventDefault();clearDropTargets();
+        const rect=blocks[key].getBoundingClientRect();
+        blocks[key].dataset.drop=event.clientY>rect.top+rect.height/2?'after':'before';
+        if(event.dataTransfer)event.dataTransfer.dropEffect='move';
+      });
+      on(blocks[key],'drop',event=>{
+        if (!draggedKey || locked || draggedKey===key || interactionMode!=='edit') return;
+        event.preventDefault();
+        const moving=draggedKey,after=blocks[key].dataset.drop==='after';
+        const next=currentModel.order.filter(id=>id!==moving),index=next.indexOf(key);
+        next.splice(index+(after?1:0),0,moving);
+        clearDrag();selectedBlock=moving;commit({order:next},'order');
+        selectControl('order',{reveal:true,block:moving});
+        sectionTools.get(moving).select.focus({preventScroll:true});
+        tell(blockNames[moving]+' moved '+(after?'after ':'before ')+blockNames[key]+'.');
+      });
+      on(grip,'dragend',clearDrag);
+      actions.append(up,down);bar.append(grip,select,actions);blocks[key].prepend(bar);
+      sectionTools.set(key,{bar,grip,select,up,down});
+    }
+  }
+
   function orderNodes(parent,nodes) {
     const active=document.activeElement,owned=parent.contains(active);
     const selection=owned && typeof active.selectionStart==='number' ? [active.selectionStart,active.selectionEnd] : null;
@@ -360,23 +418,9 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
     card.style.setProperty('--ce-measure',currentModel.measure+'ch');
     card.style.setProperty('--ce-ink',currentModel.ink);
     card.dataset.layout=currentModel.layout;submit.dataset.style=currentModel.primaryStyle;
-    previewRoot.dataset.readOnly=String(locked);controlsRoot.dataset.readOnly=String(locked);
-    for (const {input,output,field} of controls.values()) {
-      if (field.type==='checkbox') input.checked=currentModel[field.key];
-      else if (input.value!==String(currentModel[field.key])) input.value=String(currentModel[field.key]);
-      input.disabled=locked;
-      if (output) {output.textContent=format(field,currentModel[field.key]);input.setAttribute('aria-valuetext',output.textContent);}
-    }
-    for (const fieldset of groups.values()) fieldset.disabled=locked;
+    previewRoot.dataset.readOnly=String(locked);
+    controlsController.update({model:cloneModel(currentModel),readOnly:locked});
     orderNodes(card,currentModel.order.map(key=>blocks[key]));
-    if (orderRows.size) {
-      orderNodes(orderList,currentModel.order.map(key=>orderRows.get(key).row));
-      currentModel.order.forEach((key,index)=>{
-        const {up,down,grip}=orderRows.get(key);
-        up.disabled=locked || index===0;down.disabled=locked || index===currentModel.order.length-1;grip.draggable=!locked;
-      });
-    }
-    if (selectedKey) selectControl(selectedKey);
     if (validationShown) renderValidation(false);
     renderTrial();
   }
@@ -398,6 +442,7 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
     currentModel=normalized;modelRevision++;applyModel();
   }
   function commit(patch,key) {
+    if (locked || destroyed) return;
     replaceModel({...currentModel,...patch});selectControl(key);
     onChange?.(cloneModel(currentModel));
     // The parent invalidates old evidence in onChange before this measurement.
@@ -449,10 +494,12 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
       ? 'We couldn’t save your place. '+(lastFailurePreserved?'Your details are still here. ':inputs.name.value.trim() && inputs.email.value.trim()?'The form has your updated details. ':'Enter your details again. ')+(currentModel.recovery?'Try again when you’re ready.':'Submit the form to try once more.')
       : '';
     feedback.setAttribute('role',error?'alert':'status');
+    renderInteractionMode();
   }
   function cancelRequest() {requestSequence++;view.clearTimeout(requestTimer);requestTimer=0;pendingKind=null;}
   function startRequest(kind,{sample=false}={}) {
     if (destroyed || phase==='pending') return;
+    setMode('try');
     cancelMotion();
     if (sample) {
       if (!inputs.name.value.trim()) inputs.name.value='Alex Morgan';
@@ -503,6 +550,7 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
   }
   function replay({reduced=false}={}) {
     if (destroyed) return;
+    setMode('try');
     cancelRequest();cancelMotion();phase='success';renderTrial();
     const token=++motionSequence,systemReduced=Boolean(reducedPreference?.matches);
     activeMotion={token,reduced:Boolean(reduced)};
@@ -538,17 +586,31 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
     if (focus) inputs.name.focus({preventScroll:true});
     queueMeasure();
   }
-  on(form,'submit',event=>{event.preventDefault();startRequest('failure');});
+  on(form,'submit',event=>{
+    event.preventDefault();
+    if (interactionMode==='edit' && !locked) {
+      const key=firstKey(['primaryStyle','buttonHeight',...stateKeys,...motionKeys,'layout']);
+      if(key)selectControl(key,{reveal:true});
+      return;
+    }
+    startRequest('failure');
+  });
   on(retry,'click',()=>startRequest('retry'));
   on(failureButton,'click',()=>{if(phase==='success')resetTrial();startRequest('failure',{sample:true});});
   on(replayButton,'click',()=>replay());on(reducedButton,'click',()=>replay({reduced:true}));
   on(resetButton,'click',()=>resetTrial());on(edit,'click',()=>resetTrial({focus:true}));
+  on(editModeButton,'click',()=>setMode('edit'));on(tryModeButton,'click',()=>setMode('try'));
+  on(card,'pointerdown',event=>{
+    if(interactionMode==='edit' && !locked && event.target.closest('input,textarea,select'))event.preventDefault();
+  },{capture:true});
   on(card,'click',event=>{
-    if (locked || event.target.closest('input,select,textarea,button,a')) return;
-    if (document.getSelection?.()?.isCollapsed===false) return;
-    const key=event.target.closest('[data-course-control]')?.dataset.courseControl;
-    if (key) selectControl(key,{reveal:true});
-  });
+    if (locked || interactionMode!=='edit' || event.target.closest('.ce-section-tools')) return;
+    const interactive=event.target.closest('input,select,textarea,button,a');
+    if(interactive){event.preventDefault();event.stopImmediatePropagation();}
+    if (!interactive && document.getSelection?.()?.isCollapsed===false) return;
+    const selection=resolveCanvasSelection(event);
+    if(selection)selectControl(selection.key,{reveal:true,target:selection.target});
+  },{capture:true});
   const reducedChanged=()=>{
     if (!reducedPreference.matches || !activeMotion) return;
     const token=activeMotion.token,previous=animation;animation=null;previous?.cancel();
@@ -557,24 +619,31 @@ export function mountCourseExercise(previewHost,controlsHost,{lesson={},exercise
   reducedPreference?.addEventListener?.('change',reducedChanged);
   const resizeObserver=typeof view.ResizeObserver==='function'?new view.ResizeObserver(queueMeasure):null;
   resizeObserver?.observe(viewport);on(view,'resize',queueMeasure);
-  applyContent();applyModel();queueMeasure();
+  selectedKey=sectionsOnly && focusKeys.has('order')?'order':[...focusKeys][0] || null;
+  applyContent();applyModel();
+  if(selectedKey)controlsController.select(selectedKey);
+  queueMeasure();
 
   return {
     update(next={}) {
       if (destroyed) return;
       if (next.exercise) {currentExercise=next.exercise;applyContent();}
-      if (typeof next.readOnly==='boolean') locked=next.readOnly;
+      if (typeof next.readOnly==='boolean' && locked!==next.readOnly) {
+        locked=next.readOnly;interactionMode=locked?'try':'edit';
+      }
       if (next.model) replaceModel(next.model);else applyModel();
       phoneEvidenceRevision=-1;queueMeasure();
     },
     setViewport,
+    select:selectControl,
+    setMode,
     replay,
     destroy() {
       if (destroyed) return;
       destroyed=true;cancelRequest();cancelMotion();controller.abort();clearDrag();
       if (measureFrame) cancelFrame(measureFrame);measureFrame=0;
       resizeObserver?.disconnect();reducedPreference?.removeEventListener?.('change',reducedChanged);
-      previewRoot.remove();controlsRoot.remove();
+      previewRoot.remove();controlsController.destroy();
     }
   };
 }

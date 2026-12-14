@@ -6,11 +6,11 @@ import {mountCourseExercise} from '../src/course-exercise.js';
 const model={titleSize:32,bodySize:16,lineHeight:1.55,measure:48,padding:24,groupGap:8,sectionGap:24,ink:'#171717',primaryStyle:'solid',layout:'adaptive',buttonHeight:48,inlineError:true,preserveInput:true,recovery:true,motionStyle:'fade',duration:180,respectReduced:true,order:['intro','details','note','booking']};
 const exercise={eyebrow:'A SMALL WORKSHOP',title:'Make a clear first impression.',description:'A practical session about typography, spacing, and the next useful action.',details:['Thursday · 10:00–11:00','Online · 12 places'],note:'Bring one interface you would like to improve.'};
 
-function openExercise({focus=Object.keys(model),initial={},readOnly=false,systemReduced=false,compactEditing=false}={}){
+function openExercise({focus=Object.keys(model),initial={},readOnly=false,systemReduced=false,compactEditing=false,lessonId='test'}={}){
   const dom=new JSDOM('<main><div id="preview"></div><div id="controls"></div></main>',{url:'https://retouch.example/learn',pretendToBeVisual:true});
   const window=dom.window,document=window.document,$=selector=>document.querySelector(selector),$$=selector=>[...document.querySelectorAll(selector)];
   let timerId=0,frameId=0,availableWidth=600;
-  const timers=new Map(),frames=new Map(),observers=[],animations=[],changes=[],evidence=[],events=[],notices=[];
+  const timers=new Map(),frames=new Map(),observers=[],animations=[],changes=[],evidence=[],events=[],notices=[],selections=[];
   window.setTimeout=(fn,delay=0)=>{const id=++timerId;timers.set(id,{fn,delay});return id;};
   window.clearTimeout=id=>timers.delete(id);
   window.requestAnimationFrame=fn=>{const id=++frameId;frames.set(id,fn);return id;};
@@ -29,14 +29,14 @@ function openExercise({focus=Object.keys(model),initial={},readOnly=false,system
     const animation={target:this,keyframes,options,finished,cancelled:false,finish(){resolve();},cancel(){this.cancelled=true;reject(new Error('cancelled'));}};
     animations.push(animation);return animation;
   };
-  const api=mountCourseExercise($('#preview'),$('#controls'),{lesson:{id:'test',focus},exercise,model:{...model,...initial},readOnly,
+  const api=mountCourseExercise($('#preview'),$('#controls'),{lesson:{id:lessonId,focus},exercise,model:{...model,...initial},readOnly,
     onChange(next){changes.push(next);events.push('change');},
-    onEvidence(next){evidence.push(next);events.push('evidence');},notify:text=>notices.push(text)});
+    onEvidence(next){evidence.push(next);events.push('evidence');},onSelection:next=>selections.push(next),notify:text=>notices.push(text)});
   function framesNow(){const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(0));}
   function timersNow(){const pending=[...timers.values()];timers.clear();pending.forEach(({fn})=>fn());}
   function change(key,value){const input=$('[data-model-key="'+key+'"]');if(input.type==='checkbox')input.checked=value;else input.value=value;input.dispatchEvent(new window.Event(input.type==='range'?'input':'change',{bubbles:true}));return input;}
   function button(name){return $$('button').find(node=>node.textContent===name || node.getAttribute('aria-label')===name);}
-  return{dom,window,document,$,$$,api,changes,evidence,events,notices,animations,timers,frames,observers,media,listeners,framesNow,timersNow,change,button,
+  return{dom,window,document,$,$$,api,changes,evidence,events,notices,selections,animations,timers,frames,observers,media,listeners,framesNow,timersNow,change,button,
     width(next){availableWidth=next;observers.forEach(observer=>observer.callback());},
     reduced(next){media.matches=next;listeners.forEach(fn=>fn({matches:next}));},
     close(){api.destroy();window.close();}};
@@ -97,8 +97,8 @@ test('any design change cancels pending evidence; teardown releases all owned wo
   }finally{e.close();}
 });
 
-test('compact control focus reveals its specimen only inside the preview scrollport',()=>{
-  const e=openExercise({focus:['titleSize','bodySize','buttonHeight','padding'],compactEditing:true});try{
+test('control focus reveals its specimen inside a bounded preview on desktop as well as phone',()=>{
+  const e=openExercise({focus:['titleSize','bodySize','buttonHeight','padding']});try{
     const host=e.$('#preview');Object.defineProperties(host,{clientHeight:{value:240},scrollHeight:{value:1000},clientTop:{value:0}});
     host.getBoundingClientRect=()=>({top:100,height:240,width:320});
     const positions=[['.ce-card',0],['.ce-title',24],['.ce-description',180],['.ce-primary',850]];
@@ -111,6 +111,67 @@ test('compact control focus reveals its specimen only inside the preview scrollp
     e.$('[data-model-key=padding]').focus();assert.equal(host.scrollTop,0);assert.equal(e.document.documentElement.scrollTop,75);
     e.$('.ce-title').click();assert.equal(host.scrollTop,12,'explicit specimen selection uses the same local reveal');
     const focused=e.document.activeElement;e.change('titleSize','36');assert.equal(e.document.activeElement,focused);assert.equal(host.scrollTop,12);
+    const modeBar=e.$('.ce-editing-bar');modeBar.style.position='sticky';Object.defineProperty(modeBar,'offsetHeight',{value:50});
+    body.focus();assert.equal(host.scrollTop,118,'revealed content stays below the visible mode controls');
+    assert.equal(e.document.documentElement.scrollTop,75);assert.equal(e.document.activeElement,body);
+  }finally{e.close();}
+});
+
+test('Edit selects a real canvas button without submitting; Try preserves the form and enables its actual request',()=>{
+  const e=openExercise({focus:['titleSize','bodySize','primaryStyle']});try{
+    const root=e.$('.course-exercise-preview'),form=e.$('.ce-form'),name=e.$('input[name=name]'),email=e.$('input[name=email]'),submit=e.$('.ce-primary');
+    assert.equal(root.dataset.mode,'edit');assert.equal(name.readOnly,true);assert.equal(name.tabIndex,-1);
+    name.value='Canvas learner';email.value='canvas@example.com';submit.click();
+    assert.equal(form.dataset.state,'idle');assert.equal(e.timers.size,0);
+    assert.equal(submit.dataset.courseSelected,'primaryStyle');assert.equal(e.selections.at(-1).label,'Primary button');
+    assert.equal(submit.getAttribute('aria-label'),'Edit primary button');assert.deepEqual(e.changes,[]);assert.deepEqual(e.evidence,[]);
+    form.dispatchEvent(new e.window.Event('submit',{bubbles:true,cancelable:true}));assert.equal(e.timers.size,0);
+    e.$('.ce-mode-button[data-mode=try]').click();
+    assert.equal(root.dataset.mode,'try');assert.equal(name.readOnly,false);assert.equal(name.hasAttribute('tabindex'),false);
+    assert.equal(submit.hasAttribute('aria-label'),false);assert.equal(e.$('[data-course-selected]'),null);
+    submit.click();assert.equal(form.dataset.state,'pending');assert.equal(e.timers.size,1);
+    e.api.setMode('edit');assert.equal(form.dataset.state,'pending','changing mode does not cancel a real request');
+    e.api.setMode('try');e.timersNow();assert.equal(form.dataset.state,'error');assert.deepEqual(e.evidence,[{testedFailure:true}]);
+    assert.equal(e.$('.ce-form'),form);assert.equal(e.$('input[name=name]'),name);assert.equal(name.value,'Canvas learner');assert.equal(email.value,'canvas@example.com');
+    e.$('.ce-mode-button[data-mode=edit]').click();e.$('.ce-title').click();
+    assert.equal(e.$('.ce-title').dataset.courseSelected,'titleSize');assert.equal(form.dataset.state,'error');assert.deepEqual(e.changes,[]);
+  }finally{e.close();}
+});
+
+test('selection is lesson-scoped, public selection preserves Try, and helper focus does not run a test',()=>{
+  const e=openExercise({focus:['inlineError','preserveInput','recovery']});try{
+    const form=e.$('.ce-form'),name=e.$('input[name=name]');name.value='Keep this selection draft';
+    e.$('.ce-title').click();assert.equal(e.selections.length,0,'unrelated heading is not an editor target');
+    e.$('.ce-primary').click();assert.equal(form.dataset.courseSelected,'inlineError');assert.equal(form.dataset.state,'idle');
+    e.api.setMode('try');e.api.select('recovery',{reveal:true,focus:true});
+    assert.equal(e.$('.course-exercise-preview').dataset.mode,'try');assert.equal(e.document.activeElement,e.button('Test failure'));
+    assert.equal(e.timers.size,0);assert.deepEqual(e.evidence,[]);assert.deepEqual(e.changes,[]);assert.equal(name.value,'Keep this selection draft');
+    e.$('[data-model-key=preserveInput]').focus();assert.equal(e.$('.course-exercise-preview').dataset.mode,'edit','choosing an edit control makes its intent explicit');
+    assert.equal(form.dataset.courseSelected,'preserveInput');assert.equal(form.dataset.state,'idle');assert.equal(name.value,'Keep this selection draft');
+  }finally{e.close();}
+});
+
+test('canvas section handles reorder existing blocks through arrows and scoped drag without disturbing a draft',()=>{
+  const e=openExercise({lessonId:'composition',focus:['order','sectionGap','primaryStyle'],initial:{order:['booking','intro','note','details']}});try{
+    const form=e.$('.ce-form'),name=e.$('input[name=name]'),intro=e.$('[data-course-block=intro]'),booking=e.$('[data-course-block=booking]');
+    name.value='A reordered draft';e.$('.ce-title').click();e.$('.ce-primary').click();
+    assert.equal(e.selections.length,0,'only section handles select in the Sections lesson');assert.equal(form.dataset.state,'idle');
+    const up=e.$('[data-canvas-block=intro] [data-canvas-move=up]');up.focus();up.click();
+    assert.deepEqual(e.changes.at(-1).order,['intro','booking','note','details']);
+    assert.equal(intro.dataset.courseSelected,'order');assert.equal(e.document.activeElement,e.$('[data-canvas-block=intro] [data-canvas-move=down]'));
+    assert.equal(e.$('.ce-form'),form);assert.equal(name.value,'A reordered draft');
+    const transfer={data:new Map(),setData(type,value){this.data.set(type,value);}};
+    function drag(node,type,clientY=0){const event=new e.window.Event(type,{bubbles:true,cancelable:true});Object.defineProperties(event,{dataTransfer:{value:transfer},clientY:{value:clientY}});node.dispatchEvent(event);return event;}
+    const grip=e.$('[data-canvas-drag=booking]');drag(grip,'dragstart');
+    const note=e.$('[data-course-block=note]');assert.equal(drag(note,'dragover',300).defaultPrevented,true);assert.equal(note.dataset.drop,'after');
+    drag(note,'drop',300);assert.deepEqual(e.changes.at(-1).order,['intro','note','booking','details']);
+    assert.deepEqual(e.$$('.ce-card>[data-course-block]').map(node=>node.dataset.courseBlock),['intro','note','booking','details']);
+    assert.equal(booking.dataset.courseSelected,'order');assert.equal(e.document.activeElement,e.$('[data-canvas-select=booking]'));
+    assert.equal(e.changes.length,2);assert.equal(e.$('.ce-form'),form);assert.equal(name.value,'A reordered draft');assert.deepEqual(e.evidence,[]);
+    const count=e.changes.length;drag(intro,'drop',0);assert.equal(e.changes.length,count,'unrelated external drops do not move sections');
+    e.api.setMode('try');assert.ok(e.$$('.ce-section-tools').every(node=>node.hidden));assert.equal(grip.draggable,false);
+    drag(grip,'dragstart');drag(intro,'drop',0);assert.equal(e.changes.length,count);
+    e.api.setMode('edit');assert.ok(e.$$('.ce-section-tools').every(node=>!node.hidden));assert.equal(name.value,'A reordered draft');
   }finally{e.close();}
 });
 
@@ -131,8 +192,19 @@ test('reordering uses the real existing DOM order and retains booking values and
     assert.deepEqual(e.$$('.ce-card>[data-course-block]').map(node=>node.dataset.courseBlock),['intro','booking','note','details']);
     assert.deepEqual(e.$$('.ce-order-list>[data-order-block]').map(node=>node.dataset.orderBlock),['intro','booking','note','details']);
     assert.equal(e.$('.ce-form'),form);assert.equal(name.value,'Order stays editable');assert.equal(e.document.activeElement,e.button('Move Introduction down'));
+    assert.equal(e.$('[data-course-block=intro]').dataset.courseSelected,'order','the moved panel section is selected on the canvas');
     const changed=e.changes.at(-1);assert.deepEqual(changed.order,['intro','booking','note','details']);
-    e.button('Move Booking form down').click();assert.deepEqual(e.changes.at(-1).order,['intro','note','booking','details']);assert.deepEqual(e.evidence,[]);
+    e.button('Move Booking form down').click();assert.deepEqual(e.changes.at(-1).order,['intro','note','booking','details']);
+    assert.equal(e.$('[data-course-block=booking]').dataset.courseSelected,'order');
+    e.api.update({model:{...e.changes.at(-1),sectionGap:28}});
+    assert.equal(e.$('[data-course-block=booking]').dataset.courseSelected,'order','ordinary model updates retain the selected section');
+    const transfer={setData(){}};
+    function drag(node,type){const event=new e.window.Event(type,{bubbles:true,cancelable:true});Object.defineProperties(event,{dataTransfer:{value:transfer},clientY:{value:0}});node.dispatchEvent(event);}
+    const detailsGrip=e.$('.ce-order-list [data-order-block=details] .ce-order-grip'),introRow=e.$('.ce-order-list [data-order-block=intro]');
+    drag(detailsGrip,'dragstart');drag(introRow,'dragover');drag(introRow,'drop');
+    assert.deepEqual(e.changes.at(-1).order,['details','intro','note','booking']);
+    assert.equal(e.$('[data-course-block=details]').dataset.courseSelected,'order','panel drag selects the moved block after the order commits');
+    assert.equal(e.$('.ce-form'),form);assert.equal(name.value,'Order stays editable');assert.deepEqual(e.evidence,[]);
   }finally{e.close();}
 });
 

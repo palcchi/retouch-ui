@@ -549,3 +549,40 @@ These are Chromium and responsive-frame results. They do not claim physical iOS/
 - [Course home, light](screenshots/course-2026-12-14-home-light.jpg)
 - [Course home, dark](screenshots/course-2026-12-14-home-dark.jpg)
 - [Phone visual workspace](screenshots/course-2026-12-14-mobile-editor.jpg)
+
+
+## Direct component editing — 14 December 2026
+
+Candidate build: **`8544c8ce2aaa`**.
+
+User feedback identified the visual course’s property-first workflow as difficult to understand. The course now starts with selecting the visible component, choosing a visual option, and checking with Pip. The existing lesson models, criteria, eight lessons plus final project, 18 exercises, Library catalogue, and implementation projects are preserved.
+
+### Interaction changes
+
+- In **Edit design**, clicking the relevant heading, text, button, or region selects it in the preview and shows only its contextual choices. Named component buttons provide keyboard and touch access. Presets use visual samples and plain labels; **Fine-tune** retains precise native controls and stays closed during Start editing and Show me.
+- **Try it** enables the actual form. Selecting its button in Edit does not submit it. Selection, mode changes, comparison, and model updates preserve the mounted form and entered values.
+- Sections can be reordered through actual canvas drag handles or labelled move buttons. The panel provides equivalent controls, including a touch/pen pointer alternative. Both routes update the model and real document order, then select the moved block.
+- A failed check shows one next adjustment and **Show me**. The full criteria list remains available in a disclosure. Guidance can open Try or Phone, but never fabricates failure, retry, or playback evidence.
+- The mode controls and component chooser remain visible inside their scrollports. Phone layouts use one comparison selector and a horizontal component chooser, leaving more room for the specimen. Reveal operations account for the visible controls and scroll only the local preview or panel.
+
+### Verification
+
+The full local suite passed **249/249 tests**, with no failures or skips. After final selection and mobile refinements, all **34 controls, renderer, and course integration tests** passed. The latter cover direct Edit interception, real Try requests, visual preset changes, guidance without earned evidence, local reveal, sticky-control clearance, comparison-selector synchronization, native/pointer ordering, preserved DOM and focus, and teardown. The full build checked and compiled all five web targets, then produced the existing 114 standalone exports, nine target projects, and 36 implementation records. Final source checks and packaging reused those unchanged compiled projects.
+
+Rendered Chromium checks established:
+
+| Surface | Observed result |
+| --- | --- |
+| Select and edit | Clicking the actual title selected Heading. Medium changed its computed size to 32px. Clicking the actual reservation button selected Button while the form stayed idle. Solid plus an explicit Check completed 4/4 hierarchy criteria. |
+| Actionable feedback | An incomplete hierarchy received 3/4, with one visible Show me action. It selected the button, kept Fine-tune closed, and did not submit or complete the exercise. |
+| Real canvas drag | A native mouse drag moved Introduction above Session details. Canvas arrows then produced Intro → Note → Details → Booking. The incomplete composition returned 2/4 because its separate button and spacing requirements still needed changes; ordering alone did not invent a full pass. |
+| Recovery | Show me entered Try with an idle form and writable fields. Test failure and an actual successful Retry then completed the recovery brief at 5/5. |
+| Comparison | The phone Design view selector opened the read-only example and disabled Check. Returning to My work restored the learner editor. |
+| Panel reorder | On the phone final project, moving Introduction down through the panel changed the real card order and kept Introduction highlighted. |
+| Small viewports | 320 × 667, 390 × 844, and 768 × 900 CSS-pixel harnesses had matching document client/scroll widths: 305, 375, and 753px after scrollbar gutters. At 320px, component choices remained 44px high; the mode bar, preview, check action, and visual options were visible together. |
+| Theme | Light and dark contextual choices retained readable neutral surfaces and blue selection. Pip retains its blue identity. |
+
+These are browser and responsive-frame checks, not physical-device keyboard, touch, or assistive-technology certification.
+
+- [Desktop component editor](screenshots/course-direct-2026-12-14-desktop.jpg)
+- [Phone component editor](screenshots/course-direct-2026-12-14-mobile.jpg)
