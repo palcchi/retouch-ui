@@ -14,6 +14,7 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const sameModel = (left,right) => Object.keys(left).length===Object.keys(right).length && Object.keys(left).every(key=>JSON.stringify(left[key])===JSON.stringify(right[key]));
 const sessions = new WeakMap();
 const lessonLink = (id, stage='practice') => '#/learn/' + id + (stage === 'challenge' ? '?stage=challenge' : '');
+const compactLessonTitles = {hierarchy:'Hierarchy',spacing:'Spacing',typography:'Typography',contrast:'Contrast',responsive:'Responsive',states:'Recovery',motion:'Motion',composition:'Composition',capstone:'Final project'};
 const criterionTargets = {
   titleSize:{key:'titleSize',label:'Heading'},'type-ratio':{key:'titleSize',label:'Heading'},
   bodySize:{key:'bodySize',label:'Text'},lineHeight:{key:'lineHeight',label:'Text'},measure:{key:'measure',label:'Text'},contrast:{key:'ink',label:'Text'},
@@ -120,8 +121,8 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
   container.dataset.courseDisplay='work';
   save({...progress,currentLesson:lesson.id});
 
-  container.innerHTML = '<header class="course-lesson-head"><a class="course-back" href="#/learn">'+icon('arrowleft')+' All lessons</a><div class="course-lesson-heading"><div><p class="course-kicker">UI FOUNDATIONS / '+(lesson.id==='capstone'?'FINAL PROJECT':'LESSON '+String(lesson.number).padStart(2,'0'))+'</p><h1>'+escape(lesson.title)+'</h1></div><label class="course-jump"><span>Jump to lesson</span><select aria-label="Jump to lesson">'+courseLessons.map(item=>'<option value="'+item.id+'"'+(item.id===lesson.id?' selected':'')+'>'+String(item.number).padStart(2,'0')+' · '+escape(item.title)+'</option>').join('')+'</select></label></div><div class="course-lesson-tools"><span class="course-lesson-step">'+(mode==='challenge'?'Challenge':'Guided practice')+'</span><button type="button" data-course-guide>Guide</button></div><div class="course-lesson-meta"><div class="course-stage-switch" aria-label="Exercise stage"><button type="button" data-course-stage="practice" aria-pressed="'+(mode==='practice')+'">1. Guided exercise</button><button type="button" data-course-stage="challenge" aria-pressed="'+(mode==='challenge')+'"'+(!getLessonProgress(progress,lesson.id).practice.passed?' disabled':'')+'>2. Your challenge</button></div><span data-course-storage>'+storageLabel()+'</span></div></header><div data-course-coach></div>'+
-    '<div class="course-workspace"><section class="course-instruction" aria-label="Lesson brief"><div data-course-pip></div><section class="course-case" aria-labelledby="course-case-title"><h3 id="course-case-title">The case</h3><p>'+escape(brief.case)+'</p><h3>Your goal</h3><p>'+escape(brief.goal)+'</p></section><div class="course-brief"><details class="course-criteria"><summary>Your goal &amp; checks <span data-course-check-count></span></summary><p>'+escape(exercise.task)+'</p><ul data-course-criteria></ul></details><a class="course-edit-jump" href="#course-editor">Start editing '+icon('arrow')+'</a></div></section>'+
+  container.innerHTML = '<header class="course-lesson-head"><a class="course-back" href="#/learn">'+icon('arrowleft')+' All lessons</a><div class="course-lesson-heading"><div><p class="course-kicker">UI FOUNDATIONS / '+(lesson.id==='capstone'?'FINAL PROJECT':'LESSON '+String(lesson.number).padStart(2,'0'))+'</p><h1><span class="course-title-full">'+escape(lesson.title)+'</span><span class="course-title-compact">'+String(lesson.number).padStart(2,'0')+' · '+escape(compactLessonTitles[lesson.id])+'</span></h1></div><label class="course-jump"><span>Jump to lesson</span><select aria-label="Jump to lesson">'+courseLessons.map(item=>'<option value="'+item.id+'"'+(item.id===lesson.id?' selected':'')+'>'+String(item.number).padStart(2,'0')+' · '+escape(item.title)+'</option>').join('')+'</select></label></div><div class="course-lesson-tools"><span class="course-lesson-step">'+(mode==='challenge'?'Challenge':'Guided practice')+'</span><button type="button" data-course-guide>Guide</button></div><div class="course-lesson-meta"><div class="course-stage-switch" aria-label="Exercise stage"><button type="button" data-course-stage="practice" aria-pressed="'+(mode==='practice')+'">1. Guided exercise</button><button type="button" data-course-stage="challenge" aria-pressed="'+(mode==='challenge')+'"'+(!getLessonProgress(progress,lesson.id).practice.passed?' disabled':'')+'>2. Your challenge</button></div><span data-course-storage>'+storageLabel()+'</span></div></header><div data-course-coach></div>'+
+    '<div class="course-workspace"><section class="course-instruction" aria-label="Lesson brief"><div data-course-pip></div><div class="course-brief"><p class="course-task-goal"><span>Goal</span>'+escape(brief.shortGoal)+'</p><details class="course-criteria"><summary>Task details <span data-course-check-count></span></summary><section class="course-case" aria-labelledby="course-case-title"><h3 id="course-case-title">The case</h3><p>'+escape(brief.case)+'</p><h3>Your goal</h3><p>'+escape(brief.goal)+'</p></section><p>'+escape(exercise.task)+'</p><ul data-course-criteria></ul><a class="course-edit-jump" href="#course-editor">Edit design '+icon('arrow')+'</a></details></div><details class="course-lesson-options"><summary>Settings</summary><div data-course-options></div></details></section>'+
     '<section class="course-canvas" aria-label="Design workspace"><div class="course-preview-toolbar"><div class="course-view-switch" aria-label="Compare your design"><button type="button" data-course-view="work" aria-pressed="true">My work</button><button type="button" data-course-view="before" aria-pressed="false">Before</button><button type="button" data-course-view="example" aria-pressed="false">Pip’s example</button></div><label class="course-view-picker"><span class="sr-only">Design view</span><select data-course-view-select aria-label="Design view"><option value="work">My work</option><option value="before">Before</option><option value="example">Pip’s example</option></select></label><label class="course-device"><span class="sr-only">Preview size</span><select aria-label="Preview size"><option value="desktop">Desktop</option><option value="tablet">Tablet</option><option value="phone">Phone</option></select></label></div><p class="course-comparison-note" data-course-comparison-note hidden></p><div data-course-preview></div><div data-course-comparison hidden></div><div class="course-canvas-footer"><div><button type="button" data-course-undo disabled>'+icon('arrowleft')+' Undo</button><button type="button" data-course-reset>'+icon('refresh')+' Reset</button></div><button type="button" class="course-inline-check" data-course-check-inline>Check with Pip '+icon('check')+'</button></div></section>'+
     '<section class="course-properties" id="course-properties" tabindex="-1" aria-labelledby="course-properties-title"><div class="course-properties-head"><h2 id="course-properties-title">Choose a component.</h2><p>Click the preview or pick one here.</p></div><div data-course-controls></div><p data-course-readonly hidden>Return to <button type="button" data-course-return>My work</button> to edit your design.</p></section>'+
     '<section class="course-review" aria-labelledby="course-review-title"><div class="course-review-top"><div><span class="course-kicker">CHECKPOINT</span><h2 id="course-review-title">Let’s look together.</h2><p data-course-review-intro>Try your changes, then ask Pip what to work on next.</p></div><div class="course-review-actions"><button type="button" class="course-button course-button-primary" data-course-check>Check my work '+icon('check')+'</button><a class="course-button" data-course-next hidden></a></div></div><div data-course-feedback hidden tabindex="-1"></div><div class="course-reflection" data-course-reflection hidden><label for="course-reflection">What would you keep, and what would you change for another audience? <span>Optional</span></label><textarea id="course-reflection" rows="3" maxlength="1000" placeholder="A short note to your future self…"></textarea></div><div class="course-principle"><span>TAKE IT WITH YOU</span><p>'+escape(lesson.principle)+'</p></div><div class="course-related"><span>Explore the idea</span>'+(lesson.related||[]).filter(id=>byId.has(id)).slice(0,3).map(id=>'<a href="#/example/'+id+'">'+escape(byId.get(id).shortTitle||byId.get(id).title)+icon('arrow')+'</a>').join('')+'</div></section></div><div data-course-comparison-controls hidden></div><div class="sr-only" role="status" aria-live="polite" data-course-status></div>'+footer();
@@ -142,7 +143,7 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
     const guidance=getCourseGuidance({lessonId:lesson.id,stage:mode,event,model,previousModel,evidence:stageState().evidence,previousEvidence,result});
     if(!guidance||(!explicit&&guidance.id===lastGuidanceId))return;
     lastGuidanceId=guidance.id;messageKind=event.type;
-    instructor.update({message:guidance.message,mood:guidance.mood,action:guidance.action});
+    instructor.update({message:guidance.message,shortMessage:guidance.shortMessage,mood:guidance.mood,action:guidance.action});
   }
   function settledEdit(next,detail={}) {
     const previous=settledModel;settledModel=clone(next);
@@ -158,7 +159,7 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
     updateReview();
     if(['check','evidence'].includes(messageKind)) {
       messageKind='editing';lastGuidanceId='';
-      instructor.update({message:'Your design changed. Try the updated interaction before checking again.',mood:'curious',action:null});
+      instructor.update({message:'Your design changed. Try the updated interaction before checking again.',shortMessage:'Design changed. Try it again, then check.',mood:'curious',action:null});
     }
   }
   function captureEvidence(partial) {
@@ -193,7 +194,7 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
     all('[data-course-check],[data-course-check-inline]').forEach(button=>button.disabled=comparing);
     $('[data-course-reset]').disabled=comparing;
     $('[data-course-undo]').disabled=comparing||!history.length;
-    instructor.update({exampleActive:next==='example'});
+    instructor.update({exampleActive:next==='example',comparisonActive:next!=='work'});
     mobileWorkspace?.syncComparison();
     if(comparing)mobileWorkspace?.setPanel('none');
     if(comparing) {
@@ -234,23 +235,31 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
   editor.className='course-editor';editor.id='course-editor';editor.setAttribute('aria-label','Visual editor');
   $('.course-canvas').before(editor);
   editor.append($('.course-canvas'),$('.course-properties'));
-  $('.course-edit-jump').textContent='Start editing';
+  $('.course-edit-jump').textContent='Edit design';
   $('.course-edit-jump').href='#course-editor';
 
-  instructor=mountCoursePip($('[data-course-pip]'),{lessonTitle:mode==='practice'?'Let’s work on this together.':'Your turn. A different brief.',message:brief.firstActionText,dockHost:$('[data-course-coach]'),onOpen:()=>mobileWorkspace?.setPanel('pip',{focusPanel:true}),onAction:followGuidance,onTipsChange:enabled=>{
+  instructor=mountCoursePip($('[data-course-pip]'),{message:brief.firstActionText,shortMessage:brief.shortFirstAction,dockHost:$('[data-course-coach]'),onOpen:()=>{
+    const task=$('.course-criteria'),summary=task.querySelector('summary'),panel=$('.course-instruction');
+    task.open=true;
+    mobileWorkspace?.setPanel('pip');
+    summary.focus({preventScroll:true});
+    const bounds=summary.getBoundingClientRect(),port=panel.getBoundingClientRect();
+    panel.scrollTop+=bounds.top-port.top-10;
+  },onAction:followGuidance,onTipsChange:enabled=>{
     if(enabled){lastGuidanceId='';teach({type:'select',key:selectedKey||brief.firstAction.key});}
   },onExample:active=>showView(active?'example':'work'),onHint:()=>{
     if(hintIndex>=exercise.hints.length)return;
     setHintCount();
     messageKind='hint';lastGuidanceId='';
-    instructor.update({message:exercise.hints[hintIndex],mood:'curious',action:null,hintLabel:hintIndex===exercise.hints.length-1?'All hints shown':'Next hint',hintDisabled:hintIndex===exercise.hints.length-1});
+    instructor.update({message:exercise.hints[hintIndex],shortMessage:brief.shortHints[hintIndex],mood:'curious',action:null,hintLabel:hintIndex===exercise.hints.length-1?'All hints shown':'Next hint',hintDisabled:hintIndex===exercise.hints.length-1});
     hintIndex++;
   }});
+  instructor.update({action:{type:'select',key:brief.firstAction.key,mode:'edit',label:brief.firstAction.label}});
   exerciseController=mountCourseExercise($('[data-course-preview]'),$('[data-course-controls]'),{lesson,exercise,model:clone(model),onChange:next=>setDraft(next),onCommit:settledEdit,onEvidence:captureEvidence,notify,onModeChange:next=>{
     mobileWorkspace?.setPanel(next==='try'?'none':'edit');
     if(!guide?.active&&instructor.tipsEnabled){
       messageKind='mode';lastGuidanceId='';
-      instructor.update({message:next==='try'?'You’re trying the interface now. Use the preview as a visitor would; switch back to Edit to adjust the design.':selectionInstruction||brief.firstActionText,mood:'curious',action:null});
+      instructor.update({message:next==='try'?'You’re trying the interface now. Use the preview as a visitor would; switch back to Edit to adjust the design.':selectionInstruction||brief.firstActionText,shortMessage:next==='try'?'Try the form. Switch to Edit to change it.':'Tap a component to open its controls.',mood:'curious',action:null});
     }
   },onSelection:selection=>{
     selectionInstruction=selection?.instruction||'';
@@ -266,11 +275,11 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
   guide=mountCourseGuide(container,{
     guideId:'focus-v1:'+lesson.id+':'+mode,storage:session.storage,
     steps:[
-      {id:'case',title:mode==='challenge'?'A new case for you.':'Let’s understand the case.',body:brief.case+'\n\nYour goal: '+brief.goal,target:()=>null},
-      {id:'preview',title:'This is your live preview.',body:()=>display==='work'?'Select a heading, a button, or a section here. Its controls will open. Your changes appear in this same preview.':'You’re viewing '+(display==='before'?'the starting design':'Pip’s example')+'. This comparison is read-only. My work brings back your own design, where selecting a part opens its controls.',target:()=>$(display==='work'?'[data-course-preview]':'[data-course-comparison]')},
-      {id:'components',title:'Choose, then adjust.',body:()=>display==='work'?brief.firstActionText+' Adjust the controls and watch the preview. Undo and Reset are in this panel.':'Return to My work here when you want to edit. Then choose a component to open its sliders and choices. '+brief.firstActionText,target:()=>$(display==='work'?'.course-properties':'.course-preview-toolbar')},
-      {id:'try',title:'Edit, try, and compare.',body:'Edit selects components. Try it lets you use the interface. My work, Before, and Pip’s example let you compare views; your own design stays saved.',target:()=>$('.course-preview-toolbar')},
-      {id:'check',title:'I’m here when you need me.',body:'Open Pip & task for the case, hints, and preview size. Check asks me to review your current work and suggest the next useful adjustment. You can replay this guide at any time.',target:()=>$('.course-mobile-actions')}
+      {id:'case',title:mode==='challenge'?'Your next task':'Your task',body:brief.shortCase+'\n\nGoal: '+brief.shortGoal,target:()=>null},
+      {id:'preview',title:'Tap the preview',body:()=>display==='work'?'Tap a part to edit. Your changes appear here.':'This comparison is read-only. Return to My work to edit.',target:()=>$(display==='work'?'[data-course-preview]':'[data-course-comparison]')},
+      {id:'components',title:'Make a change',body:()=>display==='work'?brief.shortFirstAction+' Undo is below.':'Return to My work to open the controls.',target:()=>$(display==='work'?'.course-properties':'.course-preview-toolbar')},
+      {id:'try',title:'Try or compare',body:'Try it tests the form. Before and Example let you compare.',target:()=>$('.course-preview-toolbar')},
+      {id:'check',title:'Ask Pip',body:'Tap Pip for help. Check reviews your work. Guide replays this tour.',target:()=>$('.course-mobile-actions')}
     ],
     onOpen(){
       guideContext={panel:mobileWorkspace.panel,focus:document.activeElement};
@@ -320,17 +329,17 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
     setDraft(history.pop(),{undo:true});
     exerciseController.update({model:clone(model)});
     settledModel=clone(model);lastGuidanceId='';messageKind='edit';
-    instructor.update({message:'Your previous design is back. Compare the change in the preview, then check when you’re ready.',mood:'curious',action:null});
+    instructor.update({message:'Your previous design is back. Compare the change in the preview, then check when you’re ready.',shortMessage:'Previous design restored. Ready to check again?',mood:'curious',action:null});
     $('[data-course-undo]').disabled=!history.length;
-    announce('Last design change undone. Check again when you’re ready.');
+    if(!instructor.tipsEnabled)announce('Last design change undone. Check again when you’re ready.');
   });
   on($('[data-course-reset]'),'click',()=>{
     remember(model);
     setDraft(createInitialModel(lesson.id,mode),{undo:true});
     exerciseController.update({model:clone(model)});
     settledModel=clone(model);lastGuidanceId='';messageKind='intro';
-    instructor.update({message:brief.firstActionText,mood:'curious',action:null});
-    announce('This exercise is reset. Undo can restore your design.');
+    instructor.update({message:'This exercise is reset. Undo can restore your design. '+brief.firstActionText,shortMessage:'Exercise reset. '+brief.shortFirstAction,mood:'curious',action:{type:'select',key:brief.firstAction.key,mode:'edit',label:brief.firstAction.label}});
+    if(!instructor.tipsEnabled)announce('This exercise is reset. Undo can restore your design.');
   });
   const checkWork=()=>{
     if(display!=='work')return;
@@ -373,7 +382,7 @@ export function mountCourse(container, {lessonId, stage='practice', notify=()=>{
       viewport=target.viewport;$('.course-device select').value=viewport;
       exerciseController.setViewport(viewport);comparisonController?.setViewport(viewport);
     }
-    announce(target.mode==='try'?'Try the interaction in the preview, then check again.':target.label+' selected. Try a different option, then check again.');
+    if(!instructor.tipsEnabled)announce(target.mode==='try'?'Try the interaction in the preview, then check again.':target.label+' selected. Try a different option, then check again.');
   });
   updateReview();
 

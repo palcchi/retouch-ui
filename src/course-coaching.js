@@ -136,6 +136,194 @@ const briefs = {
   }
 };
 
+// Compact copy is authored for the visible cue; the complete teaching remains
+// available above and in each exercise's original hints. Arrays stay private.
+const compactBriefs = {
+  hierarchy:{
+    practice:[
+      'A studio’s workshop invitation starts with competing text and a reservation action that visitors can easily miss while scanning.',
+      'Make the invitation, explanation, and next action easy to distinguish.',
+      'Select Heading, then compare its size with the description.',
+      ['Move Heading size and compare its emphasis with the paragraph.',
+        'Adjust Body size in Text, then choose Solid in Button.',
+        'Keep Heading clearly larger than Text; check this brief’s size ranges.']
+    ],
+    challenge:[
+      'A longer dashboard workshop invitation starts with a title that barely stands out, making the main message harder to find.',
+      'Give the longer invitation a clear first read and action.',
+      'Select Heading and watch the longer title as you resize.',
+      ['Compare the longer heading with the paragraph as you resize.',
+        'Adjust Body size, then choose Solid to distinguish the next action.',
+        'Check this brief’s size ranges while keeping the longer heading clear.']
+    ]
+  },
+  spacing:{
+    practice:[
+      'The workshop’s starting card separates its date and location while leaving little space between sections, confusing a visitor’s first scan.',
+      'Group related details and leave a clear pause between sections.',
+      'Select Spacing and compare gaps within and between the groups.',
+      ['Reduce Within a group so the event details read together.',
+        'Increase Between sections, then inspect Outer padding around the content.',
+        'Check this brief’s ranges; give sections at least twice the group gap.']
+    ],
+    challenge:[
+      'A compact workshop invitation starts with wide empty edges and competing gaps, leaving less room for its useful words and controls.',
+      'Keep the card compact while making its groups easy to follow.',
+      'Select Spacing and adjust Outer padding around the content.',
+      ['Keep related details close, with a stronger gap around each section.',
+        'Reduce Outer padding, then compare it with both gap sliders.',
+        'Check this brief’s ranges; give sections at least twice the group gap.']
+    ]
+  },
+  typography:{
+    practice:[
+      'A visitor needs to read the workshop description, but its starting paragraph has small text, tight lines, and a wide column.',
+      'Make a full paragraph easy to read from start to finish.',
+      'Select Text and read a sentence while adjusting Body size.',
+      ['Increase Body size a little, then read one complete sentence.',
+        'Adjust Line spacing and Text width separately while reading the paragraph.',
+        'Check this brief’s ranges for Body size, Line spacing, and Text width.']
+    ],
+    challenge:[
+      'A dashboard workshop needs a longer explanation, but its starting paragraph uses compact type and a column that stretches too wide.',
+      'Make the longer description readable with balanced width and line spacing.',
+      'Select Text and watch the longer sentences as you adjust width.',
+      ['Narrow Text width, then read the longer paragraph once more.',
+        'Adjust Body size and Line spacing after choosing the width.',
+        'Compare the longer paragraph with this brief’s size, spacing, and width ranges.']
+    ]
+  },
+  contrast:{
+    practice:[
+      'The starting workshop card uses light text and a text-only reservation action, making useful details and the next step easy to miss.',
+      'Keep essential words readable and give the reservation action a boundary.',
+      'Select Text and compare its ink against the white card.',
+      ['Compare each ink on the description and smaller event details.',
+        'Try either darker ink, then compare Solid and Outline in Button.',
+        'Choose either darker ink and a Solid or Outline button.']
+    ],
+    challenge:[
+      'An access note helps visitors decide whether to attend, but the starting invitation uses light ink that makes this information harder to read.',
+      'Make the access note and reservation action easy to find.',
+      'Select the access note and compare its ink with the description.',
+      ['Compare each ink on both the access note and description.',
+        'Choose either darker ink, then compare Solid and Outline in Button.',
+        'Choose either darker ink with a Solid or Outline button.']
+    ]
+  },
+  responsive:{
+    practice:[
+      'A phone visitor needs to reserve a workshop place, but the starting card has fixed columns, wide padding, and a short button.',
+      'Keep the details, form, and reservation action usable on a phone.',
+      'Select Layout, open Phone, and compare how the fields fit.',
+      ['Open Phone, inspect the fit, and choose Adaptive in Layout.',
+        'Adjust Outer padding and Text width, then inspect Button height.',
+        'Check the brief’s slider ranges, then reopen Phone after your last edit.']
+    ],
+    challenge:[
+      'A phone visitor needs longer arrival details, but the starting invitation keeps fixed columns that leave little room for useful content.',
+      'Fit the longer details and reservation action into the phone view.',
+      'Select Layout, open Phone, and inspect the longer arrival details.',
+      ['In Phone, read the longer details and find the reservation action.',
+        'Balance Outer padding and Text width while keeping Button height usable.',
+        'Keep Adaptive selected, check this brief’s ranges, and reopen Phone.']
+    ]
+  },
+  states:{
+    practice:[
+      'A reservation request fails after a visitor enters their details; the starting form clears their input and offers no useful recovery.',
+      'Explain the failure, keep entered details, and provide a retry.',
+      'Select Form, review its choices, then try Test failure.',
+      ['Enable specific feedback, then use Test failure to inspect the message.',
+        'Enable Keep entered details and Offer a retry action in Form.',
+        'Use Test failure, then complete Try again after your last edit.']
+    ],
+    challenge:[
+      'The starting form already explains a failed reservation, but it clears the visitor’s details and leaves them without a retry action.',
+      'Let visitors retry a failed reservation without entering their details again.',
+      'Select Form and inspect how it handles entered details after failure.',
+      ['Use Test failure, then inspect the name and email fields.',
+        'Keep specific feedback on; enable kept details and a retry action.',
+        'Enable all Form recovery settings, then test failure and Try again.']
+    ]
+  },
+  motion:{
+    practice:[
+      'The starting reservation confirmation uses a slow, large bounce with reduced-motion handling off, making the result harder for visitors to follow.',
+      'Keep confirmation brief and available when less motion is preferred.',
+      'Select Motion, adjust Duration, then replay the confirmation to compare.',
+      ['Adjust Duration and replay to see how quickly the result settles.',
+        'Compare Fade and Small slide; keep Respect reduced motion enabled.',
+        'Check Duration against this brief, then replay and test reduced motion.']
+    ],
+    challenge:[
+      'This longer invitation starts with an extended bounce that competes with reading the result after a successful reservation.',
+      'Keep the result clear in ordinary and reduced-motion playback.',
+      'Select Motion and compare the timing before changing the movement.',
+      ['Adjust Duration, then watch when the confirmation becomes easy to read.',
+        'Compare Fade or Small slide with Respect reduced motion enabled.',
+        'Check this brief’s Duration range, then replay and test reduced motion.']
+    ]
+  },
+  composition:{
+    practice:[
+      'The starting workshop card asks visitors to reserve before explaining the event, then presents its details and conditions in an awkward order.',
+      'Explain the invitation and conditions before asking someone to reserve.',
+      'Select Sections and read the order before moving a block.',
+      ['Read the order: what should visitors know before reaching Booking?',
+        'Place Intro first and Booking last, with Details and Note between.',
+        'Compare Solid or Outline, then give sections a stronger gap.']
+    ],
+    challenge:[
+      'An arrival condition matters to workshop visitors, but the starting card asks them to reserve before showing that condition or the invitation.',
+      'Place the purpose and arrival conditions before the reservation form.',
+      'Select Sections and find the arrival note before moving blocks.',
+      ['Read from the top: does the arrival condition appear before Booking?',
+        'Place Intro first, then keep Details and Note before Booking.',
+        'Compare Solid or Outline, then inspect Between sections in Spacing.']
+    ]
+  },
+  capstone:{
+    practice:[
+      'A photo-walk invitation starts with competing text, misplaced sections, fixed columns, and unhelpful failures, making it harder for visitors to reserve.',
+      'Make the invitation readable, usable on phones, and easy to recover.',
+      'Select Heading, then work through the other components one at a time.',
+      ['Start with Heading and Text; place Intro first and Booking last.',
+        'Inspect Spacing, Button height, ink, Layout, Form recovery, and Motion.',
+        'Use Check, then revisit Phone and complete failure and retry tests.']
+    ],
+    challenge:[
+      'An evening riverside photo walk needs clear weather and arrival information, but the starting invitation makes these conditions compete with reserving.',
+      'Clarify the evening conditions, phone layout, and reservation recovery.',
+      'Select Text and check the longer description as you adjust width.',
+      ['Adjust Text width and Body size, then compare Heading size.',
+        'Place evening conditions before Booking; inspect spacing, layout, and form recovery.',
+        'Use Check, then recheck Phone, failure, and Try again after editing.']
+    ]
+  }
+};
+
+const shortSelections = {
+  titleSize:'Move Heading size and compare the title with the description.',
+  bodySize:'Adjust Body size, then read one complete sentence in the preview.',
+  lineHeight:'Move Line spacing and follow one line into the next.',
+  measure:'Adjust Text width and watch where the longer sentences wrap.',
+  padding:'Move Outer padding and compare the space around the content.',
+  groupGap:'Adjust Within a group to keep the event details together.',
+  sectionGap:'Compare Between sections with the smaller gaps inside each group.',
+  ink:'Compare the ink choices against the smallest words on white.',
+  primaryStyle:'Choose a button style that makes the next action easy to find.',
+  layout:'Compare the layouts in Phone view and inspect the fields.',
+  buttonHeight:'Adjust Button height and inspect its tap area in Phone view.',
+  inlineError:'Review the feedback choice, then use Test failure in Try it.',
+  preserveInput:'Review Keep entered details, then inspect the fields after Test failure.',
+  recovery:'Review Offer a retry action, then try recovering from a failure.',
+  motionStyle:'Compare the movement choices, then replay the confirmation in Try it.',
+  duration:'Move Duration, then replay the confirmation to compare its timing.',
+  respectReduced:'Review Respect reduced motion, then compare its test with normal playback.',
+  order:'Read the sections, then move one with its handle or arrows.'
+};
+
 const relatedChecks = {
   titleSize:['titleSize','type-ratio'],bodySize:['bodySize','type-ratio'],lineHeight:['lineHeight'],measure:['measure'],
   padding:['padding'],groupGap:['groupGap','sectionGap'],sectionGap:['sectionGap'],ink:['contrast'],
@@ -171,6 +359,33 @@ const checkAdvice = {
   playedMotion:'The current transition still needs a replay. Use Replay confirmation in Try it to observe the result.',
   testedReduced:'The current transition still needs its reduced-motion test. Use Test reduced motion and compare the final confirmation.'
 };
+const shortCheckAdvice = {
+  titleSize:'Adjust Heading size to fit this brief, then compare the description.',
+  'type-ratio':'Help the heading stand out more clearly from the body text.',
+  bodySize:'Adjust Body size for this brief, then read a full sentence.',
+  lineHeight:'Adjust Line spacing and check the room between two lines.',
+  measure:'Adjust Text width and compare where the longer sentences wrap.',
+  padding:'Adjust Outer padding while keeping enough room for the content.',
+  groupGap:'Adjust Within a group so related event details stay together.',
+  sectionGap:'Give sections a clearer pause than the gaps inside each group.',
+  contrast:'Compare text colors to keep the essential words readable on white.',
+  primaryStyle:'Compare button styles and choose a clearer boundary for the action.',
+  layout:'Compare the layouts in Phone view so the fields can fit.',
+  buttonHeight:'Adjust Button height for this brief, then inspect it in Phone.',
+  inlineError:'Review specific feedback before trying the form’s failure test again.',
+  preserveInput:'Review Keep entered details before testing the failed request again.',
+  recovery:'Review Offer a retry action, then try the recovery sequence.',
+  motionStyle:'Compare a smaller movement, then replay the confirmation to inspect it.',
+  duration:'Adjust Duration, then replay the confirmation to compare its timing.',
+  respectReduced:'Review Respect reduced motion, then compare its test with normal playback.',
+  'intro-first':'Place the invitation first so visitors understand what they are joining.',
+  'conditions-before-booking':'Move useful details and conditions before the reservation form.',
+  viewedPhone:'Open Phone and inspect the details, fields, and reservation action.',
+  testedFailure:'Use Test failure in Try it, then inspect the feedback.',
+  testedRetry:'Use Try again after failure and wait for the confirmation.',
+  playedMotion:'Use Replay confirmation in Try it to observe the transition.',
+  testedReduced:'Run Test reduced motion and compare the final confirmation.'
+};
 const valueNames = {
   ink:{'#171717':'Near black','#525252':'Medium gray','#a3a3a3':'Light gray'},
   primaryStyle:{solid:'Solid',outline:'Outline',text:'Text only'},
@@ -185,9 +400,9 @@ function resolveLesson(lessonId,stage) {
   const lesson=getCourseLesson(lessonId);
   return lesson&&['practice','challenge'].includes(stage)&&briefs[lessonId]?.[stage]?lesson:null;
 }
-function selectAction(key,lesson) {
+function selectAction(key,lesson,verb='Select') {
   if(!lesson.focus.includes(key)||!fieldInfo[key])return null;
-  return {type:'select',label:'Select '+fieldInfo[key].component,key,mode:'edit'};
+  return {type:'select',label:verb+' '+fieldInfo[key].component,key,mode:'edit'};
 }
 const checkAction=()=>({type:'check',label:'Check with Pip'});
 function actionFor(check,lesson) {
@@ -206,10 +421,12 @@ export function getCourseBrief(lessonId,stage='practice',{compact=false}={}) {
   const lesson=resolveLesson(lessonId,stage);
   if(!lesson)return null;
   const [caseText,goal,key,firstActionText]=briefs[lessonId][stage];
+  const [shortCase,shortGoal,shortFirstAction,shortHints]=compactBriefs[lessonId][stage];
   const {type,...firstAction}=selectAction(key,lesson);
   if(lessonId==='responsive')firstAction.viewport='phone';
   return {
     id:lessonId+'/'+stage,case:caseText,goal,firstAction,firstActionText,
+    shortCase,shortGoal,shortFirstAction,shortHints:[...shortHints],
     menus:[
       {id:'components',label:'Components',description:(compact?'In the bottom bar':'In the right panel')+', Components opens the selected part’s sliders and choices. You can also select that part directly in the card.'},
       {id:'pip',label:'Pip',description:'Pip explains the case, goal, and next step. Open it again whenever you need the brief or a hint.'},
@@ -251,6 +468,38 @@ function editObservation(key,model,previousModel,changedKeys) {
   return {tag:value,text:fieldInfo[key].label+' is now '+valueNames[key][value]+'.'};
 }
 
+function shortEditMessage(key,model,previousModel,changedKeys,related,next) {
+  if(related)return shortCheckAdvice[related.id];
+  if(changedKeys.length>1)return next?shortCheckAdvice[next.id]
+    :'The settings changed. Compare your design, then use Check when ready.';
+  if(!previousModel)return shortSelections[key];
+  const value=model[key],direction=value>previousModel[key]?'increased':'decreased';
+  if(typeof value==='number')return {
+    titleSize:'Heading size '+direction+'. Compare it with the description.',
+    bodySize:'Body size '+direction+'. Read a full sentence in the preview.',
+    lineHeight:'Line spacing '+direction+'. Follow one line into the next.',
+    measure:'Text width '+direction+'. Read the longer sentences as they wrap.',
+    padding:'Outer padding '+direction+'. Check the room left for your content.',
+    groupGap:'The group gap '+direction+'. Do the event details still belong together?',
+    sectionGap:'Section gaps '+direction+'. Compare them with the gaps inside each group.',
+    buttonHeight:'Button height '+direction+'. Inspect the tap area in Phone view.',
+    duration:'Duration '+direction+'. Replay the confirmation to compare its timing.'
+  }[key];
+  const state=value?'on':'off';
+  if(typeof value==='boolean')return {
+    inlineError:'Specific feedback is '+state+'. Use Test failure to inspect the message.',
+    preserveInput:'Keep entered details is '+state+'. Test a failure and inspect the fields.',
+    recovery:'The retry action is '+state+'. Try the recovery sequence in the preview.',
+    respectReduced:'Reduced-motion support is '+state+'. Test it and compare the final result.'
+  }[key];
+  if(key==='order')return 'Reading order changed. Read the invitation from top to bottom.';
+  const name=valueNames[key][value];
+  if(key==='ink')return 'Text color is now '+name+'. Check the smallest words.';
+  if(key==='primaryStyle')return 'The button is now '+name+'. Can you find the next action?';
+  if(key==='layout')return 'Layout is now '+(value==='adaptive'?'Adaptive':'Fixed columns')+'. Open Phone and inspect the fields.';
+  return 'Movement is now '+name+'. Replay the confirmation to compare.';
+}
+
 function nextAfterEvidence(key,checks) {
   const priorities={
     testedFailure:['inlineError','preserveInput','recovery','testedRetry'],testedRetry:[],
@@ -272,6 +521,31 @@ function evidenceMessage(key,next) {
   return observed[key]+' '+(next?checkAdvice[next.id]:'Use Check to review the complete design when you’re ready.');
 }
 
+function shortEvidenceMessage(key,next) {
+  const observed={
+    testedFailure:'The failure test finished.',testedRetry:'Retry reached confirmation.',
+    viewedPhone:'Phone preview opened.',playedMotion:'Replay finished.',
+    testedReduced:'Reduced-motion test finished.'
+  };
+  const nextCues={
+    titleSize:'Review Heading size next.','type-ratio':'Compare Heading with Text next.',
+    bodySize:'Review Body size next.',lineHeight:'Review Line spacing next.',
+    measure:'Review Text width next.',padding:'Review Outer padding next.',
+    groupGap:'Review Within a group next.',sectionGap:'Compare gaps within and between sections.',
+    contrast:'Review the text color next.',primaryStyle:'Compare the button styles next.',
+    layout:'Review the layout choice next.',buttonHeight:'Review Button height next.',
+    inlineError:'Review the form’s feedback setting.',preserveInput:'Review Keep entered details next.',
+    recovery:'Review Offer a retry action next.',motionStyle:'Compare the movement choices next.',
+    duration:'Review Duration, then replay again.',respectReduced:'Review Respect reduced motion next.',
+    'intro-first':'Review the opening section next.',
+    'conditions-before-booking':'Move useful details before the form.',
+    viewedPhone:'Open Phone to inspect the design.',testedFailure:'Run Test failure and inspect the feedback.',
+    testedRetry:'Use Try again to complete recovery.',playedMotion:'Replay the confirmation to compare results.',
+    testedReduced:'Run Test reduced motion to compare results.'
+  };
+  return observed[key]+' '+(next?nextCues[next.id]:'Use Check when you’re ready.');
+}
+
 /**
  * Call edit after a settled native change, not for every slider input event.
  * Evidence events name newly observed keys; previousEvidence can supply the
@@ -284,11 +558,11 @@ export function getCourseGuidance({lessonId,stage='practice',event,model,previou
   if(!lesson||!record(event)||!isValidCourseModel(model))return null;
   const observed=record(evidence)?evidence:{};
   const current=evaluateExercise(lessonId,stage,model,observed);
-  const guidance=(suffix,message,{mood='curious',action=null}={})=>({id:lessonId+'/'+stage+'/'+suffix,message,mood,action});
+  const guidance=(suffix,message,shortMessage,{mood='curious',action=null}={})=>({id:lessonId+'/'+stage+'/'+suffix,message,shortMessage,mood,action});
   const validKey=key=>typeof key==='string'&&lesson.focus.includes(key)&&Object.hasOwn(fieldInfo,key);
   if(event.type==='select'){
     if(!validKey(event.key))return null;
-    return guidance('select/'+event.key,selectionMessage(event.key));
+    return guidance('select/'+event.key,selectionMessage(event.key),shortSelections[event.key],{action:selectAction(event.key,lesson,'Show')});
   }
   if(event.type==='edit'){
     const previous=isValidCourseModel(previousModel)?previousModel:null;
@@ -302,7 +576,7 @@ export function getCourseGuidance({lessonId,stage='practice',event,model,previou
     const next=related||current.checks.find(check=>!check.passed);
     const observation=editObservation(key,model,previous,changed);
     const message=observation.text+' '+(related?checkAdvice[related.id]:fieldInfo[key].observation);
-    return guidance('edit/'+key+'/'+observation.tag+'/'+(related?.id||'observe'),message,{action:actionFor(next,lesson)});
+    return guidance('edit/'+key+'/'+observation.tag+'/'+(related?.id||'observe'),message,shortEditMessage(key,model,previous,changed,related,next),{action:actionFor(next,lesson)});
   }
   if(event.type==='evidence'){
     const prior=record(previousEvidence)?previousEvidence:null;
@@ -312,7 +586,7 @@ export function getCourseGuidance({lessonId,stage='practice',event,model,previou
     const key=['testedRetry','testedReduced','playedMotion','testedFailure','viewedPhone'].find(key=>newlyObserved.includes(key)&&(key!=='testedRetry'||observed.testedFailure===true));
     if(!key)return null;
     const next=nextAfterEvidence(key,current.checks);
-    return guidance('evidence/'+key+'/'+(next?.id||'ready'),evidenceMessage(key,next),{mood:key==='testedRetry'?'happy':'curious',action:actionFor(next,lesson)});
+    return guidance('evidence/'+key+'/'+(next?.id||'ready'),evidenceMessage(key,next),shortEvidenceMessage(key,next),{mood:key==='testedRetry'?'happy':'curious',action:actionFor(next,lesson)});
   }
   if(event.type==='check'){
     // Never trust a stale passed snapshot supplied by the shell.
@@ -322,10 +596,15 @@ export function getCourseGuidance({lessonId,stage='practice',event,model,previou
         : lessonId==='capstone'
           ? 'Your checked invitation meets this final brief. Compare it with Before and notice how content, layout, and recovery work together.'
           : 'Your checked design meets this brief. Explain which change helped the reader, then continue when you’re ready.';
-      return guidance('check/passed',message,{mood:'celebrate'});
+      const shortMessage=stage==='practice'
+        ? 'The brief is met. Try the challenge when you’re ready.'
+        : lessonId==='capstone'
+          ? 'Final brief met. Compare your invitation with Before.'
+          : 'The brief is met. Compare your changes, then continue when ready.';
+      return guidance('check/passed',message,shortMessage,{mood:'celebrate'});
     }
     const next=current.checks.find(check=>!check.passed);
-    return next?guidance('check/'+next.id,checkAdvice[next.id]||'Review the current design against this brief, then check again.',{action:actionFor(next,lesson)}):null;
+    return next?guidance('check/'+next.id,checkAdvice[next.id]||'Review the current design against this brief, then check again.',shortCheckAdvice[next.id]||'Review the current design against this brief, then check again.',{action:actionFor(next,lesson)}):null;
   }
   return null;
 }

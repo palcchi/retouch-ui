@@ -168,7 +168,7 @@ const readme = [
   '',
   '## What is new',
   '',
-  '- **[UI Foundations with Pip](' + live + '#/learn):** eight visual lessons and a final project, each with a guided exercise and a transfer challenge. Edit real specimens using visual controls, compare your own work with the starting design or Pip’s example, and check explicit criteria. The shell stays monochrome, with blue Pip and restrained blue accents.',
+  '- **[UI Foundations with Pip](' + live + '#/learn):** eight visual lessons and a final project, each with a guided exercise and a transfer challenge. Tap Pip for Hint, Example, or Task; short instructions keep the preview central while full explanations remain available. Edit real specimens with visual controls and check explicit criteria. The shell stays monochrome, with blue Pip and restrained blue accents.',
   '- **[Supported stacks](' + live + '#/implementations):** a short guide to applying the skill in existing web or native projects. The packaged starter source still lives in the repository.',
   '- **[Easy agent installation](docs/installation.md):** install the portable skill with the Skills CLI, or download the complete folder. It adapts to the host agent and existing framework.',
   '',
@@ -186,7 +186,7 @@ const readme = [
   '## Learn without writing code',
   '',
   '**' + courseInfo.title + '** contains ' + (courseLessons.length - 1) + ' focused lessons and one final project. '
-    + 'Each exercise opens a focused page. Pip introduces its case, goal, and menus through a skippable guide, then gives contextual guidance as the learner selects, edits, and tests. The Guide button replays the introduction. '
+    + 'Each exercise opens a focused page. Pip introduces its case, goal, and menus through a short, skippable guide, then gives one concise cue as the learner selects, edits, and tests. The Guide button replays the introduction. '
     + 'An optional example, graduated hints, and feedback against the exercise criteria remain available. '
     + 'The guided exercise unlocks its fresh challenge only after a verified Check. Completion never advances automatically.',
   '',
@@ -196,10 +196,16 @@ const readme = [
   '',
   'In Edit design, tap a component in the preview or choose its name, then drag its visible sliders and watch the live result. Categorical styles use visual choices; optional Quick choices offer starting values. '
     + 'Drag preview sections or use their move arrows. Switch to Try it to test the actual form. No code editor or setup is required. '
-    + 'A failed Check gives one next adjustment with Show me; the full criterion list stays available. '
-    + 'The preview and tools stay inside one viewport: a side panel on desktop and a bottom panel on phones. Components, Pip & task, and Check share that panel. Hide it for more preview space or expand it on phones for longer controls. '
-    + 'Pip responds after settled changes and completed trials; live tips can be paused. Guide state stays separate from exercise progress and never earns a pass. '
-    + 'Before and Pip’s example use separate preview instances, preserving the learner’s live form and design. '
+    + 'A failed Check gives one next adjustment with Show me; the full criterion list stays available.',
+  '',
+  'The **Ask Pip** avatar opens **Hint**, **Example**, and **Task** shortcuts. Choose Hint for the next authored cue, Example to toggle the comparison, or Task to open the full brief. '
+    + 'Tapping the avatar alone opens the choices without using a hint or running a test. A contextual **Show me**, **Try it**, **Phone**, or **Check** action leads to the relevant controls, preview, or review. '
+    + 'Short instructions and hints are authored separately from their complete explanations; open **Why?** for the reasoning or **Task details** for the case, goal, and criteria. **Settings** starts closed. '
+    + 'Pip reacts to deliberate interactions, settled changes, and completed trials; live tips can be paused. Guide state stays separate from exercise progress and never earns a pass.',
+  '',
+  'The preview and tools stay inside one viewport: a side panel on desktop and a bottom panel on phones. The **Edit**, **Pip**, and **Check** controls open the relevant tools. '
+    + 'Distinct neutral tones separate the phone’s preview canvas, tool panel, and bottom navigation, with blue retained as the accent. Hide the panel for more preview space or expand it for longer controls. '
+    + 'Opening help or switching panels keeps the same learner preview mounted. Before and Pip’s example use separate preview instances, preserving the live form and design. '
     + 'Undo and Reset exercise are reversible within the mounted exercise. Drafts, checks, hints, and optional reflections are stored in this browser; blocked storage falls back to the open session. '
     + 'The responsive, recovery, and motion lessons require actual preview interactions, not only property values. '
     + 'The reservation is a local practice simulation. These deterministic checks evaluate authored constraints, not beauty or universal accessibility. '
@@ -340,8 +346,8 @@ const readme = [
   'src/course-controls.js             Contextual sliders, live values, visual styles and quick choices',
   'src/course-mobile.js               Focused desktop/phone workspace, panels and viewport lifecycle',
   'src/course-guide.js                Case orientation, menu tour, focus and separate seen state',
-  'src/course-coaching.js             Stage-specific briefs and evidence-based authored guidance',
-  'src/course-pip.js                  Visible instructor, optional live tips and result reactions',
+  'src/course-coaching.js             Full and compact stage briefs, hints, evidence-based guidance',
+  'src/course-pip.js                  Ask Pip shortcuts, contextual actions, optional explanations',
   'src/playground.js                  Pattern/app collections, native shared view, floating guidance',
   'src/library-inspector.js           In-place iframe dialog, source, guide, history integration',
   'src/ui-select.js                   Progressively enhanced shell selection controls',

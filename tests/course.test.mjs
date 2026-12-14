@@ -325,8 +325,10 @@ test('Pip keeps hints during slider input and teaches after a committed edit or 
     assert.equal(h.$('.course-pip-coach-message').textContent,committed);
     const saved=h.saved();h.chooseComponent('text');await h.flush();
     assert.notEqual(message.textContent,committed);assert.equal(h.saved(),saved,'Selecting another component changes the teaching, not exercise progress.');
-    h.check();assert.equal(h.$('[data-course-feedback]').dataset.passed,'false');const checkedMessage=message.textContent;
-    h.set('primaryStyle','outline');await h.flush();assert.notEqual(message.textContent,checkedMessage);
+    h.check();assert.equal(h.$('[data-course-feedback]').dataset.passed,'false');const checkedExplanation=h.$('.course-pip-detail').textContent;
+    h.set('primaryStyle','outline');await h.flush();
+    assert.notEqual(h.$('.course-pip-detail').textContent,checkedExplanation,'Why? reflects the new edit even when the same concise next step still applies.');
+    assert.equal(h.$('.course-pip-coach-message').textContent,message.textContent);
     assert.equal(h.$('[data-course-feedback]').hidden,true);assert.equal(h.$('.course-pip-hint').disabled,true);
     assert.deepEqual(h.errors,[]);
   }finally{h.close();}
@@ -348,6 +350,37 @@ test('edits and reset invalidate a prior pass while Undo restores the design wit
     assert.equal(h.$('[data-course-next]').hidden,true);h.check();assert.equal(h.$('[data-course-feedback]').dataset.passed,'true');
     assert.deepEqual(h.errors,[]);
   }finally{h.close();}
+});
+
+test('history and feedback use the active Pip announcement or the paused-tip status fallback',()=>{
+  const h=createHost({mobile:true}),status=h.$('[data-course-status]'),dockMessage=h.$('.course-pip-coach-message');
+  const observer=new h.w.MutationObserver(()=>{});
+  observer.observe(status,{childList:true,characterData:true,subtree:true});
+  try{
+    assert.equal(dockMessage.getAttribute('aria-live'),'polite');
+    h.set('titleSize',32);h.click('[data-course-undo]');
+    assert.match(dockMessage.textContent,/Previous design restored/);
+    assert.equal(observer.takeRecords().length,0,'Undo speaks through Pip without also updating the generic status.');
+    h.set('titleSize',32);h.click('[data-course-reset]');
+    assert.match(dockMessage.textContent,/^Exercise reset\./);
+    assert.equal(observer.takeRecords().length,0,'Reset speaks through Pip without a competing status update.');
+    h.checkInline();h.click('[data-course-fix="titleSize"]');
+    assert.equal(h.d.activeElement,h.control('titleSize'));
+    assert.equal(observer.takeRecords().length,0,'Feedback guidance uses Pip and focus instead of a duplicate status announcement.');
+    h.click('button[data-course-panel="pip"]');h.click('.course-pip-tips');
+    assert.equal(h.$('.course-pip-coach').hidden,true);assert.equal(dockMessage.getAttribute('aria-live'),'off');
+    h.set('titleSize',32);h.click('[data-course-undo]');
+    assert.match(status.textContent,/Last design change undone/);
+    assert.ok(observer.takeRecords().length>0,'Undo remains announced when live tips are paused.');
+    h.set('titleSize',32);h.click('[data-course-reset]');
+    assert.match(status.textContent,/exercise is reset/);
+    assert.ok(observer.takeRecords().length>0,'Reset retains its status fallback.');
+    h.checkInline();h.click('[data-course-fix="titleSize"]');
+    assert.match(status.textContent,/selected.*check again/);
+    assert.ok(observer.takeRecords().length>0,'Feedback guidance retains its status fallback.');
+    assert.equal(h.d.activeElement,h.control('titleSize'));assert.equal(dockMessage.getAttribute('aria-live'),'off');
+    assert.deepEqual(h.errors,[]);
+  }finally{observer.disconnect();h.close();}
 });
 
 test('local design drafts survive route remount and a fresh document while disposed controls cannot alter them',()=>{
@@ -407,6 +440,10 @@ test('mobile panels open from the canvas, preserve the live editor, and return f
     assert.equal(h.container.dataset.courseMobile,'true');assert.ok(h.d.documentElement.classList.contains('course-mobile-active'));
     assertPanel(h,'none');
     assert.equal(h.$('.course-mobile-actions').hidden,false);
+    assert.equal(h.$('button[data-course-panel="edit"]').textContent,'Edit');
+    assert.equal(h.$('button[data-course-panel="edit"]').getAttribute('aria-label'),'Edit components');
+    assert.equal(h.$('button[data-course-panel="pip"]').textContent,'Pip');
+    assert.equal(h.$('button[data-course-panel="pip"]').getAttribute('aria-label'),'Pip & task');
     assert.equal(h.$('[data-course-check-inline]').parentElement,h.$('.course-mobile-actions'));
     assert.equal(h.$('[data-course-check-inline]').textContent,'Check');
     assert.equal(h.container.style.getPropertyValue('--course-visual-height'),'800px','The workspace also works without visualViewport.');
@@ -427,7 +464,7 @@ test('mobile panels open from the canvas, preserve the live editor, and return f
     assertPanel(h,'none');assert.equal(h.d.activeElement,pipTrigger);
     const editTrigger=h.$('button[data-course-panel="edit"]');editTrigger.focus();editTrigger.click();
     assertPanel(h,'edit');assert.equal(h.d.activeElement,editTrigger,'Opening Components leaves ordinary trigger focus intact.');
-    h.click('button[data-course-panel="pip"]');h.click('.course-edit-jump');
+    h.click('button[data-course-panel="pip"]');h.click('.course-criteria > summary');h.click('.course-edit-jump');
     assertPanel(h,'edit');assert.equal(h.d.activeElement,slider,'Start editing focuses the primary slider without opening Quick choices.');
     h.click('[data-course-panel-close]');
     assertPanel(h,'none');assert.equal(h.d.activeElement,h.$('button[data-course-panel="edit"]'));
@@ -469,6 +506,85 @@ test('mobile Check and Show me keep feedback and numeric editing inside the work
   }finally{h.close();}
 });
 
+test('mobile Pip shortcuts reveal help and controls without editing work or dismissing the active panel',()=>{
+  const h=createHost({mobile:true});
+  try{
+    h.set('titleSize',27);h.chooseComponent('text');
+    const saved=h.saved(),slider=h.control('bodySize'),ask=h.$('.course-pip-ask'),quick=h.$('.course-pip-quick');
+    const action=h.$('.course-pip-coach-action'),task=h.$('[data-pip-quick="task"]');
+    assertPanel(h,'edit');assert.equal(ask.getAttribute('aria-label'),'Ask Pip');
+    assert.equal(quick.hidden,true);assert.equal(ask.getAttribute('aria-expanded'),'false');
+    ask.focus();ask.click();
+    assert.equal(quick.hidden,false);assert.equal(ask.getAttribute('aria-expanded'),'true');
+    assert.equal(h.saved(),saved,'Tapping Pip only opens help; it cannot consume a hint or change evidence.');
+    task.focus();
+    const escape=new h.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});task.dispatchEvent(escape);
+    assert.equal(escape.defaultPrevented,true);assert.equal(quick.hidden,true);assertPanel(h,'edit');
+    assert.equal(h.d.activeElement,ask,'Closing the quick row returns to the visible Pip button.');
+    assert.equal(h.saved(),saved);
+    assert.equal(action.hidden,false);assert.equal(action.textContent,'Show me');assert.match(action.getAttribute('aria-label'),/show/i);
+    action.focus();action.click();
+    assertPanel(h,'edit');assert.equal(h.d.activeElement,slider);
+    assert.equal(slider.closest('[hidden]'),null);assert.equal(h.saved(),saved,'Show me reveals the real control without changing its value.');
+    ask.click();task.focus();task.click();
+    assert.equal(quick.hidden,true);assertPanel(h,'pip');assert.equal(h.d.activeElement,h.$('.course-criteria > summary'));
+    assert.equal(h.$('.course-criteria').open,true,'The Task shortcut reveals its otherwise optional details.');
+    assert.equal(h.saved(),saved,'Opening the brief cannot check, assist, or complete the exercise.');
+    assert.deepEqual(h.scrollCalls,[]);assert.deepEqual(h.errors,[]);
+  }finally{h.close();}
+});
+
+test('a quick hint consumes one help request and keeps focus clear of its collapsed row',()=>{
+  const h=createHost({mobile:true});
+  try{
+    h.set('titleSize',27);
+    const before=h.progress().lessons.hierarchy.practice,ask=h.$('.course-pip-ask'),hint=h.$('[data-pip-quick="hint"]');
+    ask.focus();ask.click();hint.focus();hint.click();
+    assert.equal(h.$('.course-pip-quick').hidden,true);assert.equal(h.d.activeElement,ask);assertPanel(h,'edit');
+    assert.deepEqual(h.progress().lessons.hierarchy.practice,{...before,hintsUsed:before.hintsUsed+1});
+    assert.equal(h.$('[data-course-stage="challenge"]').disabled,true);assert.equal(h.$('[data-course-feedback]').hidden,true);
+    const message=h.$('.course-pip-coach-message').textContent;
+    assert.equal(h.$('.course-pip-message').textContent,message);
+    assert.ok(message.length>0);assert.equal(h.$('.course-pip-explanation').open,false);
+    const saved=h.saved();ask.click();ask.click();
+    assert.equal(h.$('.course-pip-quick').hidden,true);assert.equal(h.saved(),saved,'Opening and closing Pip cannot request another hint.');
+    assert.deepEqual(h.errors,[]);
+  }finally{h.close();}
+});
+
+test('Pip’s compact Check action waits for My work and preserves the same form through comparison',()=>{
+  const h=createHost({mobile:true});
+  try{
+    h.clickMode('try');
+    const name=h.input('[data-course-preview] input[name="name"]','Ari Sample');
+    const email=h.input('[data-course-preview] input[name="email"]','ari@example.com');
+    h.clickMode('edit');meetHierarchyBrief(h);
+    const before=h.progress().lessons.hierarchy.practice,form=h.$('[data-course-preview] .ce-form'),slider=h.control('titleSize');
+    const action=h.$('.course-pip-coach-action'),ask=h.$('.course-pip-ask'),example=h.$('[data-pip-quick="example"]');
+    assert.equal(action.hidden,false);assert.equal(action.textContent,'Check');
+    assert.equal(before.passed,false);assert.equal(before.attempts,0,'Guidance does not evaluate a ready design automatically.');
+    ask.focus();ask.click();example.focus();example.click();
+    assert.equal(h.container.dataset.courseDisplay,'example');assertPanel(h,'none');
+    assert.equal(h.$('.course-pip-quick').hidden,true);assert.equal(h.d.activeElement,ask);
+    assert.equal(example.getAttribute('aria-pressed'),'true');assert.equal(action.hidden,true);
+    assert.equal(h.$('.course-pip-next-action').hidden,true);assert.equal(h.$('[data-course-check-inline]').disabled,true);
+    assert.deepEqual(h.progress().lessons.hierarchy.practice,{...before,hintsUsed:before.hintsUsed+1});
+    const comparing=h.saved();action.click();h.checkInline();
+    assert.equal(h.saved(),comparing);assert.equal(h.container.dataset.courseDisplay,'example','A hidden prior Check cannot return to or evaluate the learner draft.');
+    const view=h.$('[data-course-view-select]');view.value='before';view.dispatchEvent(new h.w.Event('change',{bubbles:true}));
+    assert.equal(action.hidden,true);assert.equal(h.$('[data-course-check-inline]').disabled,true);
+    view.value='work';view.dispatchEvent(new h.w.Event('change',{bubbles:true}));
+    assert.equal(action.hidden,false);assert.equal(action.textContent,'Check');assert.equal(h.saved(),comparing);
+    assert.equal(h.$('[data-course-preview] .ce-form'),form);assert.equal(h.control('titleSize'),slider);
+    assert.equal(h.$('[data-course-preview] input[name="name"]'),name);assert.equal(name.value,'Ari Sample');assert.equal(email.value,'ari@example.com');
+    action.focus();action.click();
+    assertPanel(h,'review');assert.equal(h.d.activeElement,h.$('[data-course-feedback]'));
+    assert.equal(h.progress().lessons.hierarchy.practice.passed,true);assert.equal(h.progress().lessons.hierarchy.practice.attempts,1);
+    assert.deepEqual(h.progress().lessons.hierarchy.practice.evidence,before.evidence);
+    assert.deepEqual(h.errors,[]);
+  }finally{h.close();}
+});
+
 test('focused workspace keeps the same owners, panel, form input, caret, and Undo across widths',()=>{
   const h=createHost();
   try{
@@ -479,7 +595,7 @@ test('focused workspace keeps the same owners, panel, form input, caret, and Und
     const chrome=[check,meta,history,footer,editingBar,device],positions=chrome.map(node=>({node,parent:node.parentNode,next:node.nextSibling}));
     const preview=h.$('[data-course-preview] .course-exercise-preview'),form=h.$('.ce-form'),controls=h.$('[data-course-controls] .course-exercise-controls');
     const canvasFooter=h.$('.course-canvas-footer'),header=h.$('.course-lesson-head'),toolbar=h.$('.course-preview-toolbar'),modeHelp=h.$('.ce-mode-help');
-    assert.equal(check.parentElement,h.$('.course-mobile-actions'));assert.equal(meta.parentElement,h.$('.course-instruction'));
+    assert.equal(check.parentElement,h.$('.course-mobile-actions'));assert.equal(meta.parentElement,h.$('[data-course-options]'));
     assert.equal(device.parentElement,h.$('.course-mobile-settings'));assert.equal(editingBar.parentElement,toolbar);
     h.preset('titleSize',32);h.clickMode('try');
     assertPanel(h,'none');
@@ -510,6 +626,7 @@ test('focused workspace keeps the same owners, panel, form input, caret, and Und
     assert.equal(h.control('titleSize').value,'20','The original edit remains in Undo history after both layout changes.');
     assert.equal(h.$('.ce-form'),form);assert.equal(name.value,'Ari Sample');assert.equal(email.value,'ari@example.com');
     h.click('button[data-course-panel="pip"]');assertPanel(h,'pip');
+    assert.equal(h.$('.course-lesson-options').open,false);h.click('.course-lesson-options > summary');
     const deviceSelect=device.querySelector('select');deviceSelect.focus();const afterUndo=h.saved();
     h.resize({width:390});h.framesNow();
     assertPanel(h,'pip');assert.equal(h.d.activeElement,deviceSelect,'The existing panel and its focused device control survive resizing.');
@@ -526,6 +643,50 @@ test('focused workspace keeps the same owners, panel, form input, caret, and Und
     assert.equal(h.$('.course-mobile-settings'),null,'Cleanup restores the device control before removing its mobile wrapper.');
     assert.equal(h.d.documentElement.classList.contains('course-focus-active'),false);
     assert.deepEqual(h.errors,[]);
+  }finally{h.close();}
+});
+
+test('compact short panels repair hidden canvas focus while preserving the same live work',()=>{
+  const h=createHost({mobile:true,withVisualViewport:false});
+  try{
+    h.set('titleSize',35);h.clickMode('try');
+    const name=h.input('[data-course-preview] input[name="name"]','Ari Sample');
+    h.clickMode('edit');
+    const canvas=h.$('.course-canvas'),preview=h.$('[data-course-preview] .course-exercise-preview'),form=h.$('.ce-form');
+    const controls=h.$('[data-course-controls] .course-exercise-controls'),slider=h.control('titleSize'),view=h.$('[data-course-view-select]');
+    const owners=[canvas,preview,form,controls,slider,view].map(node=>[node,node.parentNode]);
+    const saved=h.saved(),properties=h.$('.course-properties'),expand=h.$('[data-course-panel-expand]');
+    expand.click();assert.equal(expand.getAttribute('aria-expanded'),'true');view.focus();
+    h.resize({height:360});h.framesNow();
+    assert.equal(h.container.dataset.courseShort,'true');assertPanel(h,'edit');
+    assert.equal(h.d.activeElement,properties,'The canvas loses focus when a short phone layout gives its space to the panel.');
+    assert.equal(properties.tabIndex,-1);assert.equal(h.frames.size,0,'Focus repair does not schedule a layout loop.');
+    assert.equal(expand.hidden,true,'The full-height panel does not offer a redundant expansion action.');
+    h.resize({height:800});h.framesNow();
+    assert.equal(expand.hidden,false);assert.equal(expand.getAttribute('aria-expanded'),'true');assert.equal(expand.textContent,'Less room');
+    assert.equal(h.container.dataset.coursePanelExpanded,'true','Returning to ordinary mobile height preserves the expansion preference.');
+    expand.focus();h.resize({height:360});h.framesNow();
+    assert.equal(expand.hidden,true);assert.equal(h.d.activeElement,h.$('[data-course-panel-close]'),'Focus leaves Expand for Hide when a shorter viewport removes the control.');
+    h.click('[data-course-panel-close]');assertPanel(h,'none');
+    assert.equal(h.d.activeElement,h.$('button[data-course-panel="edit"]'));
+    view.focus();assert.equal(h.d.activeElement,view,'Hide restores access to the same preview toolbar.');
+    h.click('button[data-course-panel="edit"]');
+    assertPanel(h,'edit');assert.equal(h.d.activeElement,properties,'Opening a panel at the existing short height also reconciles canvas focus.');
+    const ask=h.$('.course-pip-ask');ask.focus();h.resize({height:350});h.framesNow();
+    assert.equal(h.d.activeElement,ask,'A height change does not steal unrelated coach focus.');
+    h.resize({width:1280});h.framesNow();
+    const desktopView=h.$('[data-course-view="work"]');desktopView.focus();h.resize({height:320});h.framesNow();
+    assert.equal(h.container.dataset.courseMobile,'false');assert.equal(h.container.dataset.courseShort,'true');assertPanel(h,'edit');
+    assert.equal(h.d.activeElement,desktopView,'Short desktop layouts retain canvas focus.');
+    h.resize({width:390});h.framesNow();
+    assertPanel(h,'edit');assert.equal(h.d.activeElement,properties,'Entering the compact layout cannot restore focus to a now-hidden comparison control.');
+    h.click('[data-course-panel-close]');h.clickMode('try');name.focus();name.setSelectionRange(1,6);
+    h.resize({height:300});h.framesNow();
+    assertPanel(h,'none');assert.equal(h.d.activeElement,name);assert.equal(name.selectionStart,1);assert.equal(name.selectionEnd,6);
+    for(const [node,parent] of owners)assert.equal(node.parentNode,parent,'Short layout changes preserve every live owner.');
+    assert.equal(h.$('.ce-form'),form);assert.equal(name.value,'Ari Sample');assert.equal(slider.value,'35');
+    assert.equal(h.saved(),saved,'Resizing and showing or hiding the panel cannot edit, check, or award evidence.');
+    assert.deepEqual(h.scrollCalls,[]);assert.deepEqual(h.errors,[]);
   }finally{h.close();}
 });
 
@@ -634,7 +795,9 @@ test('automatic orientation uses the resolved stage and cannot complete or assis
     assert.equal(h.guideActive,true);assert.equal(guide.open,true);assert.equal(guide.dataset.courseGuide,'focus-v1:hierarchy:practice');
     assert.equal(guide.dataset.guideStep,'case');assert.equal(h.d.activeElement,h.$('.course-guide-title'));
     assert.equal(guide.getAttribute('aria-modal'),'true');assert.ok(h.d.getElementById(guide.getAttribute('aria-labelledby')));
-    assert.ok(h.$('.course-guide-body').textContent.includes(h.$('.course-case p').textContent));
+    assert.match(h.$('.course-guide-body').textContent,/workshop/);
+    assert.ok(h.$('.course-guide-body').textContent.includes(h.$('.course-task-goal').lastChild.textContent));
+    assert.equal(h.$('.course-criteria').open,false,'The orientation states the goal while the full task remains optional.');
     const practiceCase=h.$('.course-guide-body').textContent;
     assert.equal(h.$('[data-guide-action="back"]').disabled,true);assert.equal(h.saved(),initial);
     for(const step of ['preview','components','try','check']){
@@ -753,11 +916,12 @@ test('repeating completed recovery trials gives new context without recording an
     assert.equal(h.progress().lessons.states.practice.passed,true);
     const saved=h.saved();h.clickMode('edit');h.clickMode('try');
     failure.click();const pending=h.$('.course-pip-coach-message').textContent;
-    assert.doesNotMatch(pending,/failure test finished/);h.timersNow();
-    assert.match(h.$('.course-pip-coach-message').textContent,/failure test finished/);
+    assert.doesNotMatch(h.$('.course-pip-detail').textContent,/failure test finished/);h.timersNow();
+    assert.match(h.$('.course-pip-detail').textContent,/failure test finished/);
+    assert.notEqual(h.$('.course-pip-coach-message').textContent,pending);
     assert.equal(h.saved(),saved,'Previously recorded proof and attempts remain unchanged.');
     h.click('.ce-retry');h.timersNow();
-    assert.match(h.$('.course-pip-coach-message').textContent,/retry reached confirmation/);
+    assert.match(h.$('.course-pip-detail').textContent,/retry reached confirmation/);
     assert.equal(h.saved(),saved);assert.deepEqual(h.errors,[]);
   }finally{h.close();}
 });

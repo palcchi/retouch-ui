@@ -13,7 +13,7 @@
 .ce-card[data-layout=fixed]{min-width:540px}
 .ce-block{min-width:0;margin:0;position:relative}
 .ce-intro{display:flex;flex-direction:column;align-items:flex-start;gap:var(--ce-group-gap)}
-.ce-eyebrow{font-size:11px;line-height:1.5;letter-spacing:.08em;font-weight:550;margin:0;text-transform:uppercase}
+.ce-eyebrow{font-size:11px;line-height:1.5;letter-spacing:.08em;font-weight:550;margin:0;text-transform:uppercase;color:inherit}
 .ce-title{font-size:var(--ce-title-size);line-height:1.12;font-weight:620;letter-spacing:-.045em;max-width:20ch;margin:0;color:inherit;overflow-wrap:normal;text-wrap:pretty}
 .ce-description,.ce-note-copy{max-width:var(--ce-measure);margin:0;font-size:var(--ce-body-size);line-height:var(--ce-line-height);font-weight:400;color:inherit;text-wrap:pretty}
 .ce-detail-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ce-group-gap);list-style:none;margin:0;padding:calc(var(--ce-group-gap)*1.5) 0;border-block:1px solid #e5e5e5;font-size:var(--ce-body-size);line-height:var(--ce-line-height)}

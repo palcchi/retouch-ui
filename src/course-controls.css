@@ -2,7 +2,7 @@
   --cc-ink: #171717;
   --cc-muted: #656565;
   --cc-line: #dedede;
-  --cc-surface: #fff;
+  --cc-surface: var(--course-panel, #fff);
   --cc-soft: #f6f6f6;
   --cc-accent: var(--course-accent, #2563eb);
   --cc-selected: #edf3ff;
@@ -253,7 +253,7 @@ input.cc-native-input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 20
   --cc-ink: #f2f2f2;
   --cc-muted: #a3a3a3;
   --cc-line: #373737;
-  --cc-surface: #171717;
+  --cc-surface: var(--course-panel, #171717);
   --cc-soft: #242424;
   --cc-selected: #17243a;
   --cc-selected-line: #4166a1;
