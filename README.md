@@ -1,13 +1,14 @@
 # Retouch UI
 
-**Patterns, app widgets, and the decisions behind them.**
+**Learn UI visually. Try the patterns. Understand the decisions.**
 
 An original Playground with 10 interactive UI studies, 12 app widgets, 9 optional lessons with Pip, and 112 catalog examples across 11 categories. Try a mechanism, inspect its source, and understand the design choice behind it.
 
-**[Open the Playground](https://palcchi.github.io/retouch-ui/#/playground) · [Explore the library](https://palcchi.github.io/retouch-ui/#/explore) · [43-topic handbook](https://palcchi.github.io/retouch-ui/#/handbook) · [The skill](https://palcchi.github.io/retouch-ui/#/skill)**
+**[Learn with Pip](https://palcchi.github.io/retouch-ui/#/learn) · [Open the Playground](https://palcchi.github.io/retouch-ui/#/playground) · [Explore the library](https://palcchi.github.io/retouch-ui/#/explore) · [43-topic handbook](https://palcchi.github.io/retouch-ui/#/handbook) · [The skill](https://palcchi.github.io/retouch-ui/#/skill)**
 
 ## What is new
 
+- **[UI Foundations with Pip](https://palcchi.github.io/retouch-ui/#/learn):** eight visual lessons and a final project, each with a guided exercise and a transfer challenge. Edit real specimens using visual controls, compare your own work with the starting design or Pip’s example, and check explicit criteria. The shell stays monochrome, with blue Pip and restrained blue accents.
 - **[Supported stacks](https://palcchi.github.io/retouch-ui/#/implementations):** a short guide to applying the skill in existing web or native projects. The packaged starter source still lives in the repository.
 - **[Easy agent installation](docs/installation.md):** install the portable skill with the Skills CLI, or download the complete folder. It adapts to the host agent and existing framework.
 
@@ -22,11 +23,29 @@ An original Playground with 10 interactive UI studies, 12 app widgets, 9 optiona
 - Reuse now has explicit original-material terms: Retouch UI Attribution License 1.0. Public products retain one readable linked credit; packages and skills keep a documentation credit and the license. Third-party licenses remain separate.
 - The catalogue contains 112 examples across 11 categories. The handbook, bookmarks, and direct links still open all 114 standalone examples.
 
+## Learn without writing code
+
+**UI Foundations with Pip** contains 8 focused lessons and one final project. Pip gives an authored brief, an optional example, graduated hints, and feedback against the exercise criteria. The guided exercise unlocks its fresh challenge only after a verified Check. Completion never advances automatically.
+
+| Lesson | Focus | Practice |
+|---|---|---|
+| 1 | [Give the page a clear first read](https://palcchi.github.io/retouch-ui/#/learn/hierarchy) | Make the invitation, explanation, and main action easy to distinguish. |
+| 2 | [Make space show relationships](https://palcchi.github.io/retouch-ui/#/learn/spacing) | Use smaller gaps within a group and larger gaps between groups. |
+| 3 | [Make the invitation comfortable to read](https://palcchi.github.io/retouch-ui/#/learn/typography) | Balance body size, line spacing, and line length. |
+| 4 | [Keep the essential words readable](https://palcchi.github.io/retouch-ui/#/learn/contrast) | Choose readable ink and a clear action boundary. |
+| 5 | [Make the same form work on a phone](https://palcchi.github.io/retouch-ui/#/learn/responsive) | Adapt the layout and keep its controls usable at a narrow width. |
+| 6 | [Help people recover without starting over](https://palcchi.github.io/retouch-ui/#/learn/states) | Explain a failure, preserve the draft, and provide a working retry. |
+| 7 | [Let motion explain a change](https://palcchi.github.io/retouch-ui/#/learn/motion) | Keep feedback brief and provide a reduced-motion result. |
+| 8 | [Put the story in a useful order](https://palcchi.github.io/retouch-ui/#/learn/composition) | Place the purpose and important conditions before the commitment. |
+| 9 | [Build the photo-walk invitation](https://palcchi.github.io/retouch-ui/#/learn/capstone) | Bring the principles together in a new reservation task. |
+
+Use native sliders, choices, switches, and section-order buttons; no code editor or setup is required. Before and Pip’s example use separate preview instances, preserving the learner’s live form and design. Undo and Reset exercise are reversible within the mounted exercise. Drafts, checks, hints, and optional reflections are stored in this browser; blocked storage falls back to the open session. The responsive, recovery, and motion lessons require actual preview interactions, not only property values. The reservation is a local practice simulation. These deterministic checks evaluate authored constraints, not beauty or universal accessibility. Read the [course contract](docs/course.md) for scope and state boundaries.
+
 ## Start in the Playground
 
 Start with **App widgets**, or switch to **UI studies**. Operate a widget directly. Use its **Look inside** action, or click non-control card space, to open the shared view. Preview keeps the same live object; Get component shows the runnable HTML and offers copy and download; Design guide explains anatomy, principles, application, accessibility, performance, and a small challenge. The floating navigation stays separate from the active content. Close to return to the board with the study state and context preserved.
 
-Choose **Learn with Pip** for the optional tour. It opens the UI studies collection:
+The Playground’s separate **Learn with Pip** tour introduces its UI studies collection. This nine-step orientation remains available alongside the visual course:
 
 | Step | Focus | Action |
 |---|---|---|
@@ -276,6 +295,11 @@ Open http://localhost:4173/retouch-ui/. The build checks and compiles all five w
 LICENSE / NOTICE / ATTRIBUTION.md   Original-material terms and reusable credit wording
 src/attribution.js                 Exact license and credit text for code exports
 src/app.js                         Main navigation, routes, preferences, library pages
+src/course.js                      Visual course, comparison, checks, hints, learner workflow
+src/course-data.js                 Authored lesson briefs and measurable criteria
+src/course-state.js                Versioned drafts, evidence, attempts, guarded local progress
+src/course-exercise.js             Visual controls and working reservation specimen
+src/course-pip.js                  Stable instructor and explicit result reactions
 src/playground.js                  Pattern/app collections, native shared view, floating guidance
 src/library-inspector.js           In-place iframe dialog, source, guide, history integration
 src/ui-select.js                   Progressively enhanced shell selection controls

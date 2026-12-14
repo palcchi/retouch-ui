@@ -246,7 +246,7 @@
   .topbar .top-actions>a.icon-button { display: none; }
   .topbar .topbar-inner .topnav {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, .95fr) minmax(0, 1.2fr) minmax(44px, .7fr);
+    grid-template-columns: minmax(44px, .8fr) minmax(0, .9fr) minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(44px, .7fr);
     justify-self: stretch;
     width: 100%;
     min-height: 48px;
@@ -256,8 +256,8 @@
   }
   .topbar .topbar-inner .topnav a {
     min-height: 44px;
-    padding: 8px 4px;
-    font-size: 12px;
+    padding: 8px 2px;
+    font-size: 11px;
     line-height: 1.2;
     border-radius: 17px;
     white-space: normal;
@@ -278,7 +278,7 @@
 @media (pointer: coarse) and (min-width: 901px) {
   :root { --nav-capsule-height: 68px; }
 }
-/* Keep all four destinations and touch targets in short landscape viewports. */
+/* Keep all five destinations and touch targets in short landscape viewports. */
 @media (max-height: 520px) {
   :root { --nav-outer-gap: 4px; }
   .topbar .topbar-inner { box-shadow: 0 1px 5px #18181b08; }
@@ -294,8 +294,8 @@
 }
 
 /* Match press and focus feedback across the shell, resource pages and inspector. */
-:root{--action-focus:#3152ce}
-:root[data-theme="dark"]{--action-focus:#a5b4ff}
+:root{--action-focus:#2563eb}
+:root[data-theme="dark"]{--action-focus:#93c5fd}
 :where(.topbar,.sidebar,.content,.pg-inspector) :is(button,a,input,select,textarea):focus-visible{
   outline:2px solid var(--action-focus);
   outline-offset:3px;

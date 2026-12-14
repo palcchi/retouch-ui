@@ -1,0 +1,81 @@
+import {pipMarkup,bindPip,reactPip} from './playground-mascot.js';
+
+const moods=new Set(['idle','happy','curious','speaking','celebrate','blink']);
+let instructorSequence=0;
+
+/** Authored lesson guidance. The course owns examples, hints, and completion. */
+export function mountCoursePip(host,{lessonTitle='',message='',onExample,onHint}={}) {
+  const document=host?.ownerDocument,view=document?.defaultView;
+  if(!view)throw new TypeError('Course Pip needs a host element.');
+  const abort=new view.AbortController(),headingId='course-pip-title-'+(++instructorSequence);
+  let disposed=false,reactionVersion=0;
+  const state={lessonTitle:'',message:'',hintLabel:'Give me a hint',hintDisabled:false,exampleActive:false};
+  const panel=document.createElement('aside');
+  panel.className='course-pip';panel.setAttribute('aria-labelledby',headingId);
+  panel.innerHTML='<div class="course-pip-head">'+pipMarkup({className:'course-pip-avatar'})+
+    '<div class="course-pip-identity"><h2 id="'+headingId+'">Pip · your instructor</h2><p class="course-pip-lesson"></p></div></div>'+
+    '<p class="course-pip-message" role="status" aria-live="polite" aria-atomic="true"></p>'+
+    '<div class="course-pip-actions"><button type="button" class="course-pip-example" aria-pressed="false">Show an example</button>'+
+    '<button type="button" class="course-pip-hint">Give me a hint</button></div>';
+  const face=panel.querySelector('.pip-face'),lesson=panel.querySelector('.course-pip-lesson'),guidance=panel.querySelector('.course-pip-message');
+  const example=panel.querySelector('.course-pip-example'),hint=panel.querySelector('.course-pip-hint');
+  host.append(panel);
+
+  // bindPip owns face animation, timers, and media-query changes. Mirror only
+  // ancestor motion attributes so its scoped observer also sees host settings.
+  function syncMotion() {
+    if(disposed)return;
+    if(panel.parentElement?.closest('[data-motion="reduce"]'))panel.dataset.motion='reduce';
+    else delete panel.dataset.motion;
+  }
+  syncMotion();
+  const stopPip=bindPip(panel,{signal:abort.signal});
+  const motionObserver=view.MutationObserver?new view.MutationObserver(records=>{
+    if(records.some(record=>record.target!==panel&&record.target.contains(panel)))syncMotion();
+  }):null;
+  motionObserver?.observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-motion']});
+
+  example.addEventListener('click',()=>{
+    if(!disposed&&typeof onExample==='function')onExample(!state.exampleActive);
+  },{signal:abort.signal});
+  hint.addEventListener('click',()=>{
+    if(!disposed&&!hint.disabled&&typeof onHint==='function')onHint();
+  },{signal:abort.signal});
+
+  function update(next={}) {
+    if(disposed)return;
+    let contentChanged=false;
+    for(const key of ['lessonTitle','message']){
+      if(next[key]===undefined)continue;
+      const value=String(next[key]??'');
+      if(value!==state[key]){state[key]=value;contentChanged=true;}
+    }
+    if(next.hintLabel!==undefined)state.hintLabel=String(next.hintLabel??'').trim()||'Give me a hint';
+    if(next.hintDisabled!==undefined)state.hintDisabled=Boolean(next.hintDisabled);
+    if(next.exampleActive!==undefined)state.exampleActive=Boolean(next.exampleActive);
+    if(lesson.textContent!==state.lessonTitle)lesson.textContent=state.lessonTitle;
+    lesson.hidden=!state.lessonTitle.trim();
+    if(guidance.textContent!==state.message)guidance.textContent=state.message;
+    guidance.hidden=!state.message.trim();
+    example.setAttribute('aria-pressed',String(state.exampleActive));
+    example.disabled=typeof onExample!=='function';
+    if(hint.textContent!==state.hintLabel)hint.textContent=state.hintLabel;
+    hint.disabled=state.hintDisabled||typeof onHint!=='function';
+    // A new instruction must not inherit a previous lesson's celebration.
+    // The caller explicitly requests reactions after the actual result exists.
+    const mood=moods.has(next.mood)?next.mood:contentChanged?'idle':null;
+    if(mood){
+      const version=++reactionVersion;
+      // Let bindPip observe updated text before applying static reduced-motion
+      // feedback. A later instruction supersedes a queued older reaction.
+      view.queueMicrotask(()=>{if(!disposed&&version===reactionVersion)reactPip(face,mood);});
+    }
+  }
+
+  function destroy() {
+    if(disposed)return;
+    disposed=true;stopPip();abort.abort();motionObserver?.disconnect();panel.remove();
+  }
+  update({lessonTitle,message});
+  return {update,destroy};
+}

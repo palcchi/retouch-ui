@@ -5,6 +5,7 @@ import {handbookTopics} from './handbook-data.js';
 import {mountPlayground} from './playground.js';
 import {loadLibraryPreview, mountLibraryInspector} from './library-inspector.js';
 import {renderCredits} from './credits.js';
+import {mountCourse} from './course.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -22,7 +23,7 @@ const storedFavorites=readStore('favorites',[]);
 const favorites=new Set(Array.isArray(storedFavorites)?storedFavorites.filter(id=>byId.has(id)):[]);
 let query='',activeFilter='all',visibleCount=12,observer=null,currentDemo=null;
 let previewSpeed=1,drawerOpen=false,toastTimer=null,lastExplore='#/explore',savedCatalog=null;
-let playground=null,libraryInspector=null,contentCleanup=null,catalogTitle='Components, made tangible.';
+let playground=null,libraryInspector=null,course=null,contentCleanup=null,catalogTitle='Components, made tangible.';
 const categoryName=id=>categories.find(c=>c.id===id)?.title || id;
 const countFor=id=>libraryDemos.filter(d=>d.category===id).length;
 const compactTitle=demo=>demo.shortTitle || demo.title;
@@ -49,17 +50,17 @@ function applySettings(){
   const reduced=motion==='reduce'||motionMedia.matches;
   $('#motion-toggle').setAttribute('aria-pressed',String(reduced));$('#motion-toggle').setAttribute('aria-label',reduced?'Reduced motion is on':'Reduce motion');
   $$('iframe[data-demo]').forEach(frame=>frame.contentWindow?.postMessage({type:'retouch-settings',...settings()},'*'));
-  playground?.updateSettings();libraryInspector?.updateSettings();
+  playground?.updateSettings();libraryInspector?.updateSettings();course?.updateSettings();
 }
 function toggleTheme(){theme=theme==='dark'?'light':'dark';try{localStorage.setItem('retouch.v2.theme',theme);}catch{}applySettings();}
 function brand(){return '<a class="brand" href="#/explore" aria-label="Retouch UI, home"><span>retouch<span class="brand-ui"> ui</span></span></a>';}
 function shell(){
   $('#app').innerHTML=
     '<header class="topbar"><div class="topbar-inner"><button class="icon-button menu-button" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">'+icon('menu')+'</button>'+brand()+
-    '<nav class="topnav" aria-label="Main sections"><a href="#/playground" data-top="playground">Playground</a><a href="#/explore" data-top="explore">Library</a><a href="#/handbook" data-top="handbook">Handbook</a><a href="#/skill" data-top="skill">Skill</a></nav>'+
+    '<nav class="topnav" aria-label="Main sections"><a href="#/learn" data-top="learn">Learn</a><a href="#/explore" data-top="explore">Library</a><a href="#/playground" data-top="playground">Playground</a><a href="#/handbook" data-top="handbook">Handbook</a><a href="#/skill" data-top="skill">Skill</a></nav>'+
     '<div class="top-actions"><button class="header-search" id="open-search" aria-label="Search examples">'+icon('search')+'<span>Search</span><kbd>⌘ K</kbd></button><a class="icon-button" href="'+repo+'" target="_blank" rel="noopener" aria-label="GitHub repository">'+icon('github')+'</a><button class="icon-button" id="theme-toggle" aria-label="Switch to dark mode">'+icon('moon')+'</button></div></div></header>'+
     '<div class="workspace"><aside class="sidebar" id="sidebar"><div class="mobile-sidebar-head">'+brand()+'<button class="icon-button" id="close-menu" aria-label="Close navigation">'+icon('close')+'</button></div><nav aria-label="Library navigation">'+
-    '<div class="sidebar-section"><a class="side-link" href="#/playground" data-route="playground"><span>Interaction playground</span></a><a class="side-link" href="#/explore" data-route="explore">'+icon('grid')+'<span>All examples</span><span class="nav-count">'+libraryDemos.length+'</span></a><a class="side-link" href="#/favorites" data-route="favorites">'+icon('bookmark')+'<span>Saved</span><span class="nav-count" id="favorite-count">'+favorites.size+'</span></a></div>'+
+    '<div class="sidebar-section"><a class="side-link" href="#/learn" data-route="learn"><span>Learn with Pip</span>'+icon('arrow')+'</a><a class="side-link" href="#/playground" data-route="playground"><span>Interaction playground</span></a><a class="side-link" href="#/explore" data-route="explore">'+icon('grid')+'<span>All examples</span><span class="nav-count">'+libraryDemos.length+'</span></a><a class="side-link" href="#/favorites" data-route="favorites">'+icon('bookmark')+'<span>Saved</span><span class="nav-count" id="favorite-count">'+favorites.size+'</span></a></div>'+
     '<div class="sidebar-section"><p class="nav-label">Explore</p>'+categories.map(c=>'<a class="side-link" href="#/category/'+c.id+'" data-route="category/'+c.id+'"><span>'+c.title+'</span><span class="nav-count">'+countFor(c.id)+'</span></a>').join('')+'</div>'+
     '<div class="sidebar-section"><p class="nav-label">Resources</p><a class="side-link" href="#/implementations" data-route="implementations"><span>Supported stacks</span></a><a class="side-link" href="#/handbook" data-route="handbook"><span>UI/UX handbook</span><span class="nav-count">43</span></a><a class="side-link" href="#/tokens" data-route="tokens"><span>Design tokens</span></a><a class="side-link" href="#/guide" data-route="guide"><span>Design guidelines</span></a><a class="side-link" href="#/skill" data-route="skill"><span>Agent skill</span>'+icon('arrow')+'</a><a class="side-link" href="#/credits" data-route="credits"><span>Credits & reuse</span></a></div></nav>'+
     '<div class="sidebar-bottom"><button id="motion-toggle" class="motion-preference" aria-pressed="false">'+icon('motion')+'<span>Reduced motion</span><span class="mini-switch" aria-hidden="true"></span></button><span class="sidebar-version">Retouch UI · 3.5</span></div></aside>'+
@@ -195,8 +196,8 @@ function renderRoute({focus=false}={}){
   const route=location.hash.slice(1)||'/explore';
   const parts=route.split('?')[0].split('/').filter(Boolean),[page,id]=parts;
   const params=new URLSearchParams(route.split('?')[1]||'');
-  $$('[data-route]').forEach(link=>{const active=link.dataset.route===parts.join('/')||(page==='example'&&link.dataset.route==='category/'+byId.get(id)?.category)||(!page&&link.dataset.route==='playground');link.classList.toggle('active',active);active?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
-  $$('[data-top]').forEach(link=>{const selected=link.dataset.top===(page==='playground'?'playground':['skill','implementations'].includes(page)?'skill':['handbook','guide','tokens','credits'].includes(page)?'handbook':'explore');link.classList.toggle('active',selected);selected?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
+  $$('[data-route]').forEach(link=>{const active=link.dataset.route===parts.join('/')||(page==='learn'&&link.dataset.route==='learn')||(page==='example'&&link.dataset.route==='category/'+byId.get(id)?.category)||(!page&&link.dataset.route==='playground');link.classList.toggle('active',active);active?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
+  $$('[data-top]').forEach(link=>{const selected=link.dataset.top===(page==='learn'?'learn':page==='playground'?'playground':['skill','implementations'].includes(page)?'skill':['handbook','guide','tokens','credits'].includes(page)?'handbook':'explore');link.classList.toggle('active',selected);selected?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
   if(page==='playground'&&playground){playground.syncRoute(params);return;}
   if(libraryInspector&&$('#catalog')){
     if(page==='example'&&byId.has(id)&&libraryInspector.has(id)){
@@ -213,10 +214,11 @@ function renderRoute({focus=false}={}){
   }
   if($('#catalog'))savedCatalog={route:lastExplore,query,filter:activeFilter,visible:visibleCount,scroll:window.scrollY};
   contentCleanup?.();contentCleanup=null;observer?.disconnect();if(drawerOpen)toggleDrawer(false,false);
-  playground?.destroy();playground=null;libraryInspector?.destroy();libraryInspector=null;currentDemo=null;
+  playground?.destroy();playground=null;libraryInspector?.destroy();libraryInspector=null;course?.destroy();course=null;currentDemo=null;
   document.documentElement.dataset.page=page||'playground';
   let title='Components, made tangible.';
   if(page==='playground'){playground=mountPlayground($('#main'),{notify,settings,totalExamples:libraryDemos.length,onToggleTheme:toggleTheme});title='Interaction playground';}
+  else if(page==='learn'){course=mountCourse($('#main'),{lessonId:id,stage:params.get('stage'),notify});title=course.title;}
   else if(page==='implementations'){$('#main').innerHTML=renderStacks()+footer();title='Supported stacks';}
   else if(page==='example'&&byId.has(id)){renderExample(byId.get(id),params.get('tab')||'preview');title=byId.get(id).title;}
   else if(page==='category'&&categories.some(c=>c.id===id)){renderExplore(id);title=categoryName(id);}
@@ -241,7 +243,7 @@ $('.skip-link').onclick=event=>{event.preventDefault();$('#main').focus();$('#ma
 mobileMedia.addEventListener('change',()=>{
   const focused=document.activeElement,sidebar=$('#sidebar'),focusInSidebar=sidebar.contains(focused);
   const mobile=mobileMedia.matches;
-  const desktopHidesFocus=!mobile&&(focused===$('#menu-toggle')||focused?.closest?.('.mobile-sidebar-head')||(focusInSidebar&&document.documentElement.dataset.page==='playground'));
+  const desktopHidesFocus=!mobile&&(focused===$('#menu-toggle')||focused?.closest?.('.mobile-sidebar-head')||(focusInSidebar&&['playground','learn'].includes(document.documentElement.dataset.page)));
   if(drawerOpen&&!mobile)toggleDrawer(false,false);
   sidebar.inert=mobile&&!drawerOpen;
   if(sidebar.inert&&focusInSidebar)$('#menu-toggle').focus({preventScroll:true});

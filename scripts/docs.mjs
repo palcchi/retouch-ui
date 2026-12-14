@@ -5,6 +5,7 @@ import {demos, libraryDemos} from '../src/catalog.js';
 import {categories} from '../src/icons.js';
 import {handbookTopics} from '../src/handbook-data.js';
 import {playgroundLessons, widgetLessons} from '../src/playground-learning.js';
+import {courseLessons, courseInfo} from '../src/course-data.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const flag = process.argv.indexOf('--skill-root');
@@ -42,6 +43,8 @@ const topicMap = handbookTopics.map(topic => '| ' + topic.id + ' | ['
 const lessonMap = playgroundLessons.map((lesson, index) => '| ' + (index + 1)
   + ' | ' + tableEscape(lesson.titleShort || lesson.title)
   + ' | ' + tableEscape(lesson.message) + ' |').join('\n');
+const courseMap = courseLessons.map(lesson => '| ' + lesson.number + ' | [' + tableEscape(lesson.title)
+  + '](' + live + '#/learn/' + lesson.id + ') | ' + tableEscape(lesson.summary) + ' |').join('\n');
 const variantMap = appStudies.map(demo => '| ' + link(demo) + ' | '
   + (demo.variants || []).map(variant => '**' + tableEscape(variant.label) + '**'
     + (variant.description ? ': ' + tableEscape(variant.description) : '')).join('<br>')
@@ -153,18 +156,19 @@ const referenceCount = (await readdir(referenceRoot)).filter(name => name.endsWi
 const readme = [
   '# Retouch UI',
   '',
-  '**Patterns, app widgets, and the decisions behind them.**',
+  '**Learn UI visually. Try the patterns. Understand the decisions.**',
   '',
   'An original Playground with ' + patternStudies.length + ' interactive UI studies, '
     + libraryAppCount + ' app widgets, '
     + playgroundLessons.length + ' optional lessons with Pip, and ' + libraryDemos.length + ' catalog examples across '
     + categories.length + ' categories. Try a mechanism, inspect its source, and understand the design choice behind it.',
   '',
-  '**[Open the Playground](' + live + '#/playground) · [Explore the library](' + live
+  '**[Learn with Pip](' + live + '#/learn) · [Open the Playground](' + live + '#/playground) · [Explore the library](' + live
     + '#/explore) · [43-topic handbook](' + live + '#/handbook) · [The skill](' + live + '#/skill)**',
   '',
   '## What is new',
   '',
+  '- **[UI Foundations with Pip](' + live + '#/learn):** eight visual lessons and a final project, each with a guided exercise and a transfer challenge. Edit real specimens using visual controls, compare your own work with the starting design or Pip’s example, and check explicit criteria. The shell stays monochrome, with blue Pip and restrained blue accents.',
   '- **[Supported stacks](' + live + '#/implementations):** a short guide to applying the skill in existing web or native projects. The packaged starter source still lives in the repository.',
   '- **[Easy agent installation](docs/installation.md):** install the portable skill with the Skills CLI, or download the complete folder. It adapts to the host agent and existing framework.',
   '',
@@ -179,13 +183,30 @@ const readme = [
   '- Reuse now has explicit original-material terms: Retouch UI Attribution License 1.0. Public products retain one readable linked credit; packages and skills keep a documentation credit and the license. Third-party licenses remain separate.',
   '- The catalogue contains ' + libraryDemos.length + ' examples across ' + categories.length + ' categories. The handbook, bookmarks, and direct links still open all ' + demos.length + ' standalone examples.',
   '',
+  '## Learn without writing code',
+  '',
+  '**' + courseInfo.title + '** contains ' + (courseLessons.length - 1) + ' focused lessons and one final project. '
+    + 'Pip gives an authored brief, an optional example, graduated hints, and feedback against the exercise criteria. '
+    + 'The guided exercise unlocks its fresh challenge only after a verified Check. Completion never advances automatically.',
+  '',
+  '| Lesson | Focus | Practice |',
+  '|---|---|---|',
+  courseMap,
+  '',
+  'Use native sliders, choices, switches, and section-order buttons; no code editor or setup is required. '
+    + 'Before and Pip’s example use separate preview instances, preserving the learner’s live form and design. '
+    + 'Undo and Reset exercise are reversible within the mounted exercise. Drafts, checks, hints, and optional reflections are stored in this browser; blocked storage falls back to the open session. '
+    + 'The responsive, recovery, and motion lessons require actual preview interactions, not only property values. '
+    + 'The reservation is a local practice simulation. These deterministic checks evaluate authored constraints, not beauty or universal accessibility. '
+    + 'Read the [course contract](docs/course.md) for scope and state boundaries.',
+  '',
   '## Start in the Playground',
   '',
   'Start with **App widgets**, or switch to **UI studies**. Operate a widget directly. Use its **Look inside** action, or click non-control card space, '
     + 'to open the shared view. Preview keeps the same live object; Get component shows the runnable HTML and offers copy and download; Design guide explains anatomy, principles, application, accessibility, performance, and a small challenge. '
     + 'The floating navigation stays separate from the active content. Close to return to the board with the study state and context preserved.',
   '',
-  'Choose **Learn with Pip** for the optional tour. It opens the UI studies collection:',
+  'The Playground’s separate **Learn with Pip** tour introduces its UI studies collection. This nine-step orientation remains available alongside the visual course:',
   '',
   '| Step | Focus | Action |',
   '|---|---|---|',
@@ -307,6 +328,11 @@ const readme = [
   'LICENSE / NOTICE / ATTRIBUTION.md   Original-material terms and reusable credit wording',
   'src/attribution.js                 Exact license and credit text for code exports',
   'src/app.js                         Main navigation, routes, preferences, library pages',
+  'src/course.js                      Visual course, comparison, checks, hints, learner workflow',
+  'src/course-data.js                 Authored lesson briefs and measurable criteria',
+  'src/course-state.js                Versioned drafts, evidence, attempts, guarded local progress',
+  'src/course-exercise.js             Visual controls and working reservation specimen',
+  'src/course-pip.js                  Stable instructor and explicit result reactions',
   'src/playground.js                  Pattern/app collections, native shared view, floating guidance',
   'src/library-inspector.js           In-place iframe dialog, source, guide, history integration',
   'src/ui-select.js                   Progressively enhanced shell selection controls',

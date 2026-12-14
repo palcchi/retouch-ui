@@ -508,3 +508,44 @@ The copy follow-up, build **`d97dd320304c`**, aligns Product/Checkout instructio
 ### Inspector cascade correction
 
 Final desktop inspection exposed a remaining legacy rule: the global `#live-demo` selector still assigned a 520px iframe height even when the new stage measured 764px. Build **`843b4883a43d`** scopes that fixed height to its original `.preview-viewport` container, allowing the Library's 100% height rule to fill its measured stage. With Pip expanded, the corrected checkout iframe and stage both measured **764px**, the inner document was **764px**, and the final button ended at **706.9px**. Its complete content was available without a second scrollbar inside the iframe. [The dark inspector capture](screenshots/audit-fix-2026-12-14-inspector-height.jpg) records the corrected render. This final change affects one CSS selector; JavaScript behavior and framework sources are unchanged.
+
+
+## Visual course with Pip — 14 December 2026
+
+Candidate build: **`e3e1414b57fb`**.
+
+### Scope
+
+The new **Learn** destination adds eight UI foundation lessons and one final project, each with a guided exercise and a fresh challenge: **18 exercises** in total. Learners adjust a real preview through native visual controls; no code editor or setup is required. Pip gives authored instructions, graduated hints, a separate read-only example, and criterion-specific feedback. This is a local, deterministic course, not an AI chat or an account-synced learning service. The complete **112-example Library**, its routes, and **114 standalone exports** are retained.
+
+The surrounding interface stays black and white. Pip is cobalt blue (`#2563eb`) with white eyes in both themes; blue is reserved for focused controls, progress, and a few instructional accents. The specimen keeps a white paper background in both themes so its contrast exercise has a consistent reference.
+
+### Verification
+
+- `npm test` passed **233/233 tests**, with no failures, skips, or cancellations. Course coverage includes all 18 initial/example models, alternative valid designs, persisted progress validation, challenge gating, comparison isolation, evidence invalidation, asynchronous cancellation, keyboard-accessible ordering, and reduced motion.
+- The complete production build passed React, Vue, Svelte, Next.js, and Tailwind checks and compilation. Packaging generated nine target projects, 36 explicit implementation records, and 114 standalone exports. Final packaging reused those unchanged compiled projects after course copy and layout refinements.
+- `npm run docs`, `npm run check`, and `git diff --check` passed for the final candidate. Native implementation sources were unchanged; platform SDKs were not rerun for this course addition.
+
+### Rendered interaction checks
+
+| Flow | Observed result |
+| --- | --- |
+| Hierarchy and comparison | Changing heading size and button treatment updated the learner preview. Opening Pip’s example and returning kept the exact learner form fields and 32px heading. Checking the result passed 4/4 criteria without automatically advancing. |
+| Recovery | Enabling the three recovery settings alone passed only 3/5 criteria. Running an actual local failure and successful retry preserved the entered values and then passed 5/5. No network submission occurs. |
+| Responsive layout | The adaptive phone specimen measured 320px for viewport, content, and card. The host document had matching client/scroll widths. The exercise passed 5/5 only after the phone preview had actually been viewed. |
+| Motion | A 180ms fade, actual replay, and the reduced-motion test passed all 5 criteria. Reduced motion returned an immediate result. |
+| Final project | Native controls set type, spacing, contrast, responsive behavior, recovery, and motion. Up/down controls produced the valid alternative section order Intro → Note → Details → Booking. A real phone preview, failure, and successful retry completed **23/23 criteria**. |
+| Challenge and persistence | A fresh hierarchy challenge was completed independently. A written reflection persisted, and the home page showed 1/9 complete, with the earlier helped practice honestly labelled “Completed with help.” |
+| Light and dark | Both themes kept neutral page surfaces and visible blue Pip. Computed dark-mode Pip fill was `rgb(37, 99, 235)`; the desktop document had no horizontal overflow. |
+
+### Responsive checks and evidence
+
+The responsive harness was checked at **320 × 667**, **390 × 844**, and **768 × 900 CSS px**. Desktop browser scrollbar gutters reduced the inner document widths to 305, 375, and 753px respectively; each had matching client and scroll widths. At 320px, all five primary navigation targets remained 44px high and their labels fit.
+
+On portrait phones, the preview and visual controls share a bounded workspace with separately scrollable regions. At 390 × 844, the workspace ran from approximately y=152 to y=838, with preview and controls both visible beneath the header. Focusing a relevant property reveals its specimen within the preview’s own scrollport, without moving the document. Short viewports retain ordinary document flow. The final project groups its eight sets of controls in native disclosures.
+
+These are Chromium and responsive-frame results. They do not claim physical iOS/Android keyboard, pinch, VoiceOver, TalkBack, or every-browser coverage.
+
+- [Course home, light](screenshots/course-2026-12-14-home-light.jpg)
+- [Course home, dark](screenshots/course-2026-12-14-home-dark.jpg)
+- [Phone visual workspace](screenshots/course-2026-12-14-mobile-editor.jpg)

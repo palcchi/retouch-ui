@@ -1,0 +1,260 @@
+import {courseInfo, courseLessons, getCourseLesson, createInitialModel, evaluateExercise} from './course-data.js';
+import {readCourseProgress, saveCourseProgress, getLessonProgress, updateCourseDraft, recordEvaluation, getNextLessonId} from './course-state.js';
+import {mountCourseExercise} from './course-exercise.js';
+import {mountCoursePip} from './course-pip.js';
+import {pipMarkup, bindPip} from './playground-mascot.js';
+import {icon} from './icons.js';
+import {byId} from './catalog.js';
+
+const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
+const clone = value => JSON.parse(JSON.stringify(value));
+const sameModel = (left,right) => Object.keys(left).length===Object.keys(right).length && Object.keys(left).every(key=>JSON.stringify(left[key])===JSON.stringify(right[key]));
+const sessions = new WeakMap();
+const lessonLink = (id, stage='practice') => '#/learn/' + id + (stage === 'challenge' ? '?stage=challenge' : '');
+
+function sessionFor(document) {
+  if (!sessions.has(document)) {
+    let storage;
+    try { storage = document.defaultView.localStorage; } catch {}
+    sessions.set(document, {storage, progress:readCourseProgress(storage), saved:null, warned:false});
+  }
+  return sessions.get(document);
+}
+
+function completion(progress) {
+  return courseLessons.filter(lesson => {
+    const state = getLessonProgress(progress, lesson.id);
+    return state.practice.passed && state.challenge.passed;
+  }).length;
+}
+
+function footer() {
+  return '<footer class="course-footer"><span>Built with <a href="#/credits">Retouch UI</a></span><span>Explore the <a href="#/explore">full library</a> or the <a href="#/handbook">design handbook</a>.</span></footer>';
+}
+
+/** An authored, browser-local course. Learner and comparison workspaces never share an instance. */
+export function mountCourse(container, {lessonId, stage='practice', notify=()=>{}}={}) {
+  const document = container.ownerDocument, view = document.defaultView;
+  const session = sessionFor(document);
+  const abort = new view.AbortController();
+  const $ = selector => container.querySelector(selector);
+  const all = selector => [...container.querySelectorAll(selector)];
+  const on = (node, type, callback) => node?.addEventListener(type, callback, {signal:abort.signal});
+  let progress = session.progress;
+  let exerciseController, comparisonController, instructor, unbindPip;
+  let disposed = false;
+  container.classList.add('course-page');
+
+  function save(next) {
+    progress = next;
+    session.progress = next;
+    session.saved = saveCourseProgress(session.storage, next);
+    if (!session.saved && !session.warned) {
+      session.warned = true;
+      notify('Browser storage is unavailable. Your work stays in this open session.');
+    }
+    const note = $('[data-course-storage]');
+    if (note) note.textContent = session.saved ? 'Saved in this browser' : 'Session only · storage unavailable';
+  }
+
+  function storageLabel() {
+    return session.saved === false ? 'Session only · storage unavailable' : session.saved ? 'Saved in this browser' : 'Progress stays in this browser';
+  }
+
+  const lesson = getCourseLesson(lessonId);
+  if (!lesson) {
+    const completed = completion(progress), nextId = getNextLessonId(progress) || courseLessons[0].id;
+    const nextState = getLessonProgress(progress, nextId);
+    const nextMode = nextState.practice.passed && !nextState.challenge.passed ? 'challenge' : 'practice';
+    const started = courseLessons.some(item => {
+      const state = getLessonProgress(progress, item.id);
+      return state.practice.attempts || state.challenge.attempts || !sameModel(state.practice.draft,createInitialModel(item.id,'practice'));
+    });
+    container.innerHTML = '<section class="course-home" aria-labelledby="course-home-title">'+
+      '<div class="course-home-intro"><div><p class="course-kicker">LEARN WITH PIP / 01</p><h1 id="course-home-title">Learn UI<br>by changing it.</h1><p class="course-home-deck">A hands-on course in the decisions that make an interface work. Adjust, compare, and try again. Pip will guide you.</p><div class="course-home-actions"><a class="course-button course-button-primary" href="'+lessonLink(nextId,nextMode)+'">'+(completed===courseLessons.length?'Revisit the course':started?'Continue learning':'Start learning')+icon('arrow')+'</a><span>No code. No setup.</span></div></div>'+
+      '<div class="course-welcome"><div class="course-welcome-pip">'+pipMarkup({className:'course-hero-pip',mood:'curious'})+'</div><p class="course-welcome-title">A little change.<br>A clearer interface.</p><p>“I’ll show you what to look for.<br>You make the design decisions.”</p><span>Pip · your instructor</span></div></div>'+
+      '<div class="course-overview"><div><span class="course-kicker">YOUR FIRST COURSE</span><h2>'+escape(courseInfo.title)+'</h2><p>8 focused lessons + a final project. Every lesson has a guided exercise and a fresh challenge.</p></div><div class="course-overview-progress"><span><strong>'+completed+'</strong> / '+courseLessons.length+' completed</span><progress max="'+courseLessons.length+'" value="'+completed+'" aria-label="Completed lessons"></progress><small data-course-storage>'+storageLabel()+'</small></div></div>'+
+      (completed===courseLessons.length?'<section class="course-finished"><span>'+icon('check')+'</span><div><h2>You’ve completed UI Foundations.</h2><p>You checked your work in all 18 exercises. Revisit a lesson, compare your decisions, or find another pattern in the library.</p></div><a class="course-button" href="#/explore">Explore the library '+icon('arrow')+'</a></section>':'')+
+      '<ol class="course-curriculum">'+courseLessons.map(item=>{
+        const state=getLessonProgress(progress,item.id), done=state.practice.passed&&state.challenge.passed;
+        const mode=state.practice.passed&&!state.challenge.passed?'challenge':'practice';
+        const assisted=state.practice.hintsUsed+state.challenge.hintsUsed>0;
+        const status=done?(assisted?'Completed with help':'Completed independently'):state.practice.passed?'Challenge ready':state.practice.attempts?'In progress':'Ready to start';
+        return '<li><a href="'+lessonLink(item.id,mode)+'"'+(done?' data-complete':'')+'><span class="course-row-number">'+(done?icon('check'):String(item.number).padStart(2,'0'))+'</span><span class="course-row-content"><span class="course-row-title">'+escape(item.title)+(item.id==='capstone'?'<span class="course-project-label">Final project</span>':'')+'</span><span class="course-row-summary">'+escape(item.summary)+'</span></span><span class="course-row-status">'+status+'</span>'+icon('arrow')+'</a></li>';
+      }).join('')+'</ol>'+
+      '<div class="course-method"><div><span>01 / LOOK</span><h3>See the problem.</h3><p>Pip gives you a clear brief and a starting design. Look at what needs attention.</p></div><div><span>02 / MAKE</span><h3>Work directly on it.</h3><p>Use visual controls, change the layout, and test the interface. Your work stays yours.</p></div><div><span>03 / UNDERSTAND</span><h3>Check the decisions.</h3><p>Get feedback against the brief, then apply the idea to a different challenge.</p></div></div>'+
+      '<p class="course-scope">Pip’s lessons and hints are authored. Checks cover the exercise criteria; they do not rate the beauty of a design. Your progress is local to this browser.</p></section>'+footer();
+    unbindPip = bindPip(container,{signal:abort.signal});
+    return {title:courseInfo.title, updateSettings(){}, destroy};
+  }
+
+  let mode = stage==='challenge' && getLessonProgress(progress,lesson.id).practice.passed ? 'challenge' : 'practice';
+  if (stage==='challenge' && mode!=='challenge') view.history.replaceState(null,'',lessonLink(lesson.id));
+  const exercise = lesson[mode];
+  const index = courseLessons.findIndex(item=>item.id===lesson.id);
+  let display = 'work', viewport='desktop', history=[];
+  let model = clone(getLessonProgress(progress,lesson.id)[mode].draft);
+  let result = getLessonProgress(progress,lesson.id)[mode].passed ? evaluateExercise(lesson.id,mode,model,getLessonProgress(progress,lesson.id)[mode].evidence) : null;
+  let hintIndex = 0, lastHint = '';
+  save({...progress,currentLesson:lesson.id});
+
+  container.innerHTML = '<header class="course-lesson-head"><a class="course-back" href="#/learn">'+icon('arrowleft')+' All lessons</a><div class="course-lesson-heading"><div><p class="course-kicker">UI FOUNDATIONS / '+(lesson.id==='capstone'?'FINAL PROJECT':'LESSON '+String(lesson.number).padStart(2,'0'))+'</p><h1>'+escape(lesson.title)+'</h1></div><label class="course-jump"><span>Jump to lesson</span><select aria-label="Jump to lesson">'+courseLessons.map(item=>'<option value="'+item.id+'"'+(item.id===lesson.id?' selected':'')+'>'+String(item.number).padStart(2,'0')+' · '+escape(item.title)+'</option>').join('')+'</select></label></div><div class="course-lesson-meta"><div class="course-stage-switch" aria-label="Exercise stage"><button type="button" data-course-stage="practice" aria-pressed="'+(mode==='practice')+'">1. Guided exercise</button><button type="button" data-course-stage="challenge" aria-pressed="'+(mode==='challenge')+'"'+(!getLessonProgress(progress,lesson.id).practice.passed?' disabled':'')+'>2. Your challenge</button></div><span data-course-storage>'+storageLabel()+'</span></div></header>'+
+    '<div class="course-workspace"><section class="course-instruction" aria-label="Lesson brief"><div data-course-pip></div><div class="course-brief"><span class="course-kicker">'+(mode==='practice'?'YOUR TASK':'A FRESH BRIEF')+'</span><p>'+escape(exercise.task)+'</p><details class="course-criteria"><summary>What Pip will check <span data-course-check-count></span></summary><ul data-course-criteria></ul></details><a class="course-edit-jump" href="#course-properties">Go to visual controls '+icon('arrow')+'</a></div></section>'+
+    '<section class="course-canvas" aria-label="Design workspace"><div class="course-preview-toolbar"><div class="course-view-switch" aria-label="Compare your design"><button type="button" data-course-view="work" aria-pressed="true">My work</button><button type="button" data-course-view="before" aria-pressed="false">Before</button><button type="button" data-course-view="example" aria-pressed="false">Pip’s example</button></div><label class="course-device"><span class="sr-only">Preview size</span><select aria-label="Preview size"><option value="desktop">Desktop</option><option value="tablet">Tablet</option><option value="phone">Phone</option></select></label></div><p class="course-comparison-note" data-course-comparison-note hidden></p><div data-course-preview></div><div data-course-comparison hidden></div><div class="course-canvas-footer"><span>Live preview · local practice</span><div><button type="button" data-course-undo disabled>'+icon('arrowleft')+' Undo</button><button type="button" data-course-reset>'+icon('refresh')+' Reset exercise</button></div></div></section>'+
+    '<section class="course-properties" id="course-properties" tabindex="-1" aria-labelledby="course-properties-title"><div class="course-properties-head"><span class="course-kicker">VISUAL CONTROLS</span><h2 id="course-properties-title">Make your changes.</h2><p>Adjust a value and watch the preview.</p></div><div data-course-controls></div><p data-course-readonly hidden>Return to <button type="button" data-course-return>My work</button> to edit your design.</p></section>'+
+    '<section class="course-review" aria-labelledby="course-review-title"><div class="course-review-top"><div><span class="course-kicker">CHECKPOINT</span><h2 id="course-review-title">Ready for a closer look?</h2><p data-course-review-intro>Check your work when it meets the brief. You can try as many times as you need.</p></div><div class="course-review-actions"><button type="button" class="course-button course-button-primary" data-course-check>Check my work '+icon('check')+'</button><a class="course-button" data-course-next hidden></a></div></div><div data-course-feedback hidden tabindex="-1"></div><div class="course-reflection" data-course-reflection hidden><label for="course-reflection">What would you keep, and what would you change for another audience? <span>Optional</span></label><textarea id="course-reflection" rows="3" maxlength="1000" placeholder="A short note to your future self…"></textarea></div><div class="course-principle"><span>TAKE IT WITH YOU</span><p>'+escape(lesson.principle)+'</p></div><div class="course-related"><span>Explore the idea</span>'+(lesson.related||[]).filter(id=>byId.has(id)).slice(0,3).map(id=>'<a href="#/example/'+id+'">'+escape(byId.get(id).shortTitle||byId.get(id).title)+icon('arrow')+'</a>').join('')+'</div></section></div><div data-course-comparison-controls hidden></div><div class="sr-only" role="status" aria-live="polite" data-course-status></div>'+footer();
+
+  const stageState = () => getLessonProgress(progress,lesson.id)[mode];
+  const announce = message => { $('[data-course-status]').textContent=message; };
+  function setHintCount() {
+    const entry=getLessonProgress(progress,lesson.id);
+    save({...progress,lessons:{...progress.lessons,[lesson.id]:{...entry,[mode]:{...entry[mode],hintsUsed:entry[mode].hintsUsed+1}}}});
+  }
+  function remember(previous) {
+    history.push(clone(previous));
+    if(history.length>40)history.shift();
+    $('[data-course-undo]').disabled=false;
+  }
+  function setDraft(next,{undo=false,evidence={}}={}) {
+    if(disposed)return;
+    if(!undo && !sameModel(next,model))remember(model);
+    model=clone(next);
+    save(updateCourseDraft(progress,lesson.id,mode,model,evidence));
+    result=null;
+    updateReview();
+    instructor.update({message:lastHint||exercise.intro,mood:'idle'});
+  }
+  function captureEvidence(partial) {
+    if(disposed || display!=='work')return;
+    const evidence={...stageState().evidence,...partial};
+    if(JSON.stringify(evidence)===JSON.stringify(stageState().evidence))return;
+    save(updateCourseDraft(progress,lesson.id,mode,model,evidence));
+    result=null;
+    updateReview();
+  }
+  function showView(next) {
+    if(!['work','before','example'].includes(next))return;
+    if(next==='example' && display!=='example')setHintCount();
+    display=next;
+    const comparing=next!=='work';
+    $('[data-course-preview]').hidden=comparing;
+    $('[data-course-comparison]').hidden=!comparing;
+    $('[data-course-controls]').hidden=comparing;
+    $('[data-course-readonly]').hidden=!comparing;
+    $('[data-course-comparison-note]').hidden=!comparing;
+    $('[data-course-comparison-note]').textContent=next==='example'?'Pip’s example is one possible solution. Your own work is safely kept in My work.':'The starting design. Your changes are kept separately in My work.';
+    all('[data-course-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.courseView===next)));
+    $('[data-course-check]').disabled=comparing;
+    $('[data-course-reset]').disabled=comparing;
+    $('[data-course-undo]').disabled=comparing||!history.length;
+    instructor.update({exampleActive:next==='example'});
+    if(comparing) {
+      const compareModel=next==='example'?exercise.example:createInitialModel(lesson.id,mode);
+      if(!comparisonController)comparisonController=mountCourseExercise($('[data-course-comparison]'),$('[data-course-comparison-controls]'),{lesson,exercise,model:clone(compareModel),readOnly:true,notify});
+      else comparisonController.update({model:clone(compareModel),exercise,readOnly:true});
+      comparisonController.setViewport(viewport);
+    }
+    announce(next==='work'?'Back to your editable design.':next==='example'?'Showing Pip’s example. Your work is preserved.':'Showing the starting design. Your work is preserved.');
+  }
+  function updateReview() {
+    const state=stageState(), checks=(result||evaluateExercise(lesson.id,mode,model,state.evidence)).checks;
+    $('[data-course-criteria]').innerHTML=checks.map(check=>'<li><strong>'+escape(check.label)+'</strong><span>'+escape(check.detail)+'</span></li>').join('');
+    $('[data-course-check-count]').textContent=checks.length+' criteria';
+    const feedback=$('[data-course-feedback]');
+    feedback.hidden=!result;
+    if(result) {
+      feedback.dataset.passed=String(result.passed);
+      feedback.innerHTML='<div class="course-feedback-heading">'+(result.passed?icon('check'):icon('search'))+'<h3>'+(result.passed?'The brief is met.':result.checks.filter(item=>!item.passed).length+' '+(result.checks.filter(item=>!item.passed).length===1?'thing':'things')+' to revisit.')+'</h3><span>'+result.checks.filter(item=>item.passed).length+' / '+result.checks.length+' criteria</span></div><ul class="course-check-list">'+result.checks.map(check=>'<li data-passed="'+check.passed+'"><span class="course-check-mark" aria-label="'+(check.passed?'Met':'Needs work')+'">'+(check.passed?icon('check'):'—')+'</span><div><strong>'+escape(check.label)+'</strong><p>'+escape(check.detail)+'</p></div></li>').join('')+'</ul>';
+    }
+    $('[data-course-review-intro]').textContent=state.passed?(mode==='practice'?'You’ve met this brief. Try the fresh challenge to apply the idea yourself.':'Your challenge is complete'+(state.hintsUsed?' with help from Pip.':'.')+' Keep exploring or continue when you’re ready.'):'Check your work when it meets the brief. You can try as many times as you need.';
+    $('[data-course-check]').innerHTML=(state.passed?'Check again':'Check my work')+' '+icon('check');
+    const next=$('[data-course-next]');
+    next.hidden=!state.passed;
+    if(state.passed) {
+      next.href=mode==='practice'?lessonLink(lesson.id,'challenge'):index<courseLessons.length-1?lessonLink(courseLessons[index+1].id):'#/learn';
+      next.innerHTML=(mode==='practice'?'Try the challenge':index<courseLessons.length-1?'Next lesson':'Back to the course')+' '+icon('arrow');
+    }
+    $('[data-course-stage="challenge"]').disabled=!getLessonProgress(progress,lesson.id).practice.passed;
+    $('[data-course-reflection]').hidden=!(mode==='challenge'&&state.passed);
+  }
+
+  // Native DOM controls keep one owner when their layout changes at phone widths.
+  const editor=document.createElement('div');
+  editor.className='course-editor';editor.id='course-editor';editor.setAttribute('aria-label','Visual editor');
+  $('.course-canvas').before(editor);
+  editor.append($('.course-canvas'),$('.course-properties'));
+  $('.course-edit-jump').textContent='Open visual workspace';
+  $('.course-edit-jump').href='#course-editor';
+
+  instructor=mountCoursePip($('[data-course-pip]'),{lessonTitle:mode==='practice'?'Let’s work on this together.':'Your turn. A different brief.',message:exercise.intro,onExample:active=>showView(active?'example':'work'),onHint:()=>{
+    if(hintIndex>=exercise.hints.length)return;
+    setHintCount();
+    lastHint=exercise.hints[hintIndex];
+    instructor.update({message:lastHint,mood:'curious',hintLabel:hintIndex===exercise.hints.length-1?'All hints shown':'Next hint',hintDisabled:hintIndex===exercise.hints.length-1});
+    hintIndex++;
+  }});
+  exerciseController=mountCourseExercise($('[data-course-preview]'),$('[data-course-controls]'),{lesson,exercise,model:clone(model),onChange:next=>setDraft(next),onEvidence:captureEvidence,notify});
+  if(lesson.id==='capstone') {
+    const sections=[];
+    all('[data-course-controls] .ce-control-group').forEach((group,index)=>{
+      const disclosure=document.createElement('details'),summary=document.createElement('summary');
+      disclosure.className='course-control-section';summary.textContent=group.querySelector('legend').textContent;
+      group.before(disclosure);disclosure.append(summary,group);sections.push(disclosure);
+      on(disclosure,'toggle',()=>{if(disclosure.open)sections.forEach(other=>{if(other!==disclosure)other.open=false;});});
+      if(index===0)disclosure.open=true;
+    });
+    $('.course-properties-head > p').textContent='Choose a section to focus on one decision at a time.';
+  }
+  exerciseController.setViewport(viewport);
+  const reflection=$('#course-reflection');
+  reflection.value=getLessonProgress(progress,lesson.id).reflection||'';
+  on(reflection,'input',()=>{
+    const entry=getLessonProgress(progress,lesson.id);
+    save({...progress,lessons:{...progress.lessons,[lesson.id]:{...entry,reflection:reflection.value.slice(0,1000)}}});
+  });
+  on($('.course-jump select'),'change',event=>{view.location.hash=lessonLink(event.target.value);});
+  on($('.course-device select'),'change',event=>{
+    viewport=event.target.value;
+    exerciseController.setViewport(viewport);
+    comparisonController?.setViewport(viewport);
+  });
+  all('[data-course-stage]').forEach(button=>on(button,'click',()=>{if(button.dataset.courseStage!==mode)view.location.hash=lessonLink(lesson.id,button.dataset.courseStage);}));
+  all('[data-course-view]').forEach(button=>on(button,'click',()=>showView(button.dataset.courseView)));
+  on($('[data-course-return]'),'click',()=>{showView('work');$('[data-course-controls] input, [data-course-controls] select, [data-course-controls] button')?.focus();});
+  on($('.course-edit-jump'),'click',event=>{event.preventDefault();if(display!=='work')showView('work');editor.scrollIntoView({block:'start',behavior:'instant'});$('[data-course-controls] input, [data-course-controls] select, [data-course-controls] button')?.focus({preventScroll:true});});
+  on($('[data-course-undo]'),'click',()=>{
+    if(!history.length)return;
+    setDraft(history.pop(),{undo:true});
+    exerciseController.update({model:clone(model)});
+    $('[data-course-undo]').disabled=!history.length;
+    announce('Last design change undone. Check again when you’re ready.');
+  });
+  on($('[data-course-reset]'),'click',()=>{
+    remember(model);
+    setDraft(createInitialModel(lesson.id,mode),{undo:true});
+    exerciseController.update({model:clone(model)});
+    announce('This exercise is reset. Undo can restore your design.');
+  });
+  on($('[data-course-check]'),'click',()=>{
+    if(display!=='work')return;
+    result=evaluateExercise(lesson.id,mode,model,stageState().evidence);
+    save(recordEvaluation(progress,lesson.id,mode,result,model,stageState().evidence,stageState().hintsUsed));
+    updateReview();
+    instructor.update({message:result.passed?(mode==='practice'?'You’ve made the important changes. Try the next brief and see if the idea carries over.':'You’ve met the brief. Notice how your decisions support the person using this interface.'):result.checks.find(check=>!check.passed)?.detail||'Look at the feedback and try another adjustment.',mood:result.passed?'celebrate':'curious'});
+    $('[data-course-feedback]').scrollIntoView({block:'nearest',behavior:'instant'});
+    $('[data-course-feedback]').focus({preventScroll:true});
+  });
+  updateReview();
+
+  function destroy() {
+    if(disposed)return;
+    disposed=true;
+    abort.abort();
+    exerciseController?.destroy();
+    comparisonController?.destroy();
+    instructor?.destroy();
+    unbindPip?.();
+    container.classList.remove('course-page');
+  }
+  return {title:lesson.title+' · '+courseInfo.title,updateSettings(){},destroy};
+}
