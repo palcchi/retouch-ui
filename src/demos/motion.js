@@ -1,5 +1,6 @@
 /** Retouch motion studies. Each setup is serializable and dependency-free. */
 import {glassFilter} from './glass-filter.js';
+import {cameraImages} from './camera-images.js';
 const motionSources = ['https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API','https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion','https://web.dev/articles/animations-guide'];
 const motionCSS = `
 :root{--m-paper:#fff;--m-ink:#18181b;--m-soft:#f4f4f5;--m-muted:#65656e;--m-line:#e4e4e7;--m-blue:#2563eb;--m-on:#fff}
@@ -155,39 +156,58 @@ export const motionDemos = [
     usage:'A magnetic effect can add a little responsiveness to a prominent action on pointer devices. Keep travel small, preserve a stable hit area, and provide a complete tap/keyboard interaction. It should never make a button difficult to catch.',steps:['Move the pointer around the button without clicking.','Leave the area and watch it return.','Use Tab and Enter, or tap on a touch screen.'],accessibility:['Pointer movement is optional; the action remains a native button.','Keyboard focus gets the same clear emphasis.','Reduced motion keeps the button stationary.'],performance:['A single cancellable spring drives two transform coordinates.','No global mouse tracking and no idle loop.'],principles:[{title:'Attraction without evasion',body:'The object acknowledges proximity while remaining easy to activate.'}],related:['spring-lab','press-ripple']
   }),
   study({
-    id:'card-stack',title:'Inertia card stack',summary:'Swipe a restrained card stack; release velocity and distance determine the next snap.',tags:['card stack','swipe','inertia','snap','velocity','gesture'],featured:true,
-    html:`<div class="motion-stage"><div class="card-stack-area" id="card-stack-area"><button class="stacked-card" data-card="0" type="button" aria-label="Studio card"><span class="stack-card-top"><span>STUDIO</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M4 12h16M12 4v16"/></svg></span><span class="stack-card-name">Everyday details.</span><span class="stack-card-bottom"><span>Collection 01</span><span>↗</span></span></button><button class="stacked-card" data-card="1" type="button" tabindex="-1" aria-label="Archive card"><span class="stack-card-top"><span>ARCHIVE</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5h14v14H5zM8 9h8M8 13h5"/></svg></span><span class="stack-card-name">Work, collected.</span><span class="stack-card-bottom"><span>Collection 02</span><span>↗</span></span></button><button class="stacked-card" data-card="2" type="button" tabindex="-1" aria-label="Library card"><span class="stack-card-top"><span>LIBRARY</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5v15M10 4v16M15 5l4 14"/></svg></span><span class="stack-card-name">A place for ideas.</span><span class="stack-card-bottom"><span>Collection 03</span><span>↗</span></span></button></div><div class="m-controls"><button class="m-icon" type="button" id="stack-prev" aria-label="Previous card">←</button><span class="m-caption stack-count" id="stack-count" role="status">1 / 3</span><button class="m-icon" type="button" id="stack-next" aria-label="Next card">→</button><button class="m-btn" type="button" id="stack-inspect" aria-haspopup="dialog">Details</button></div><p class="m-caption">Swipe or tap to browse.</p><dialog class="stack-project" aria-labelledby="stack-project-title"><p class="stack-project-meta"></p><h2 id="stack-project-title"></h2><p class="stack-project-note"></p><button type="button" id="stack-close-project">Back to collection</button></dialog></div>`,
-    css:`.card-stack-area{width:100%;max-width:310px;height:215px;position:relative;perspective:800px;overflow:visible}.stacked-card{position:absolute;left:0;top:8px;width:100%;height:175px;border:1px solid var(--m-line);border-radius:18px;padding:20px;background:var(--m-paper);color:var(--m-ink);display:flex;flex-direction:column;text-align:left;box-shadow:0 5px 14px #00000007;touch-action:pan-y pinch-zoom;transform-origin:center;cursor:grab;user-select:none}.stacked-card:active{cursor:grabbing}.stack-card-top,.stack-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:9px;color:var(--m-muted)}.stack-card-top>span{letter-spacing:1.6px;font-weight:550}.stack-card-top svg{width:20px;height:20px;color:var(--m-ink)}.stack-card-name{font-size:22px;letter-spacing:-.8px;font-weight:450;margin-top:auto;margin-bottom:20px}.stack-card-bottom{font-size:9px}.stack-count{min-width:45px}.stacked-card[data-card="1"]{background:var(--m-soft)}.stacked-card[data-card="2"]{background:var(--m-paper)}@media(max-width:350px){.stacked-card{height:158px;padding:17px}.stack-card-name{font-size:19px}.card-stack-area{height:195px}}html[data-compact="true"] .card-stack-area{height:180px}html[data-compact="true"] .stacked-card{height:145px;padding:16px}html[data-compact="true"] .stack-card-name{font-size:19px;margin-bottom:14px}
-.stacked-card{--card-accent:#3e56d7;--card-paper:#f5f6ff;--card-edge:#cdd6ff;height:185px;border-radius:21px;border-color:var(--card-edge);background:var(--card-paper);box-shadow:0 14px 24px -15px #20265155;padding:19px 21px}
-.stacked-card:hover{background:var(--card-paper)}
-.stacked-card[data-card="1"]{--card-accent:#936142;--card-paper:#f8efe8;--card-edge:#e5d0bd}
-.stacked-card[data-card="2"]{--card-accent:#5f567e;--card-paper:#efedf7;--card-edge:#d9d3e8}
-[data-theme="dark"] .stacked-card{--card-paper:#2a3354;--card-edge:#53628d;--card-accent:#bfccff}
-[data-theme="dark"] .stacked-card[data-card="1"]{--card-paper:#3c302b;--card-edge:#785344;--card-accent:#ffceb3}
-[data-theme="dark"] .stacked-card[data-card="2"]{--card-paper:#343044;--card-edge:#625777;--card-accent:#dcd1fd}
-.stack-card-top,.stack-card-bottom{color:var(--m-ink);font-size:11px}
-.stack-card-top svg{width:26px;height:26px;color:var(--card-accent)}
-.stack-card-name{font-weight:600;letter-spacing:-.055em}
-.stack-card-bottom{padding-top:9px;border-top:1px solid var(--card-edge)}
-.card-stack-area{height:225px;max-width:330px}
-.stacked-card[inert]>span{visibility:hidden}
-` + `
-.stacked-card { border-radius:7px;box-shadow:0 11px 17px #1112; }
-.stack-card-name { font-family:Georgia,serif;font-weight:500; }
-.stack-card-bottom { font-variant-numeric:tabular-nums; }
-.stack-project{width:min(340px,calc(100% - 26px));padding:22px;border-radius:5px;background:var(--m-paper);color:var(--m-ink)}
-.stack-project h2{font-family:Georgia,serif;font-size:28px;margin:8px 0}
-.stack-project-meta{font:10px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--m-muted)}
-#stack-close-project{border-radius:5px}
-
-`,
+    id:'card-stack',title:'Inertia card stack',summary:'Browse three views of a camera and open the selected frame for its details.',tags:['card stack','swipe','inertia','snap','velocity','gesture','photography'],featured:true,cardHeight:400,previewHeight:510,
+    html:`<section class="motion-stage print-deck" aria-labelledby="deck-heading">
+      <header><p>Three views of one object</p><h2 id="deck-heading">Camera studies</h2></header>
+      <div class="card-stack-area" id="card-stack-area">
+        ${[['The lens turret','Front view',cameraImages.front],['The winding side','Side view',cameraImages.side],['The top plate','Top view',cameraImages.top]].map(([title,view,image],index)=>`
+          <button class="stacked-card" data-card="${index}" type="button" aria-label="${title}. Next card">
+            <img src="${image}" alt="" draggable="false">
+            <span class="stack-deck-copy"><strong class="stack-card-name">${title}</strong><span class="stack-card-bottom"><span>${view}</span><span aria-hidden="true">↗</span></span></span>
+          </button>`).join('')}
+      </div>
+      <div class="m-controls"><button class="m-icon" type="button" id="stack-prev" aria-label="Previous card">←</button><span class="m-caption stack-count" id="stack-count" role="status">1 / 3</span><button class="m-icon" type="button" id="stack-next" aria-label="Next card">→</button><button type="button" id="stack-inspect" aria-haspopup="dialog">Details</button></div>
+      <dialog class="stack-project" aria-labelledby="stack-project-title">
+        <img class="stack-project-image" alt=""><p class="stack-project-meta"></p><h2 id="stack-project-title"></h2><p class="stack-project-note"></p>
+        <p><a href="https://polyhaven.com/a/vintage_video_camera" target="_blank" rel="noopener noreferrer">Camera imagery · Poly Haven, CC0</a></p>
+        <button type="button" id="stack-close-project">Back to collection</button>
+      </dialog>
+    </section>`,
+    css:`
+      .print-deck{justify-content:start;gap:14px;min-height:0;max-width:416px}
+      .print-deck>header{width:100%;border-bottom:1px solid var(--m-line);padding-block-end:8px;text-align:left}
+      .print-deck>header p{font:11px/1.4 ui-monospace,monospace;color:var(--m-muted);margin:0 0 3px}
+      .print-deck>header h2{font:500 clamp(26px,6vw,39px)/1 Georgia,serif;letter-spacing:-.035em;margin:0}
+      .card-stack-area{width:100%;height:246px;position:relative;perspective:760px;touch-action:pan-y}
+      .stacked-card{position:absolute;inset:0 0 auto;height:222px;width:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;text-align:left;padding:0;border-radius:7px;border:1px solid #524842;background:#342e2a;color:#fcf7ef;box-shadow:0 9px 18px #120b0750;cursor:grab;transform-origin:50% 75%;user-select:none}
+      .stacked-card:hover{background:#342e2a;color:#fcf7ef}
+      .stacked-card[inert] img,.stacked-card[inert] .stack-deck-copy{visibility:hidden}
+      .stacked-card img,.stack-project-image{height:100%;width:100%;object-fit:contain;pointer-events:none;background:#3a3b37;padding:6px}
+      .stacked-card:active{cursor:grabbing}
+      .stack-deck-copy{padding:8px 12px 9px;background:#342e2a}
+      .stack-card-name{font:500 20px/1.1 Georgia,serif;letter-spacing:-.025em}
+      .stack-card-bottom{display:flex;justify-content:space-between;margin-block-start:4px;color:#dbcdc0;font:10px/1.2 ui-monospace,monospace}
+      .stack-count{min-width:42px;font-variant-numeric:tabular-nums}
+      #stack-inspect,.print-deck .m-icon{min-height:44px;border-radius:5px}
+      .stack-project{width:min(355px,calc(100% - 25px));max-height:90%;padding:16px;border-radius:7px;background:var(--m-paper);color:var(--m-ink);border:1px solid var(--m-line)}
+      .stack-project::backdrop{background:#18121155}
+      .stack-project-image{height:138px;border-radius:4px}
+      .stack-project h2{font:500 28px/1.1 Georgia,serif;margin:4px 0 10px}
+      .stack-project p{font-size:12px;line-height:1.45;margin:8px 0}
+      .stack-project a{color:var(--m-muted);text-underline-offset:3px}
+      .stack-project-meta{color:var(--m-muted)}
+      #stack-close-project{border-radius:5px}
+      html[data-compact=true] .print-deck .card-stack-area{height:201px}
+      html[data-compact=true] .print-deck .stacked-card{height:178px}
+    `,
     setup:function(){const cards=$$('.stacked-card'),area=$('#card-stack-area');const detail=$('.stack-project'),close=$('#stack-close-project'),opener=$('#stack-inspect');
-    const notes=['A collection of everyday objects and the decisions behind their shape.','Selected work organized by the questions it answers.','Reusable studies in type, material, and interaction.'];
+    const notes=['The front view isolates the three-lens turret and the fasteners that hold it against the body.','From the side, the winding key and carrying grip sit apart from the lens assembly.','The top view shows the camera’s depth and the placement of the viewfinder.'];
     function inspect(card){
       const from=card.getBoundingClientRect();
       $('#stack-project-title').textContent=card.querySelector('.stack-card-name').textContent;
       $('.stack-project-meta').textContent=card.querySelector('.stack-card-bottom span').textContent;
       $('.stack-project-note').textContent=notes[index];
+      $('.stack-project-image').src=card.querySelector('img').src;
       if(typeof detail.showModal==='function')detail.showModal();else detail.setAttribute('open','');
       const to=detail.getBoundingClientRect();
       if(to.width&&from.width)animate(detail,[{translate:(from.x+from.width/2-to.x-to.width/2)+'px '+(from.y+from.height/2-to.y-to.height/2)+'px',scale:Math.min(1,from.width/to.width),opacity:.6},{translate:'0px 0px',scale:1,opacity:1}],{duration:290,easing:'cubic-bezier(.2,.8,.2,1)'});
@@ -197,8 +217,8 @@ export const motionDemos = [
     detail.addEventListener('close',()=>opener.focus({preventScroll:true}));
     let inspectAfterAdvance=false;
     opener.addEventListener('click',()=>{if(busy)inspectAfterAdvance=true;else inspect(cards[index]);});
-    let index=0,x=0,drag=null,cancel=()=>{},busy=false,suppress=false;function layout(withMotion=false){cards.forEach((card,i)=>{const rank=(i-index+3)%3,old=getComputedStyle(card).transform,target=`translateY(${rank*12}px) scale(${1-rank*.055})`;card.style.zIndex=3-rank;card.style.transform=target;card.tabIndex=rank===0?0:-1;card.inert=rank!==0;if(withMotion&&rank<2)animate(card,[{transform:old},{transform:target}],{duration:250,easing:'cubic-bezier(.22,1,.36,1)'});});$('#stack-count').textContent=(index+1)+' / 3';}function paint(v){x=v;cards[index].style.transform=`translateX(${v}px) rotate(${v/24}deg)`;}function advance(direction=1){if(busy)return;const restore=cards.includes(document.activeElement);busy=true;cancel();const target=-direction*area.clientWidth*1.2;cancel=spring({from:x,to:target,stiffness:280,damping:28,mass:.7,onUpdate:paint,onComplete:()=>{index=(index+(direction<0?-1:1)+3)%3;x=0;busy=false;layout(true);if(restore)cards[index].focus({preventScroll:true});announce('Card '+(index+1)+' of 3.');if(inspectAfterAdvance){inspectAfterAdvance=false;inspect(cards[index]);}}});}$('#stack-prev').addEventListener('click',()=>advance(-1));$('#stack-next').addEventListener('click',()=>advance(1));cards.forEach(card=>card.addEventListener('click',event=>{if(suppress&&event.detail>0){suppress=false;return;}suppress=false;advance(1);}));area.addEventListener('pointerdown',e=>{if(busy||e.button!==0||e.target.closest('.stacked-card')!==cards[index])return;cancel();drag={start:e.clientX,last:e.clientX,time:e.timeStamp,velocity:0,id:e.pointerId};cards[index].setPointerCapture(e.pointerId);});area.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dt=Math.max(1,e.timeStamp-drag.time);drag.velocity=(e.clientX-drag.last)/dt;drag.last=e.clientX;drag.time=e.timeStamp;paint((e.clientX-drag.start)*.85);if(Math.abs(x)>6)suppress=true;});function finish(cancelled=false){if(!drag)return;const velocity=drag.velocity,id=drag.id;drag=null;if(cards[index].hasPointerCapture?.(id))cards[index].releasePointerCapture(id);if(cancelled)suppress=false;if(!cancelled&&(Math.abs(x)>65||Math.abs(velocity)>.45)){advance(x<0?1:-1);}else{cancel();cancel=spring({from:x,to:0,stiffness:330,damping:28,onUpdate:paint});}}area.addEventListener('pointerup',()=>{finish();setTimeout(()=>{suppress=false;},0);});area.addEventListener('pointercancel',()=>finish(true));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){e.preventDefault();finish(true);}});window.addEventListener('pagehide',()=>cancel(),{once:true});layout();},
-    usage:'Use a stack when a small set of objects should retain a clear front item. A drag becomes a navigation decision only after a distance or velocity threshold. Short releases spring back; buttons provide an equivalent route. This is a local collection, not a wallet account.',steps:['Swipe the front card horizontally and release.','Try a short, slow drag to see it return.','Use Previous/Next to browse. Use Details to open the current card, then return to the deck.'],accessibility:['Previous/Next are visible alternatives to swiping.','Only the front card is interactive; background cards are inert.','Reduced motion changes cards without travel.'],performance:['Drag uses transform; a bounded spring completes the release.','Only three small cards remain mounted.','Velocity is measured from pointer event timestamps, not an idle timer.'],principles:[{title:'Release has meaning',body:'Distance and momentum make the snap predictable; a reversible threshold prevents accidental changes.'}],related:['drag-reorder','spring-lab'],sources:[...motionSources,'https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events']
+    let index=0,x=0,drag=null,cancel=()=>{},busy=false,suppress=false;function layout(withMotion=false){cards.forEach((card,i)=>{const rank=(i-index+3)%3,old=getComputedStyle(card).transform,target=`translateY(${rank*13}px) translateZ(${rank*-12}px) rotateX(${rank*2.2}deg) scale(${1-rank*.044})`;card.style.zIndex=3-rank;card.style.transform=target;card.tabIndex=rank===0?0:-1;card.inert=rank!==0;if(withMotion&&rank<2)animate(card,[{transform:old},{transform:target}],{duration:250,easing:'cubic-bezier(.22,1,.36,1)'});});$('#stack-count').textContent=(index+1)+' / 3';}function paint(v){x=v;cards[index].style.transform=`translateX(${v}px) rotate(${v/24}deg)`;}function advance(direction=1){if(busy)return;const restore=cards.includes(document.activeElement);busy=true;cancel();const target=-direction*area.clientWidth*1.2;cancel=spring({from:x,to:target,stiffness:280,damping:28,mass:.7,onUpdate:paint,onComplete:()=>{index=(index+(direction<0?-1:1)+3)%3;x=0;busy=false;layout(true);if(restore)cards[index].focus({preventScroll:true});announce('Card '+(index+1)+' of 3.');if(inspectAfterAdvance){inspectAfterAdvance=false;inspect(cards[index]);}}});}$('#stack-prev').addEventListener('click',()=>advance(-1));$('#stack-next').addEventListener('click',()=>advance(1));cards.forEach(card=>card.addEventListener('click',event=>{if(suppress&&event.detail>0){suppress=false;return;}suppress=false;advance(1);}));area.addEventListener('pointerdown',e=>{if(busy||e.button!==0||e.target.closest('.stacked-card')!==cards[index])return;cancel();drag={start:e.clientX,last:e.clientX,time:e.timeStamp,velocity:0,id:e.pointerId};cards[index].setPointerCapture(e.pointerId);});area.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dt=Math.max(1,e.timeStamp-drag.time);drag.velocity=(e.clientX-drag.last)/dt;drag.last=e.clientX;drag.time=e.timeStamp;paint((e.clientX-drag.start)*.85);if(Math.abs(x)>6)suppress=true;});function finish(cancelled=false){if(!drag)return;const velocity=drag.velocity,id=drag.id;drag=null;if(cards[index].hasPointerCapture?.(id))cards[index].releasePointerCapture(id);if(cancelled)suppress=false;if(!cancelled&&(Math.abs(x)>65||Math.abs(velocity)>.45)){advance(x<0?1:-1);}else{cancel();cancel=spring({from:x,to:0,stiffness:330,damping:28,onUpdate:paint});}}area.addEventListener('pointerup',()=>{finish();setTimeout(()=>{suppress=false;},0);});area.addEventListener('pointercancel',()=>finish(true));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){e.preventDefault();finish(true);}});window.addEventListener('pagehide',()=>cancel(),{once:true});layout();},
+    usage:'Use a stack when a small collection needs a clear front item. Each card brings a different camera angle into focus. Short drags return to the active card, and Details opens the same image and context.',steps:['Swipe the front card horizontally and release.','Try a short, slow drag to see it return.','Use Previous/Next to browse. Use Details to open the current card, then return to the deck.'],accessibility:['Previous/Next are visible alternatives to swiping.','Only the front card is interactive; background cards are inert.','Reduced motion changes cards without travel.'],performance:['Drag uses transform; a bounded spring completes the release.','Only three small cards remain mounted.','Velocity is measured from pointer event timestamps, not an idle timer.'],principles:[{title:'Release has meaning',body:'Distance and momentum make the snap predictable; a reversible threshold prevents accidental changes.'}],sources:[...motionSources,'https://polyhaven.com/a/vintage_video_camera','https://www.framer.com/marketplace/components/swipe-cards/'],related:['drag-reorder','spring-lab'],sources:[...motionSources,'https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events']
   }),
   study({
     id:'scroll-parallax',title:'Bounded parallax',summary:'Two layers move at different speeds inside one clearly bounded scroll region.',tags:['scroll','parallax','scroll-linked','progress','depth'],

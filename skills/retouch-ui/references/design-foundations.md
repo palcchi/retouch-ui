@@ -2,6 +2,7 @@
 
 ## Contents
 
+- [Choose appropriate depth and assets](#choose-appropriate-depth-and-assets)
 - [Choose a visual direction](#choose-a-visual-direction)
 - [Define semantic tokens](#define-semantic-tokens)
 - [Set typography and spacing](#set-typography-and-spacing)
@@ -98,6 +99,21 @@ Use a border or shadow to explain separation, not automatically both. Avoid stac
 Use icon families with consistent stroke and optical weight. Align to an intentional size scale. Hide purely decorative icons from assistive technology; give icon-only actions an accessible name. Keep visible text for unfamiliar or consequential actions.
 
 Use gradients where they help recognition or communicate the product's identity. A wallet card can use a gradient without making every surface in the site a gradient. Verify text against the least favorable region behind it.
+
+## Choose appropriate depth and assets
+
+Start from the information the audience needs to see. Inspect the same content in two realistic compositions. Preserve selection and keep the interaction available in both modes. Give an editorial cover one strong focal object. Make an index compact enough to compare entries. Put working controls on a stable reading edge.
+
+| Goal | Technique | What to verify |
+| --- | --- | --- |
+| Read, compare, fill in, or configure | Planar type, alignment, scale, spacing, and color roles | Readable labels, common alignment, a visible primary action, and a useful reflow at the content's minimum width. |
+| Recognize the active object in a deck or carousel | Perspective, occlusion, and scale on a few layers | Only the front item takes focus. The gesture has a tap and keyboard path. Changing direction or advancing twice preserves a valid active item. |
+| Inspect shape, volume, or an unseen side | A textured mesh and bounded camera orbit | Supply a useful poster and still views. Load or allocate the viewer on intent. Keep a working page when 3D fails. Check drag, scrolling, keyboard controls and a mobile browser. |
+
+Find a strong existing asset before making a substitute. Use the actual display size, theme, crop, and compression to compare options. Look for a readable silhouette, plausible material, and details that survive the crop. Choose imagery that contributes information or establishes the story. Keep a generic decorative render out of the interface if it fails that test. Record creator, source, license, transformations, and redistribution terms, including exports. Distinguish the license of a public file from rights to logos or imported artwork within it.
+
+Take ideas from [Framer's Swipe Cards](https://www.framer.com/marketplace/components/swipe-cards/) for active-card hierarchy, [Substance](https://www.framer.com/marketplace/templates/substance/) for editorial versus index layouts, and [Figma's 3D transforms](https://help.figma.com/hc/en-us/articles/44568893374999-Use-3D-transform-and-perspective-effects-in-Figma-Design) for editable perspective on a plane. For mesh assets, [Poly Haven](https://polyhaven.com/license) publishes its assets under CC0. Review the exact source before reusing it. Use [model-viewer loading examples](https://modelviewer.dev/examples/loading/index.html) to design a poster and an explicit fallback even when the renderer differs.
+
 
 ## Demonstrate refractive materials
 

@@ -10,9 +10,9 @@ The Playground and Library support light and dark themes across the shell, studi
 
 ## Contents
 
-- [Interaction studies](#interaction-studies--7)
+- [Interaction studies](#interaction-studies--6)
 - [App widgets](#app-widgets--6)
-- [Motion](#motion--5)
+- [Motion](#motion--6)
 - [Components](#components--8)
 - [Layouts](#layouts--6)
 - [Foundations](#foundations--4)
@@ -26,14 +26,13 @@ The Playground and Library support light and dark themes across the shell, studi
 - [App-widget scope](#app-widget-scope)
 - [Source and asset contract](#source-and-asset-contract)
 
-### Interaction studies — 7
+### Interaction studies — 6
 
 - [An action becomes a space](https://palcchi.github.io/retouch-ui/#/playground?sample=study-morph) — The same Create capsule physically opens into an editable composer and returns to its original shape.
 - [Pull, then let go](https://palcchi.github.io/retouch-ui/#/playground?sample=study-spring) — A directly manipulated puck returns with a real spring, using two distinct damping presets.
 - [One set, two arrangements](https://palcchi.github.io/retouch-ui/#/playground?sample=study-layout) — Three persistent items move between Grid and List through measured layout animation.
 - [A save that answers](https://palcchi.github.io/retouch-ui/#/playground?sample=study-feedback) — An explicit local save moves through pending, success, error, and undo without losing its meaning.
 - [Progress you can read](https://palcchi.github.io/retouch-ui/#/playground?sample=study-progress) — A precise SVG ring, numeric value, and four markers advance from the same explicit progress state.
-- [A dock that responds](https://palcchi.github.io/retouch-ui/#/playground?sample=study-dock) — Four tools magnify near the pointer, keep a persistent selection, and change a live canvas specimen.
 - [A little more depth](https://palcchi.github.io/retouch-ui/#/playground?sample=study-stack) — A stack of original design notes supports next, previous, keyboard input, and horizontal swipes.
 
 ### App widgets — 6
@@ -45,13 +44,14 @@ The Playground and Library support light and dark themes across the shell, studi
 - [Audio player](https://palcchi.github.io/retouch-ui/#/playground?sample=app-music) — A real local audio player with play, pause, seek, and two tracks. Three compositions preserve the same working state.
 - [Quick note](https://palcchi.github.io/retouch-ui/#/playground?sample=app-notes) — A small editable note with explicit local saving and a recoverable storage error. Three compositions preserve the same working state.
 
-### Motion — 5
+### Motion — 6
 
-- [Morphing share button](https://palcchi.github.io/retouch-ui/#/example/shape-morph) — One button changes its actual geometry into an action panel, then springs back.
 - [Shared element](https://palcchi.github.io/retouch-ui/#/example/shared-element) — The same icon moves from a compact row into its detail view through FLIP.
 - [Drag & reorder](https://palcchi.github.io/retouch-ui/#/example/drag-reorder) — Reorder three items with drag lift, FLIP movement, or equivalent move buttons.
+- [Inertia card stack](https://palcchi.github.io/retouch-ui/#/example/card-stack) — Browse three views of a camera and open the selected frame for its details.
 - [Magnetic app dock](https://palcchi.github.io/retouch-ui/#/example/dock-magnification) — Recognizable app marks magnify smoothly on proximity, with the same response on keyboard focus.
 - [Refractive glass](https://palcchi.github.io/retouch-ui/#/example/liquid-distortion) — A lens bends a scene and separates color at the rim behind a crisp floating toolbar.
+- [Object study · Vintage camera](https://palcchi.github.io/retouch-ui/#/example/spatial-camera) — Examine a textured camera from the front, side, or top, then orbit it for a closer look.
 
 ### Components — 8
 
@@ -104,7 +104,7 @@ The Playground and Library support light and dark themes across the shell, studi
 
 - [Heuristic repair lab](https://palcchi.github.io/retouch-ui/#/example/heuristic-review) — Inspect ten usability concerns by repairing a small interface in context.
 - [Information architecture lab](https://palcchi.github.io/retouch-ui/#/example/information-architecture) — Sort content into categories and test whether the labels suggest the right destination.
-- [Writing & task evidence](https://palcchi.github.io/retouch-ui/#/example/writing-metrics-lab) — Compare actionable interface copy and calculate task outcomes from editable example runs.
+- [Composition review](https://palcchi.github.io/retouch-ui/#/example/composition-review) — Compare an editorial cover with a compact reference sheet and keep the same selected view.
 
 ### Quality — 3
 

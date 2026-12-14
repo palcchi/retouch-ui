@@ -279,3 +279,26 @@ test('Studio links every category and preserves one work across view changes and
     assert.deepEqual(errors,[]);
   }finally{dom.window.close();}
 });
+
+test('the library index keeps live preview state and retired examples still resolve',async()=>{
+  const {dom,document,window,errors}=await createHost('#/explore');
+  try{
+    const card=document.querySelector('[data-spatial-lead]');
+    const frame=card.querySelector('iframe');
+    frame.srcdoc='<textarea>Unsaved draft</textarea>';
+    const child=frame.contentDocument;
+    const index=document.querySelector('[data-catalog-view-choice="index"]');
+    index.click();
+    assert.equal(document.querySelector('#catalog').dataset.catalogView,'index');
+    assert.equal(index.getAttribute('aria-pressed'),'true');
+    assert.equal(document.querySelector('[data-spatial-lead] iframe'),frame);
+    card.querySelector('.demo-open').focus();
+    card.querySelector('.demo-open').click();await tick();
+    assert.equal(document.querySelector('#live-demo'),frame);
+    assert.equal(frame.contentDocument,child);
+    assert.equal(frame.srcdoc,'<textarea>Unsaved draft</textarea>');
+    window.location.hash='#/example/writing-metrics-lab';await tick();
+    assert.equal(document.querySelector('#live-demo')?.dataset.demo,'writing-metrics-lab');
+    assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
