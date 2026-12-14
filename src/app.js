@@ -1,12 +1,11 @@
 import {demos, byId, orderedDemos} from './catalog.js';
 import {buildDemoDocument} from './runtime.js';
 import {icon, categories} from './icons.js';
-import {renderSkill, renderTokens, renderGuide, bindContent} from './content.js';
+import {renderSkill, renderTokens, renderGuide, renderStacks, bindContent} from './content.js';
 import {handbookTopics} from './handbook-data.js';
 import {mountPlayground} from './playground.js';
 import {mountLibraryInspector} from './library-inspector.js';
 import {renderCredits} from './credits.js';
-import {mountImplementationLibrary} from './implementation-library.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -24,7 +23,7 @@ const storedFavorites=readStore('favorites',[]);
 const favorites=new Set(Array.isArray(storedFavorites)?storedFavorites.filter(id=>byId.has(id)):[]);
 let query='',activeFilter='all',visibleCount=12,observer=null,currentDemo=null;
 let previewSpeed=1,drawerOpen=false,toastTimer=null,lastExplore='#/explore',savedCatalog=null;
-let playground=null,libraryInspector=null,implementationLibrary=null,contentCleanup=null,catalogTitle="Components, made tangible.";
+let playground=null,libraryInspector=null,contentCleanup=null,catalogTitle="Components, made tangible.";
 const categoryName=id=>categories.find(c=>c.id===id)?.title || id;
 const countFor=id=>demos.filter(d=>d.category===id).length;
 const compactTitle=demo=>demo.shortTitle || demo.title;
@@ -51,7 +50,7 @@ function applySettings(){
   const reduced=motion==='reduce'||motionMedia.matches;
   $('#motion-toggle').setAttribute('aria-pressed',String(reduced));$('#motion-toggle').setAttribute('aria-label',reduced?'Reduced motion is on':'Reduce motion');
   $$('iframe[data-demo]').forEach(frame=>frame.contentWindow?.postMessage({type:'retouch-settings',...settings()},'*'));
-  playground?.updateSettings();libraryInspector?.updateSettings();implementationLibrary?.updateSettings();
+  playground?.updateSettings();libraryInspector?.updateSettings();
 }
 function toggleTheme(){theme=theme==='dark'?'light':'dark';try{localStorage.setItem('retouch.v2.theme',theme);}catch{}applySettings();}
 function brand(){return '<a class="brand" href="#/playground" aria-label="Retouch UI, home"><span>retouch<span class="brand-ui"> ui</span></span></a>';}
@@ -63,7 +62,7 @@ function shell(){
     '<div class="workspace"><aside class="sidebar" id="sidebar"><div class="mobile-sidebar-head">'+brand()+'<button class="icon-button" id="close-menu" aria-label="Close navigation">'+icon('close')+'</button></div><nav aria-label="Library navigation">'+
     '<div class="sidebar-section"><a class="side-link" href="#/playground" data-route="playground"><span>Interaction playground</span></a><a class="side-link" href="#/explore" data-route="explore">'+icon('grid')+'<span>All examples</span><span class="nav-count">'+demos.length+'</span></a><a class="side-link" href="#/favorites" data-route="favorites">'+icon('bookmark')+'<span>Saved</span><span class="nav-count" id="favorite-count">'+favorites.size+'</span></a></div>'+
     '<div class="sidebar-section"><p class="nav-label">Explore</p>'+categories.map(c=>'<a class="side-link" href="#/category/'+c.id+'" data-route="category/'+c.id+'"><span>'+c.title+'</span><span class="nav-count">'+countFor(c.id)+'</span></a>').join('')+'</div>'+
-    '<div class="sidebar-section"><p class="nav-label">Resources</p><a class="side-link" href="#/implementations" data-route="implementations"><span>Supported stacks</span><span class="nav-count">9</span></a><a class="side-link" href="./comparisons/"><span>Landing-page comparison</span></a><a class="side-link" href="#/handbook" data-route="handbook"><span>UI/UX handbook</span><span class="nav-count">43</span></a><a class="side-link" href="#/tokens" data-route="tokens"><span>Design tokens</span></a><a class="side-link" href="#/guide" data-route="guide"><span>Design guidelines</span></a><a class="side-link" href="#/skill" data-route="skill"><span>Agent skill</span>'+icon('arrow')+'</a><a class="side-link" href="#/credits" data-route="credits"><span>Credits & reuse</span></a></div></nav>'+
+    '<div class="sidebar-section"><p class="nav-label">Resources</p><a class="side-link" href="#/implementations" data-route="implementations"><span>Supported stacks</span></a><a class="side-link" href="./comparisons/"><span>Landing-page comparison</span></a><a class="side-link" href="#/handbook" data-route="handbook"><span>UI/UX handbook</span><span class="nav-count">43</span></a><a class="side-link" href="#/tokens" data-route="tokens"><span>Design tokens</span></a><a class="side-link" href="#/guide" data-route="guide"><span>Design guidelines</span></a><a class="side-link" href="#/skill" data-route="skill"><span>Agent skill</span>'+icon('arrow')+'</a><a class="side-link" href="#/credits" data-route="credits"><span>Credits & reuse</span></a></div></nav>'+
     '<div class="sidebar-bottom"><button id="motion-toggle" class="motion-preference" aria-pressed="false">'+icon('motion')+'<span>Reduced motion</span><span class="mini-switch" aria-hidden="true"></span></button><span class="sidebar-version">Retouch UI · 3.5</span></div></aside>'+
     '<button class="mobile-scrim" id="mobile-scrim" aria-label="Close navigation" tabindex="-1"></button><div class="site-area" id="site-area"><main class="content" id="main" tabindex="-1"></main></div></div>';
   $('#theme-toggle').onclick=toggleTheme;
@@ -187,8 +186,9 @@ function renderRoute({focus=false}={}){
   const route=location.hash.slice(1)||'/playground';
   const parts=route.split('?')[0].split('/').filter(Boolean),[page,id]=parts;
   const params=new URLSearchParams(route.split('?')[1]||'');
+  $$('[data-route]').forEach(link=>{const active=link.dataset.route===parts.join('/')||(page==='example'&&link.dataset.route==='category/'+byId.get(id)?.category)||(!page&&link.dataset.route==='playground');link.classList.toggle('active',active);active?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
+  $$('[data-top]').forEach(link=>{const selected=link.dataset.top===(page==='playground'?'playground':['skill','implementations'].includes(page)?'skill':['handbook','guide','tokens','credits'].includes(page)?'handbook':'explore');link.classList.toggle('active',selected);selected?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
   if(page==='playground'&&playground){playground.syncRoute(params);return;}
-  if(page==='implementations'&&implementationLibrary){implementationLibrary.syncRoute(params);return;}
   if(libraryInspector&&$('#catalog')){
     if(page==='example'&&byId.has(id)&&libraryInspector.has(id)){
       if(!libraryInspector.isOpen())history.replaceState({...(history.state||{}),retouchInspector:{returnTo:lastExplore}},'',location.href);
@@ -201,13 +201,11 @@ function renderRoute({focus=false}={}){
   }
   if($('#catalog'))savedCatalog={route:lastExplore,query,filter:activeFilter,visible:visibleCount,scroll:window.scrollY};
   contentCleanup?.();contentCleanup=null;observer?.disconnect();if(drawerOpen)toggleDrawer(false,false);
-  playground?.destroy();playground=null;libraryInspector?.destroy();libraryInspector=null;implementationLibrary?.destroy();implementationLibrary=null;currentDemo=null;
+  playground?.destroy();playground=null;libraryInspector?.destroy();libraryInspector=null;currentDemo=null;
   document.documentElement.dataset.page=page||'playground';
-  $$('[data-route]').forEach(link=>{const active=link.dataset.route===parts.join('/')||(page==='example'&&link.dataset.route==='category/'+byId.get(id)?.category)||(!page&&link.dataset.route==='explore');link.classList.toggle('active',active);active?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
-  $$('[data-top]').forEach(link=>{const selected=link.dataset.top===(page==='playground'?'playground':page==='skill'?'skill':['handbook','guide','tokens','credits'].includes(page)?'handbook':'explore');link.classList.toggle('active',selected);selected?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current');});
   let title='Components, made tangible.';
   if(page==='playground'){playground=mountPlayground($('#main'),{notify,settings,totalExamples:demos.length,onToggleTheme:toggleTheme});title='Play with the building blocks.';}
-  else if(page==='implementations'){implementationLibrary=mountImplementationLibrary($('#main'),{notify,settings,copyText,onToggleTheme:toggleTheme});title='Supported stacks';}
+  else if(page==='implementations'){$('#main').innerHTML=renderStacks()+footer();title='Supported stacks';}
   else if(page==='example'&&byId.has(id)){renderExample(byId.get(id),params.get('tab')||'preview');title=byId.get(id).title;}
   else if(page==='category'&&categories.some(c=>c.id===id)){renderExplore(id);title=categoryName(id);}
   else if(page==='favorites'){renderExplore('all',true);title='Saved collection';}
@@ -220,7 +218,6 @@ function renderRoute({focus=false}={}){
   if(focus&&!libraryInspector?.isOpen()){window.scrollTo({top:$('#catalog')&&savedCatalog?.route===(location.hash||'#/explore')?savedCatalog.scroll:0,behavior:'instant'});$('#main').focus({preventScroll:true});}
   applySettings();
   if(page==='playground')playground.syncRoute(params,{initial:true});
-  if(page==='implementations')implementationLibrary.syncRoute(params);
   if(page==='guide'){
     const section=new URLSearchParams(location.hash.split('?')[1]||'').get('section');
     const target=section&&document.getElementById('guide-'+section);
@@ -241,7 +238,7 @@ mobileMedia.addEventListener('change',()=>{
 addEventListener('hashchange',()=>renderRoute({focus:true}));
 addEventListener('keydown',event=>{
   if(event.key==='Escape'&&drawerOpen){toggleDrawer(false);return;}
-  if(playground?.isOpen()||libraryInspector?.isOpen()||implementationLibrary?.isOpen())return;
+  if(playground?.isOpen()||libraryInspector?.isOpen())return;
   if(event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
   if(event.key==='/'||((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k')){event.preventDefault();focusSearch();}
 });

@@ -569,7 +569,7 @@ test('tour hydration handles malformed, blocked, outdated, and out-of-range prog
   }finally{host.dispose();}
 });
 
-test('Playground offers the complete attributed source and links to available ports',async()=>{
+test('Playground offers the complete attributed source with a downloadable example',async()=>{
   const host=await createPlayground({hash:studyRoute}),copied=[];
   try{
     host.window.navigator.clipboard.writeText=async text=>copied.push(text);
@@ -581,7 +581,6 @@ test('Playground offers the complete attributed source and links to available po
     assert.equal(copied.at(-1),buildDemoDocument(demo,{standalone:true}));
     assert.ok(copied.at(-1).includes(projectLicenseText));assert.match(copied.at(-1),/<footer class="retouch-attribution"/);
     assert.equal(host.$('#pg-panel-code a[download]').getAttribute('href'),'./examples/study-morph.html');
-    assert.ok(host.$$('#pg-panel-code a').some(link=>link.getAttribute('href')==='#/implementations?target=vue&example=study-morph&tab=code'));
     host.$('#pg-tab-guide').click();assert.equal(host.$('.pg-guide-sources a[href="'+attributionUrl+'"]').textContent.trim().startsWith(attributionText),true);
     assert.ok(host.$('.pg-guide-sources a[href="#/credits"]'));assert.ok(host.$('.pg-footer a[href="#/credits"]'));assert.deepEqual(host.errors,[]);
   }finally{host.dispose();}

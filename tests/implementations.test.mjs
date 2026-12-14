@@ -7,7 +7,7 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {JSDOM,VirtualConsole} from 'jsdom';
 import {mountImplementationLibrary} from '../src/implementation-library.js';
-import {implementationTargets,implementationPatterns,implementationPreviewURL,implementationRoute,bindComponentSource,renderComponentSource} from '../src/implementation-targets.js';
+import {implementationTargets,implementationPatterns,implementationPreviewURL,implementationRoute} from '../src/implementation-targets.js';
 import {buildImplementations,projectFiles} from '../scripts/build-implementations.mjs';
 import {zipFiles,crc32} from '../scripts/archive.mjs';
 
@@ -330,30 +330,4 @@ test('build rejects a manifest that names a missing actual component file',async
     const manifestPath=path.join(f.directory,'implementations/react-ts/manifest.json');const record=JSON.parse(await readFile(manifestPath,'utf8'));record.demos[0].entry='src/does-not-exist.tsx';await writeFile(manifestPath,JSON.stringify(record));
     await assert.rejects(buildImplementations(f.directory,f.out,{compile:false}),/Invalid implementation source mapping/);
   }finally{await f.cleanup();}
-});
-
-test('Get component copies the selected stack entry and offers its complete archive',async()=>{
-  const dom=new JSDOM('<section></section>',{url:'https://retouch.test/retouch-ui/'});
-  try{
-    const panel=dom.window.document.querySelector('section'),demo=implementationPatterns[0],copied=[];
-    panel.innerHTML=renderComponentSource(demo);
-    const expected=sourceRecord('vue');
-    let fetchPath;
-    dom.window.fetch=async path=>{fetchPath=path;return {ok:true,json:async()=>expected};};
-    bindComponentSource(panel,demo,{copy:text=>copied.push(text),webSource:()=>'<html>Runnable web example</html>'});
-    const button=panel.querySelector('[data-copy-component]');
-    button.click();
-    assert.match(copied.at(-1),/Runnable web example/);
-    panel.querySelector('[data-source-stack="vue"]').click();
-    assert.equal(button.disabled,true);
-    await flush();
-    assert.equal(fetchPath,'./implementations/vue/source.json');
-    assert.equal(button.disabled,false);
-    button.click();
-    assert.equal(copied.at(-1),expected.files[0].content);
-    assert.equal(panel.querySelector('[data-source-download]').download,'retouch-vue.zip');
-    assert.equal(panel.querySelector('[data-source-files]').hidden,false);
-    panel.querySelector('[data-source-stack="web"]').click();
-    assert.equal(panel.querySelector('[data-source-download]').download,'retouch-theme-system.html');
-  }finally{dom.window.close();}
 });

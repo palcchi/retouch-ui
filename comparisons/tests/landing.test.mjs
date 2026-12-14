@@ -161,7 +161,8 @@ test('both variants keep identical meaningful content and task contract', () => 
       assert.equal(e.$('html').lang, 'en');
       assert.equal(e.all('.feature-grid>.feature').length, 3);
       assert.equal(e.all('.faq-list details').length, 4);
-      assert.equal(e.all('[data-signup]').length, 5);
+      assert.equal(e.all('[data-signup]').length, 2);
+      assert.equal(e.$('.hero-actions a.button-primary').getAttribute('href'),'../workspace/');
       assert.equal(e.all('input[type=checkbox][data-task]').length, 4);
       const ids=e.all('[id]').map(node=>node.id); assert.equal(new Set(ids).size,ids.length);
       assert.equal(e.$('meta[name=viewport]').content.includes('user-scalable=no'),false);

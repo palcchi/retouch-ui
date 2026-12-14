@@ -982,7 +982,7 @@ return()=>controller.abort();
   "size": "wide",
   "rowSpan": 1,
   "columnSpan": 2,
-  "summary": "A real local audio player with play, pause, restart, seek, and mute. Three compositions preserve the same working state.",
+  "summary": "A real local audio player with play, pause, seek, and two tracks. Three compositions preserve the same working state.",
   "tags": [
     "app",
     "audio",
@@ -995,15 +995,15 @@ return()=>controller.abort();
     "app-connectivity",
     "keyboard-focus"
   ],
-  "usage": "A compact media player should expose real playback state rather than animate a fake waveform. This widget plays a ten-second Samplelib preview file, obtains the duration from the media element, and handles loading and playback errors. Playback always requires a user action. The headphones artwork is a licensed Microsoft Fluent Emoji asset.",
+  "usage": "A compact media player should expose real playback state rather than animate a fake waveform. This widget offers a ten-second Samplelib preview and an original twelve-second track. It obtains duration from the media element and handles loading and playback errors. Playback always requires a user action. The headphones artwork is a licensed Microsoft Fluent Emoji asset.",
   "steps": [
     "Compare Vinyl, Studio, Wave using the version controls.",
     "Press Play to hear the sample melody.",
-    "Seek with the position slider or restart from the beginning.",
-    "Mute the audio, pause it, then resume."
+    "Seek with the position slider, then switch tracks to reset the playhead.",
+    "Use Previous and Next to switch between the sample melody and Field Notes."
   ],
   "accessibility": [
-    "Play/pause, restart, mute, and the position slider have explicit accessible names.",
+    "Play/pause, previous track, next track, and the position slider have explicit accessible names.",
     "The position slider uses native range keyboard controls and a human-readable time value.",
     "Playback errors are announced and visible; a blocked play attempt does not report successful playback.",
     "Version buttons expose their selected state; arrow keys, Home, and End move between versions without resetting the task."
@@ -1017,7 +1017,7 @@ return()=>controller.abort();
   "principles": [
     {
       "title": "Let media drive the interface",
-      "body": "Time, duration, pause, completion, and mute state come from the audio element itself."
+      "body": "Time, duration, pause, completion, and track state come from the audio element itself."
     },
     {
       "title": "Report only real success",
@@ -1030,7 +1030,7 @@ return()=>controller.abort();
     "https://samplelib.com/sample-mp3.html",
     "https://github.com/microsoft/fluentui-emoji"
   ],
-  "html": "<section class=\"aw-widget aw-wide aw-music\" data-app-widget=\"app-music\" data-aw-variant=\"vinyl\" aria-label=\"Audio player\"><div class=\"aw-body\"><audio class=\"aw-audio\" preload=\"metadata\" src=\"/retouch-ui/assets/playground/audio-preview.mp3\"></audio><div class=\"aw-music-heading\"><div class=\"aw-music-info\"><span class=\"aw-kicker\">Now playing</span><h2>Sample melody</h2><p class=\"aw-music-status\">Samplelib · audio preview</p></div><span class=\"aw-music-mark\"><svg class=\"aw-icon\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><use href=\"/retouch-ui/assets/playground/phosphor-regular.svg#ph-music-notes\"/></svg></span></div><div class=\"aw-music-visual\"><div class=\"aw-vinyl\"><span class=\"aw-vinyl-label\"><img class=\"\" src=\"/retouch-ui/assets/playground/weather-landscape.webp\" alt=\"\" width=\"256\" height=\"256\" loading=\"lazy\" decoding=\"async\"><i></i></span></div><div class=\"aw-music-art\"><img class=\"\" src=\"/retouch-ui/assets/playground/headphones-3d.png\" alt=\"\" width=\"256\" height=\"256\" loading=\"lazy\" decoding=\"async\"></div><div class=\"aw-music-wave\" aria-hidden=\"true\"><i style=\"--i:0;--h:24%\"></i><i style=\"--i:1;--h:48%\"></i><i style=\"--i:2;--h:36%\"></i><i style=\"--i:3;--h:72%\"></i><i style=\"--i:4;--h:54%\"></i><i style=\"--i:5;--h:90%\"></i><i style=\"--i:6;--h:68%\"></i><i style=\"--i:7;--h:100%\"></i><i style=\"--i:8;--h:78%\"></i><i style=\"--i:9;--h:52%\"></i><i style=\"--i:10;--h:88%\"></i><i style=\"--i:11;--h:62%\"></i><i style=\"--i:12;--h:38%\"></i><i style=\"--i:13;--h:74%\"></i><i style=\"--i:14;--h:46%\"></i><i style=\"--i:15;--h:26%\"></i><i style=\"--i:16;--h:24%\"></i><i style=\"--i:17;--h:48%\"></i><i style=\"--i:18;--h:36%\"></i><i style=\"--i:19;--h:72%\"></i><i style=\"--i:20;--h:54%\"></i><i style=\"--i:21;--h:90%\"></i><i style=\"--i:22;--h:68%\"></i><i style=\"--i:23;--h:100%\"></i><i style=\"--i:24;--h:78%\"></i><i style=\"--i:25;--h:52%\"></i><i style=\"--i:26;--h:88%\"></i><i style=\"--i:27;--h:62%\"></i><i style=\"--i:28;--h:38%\"></i><i style=\"--i:29;--h:74%\"></i><i style=\"--i:30;--h:46%\"></i><i style=\"--i:31;--h:26%\"></i></div></div><div class=\"aw-audio-progress\"><div><span class=\"aw-audio-current\">0:00</span><span class=\"aw-audio-duration\">0:10</span></div><input class=\"aw-audio-seek\" type=\"range\" min=\"0\" max=\"10\" step=\"0.01\" value=\"0\" aria-label=\"Playback position\" aria-valuetext=\"0 minutes, 0 seconds\" disabled data-tour=\"music-seek\"></div><div class=\"aw-audio-controls\"><button type=\"button\" class=\"aw-audio-restart\" aria-label=\"Restart audio\"><svg class=\"aw-icon\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><use href=\"/retouch-ui/assets/playground/phosphor-regular.svg#ph-skip-back\"/></svg></button><button type=\"button\" class=\"aw-audio-play\" aria-label=\"Play sample melody\" data-tour=\"music-play\"><svg class=\"aw-icon\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><use href=\"/retouch-ui/assets/playground/phosphor-regular.svg#ph-play\"/></svg></button><button type=\"button\" class=\"aw-audio-mute\" aria-label=\"Mute audio\" aria-pressed=\"false\"><svg class=\"aw-icon\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><use href=\"/retouch-ui/assets/playground/phosphor-regular.svg#ph-speaker-high\"/></svg></button></div></div><div class=\"aw-variant-bar\" role=\"group\" aria-label=\"Audio player version\"><button type=\"button\" data-aw-variant-choice=\"vinyl\" aria-pressed=\"true\" title=\"A tactile record presentation around a real audio preview.\">Vinyl</button><button type=\"button\" data-aw-variant-choice=\"studio\" aria-pressed=\"false\" title=\"Album art and controls form a compact player console.\">Studio</button><button type=\"button\" data-aw-variant-choice=\"wave\" aria-pressed=\"false\" title=\"A waveform-shaped progress display puts playback first.\">Wave</button></div><span class=\"aw-live\" data-aw-live role=\"status\" aria-live=\"polite\"></span></section>",
+  "html": "<section class=\"aw-widget aw-wide aw-music\" data-app-widget=\"app-music\" data-aw-variant=\"vinyl\" aria-label=\"Audio player\"><div class=\"aw-body\"><audio class=\"aw-audio\" preload=\"metadata\" src=\"/retouch-ui/assets/playground/audio-preview.mp3\"></audio><div class=\"aw-music-heading\"><div class=\"aw-music-info\"><span class=\"aw-kicker\">Now playing</span><h2>Sample melody</h2><p class=\"aw-music-status\">Samplelib · audio preview</p></div><span class=\"aw-music-mark\"><svg class=\"aw-icon\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><use href=\"/retouch-ui/assets/playground/phosphor-regular.svg#ph-music-notes\"/></svg></span></div><div class=\"aw-music-visual\"><div class=\"aw-vinyl\"><span class=\"aw-vinyl-label\"><img class=\"\" src=\"/retouch-ui/assets/playground/weather-landscape.webp\" alt=\"\" width=\"256\" height=\"256\" loading=\"lazy\" decoding=\"async\"><i></i></span></div><div class=\"aw-music-art\"><img class=\"\" src=\"/retouch-ui/assets/playground/headphones-3d.png\" alt=\"\" width=\"256\" height=\"256\" loading=\"lazy\" decoding=\"async\"></div><div class=\"aw-music-wave\" aria-hidden=\"true\"><i style=\"--i:0;--h:24%\"></i><i style=\"--i:1;--h:48%\"></i><i style=\"--i:2;--h:36%\"></i><i style=\"--i:3;--h:72%\"></i><i style=\"--i:4;--h:54%\"></i><i style=\"--i:5;--h:90%\"></i><i style=\"--i:6;--h:68%\"></i><i style=\"--i:7;--h:100%\"></i><i style=\"--i:8;--h:78%\"></i><i style=\"--i:9;--h:52%\"></i><i style=\"--i:10;--h:88%\"></i><i style=\"--i:11;--h:62%\"></i><i style=\"--i:12;--h:38%\"></i><i style=\"--i:13;--h:74%\"></i><i style=\"--i:14;--h:46%\"></i><i style=\"--i:15;--h:26%\"></i><i style=\"--i:16;--h:24%\"></i><i style=\"--i:17;--h:48%\"></i><i style=\"--i:18;--h:36%\"></i><i style=\"--i:19;--h:72%\"></i><i style=\"--i:20;--h:54%\"></i><i style=\"--i:21;--h:90%\"></i><i style=\"--i:22;--h:68%\"></i><i style=\"--i:23;--h:100%\"></i><i style=\"--i:24;--h:78%\"></i><i style=\"--i:25;--h:52%\"></i><i style=\"--i:26;--h:88%\"></i><i style=\"--i:27;--h:62%\"></i><i style=\"--i:28;--h:38%\"></i><i style=\"--i:29;--h:74%\"></i><i style=\"--i:30;--h:46%\"></i><i style=\"--i:31;--h:26%\"></i></div></div><div class=\"aw-audio-progress\"><div><span class=\"aw-audio-current\">0:00</span><span class=\"aw-audio-duration\">0:10</span></div><input class=\"aw-audio-seek\" type=\"range\" min=\"0\" max=\"10\" step=\"0.01\" value=\"0\" aria-label=\"Playback position\" aria-valuetext=\"0 minutes, 0 seconds\" disabled data-tour=\"music-seek\"></div><div class=\"aw-audio-controls\"><button type=\"button\" class=\"aw-audio-previous\" aria-label=\"Previous track\"><svg class=\"aw-icon\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><use href=\"/retouch-ui/assets/playground/phosphor-regular.svg#ph-skip-back\"/></svg></button><button type=\"button\" class=\"aw-audio-play\" aria-label=\"Play sample melody\" data-tour=\"music-play\"><svg class=\"aw-icon\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><use href=\"/retouch-ui/assets/playground/phosphor-regular.svg#ph-play\"/></svg></button><button type=\"button\" class=\"aw-audio-next\" aria-label=\"Next track\"><svg class=\"aw-icon\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><use href=\"/retouch-ui/assets/playground/phosphor-regular.svg#ph-skip-forward\"/></svg></button></div></div><div class=\"aw-variant-bar\" role=\"group\" aria-label=\"Audio player version\"><button type=\"button\" data-aw-variant-choice=\"vinyl\" aria-pressed=\"true\" title=\"A tactile record presentation around a real audio preview.\">Vinyl</button><button type=\"button\" data-aw-variant-choice=\"studio\" aria-pressed=\"false\" title=\"Album art and controls form a compact player console.\">Studio</button><button type=\"button\" data-aw-variant-choice=\"wave\" aria-pressed=\"false\" title=\"A waveform-shaped progress display puts playback first.\">Wave</button></div><span class=\"aw-live\" data-aw-live role=\"status\" aria-live=\"polite\"></span></section>",
   "variants": [
     {
       "id": "vinyl",
@@ -1054,17 +1054,41 @@ return()=>controller.abort();
       const $=selector=>root.querySelector(selector),$$=selector=>[...root.querySelectorAll(selector)];
       const controller=new AbortController(),signal=controller.signal;context.signal?.addEventListener('abort',()=>controller.abort(),{once:true,signal});if(context.signal?.aborted)controller.abort();
       const say=text=>context.announce?context.announce(text):($('[data-aw-live]').textContent=text),audio=$('.aw-audio'),play=$('.aw-audio-play'),seek=$('.aw-audio-seek'),use=play.querySelector('use'),sprite=use.getAttribute('href').split('#')[0];let pending=false,reportedPlaying=false,disposed=false;
+      const first=audio.getAttribute('src'),tracks=[
+        {id:'samplelib-preview',title:'Sample melody',caption:'Samplelib · audio preview',src:first},
+        {id:'field-notes',title:'Field Notes',caption:'Retouch UI · original audio',src:first.replace(/[^/]+$/,'field-notes.mp3')}
+      ];
+      let trackIndex=0,playRequest=0;
+      const track=()=>tracks[trackIndex];
       const format=value=>{const seconds=Math.max(0,Math.floor(Number.isFinite(value)?value:0));return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
-      const emit=(action,detail={})=>root.dispatchEvent(new CustomEvent('retouch:widget-action',{bubbles:true,detail:{id:'app-music',action,track:'samplelib-preview',...detail}}));
-      function paint(){const duration=Number.isFinite(audio.duration)?audio.duration:0,current=Number.isFinite(audio.currentTime)?audio.currentTime:0;$('.aw-audio-current').textContent=format(current);$('.aw-audio-duration').textContent=duration?format(duration):'0:10';seek.disabled=!duration;seek.max=duration||10;seek.value=Math.min(current,duration||10);seek.setAttribute('aria-valuetext',Math.floor(current/60)+' minutes, '+Math.floor(current%60)+' seconds');play.setAttribute('aria-label',audio.paused?'Play sample melody':'Pause sample melody');($('[data-app-widget]')||root).dataset.playing=String(!audio.paused);$$('.aw-music-wave i').forEach((bar,index)=>bar.dataset.played=String(duration>0&&index<Math.floor(current/duration*32)));play.setAttribute('aria-busy',String(pending));play.disabled=pending;use.setAttribute('href',sprite+'#ph-'+(audio.paused?'play':'pause'));$('.aw-audio-mute').setAttribute('aria-pressed',String(audio.muted));$('.aw-audio-mute').setAttribute('aria-label',audio.muted?'Unmute audio':'Mute audio');$('.aw-audio-mute use').setAttribute('href',sprite+'#ph-'+(audio.muted?'speaker-slash':'speaker-high'));}
-      play.addEventListener('click',async()=>{if(!audio.paused){audio.pause();return;}pending=true;$('.aw-music-status').textContent='Loading audio…';paint();try{await audio.play();if(disposed)return;$('.aw-music-status').textContent='Samplelib · audio preview';}catch{if(disposed)return;$('.aw-music-status').textContent='Unable to play. Try again.';say('Audio could not play. Please try the play button again.');}finally{if(!disposed){pending=false;paint();}}},{signal});
-      audio.addEventListener('playing',()=>{pending=false;$('.aw-music-status').textContent='Samplelib · audio preview';paint();if(!reportedPlaying){reportedPlaying=true;emit('play');say('Sample melody playing.');}},{signal});
+      const emit=(action,detail={})=>root.dispatchEvent(new CustomEvent('retouch:widget-action',{bubbles:true,detail:{id:'app-music',action,track:track().id,...detail}}));
+      function paint(){const duration=Number.isFinite(audio.duration)?audio.duration:0,current=Number.isFinite(audio.currentTime)?audio.currentTime:0;$('.aw-audio-current').textContent=format(current);$('.aw-audio-duration').textContent=duration?format(duration):'—';seek.disabled=!duration;seek.max=duration||10;seek.value=Math.min(current,duration||10);seek.setAttribute('aria-valuetext',Math.floor(current/60)+' minutes, '+Math.floor(current%60)+' seconds');play.setAttribute('aria-label',(audio.paused?'Play ':'Pause ')+track().title.toLowerCase());($('[data-app-widget]')||root).dataset.playing=String(!audio.paused);$$('.aw-music-wave i').forEach((bar,index)=>bar.dataset.played=String(duration>0&&index<Math.floor(current/duration*32)));play.setAttribute('aria-busy',String(pending));play.disabled=pending;use.setAttribute('href',sprite+'#ph-'+(audio.paused?'play':'pause'));}
+      async function start(){
+        const request=++playRequest;
+        pending=true;$('.aw-music-status').textContent='Loading audio…';paint();
+        try{await audio.play();if(!disposed&&request===playRequest)$('.aw-music-status').textContent=track().caption;}
+        catch{if(!disposed&&request===playRequest){$('.aw-music-status').textContent='Unable to play. Try again.';say('Audio could not play. Please try the play button again.');}}
+        finally{if(!disposed&&request===playRequest){pending=false;paint();}}
+      }
+      play.addEventListener('click',()=>{if(audio.paused)start();else audio.pause();},{signal});
+      audio.addEventListener('playing',()=>{pending=false;$('.aw-music-status').textContent=track().caption;paint();if(!reportedPlaying){reportedPlaying=true;emit('play');say(track().title+' playing.');}},{signal});
       audio.addEventListener('pause',()=>{paint();if(reportedPlaying){reportedPlaying=false;emit('pause',{seconds:audio.currentTime});}},{signal});
       audio.addEventListener('ended',()=>{reportedPlaying=false;paint();say('Audio preview complete.');emit('ended');},{signal});
-      for(const name of ['loadedmetadata','durationchange','timeupdate','volumechange'])audio.addEventListener(name,paint,{signal});
+      for(const name of ['loadedmetadata','durationchange','timeupdate'])audio.addEventListener(name,paint,{signal});
       audio.addEventListener('error',()=>{pending=false;$('.aw-music-status').textContent='Audio unavailable. Retry play.';paint();say('The sample audio could not load.');},{signal});
       seek.addEventListener('input',()=>{if(Number.isFinite(audio.duration))audio.currentTime=Math.min(audio.duration,Number(seek.value));paint();},{signal});seek.addEventListener('change',()=>emit('seek',{seconds:audio.currentTime}),{signal});
-      $('.aw-audio-restart').addEventListener('click',()=>{audio.currentTime=0;paint();emit('restart');say('Audio returned to the beginning.');},{signal});$('.aw-audio-mute').addEventListener('click',()=>{audio.muted=!audio.muted;paint();emit('mute-toggle',{muted:audio.muted});},{signal});
+      function changeTrack(step){
+        const resume=!audio.paused||pending;
+        playRequest++;pending=false;reportedPlaying=false;audio.pause();
+        trackIndex=(trackIndex+step+tracks.length)%tracks.length;
+        audio.src=track().src;audio.currentTime=0;audio.load();
+        $('.aw-music-info h2').textContent=track().title;
+        $('.aw-music-status').textContent=track().caption;
+        paint();emit('track-change');say(track().title+' selected.');
+        if(resume)start();
+      }
+      $('.aw-audio-previous').addEventListener('click',()=>changeTrack(-1),{signal});
+      $('.aw-audio-next').addEventListener('click',()=>changeTrack(1),{signal});
       signal.addEventListener('abort',()=>{disposed=true;audio.pause();audio.removeAttribute('src');audio.load();},{once:true});window.addEventListener('pagehide',()=>controller.abort(),{signal});paint();
       // Versions rearrange the existing live content; they never remount it.
       const variantCard=$('[data-app-widget]')||root;

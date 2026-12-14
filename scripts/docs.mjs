@@ -164,7 +164,7 @@ const readme = [
   '',
   '## What is new',
   '',
-  '- **[Supported stacks](' + live + '#/implementations):** four explicit concepts in React, Vue, Svelte, Next.js, Tailwind, SwiftUI, React Native, Flutter, and Jetpack Compose. Five targets have compiled web previews; native targets provide real native source with platform setup and validation notes. Each has a complete project ZIP and actual source viewer.',
+  '- **[Supported stacks](' + live + '#/implementations):** a short guide to applying the skill in existing web or native projects. The packaged starter source still lives in the repository.',
   '- **[Landing-page comparison](' + live + 'comparisons/):** two complete Fieldwork pages from one brief, with the same content and functioning tasks. Compare a credible generic baseline with the Retouch-guided composition. This is an authored study, not a universal benchmark.',
   '- **[Easy agent installation](docs/installation.md):** install the portable skill with the Skills CLI, or download the complete folder. It adapts to the host agent and existing framework.',
   '',

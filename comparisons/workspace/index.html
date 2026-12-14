@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark"><title>Fieldwork workspace</title>
+  <link rel="stylesheet" href="../../src/font.css"><link rel="stylesheet" href="./style.css">
+  <script>(()=>{try{document.documentElement.dataset.theme=localStorage.getItem('fieldwork.appearance')||''}catch{}})()</script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="../retouch/">fieldwork<span>.</span></a>
+    <button id="theme" class="button" type="button">Appearance</button>
+  </header>
+  <div class="shell">
+    <aside class="projects"><div class="aside-heading"><h2>Projects</h2><button id="new-project" class="button" type="button">Add project</button></div><nav id="project-list" aria-label="Projects"></nav></aside>
+    <main id="main">
+      <header class="project-heading">
+        <div><h1 id="project-name" tabindex="-1"></h1><p id="project-summary"></p></div>
+        <div class="actions"><button class="button" id="rename-project" type="button">Rename project</button><button class="button primary" id="new-task" type="button">Add task</button></div>
+      </header>
+      <div class="project-stats"><div><span>Tasks</span><strong id="total">0</strong></div><div><span>In progress</span><strong id="in-progress">0</strong></div><div><span>Completed</span><strong id="completed">0</strong></div></div>
+      <section aria-labelledby="task-heading" class="section">
+        <div class="toolbar"><h2 id="task-heading">Tasks</h2><label class="field">Search tasks<input id="search" type="search" placeholder="Title or owner"></label><label class="field">Status<select id="filter"><option value="">All statuses</option><option>To do</option><option>In progress</option><option>Done</option></select></label></div>
+        <ul id="tasks"></ul><p id="empty" hidden></p>
+      </section>
+      <section aria-labelledby="notes-heading" class="section">
+        <h2 id="notes-heading">Project notes</h2>
+        <form id="notes-form"><label class="field">Notes<textarea id="notes" rows="4" maxlength="4000" placeholder="Decisions, links, or next steps"></textarea></label><button class="button" type="submit">Save notes</button></form>
+      </section>
+      <div class="feedback"><p id="status" role="status">Projects, tasks, and notes are saved in this browser.</p><button class="button" id="undo" hidden type="button">Undo delete</button></div>
+    </main>
+  </div>
+  <footer><a href="../">Landing-page comparison</a><a href="../../#/credits">Built with Retouch UI</a></footer>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <header><h2 id="editor-title"></h2><button type="button" class="button" id="cancel-editor">Cancel</button></header>
+      <label class="field">Name<input id="name" required maxlength="80"></label>
+      <div id="task-fields">
+        <label class="field">Owner<input id="owner" maxlength="50" placeholder="Unassigned"></label>
+        <label class="field">Due date<input id="due" type="date"></label>
+        <label class="field">Status<select id="task-status"><option>To do</option><option>In progress</option><option>Done</option></select></label>
+        <label class="field description">Description<textarea id="description" rows="3" maxlength="500"></textarea></label>
+      </div>
+      <div class="actions"><button type="button" id="delete-task" class="button danger">Delete task</button><button type="submit" class="button primary">Save</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
