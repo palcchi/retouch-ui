@@ -1,7 +1,7 @@
 import {icon} from './icons.js';
 import {enhanceSelect} from './ui-select.js';
 const repo='https://github.com/palcchi/retouch-ui';
-const prompt='Use $retouch-ui to design and implement this interface. Build in my existing stack. Use clean, modern typography, neutral surfaces, and one accent color from the brief. If the brief leaves color open, choose one accent that suits the product. Use an aligned bento where it helps group related content. Complete the interaction states, add purposeful motion, and verify the result on mobile, with a keyboard, and with reduced motion.';
+const prompt='Use $retouch-ui to design and implement this interface. Build in my existing stack. Use clean, modern typography, neutral surfaces, and one accent color from the brief. If the brief leaves color open, choose one accent that suits the product. Show real product evidence early and choose a layout that fits its content. Use an aligned bento where it helps group related content. Choreograph a visible entry and meaningful state transitions, with an instant reduced-motion path. Complete the interaction states and verify the result on mobile, with a keyboard, and with reduced motion.';
 const example=(id,label)=>'<a class="text-link" href="#/example/'+id+'">'+label+' '+icon('arrow')+'</a>';
 const ref=(url,label)=>'<a href="'+url+'" target="_blank" rel="noopener">'+label+' '+icon('external')+'</a>';
 

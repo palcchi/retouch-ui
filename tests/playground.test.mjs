@@ -8,7 +8,7 @@ import {pipMarkup,bindPip} from '../src/playground-mascot.js';
 import {bindPipFollow} from '../src/playground-follow.js';
 import {buildDemoDocument} from '../src/runtime.js';
 import {attributionText,attributionUrl,projectLicenseText} from '../src/attribution.js';
-import {renderComponentSource} from '../src/implementation-targets.js';
+import {bindComponentSource,renderComponentSource} from '../src/implementation-targets.js';
 import {glassFilter} from '../src/demos/glass-filter.js';
 
 const progressKey='retouch.playground.tour.v2';
@@ -69,7 +69,7 @@ async function createPlayground({hash='#/playground',progress,initialTheme='ligh
   window.requestAnimationFrame=callback=>{const id=requestFrame(now=>{frames.delete(id);callback(now);});frames.add(id);return id;};
   window.cancelAnimationFrame=id=>{frames.delete(id);cancelFrame(id);};
   if(progress!==undefined)window.localStorage.setItem(progressKey,typeof progress==='string'?progress:JSON.stringify(progress));
-  Object.assign(window,{playgroundLessons,widgetLessons,pgIcon,pipMarkup,bindPip,bindPipFollow,buildDemoDocument,attributionText,attributionUrl,renderComponentSource,glassFilter});
+  Object.assign(window,{playgroundLessons,widgetLessons,pgIcon,pipMarkup,bindPip,bindPipFollow,buildDemoDocument,attributionText,attributionUrl,bindComponentSource,renderComponentSource,glassFilter});
   try{
     window.eval('(function(){'+plainModule(viewportSource)+'\nObject.assign(window,{bindPlaygroundViewport});})();');
     window.eval('(function(){'+plainModule(studySource)+'\nObject.assign(window,{interactionDemos});})();');

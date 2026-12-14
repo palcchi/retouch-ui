@@ -1,5 +1,5 @@
 import {buildDemoDocument} from './runtime.js';
-import {renderComponentSource} from './implementation-targets.js';
+import {bindComponentSource,renderComponentSource} from './implementation-targets.js';
 import {icon} from './icons.js';
 import {mountPipCompanion} from './playground-companion.js';
 import {bindPip} from './playground-mascot.js';
@@ -53,7 +53,7 @@ export function mountLibraryInspector({home,byId,settings,notify,copyText,guideF
     current.frame.removeAttribute('id');current.frame.style.removeProperty('--lib-preview-height');current.frame.style.removeProperty('width');
     current.chrome.forEach(node=>node.remove());
     current.dialog.setAttribute('open','');
-    send(current.frame,{paused:false,compact:true,surface:'default',speed:1});
+    send(current.frame,{paused:false,compact:true,surface:'transparent',speed:1});
     home.querySelectorAll('iframe[data-demo]').forEach(frame=>{if(frame!==current.frame){const rect=frame.getBoundingClientRect();send(frame,{paused:rect.bottom< -160||rect.top>view.innerHeight+160});}});
     document.body.style.overflow=previousOverflow;
     if(restoreFocus&&current.trigger?.isConnected)current.trigger.focus({preventScroll:true});
@@ -99,7 +99,7 @@ export function mountLibraryInspector({home,byId,settings,notify,copyText,guideF
       on(button,'click',()=>setTab(button.dataset.tab),localAbort.signal);
       on(button,'keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?2:(index+(event.key==='ArrowRight'?1:2))%3;tabs[next].focus();setTab(tabs[next].dataset.tab);},localAbort.signal);
     });
-    on(code.querySelector('[data-copy-component]'),'click',()=>copyText(buildDemoDocument(demo,{standalone:true})),localAbort.signal);
+    bindComponentSource(code,demo,{copy:copyText,webSource:()=>buildDemoDocument(demo,{standalone:true})});
     const width=controls.querySelector('#preview-width'),speed=controls.querySelector('#preview-speed');
     enhanceSelect(width,{signal:localAbort.signal});enhanceSelect(speed,{signal:localAbort.signal});
     on(width,'change',()=>{frame.style.width=width.value==='auto'?'100%':width.value+'px';},localAbort.signal);

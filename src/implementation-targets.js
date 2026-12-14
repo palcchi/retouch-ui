@@ -48,11 +48,66 @@ export function stackMark(id) {
 export function renderComponentSource(demo) {
   const ports = implementationPatternById.has(demo.id) ? implementationTargets : [];
   return '<section class="lib-source"><h3>Get '+demo.title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</h3>'+
-    '<p>Copy the complete web example or download a runnable file.</p>'+
-    '<div class="lib-stack-row"><span class="lib-stack-link">'+stackMark('web')+'<span>HTML, CSS &amp; JavaScript</span></span></div>'+
-    '<div class="lib-source-actions"><button type="button" class="button primary" data-copy-component>Copy component</button>'+
-    '<a class="button" href="./examples/'+demo.id+'.html" download="retouch-'+demo.id+'.html">Download example</a></div>'+
-    (ports.length?'<h4>Framework and native source</h4><div class="lib-stack-row">'+ports.map(target=>
-      '<a class="lib-stack-link" href="'+implementationRoute(target.id,demo.id,'code')+'" title="'+target.label+'">'+stackMark(target.id)+'<span>'+target.label+'</span></a>').join('')+'</div>':'')+
+    (ports.length?'<nav class="lib-stack-row" aria-label="Source format"><button class="lib-stack-link" type="button" data-source-stack="web" aria-pressed="true">'+stackMark('web')+'Web</button>'+ports.map(target=>
+      '<a class="lib-stack-link" data-source-stack="'+target.id+'" href="'+implementationRoute(target.id,demo.id,'code').replaceAll('&','&amp;')+'">'+stackMark(target.id)+'<span>'+target.label+'</span></a>').join('')+'</nav>':'')+
+    '<p data-source-description>Standalone web example · HTML, CSS and JavaScript</p>'+
+    '<div class="lib-source-actions"><button type="button" class="button primary" data-copy-component>Copy HTML</button>'+
+    '<a class="button" data-source-download href="./examples/'+demo.id+'.html" download="retouch-'+demo.id+'.html">Download HTML</a>'+
+    '<a class="button" data-source-files hidden>Browse project files</a></div>'+
+    '<p class="lib-source-status" data-source-status role="status"></p>'+
     '<p class="lib-source-credit"><a href="#/credits">Reuse terms and attribution</a></p></section>';
+}
+
+export function bindComponentSource(panel,demo,{copy,webSource}) {
+  const document=panel.ownerDocument,view=document.defaultView;
+  const version=document.querySelector('meta[name="retouch-build"]')?.content;
+  const button=panel.querySelector('[data-copy-component]'),download=panel.querySelector('[data-source-download]');
+  const description=panel.querySelector('[data-source-description]'),status=panel.querySelector('[data-source-status]');
+  const files=panel.querySelector('[data-source-files]'),webHref=download.getAttribute('href'),webName=download.download;
+  const manifests=new Map();
+  let request=0,source=webSource;
+  button.addEventListener('click',()=>{if(source)copy(source());});
+  for(const choice of panel.querySelectorAll('[data-source-stack]')){
+    choice.addEventListener('click',async event=>{
+      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      const id=choice.dataset.sourceStack,target=implementationTargetById.get(id),token=++request;
+      for(const link of panel.querySelectorAll('a[data-source-stack]')){if(link===choice)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');}
+      panel.querySelector('button[data-source-stack]').setAttribute('aria-pressed',String(!target));
+      status.textContent='';
+      if(!target){
+        source=webSource;button.disabled=false;button.textContent='Copy HTML';
+        download.href=webHref;download.download=webName;download.textContent='Download HTML';
+        description.textContent='Standalone web example · HTML, CSS and JavaScript';files.hidden=true;
+        return;
+      }
+      source=null;button.disabled=true;button.textContent='Copy component file';
+      const archive='retouch-'+id+'.zip';
+      download.href=implementationAssetURL('./downloads/'+archive,version);
+      download.download=archive;download.textContent='Download project ZIP';
+      files.href=choice.href;files.hidden=false;
+      description.textContent=target.label+' · '+target.language;
+      status.textContent='Loading component source…';
+      try{
+        if(!manifests.has(id)){
+          const url=implementationAssetURL('./implementations/'+id+'/source.json',version);
+          manifests.set(id,view.fetch(url).then(response=>{
+            if(!response.ok)throw new Error('Unavailable');
+            return response.json();
+          }).catch(error=>{manifests.delete(id);throw error;}));
+        }
+        const data=await manifests.get(id);
+        if(token!==request||!panel.isConnected)return;
+        const entry=data.demos?.find(item=>item.id===demo.id)?.entry;
+        const file=data.target===id&&data.files?.find(item=>item.path===entry);
+        if(typeof file?.content!=='string')throw new Error('Missing component file');
+        source=()=>file.content;button.disabled=false;
+        description.textContent=target.label+' · '+file.path;
+        status.textContent='The project ZIP includes the files this component imports.';
+      }catch{
+        if(token!==request||!panel.isConnected)return;
+        status.textContent='Copy is unavailable. Choose this stack again to retry or download the project ZIP.';
+      }
+    });
+  }
 }

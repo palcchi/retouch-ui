@@ -23,3 +23,5 @@ body[data-embedded=true] .morph-intro h2{font-size:23px}
 [data-paused=true] *,[data-paused=true] *::before,[data-paused=true] *::after{animation-play-state:paused!important}
 
 @media(max-width:900px),(pointer:coarse){.morph-form input,.morph-form textarea{font-size:16px}.task-copy label,.task-collection[data-layout=list] .task-copy label{min-height:44px;align-items:center}.segmented button{min-height:44px}}
+
+:root[data-surface="transparent"],:root[data-surface="transparent"] body{background:transparent}

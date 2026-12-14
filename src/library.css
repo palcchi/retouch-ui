@@ -1,6 +1,6 @@
 /* The whole library uses one readable, state-preserving inspection surface. */
 .demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px;align-items:start}
-.demo-cover,.demo-card[data-app-size="large"] .demo-cover{height:var(--demo-height,440px);border-radius:22px;background:var(--subtle)}
+.demo-cover,.demo-card[data-app-size="large"] .demo-cover{height:var(--demo-height,440px);border-radius:22px;background:transparent;border:0}
 .demo-cover iframe{background:transparent}
 .demo-meta{padding:12px 3px 0}.demo-title-row h3{font-size:15px}.demo-meta-bottom{font-size:12px}
 .demo-meta-bottom a{min-height:40px;display:inline-flex;align-items:center;gap:7px}
@@ -73,3 +73,8 @@ a.lib-stack-link:hover,a.lib-stack-link[aria-current]{background:var(--subtle)}
   .pg-keyboard-open .lib-preview-dialog.pg-chat-expanded .pg-inspector-body{bottom:76px;padding-bottom:24px;scroll-padding-bottom:24px}
 }
 @media(max-width:700px){.lib-source{padding:22px 16px}}
+
+.lib-source .lib-source-status{min-height:1.5em;margin-block:12px 0;color:var(--muted);font-size:12px}
+.lib-source .lib-source-status:empty{display:none}
+.lib-source .lib-stack-link[aria-pressed="true"]{background:var(--subtle)}
+.lib-source .lib-source-actions a[hidden]{display:none}
