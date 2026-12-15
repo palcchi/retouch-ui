@@ -1,3 +1,5 @@
+import {visualCases,renderVisualCase} from './academy-visuals.js';
+import {caseHint} from './academy-hints.js';
 import {modules,courseProgram} from './academy-data.js';
 import {reviewCases,passingScore} from './academy-review.js';
 import {pipMarkup,bindPip,reactPip} from './playground-mascot.js';
@@ -10,8 +12,12 @@ export function normalizeProgress(raw){
  const completed=Array.isArray(raw?.completed)?[...new Set(raw.completed.filter(id=>ids.has(id)))]:[];
  return {completed};
 }
-export function reviewScore(answers){
- return Math.round(100*reviewCases.filter(q=>answers?.[q.id]===q.answer).length/reviewCases.length);
+export function reviewScore(answers,cases=reviewCases){
+ return Math.round(100*cases.filter(q=>answers?.[q.id]===q.answer).length/cases.length);
+}
+export function shuffledReview(random=Math.random){
+ const shuffle=array=>{const a=[...array];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+ return shuffle(reviewCases).map(q=>{const order=shuffle(q.options.map((_,i)=>i));return {...q,options:order.map(i=>q.options[i]),answer:order.indexOf(q.answer)};});
 }
 export const initialOrder=['Confirmation','Enter details','Success','Validate'];
 export const correctOrder=['Enter details','Validate','Confirmation','Success'];
@@ -34,7 +40,7 @@ export function mountAcademy(host,{lessonId,notify=()=>{},onToggleTheme=()=>{},a
  const currentModule=modules.find(m=>m.id===lessonId);
  const isReview=lessonId==='assessment';
  const focused=Boolean(currentModule||isReview);
- const questions=currentModule?.cases||(isReview?reviewCases:[]);
+ let questions=currentModule?.cases||(isReview?shuffledReview():[]);
  let index=0,value=null,checked=false,answered={},finished=false,trial=false,trialStep=0,tab=0,hintOpen=false;
  if(currentModule){const next=questions.findIndex(q=>!state.completed.includes(q.id));index=next<0?0:next;}
  const q=()=>questions[index];
@@ -42,18 +48,26 @@ export function mountAcademy(host,{lessonId,notify=()=>{},onToggleTheme=()=>{},a
  resetValue();
  host.classList.add('academy-page');
  if(focused)doc.documentElement.classList.add('course-focus-active');
- const stop=()=>{if(timer!==null){view.clearTimeout(timer);timer=null;}};
+ const animations=new Map();
+ const media=view.matchMedia?.('(prefers-reduced-motion: reduce)');
+ const reduced=()=>doc.documentElement.dataset.motion==='reduce'||Boolean(media?.matches);
+ const stopMotion=()=>{for(const a of animations.values())a.cancel?.();animations.clear();};
+ const animate=(element,frames,duration)=>{if(!element||reduced())return;animations.get(element)?.cancel?.();const a=element.animate?.(frames,{duration});if(!a)return;animations.set(element,a);a.finished?.then(()=>{if(animations.get(element)===a)animations.delete(element);},()=>{if(animations.get(element)===a)animations.delete(element);});};
+ const onMotion=()=>{if(reduced())stopMotion();};
+ media?.addEventListener?.('change',onMotion,{signal:abort.signal});
+ const stop=()=>{if(timer!==null){view.clearTimeout(timer);timer=null;}stopMotion();};
  function overview(){
   const total=state.completed.length;
   return '<section class="academy-overview"><div class="academy-hero"><div><span class="academy-kicker">LEARN WITH PIP</span><h1>Design for people.</h1><p>Learn UI/UX through real decisions. No code needed.</p><a class="academy-primary" href="#/learn/cases/'+(modules.find(m=>m.cases.some(q=>!state.completed.includes(q.id)))||modules[0]).id+'">'+(total?'Continue learning':'Start learning')+'</a></div>'+pipMarkup({className:'academy-hero-pip',label:'Pip',mood:'happy'})+'</div><div data-academy-account></div><div class="academy-progress"><span>'+total+' / 70 practice cases</span><progress max="70" value="'+total+'"></progress><small>'+(storageOK?'Saved on this browser':'Session only')+'</small></div><h2>UI/UX Foundations</h2><div class="academy-modules">'+modules.map((m,i)=>{const n=m.cases.filter(q=>state.completed.includes(q.id)).length;return '<a class="academy-module" href="#/learn/cases/'+m.id+'"><span class="academy-index">'+String(i+1).padStart(2,'0')+'</span><div><strong>'+escape(m.title)+'</strong><small>'+n+' / '+m.cases.length+' cases</small></div><span aria-hidden="true">'+(n===10?'✓':'→')+'</span></a>';}).join('')+'</div><div class="academy-assessment"><div><h2>Final practice assessment</h2><p>20 new questions · pass at 80%</p><small>Practice only. A verified certificate requires a connected assessment server.</small></div>'+(total===all.length?'<a class="academy-primary" href="#/learn/cases/assessment">Start assessment</a>':'<span>Complete all modules to unlock</span>')+'</div><h2>Design program</h2><div class="academy-program">'+courseProgram.map(c=>'<div><strong>'+escape(c.title)+'</strong><small>'+escape(c.level)+' · '+(c.available?'Practice available':'Planned')+'</small></div>').join('')+'<div><strong>Complete Design Program</strong><small>Planned · all four courses</small></div></div><p class="academy-note">Verified certificates are not available yet. Your original visual editor remains available as an optional <a href="#/learn/hierarchy">practice studio</a>.</p></section>';
  }
  function preview(question){
   const k=question.kind;
+  if(visualCases[question.id])return renderVisualCase(question.id,value,escape);
   const opt=Number.isInteger(value)?value:null;
   if(k==='size')return '<div class="academy-specimen"><span class="academy-kicker">MUSEUM / ENTRY TICKET</span><strong data-size-title style="font-size:'+value+'px">Objects of light</strong><p>Saturday · 10:00 AM</p></div>';
   if(k==='gap')return '<div class="academy-specimen academy-contact" style="gap:'+value+'px"><div><strong>Alex Morgan</strong><p>Product designer</p></div><div><p>alex@example.com</p><p>London · Remote</p></div></div>';
   if(k==='duration')return '<div class="academy-specimen"><p>Preferences</p><button class="academy-demo-button" data-trial style="transition-duration:'+value+'ms">Save changes</button><span data-trial-status role="status">Try the transition</span></div>';
-  if(k==='order')return '<div class="academy-specimen academy-order">'+value.map((s,i)=>'<div draggable="true" data-order-index="'+i+'"><span aria-hidden="true">⋮⋮</span><strong>'+escape(s)+'</strong><button data-move="'+i+':-1" aria-label="Move '+escape(s)+' up" '+(i===0?'disabled':'')+'>↑</button><button data-move="'+i+':1" aria-label="Move '+escape(s)+' down" '+(i===value.length-1?'disabled':'')+'>↓</button></div>').join('')+'</div>';
+  if(k==='order')return '<div class="academy-specimen academy-order">'+value.map((s,i)=>'<div draggable="true" data-order-index="'+i+'"><span aria-hidden="true">⋮⋮</span><strong>'+escape(s)+'</strong><button data-move="'+i+':-1" aria-label="Move '+escape(s)+' up" '+(checked||i===0?'disabled':'')+'>↑</button><button data-move="'+i+':1" aria-label="Move '+escape(s)+' down" '+(checked||i===value.length-1?'disabled':'')+'>↓</button></div>').join('')+'</div>';
   if(opt===null)return '<div class="academy-specimen academy-placeholder"><span>'+escape(question.context)+'</span><p>Select a version to preview.</p></div>';
   if(k==='hierarchy')return '<div class="academy-specimen academy-hierarchy academy-variant-'+opt+'"><strong>Design after hours</strong><span>Friday, 7 PM · Studio 12</span><p>An evening for curious minds.</p></div>';
   if(k==='spacing')return '<div class="academy-specimen academy-receipt academy-variant-'+opt+'"><strong>Receipt</strong><div><span>Subtotal</span><span>$24.00</span></div><div><span>Tax</span><span>$2.40</span></div><div class="academy-total"><span>Total</span><strong>$26.40</strong></div></div>';
@@ -68,11 +82,11 @@ export function mountAcademy(host,{lessonId,notify=()=>{},onToggleTheme=()=>{},a
  function lesson(){
   if(isReview&&state.completed.length<all.length)return '<section class="academy-overview"><h1>Assessment locked</h1><p>Complete all 70 practice cases first.</p><a class="academy-primary" href="#/learn">Return to course</a></section>';
   if(finished){
-   const score=isReview?reviewScore(answered):null;
+   const score=isReview?reviewScore(answered,questions):null;
    return '<section class="academy-finish">'+pipMarkup({className:'academy-hero-pip',mood:'celebrate',label:'Pip'})+'<h1>'+(isReview?(score>=passingScore?'Practice passed!':'Keep practicing'):'Module complete!')+'</h1><p>'+(isReview?score+'% · '+(score>=passingScore?'You met the practice threshold.':'Aim for 80% on your next attempt.'):'You finished '+escape(currentModule.title)+'.')+'</p>'+(isReview?'<p class="academy-note">This is a local practice result, not a verified certificate.</p><button class="academy-primary" data-restart>Try again</button>':'')+'<a class="academy-secondary" href="#/learn">Back to course</a></section>';
   }
-  const question=q(),k=question.kind||'choice',hasPreview=k!=='choice',isNumeric=Boolean(numeric[k]),passed=checked&&practicePass(question,value),canCheck=value!==null&&(!interactive.has(k)||trial);
-  const short=isReview?'Choose the best answer.':hintOpen?(checked?question.why:'Consider the user’s goal and the information they need.'):checked?(passed?'Good choice.':'Try another approach.'):(hasPreview?'Try the controls and compare.':'Choose the best fit for this case.');
+  const question=q(),k=question.kind||'choice',hasPreview=k!=='choice'||Boolean(visualCases[question.id]),isNumeric=Boolean(numeric[k]),passed=checked&&practicePass(question,value),canCheck=value!==null&&(!interactive.has(k)||trial);
+  const short=isReview?'Choose the best answer.':hintOpen?(checked?question.why:caseHint(question.id)):checked?(passed?'Good choice.':'Try another approach.'):(hasPreview?'Try the controls and compare.':'Choose the best fit for this case.');
   return '<section class="academy-lesson"><header class="academy-header"><a href="#/learn" aria-label="Exit to course">←</a><div><strong>'+escape(currentModule?.title||'Final practice assessment')+'</strong><progress max="'+questions.length+'" value="'+(index+(checked?1:0))+'" aria-label="Question progress"></progress></div><span>'+String(index+1).padStart(2,'0')+'/'+questions.length+'</span><button data-theme aria-label="Toggle color theme">◐</button></header><div class="academy-body"><div class="academy-question"><div class="academy-kicker">'+escape(question.context)+'</div><h1>'+escape(question.prompt)+'</h1><div class="academy-coach"><button data-hint aria-label="Ask Pip" aria-expanded="'+hintOpen+'" '+(isReview?'disabled':'')+'>'+pipMarkup({className:'academy-pip',label:'Pip'})+'</button><p data-pip-text role="status">'+escape(short)+'</p>'+(!isReview?'<button data-hint class="academy-hint">'+(hintOpen?'Close':'Hint')+'</button>':'')+'</div></div>'+(hasPreview?'<div class="academy-stage" data-stage>'+preview(question)+'</div>':'')+'<div class="academy-controls">'+(isNumeric?'<label class="academy-slider">'+numeric[k].label+' <output data-value>'+value+' '+numeric[k].unit+'</output><input type="range" min="'+numeric[k].min+'" max="'+numeric[k].max+'" step="'+numeric[k].step+'" value="'+value+'" '+(checked?'disabled':'')+' data-range></label>':k==='order'?'<p class="academy-note">Drag a row or use ↑ / ↓.</p>':'<div class="academy-options" role="group" aria-label="Answer choices">'+question.options.map((label,i)=>'<button data-choice="'+i+'" aria-pressed="'+(value===i)+'" '+(checked?'disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span>'+escape(label)+'</button>').join('')+'</div>')+'<p data-feedback class="academy-feedback" role="status">'+(checked?escape(isReview?'Answer recorded.':question.why):'')+'</p></div></div><footer class="academy-footer"><button data-back '+(index===0?'disabled':'')+'>Back</button><button class="academy-primary" data-check '+(!checked&&!canCheck?'disabled':'')+'>'+(checked?(isReview||passed?'Next':'Try again'):isReview?'Confirm answer':'Check answer')+'</button></footer></section>';
  }
  function render(focus=false){
@@ -93,17 +107,17 @@ export function mountAcademy(host,{lessonId,notify=()=>{},onToggleTheme=()=>{},a
   stop();trial=false;syncCheck();
   const done=()=>{trial=true;syncCheck();};
   if(k==='save'){
-   button.disabled=true;
-   if(value===0){button.animate?.([{transform:'scale(1)'},{transform:'scale(.92)'},{transform:'scale(1)'}],{duration:doc.documentElement.dataset.motion==='reduce'?0:250});message('Pressed; no save result shown.');button.disabled=false;done();return;}
+   host.querySelector('.academy-confirm')?.remove();button.disabled=true;
+   if(value===0){animate(button,[{transform:'scale(1)'},{transform:'scale(.92)'},{transform:'scale(1)'}],250);message('Pressed; no save result shown.');button.disabled=false;done();return;}
    button.textContent='Saving…';message('Simulating a save.');
-   timer=view.setTimeout(()=>{timer=null;button.disabled=false;done();button.textContent=value===1?'Saved ✓':'Save report';message(value===1?'Report saved.':value===2?'':'Report saved. Close the confirmation.');if(value===3){const stage=host.querySelector('[data-stage]');const panel=doc.createElement('div');panel.className='academy-confirm';panel.innerHTML='<strong>Report saved</strong><button data-dismiss-demo>OK</button>';stage.append(panel);panel.querySelector('button').focus();}},650);
+   timer=view.setTimeout(()=>{timer=null;button.disabled=false;done();button.textContent=value===1?'Saved ✓':'Save report';message(value===1?'Report saved.':value===2?'':'Report saved. Close the confirmation.');if(value===3){button.disabled=true;const stage=host.querySelector('[data-stage]');const panel=doc.createElement('div');panel.className='academy-confirm';panel.innerHTML='<strong>Report saved</strong><button data-dismiss-demo>OK</button>';stage.append(panel);panel.querySelector('button').focus();}},650);
   }else if(k==='upload'){
    button.disabled=true;const progress=host.querySelector('[data-upload-progress]'),cancel=host.querySelector('[data-cancel-upload]');
    progress.hidden=value!==2;cancel.hidden=value!==2;message(['','Done!','Uploading…','Working…'][value]);let p=0;
    const tick=()=>{p+=25;progress.value=p;if(p>=100){timer=null;button.disabled=false;cancel.hidden=true;done();message(value===2?'Upload complete.':value===1?'File uploaded.':'');}else timer=view.setTimeout(tick,220);};timer=view.setTimeout(tick,220);
   }else if(k==='play'){
    done();trialStep=1-trialStep;button.textContent=value===3?'▶ Play':trialStep?'Ⅱ Pause':'▶ Play';message(trialStep?'Playing':'Paused');
-   if(value===0||value===1)button.animate?.(value===0?[{opacity:.5},{opacity:1}]:[{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:doc.documentElement.dataset.motion==='reduce'?0:value===0?150:900});if(value===2)message('🎉 ✨ 🎉 Playback changed!');
+   if(value===0||value===1)animate(button,value===0?[{opacity:.5},{opacity:1}]:[{transform:'rotate(0)'},{transform:'rotate(360deg)'}],value===0?150:900);if(value===2)message('🎉 ✨ 🎉 Playback changed!');
   }else if(k==='duration'){
    button.textContent='Saved ✓';button.style.opacity='.65';message('Changes saved.');timer=view.setTimeout(()=>{timer=null;button.textContent='Save changes';button.style.opacity='1';},Math.max(value,200));
   }else{done();message('Control activated.');}
@@ -116,20 +130,20 @@ export function mountAcademy(host,{lessonId,notify=()=>{},onToggleTheme=()=>{},a
  host.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!host.contains(b))return;
   if(b.hasAttribute('data-theme')){onToggleTheme();return;}
-  if(b.hasAttribute('data-restart')){index=0;answered={};finished=false;resetValue();render(true);return;}
-  if(b.hasAttribute('data-hint')){hintOpen=!hintOpen;host.querySelector('[data-pip-text]').textContent=hintOpen?(checked?q().why:'Think about what the person needs to do next.'):checked?(practicePass(q(),value)?'Good choice.':'Try another approach.'):'Choose the best fit.';host.querySelectorAll('[data-hint]').forEach(el=>el.setAttribute('aria-expanded',String(hintOpen)));reactPip(host,'speaking');return;}
+  if(b.hasAttribute('data-restart')){index=0;answered={};finished=false;if(isReview)questions=shuffledReview();resetValue();render(true);return;}
+  if(b.hasAttribute('data-hint')){hintOpen=!hintOpen;host.querySelector('[data-pip-text]').textContent=hintOpen?(checked?q().why:caseHint(q().id)):checked?(practicePass(q(),value)?'Good choice.':'Try another approach.'):'Choose the best fit.';host.querySelectorAll('[data-hint]').forEach(el=>el.setAttribute('aria-expanded',String(hintOpen)));const hintButton=host.querySelector('.academy-hint');if(hintButton)hintButton.textContent=hintOpen?'Close':'Hint';reactPip(host,'speaking');return;}
   if(b.hasAttribute('data-choice')){select(Number(b.dataset.choice));return;}
   if(b.hasAttribute('data-trial')){doTrial(b);return;}
-  if(b.hasAttribute('data-dismiss-demo')){b.closest('.academy-confirm')?.remove();host.querySelector('[data-trial]')?.focus();return;}
+  if(b.hasAttribute('data-dismiss-demo')){b.closest('.academy-confirm')?.remove();const trigger=host.querySelector('[data-trial]');if(trigger){trigger.disabled=false;trigger.focus();}return;}
   if(b.hasAttribute('data-cancel-upload')){stop();b.hidden=true;host.querySelector('[data-trial]').disabled=false;message('Upload cancelled.');return;}
-  if(b.hasAttribute('data-demo-tab')){if(checked)return;tab=Number(b.dataset.demoTab);trial=true;host.querySelectorAll('[data-demo-tab]').forEach(x=>x.setAttribute('aria-pressed',String(Number(x.dataset.demoTab)===tab)));host.querySelector('[data-tab-content]').textContent=tab?'2 recently viewed':'3 saved articles';const indicator=host.querySelector('.academy-demo-tabs i');if(indicator){indicator.style.transform='translateX('+(tab*100)+'%)';indicator.style.transitionDuration=value===2?'220ms':'0ms';if(value!==2)host.querySelector('[data-tab-content]').animate?.(value===0?[{transform:'rotate(-10deg)'},{transform:'rotate(10deg)'},{transform:'rotate(0)'}]:value===1?[{opacity:0},{opacity:1}]:[{transform:'scale(.8)'},{transform:'scale(1)'}],{duration:doc.documentElement.dataset.motion==='reduce'?0:350});}syncCheck();return;}
+  if(b.hasAttribute('data-demo-tab')){if(checked)return;tab=Number(b.dataset.demoTab);trial=true;host.querySelectorAll('[data-demo-tab]').forEach(x=>x.setAttribute('aria-pressed',String(Number(x.dataset.demoTab)===tab)));host.querySelector('[data-tab-content]').textContent=tab?'2 recently viewed':'3 saved articles';const indicator=host.querySelector('.academy-demo-tabs i');if(indicator){indicator.style.transform='translateX('+(tab*100)+'%)';indicator.style.transitionDuration=value===2?'220ms':'0ms';if(value!==2)animate(host.querySelector('[data-tab-content]'),value===0?[{transform:'rotate(-10deg)'},{transform:'rotate(10deg)'},{transform:'rotate(0)'}]:value===1?[{opacity:0},{opacity:1}]:[{transform:'scale(.8)'},{transform:'scale(1)'}],350);}syncCheck();return;}
   if(b.hasAttribute('data-move')){const [i,d]=b.dataset.move.split(':').map(Number);move(i,i+d);return;}
-  if(b.hasAttribute('data-back')){if(index>0){index--;resetValue();if(isReview&&Number.isInteger(answered[q().id])){value=answered[q().id];checked=true;}render(true);}return;}
+  if(b.hasAttribute('data-back')){if(index>0){index--;resetValue();if(isReview&&Number.isInteger(answered[q().id])){value=answered[q().id];checked=false;}render(true);}return;}
   if(b.hasAttribute('data-check')){
    if(checked){
     if(!isReview&&!practicePass(q(),value)){checked=false;hintOpen=false;render();host.querySelector('[data-choice][aria-pressed="true"],[data-range]')?.focus();return;}
     if(index===questions.length-1){finished=true;render(true);return;}
-    index++;resetValue();if(isReview&&Number.isInteger(answered[q().id])){value=answered[q().id];checked=true;}render(true);return;
+    index++;resetValue();if(isReview&&Number.isInteger(answered[q().id])){value=answered[q().id];checked=false;}render(true);return;
    }
    if(value===null||(interactive.has(q().kind)&&!trial))return;
    checked=true;const pass=isReview||practicePass(q(),value);
@@ -144,5 +158,5 @@ export function mountAcademy(host,{lessonId,notify=()=>{},onToggleTheme=()=>{},a
  host.addEventListener('drop',e=>{const row=e.target.closest('[data-order-index]');if(drag>=0&&row){e.preventDefault();move(drag,Number(row.dataset.orderIndex));}drag=-1;},{signal:abort.signal});
  host.addEventListener('dragend',()=>{drag=-1;},{signal:abort.signal});
  render();
- return {title:currentModule?.title||(isReview?'Final practice assessment':'UI/UX Foundations'),focused,updateSettings(){},destroy(){if(disposed)return;disposed=true;stop();abort.abort();pipCleanup();host.classList.remove('academy-page');doc.documentElement.classList.remove('course-focus-active');}};
+ return {title:currentModule?.title||(isReview?'Final practice assessment':'UI/UX Foundations'),focused,updateSettings(){onMotion();},destroy(){if(disposed)return;disposed=true;stop();abort.abort();pipCleanup();host.classList.remove('academy-page');doc.documentElement.classList.remove('course-focus-active');}};
 }

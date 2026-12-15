@@ -90,7 +90,7 @@ function focusSearch(){
   if(!$('#catalog-search')){location.hash='#/explore';setTimeout(()=>$('#catalog-search')?.focus(),0);}
   else{$('#catalog-search').scrollIntoView({block:'center',behavior:'instant'});$('#catalog-search').focus();}
 }
-function footer(){return '<footer class="site-footer"><span>Built with <a href="#/credits">Retouch UI</a></span><div><a href="#/credits">Credits & reuse</a><a href="#/handbook">Handbook</a><a href="'+repo+'" target="_blank" rel="noopener">GitHub '+icon('external')+'</a></div></footer>';}
+function footer(){return '<footer class="site-footer"><span>Built with <a href="#/credits">Retouch UI</a></span><div><a href="#/credits">Credits & reuse</a><a href="./privacy/">Privacy</a><a href="./terms/">Terms</a><a href="#/handbook">Handbook</a><a href="'+repo+'" target="_blank" rel="noopener">GitHub '+icon('external')+'</a></div></footer>';}
 function favoriteButton(demo,detail=false){
   const saved=favorites.has(demo.id);
   return '<button class="'+(detail?'button detail-save':'icon-button demo-favorite')+'" data-favorite="'+demo.id+'" aria-label="'+(saved?'Remove ':'Save ')+esc(demo.title)+(saved?' from':' to')+' collection" aria-pressed="'+saved+'">'+icon('bookmark')+(detail?'<span>'+(saved?'Saved':'Save')+'</span>':'')+'</button>';

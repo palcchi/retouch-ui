@@ -1,6 +1,14 @@
 // Vendored public assets; provenance and licenses: ../docs/asset-credits.md.
-// Keep these paths stable for both the host and standalone widget examples.
-export const pgAssetBase = '/retouch-ui/assets/playground/';
+// Resolve against the module, not a fixed GitHub Pages repository pathname.
+export const publicAssetRoot='https://retouch.valliant.works/assets/playground/';
+export function playgroundAssetRoot(moduleURL=import.meta.url){
+  const url=new URL(moduleURL);
+  return ['http:','https:'].includes(url.protocol)?new URL('../assets/playground/',url).href:'/retouch-ui/assets/playground/';
+}
+export const pgAssetBase=playgroundAssetRoot();
+export function resolveDemoAssets(source,root){
+  return String(source).replace(/(?:https?:\/\/palcchi\.github\.io)?\/retouch-ui\/assets\/playground\//g,root);
+}
 export const pgAssets = Object.freeze({
   robot: pgAssetBase + 'robot-3d.png',
   avatarWoman: pgAssetBase + 'avatar-woman.png',

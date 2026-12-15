@@ -1,3 +1,4 @@
+import {playgroundAssetRoot,publicAssetRoot,resolveDemoAssets} from './playground-assets.js';
 import {playgroundSprite} from './playground-sprite.js';
 import {fontFace} from './font.js';
 import {attributionText,attributionUrl,projectLicenseText} from './attribution.js';
@@ -204,9 +205,11 @@ export function sourceAttributionHeader(format='js') {
 export function buildDemoDocument(demo, options = {}) {
   const settings = {theme:'light',motion:'system',speed:1,compact:false,paused:false,surface:'default',...options};
   const safeTitle = demo.title.replace(/[<>&"]/g, (char) => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[char]));
-  const assetBase=settings.standalone&&['apps','studies'].includes(demo.category)?'<base href="https://palcchi.github.io/retouch-ui/">\n':'';
+  const assetRoot=settings.assetRoot||(settings.standalone?publicAssetRoot:playgroundAssetRoot());
+  const assetBase='';
   const inlineIcons=settings.standalone&&['apps','studies'].includes(demo.category);
-  const markup=inlineIcons?demo.html.replaceAll('/retouch-ui/assets/playground/phosphor-regular.svg#','#'):demo.html;
+  const assets=source=>resolveDemoAssets(source,assetRoot);
+  const markup=inlineIcons?assets(demo.html).replaceAll(assetRoot+'phosphor-regular.svg#','#'):assets(demo.html);
   const sprite=inlineIcons?'<!-- Phosphor Icons MIT; full notice included in the source module and repository licenses. -->\n'+playgroundSprite+'\n':'';
   const credit=settings.standalone===true&&!settings.compact;
   const escapeText=value=>String(value).replace(/[<>&"]/g,char=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[char]));
@@ -214,6 +217,6 @@ export function buildDemoDocument(demo, options = {}) {
   const creditStyle=credit?'\n/* A normal document footer: no fixed overlay over the example. */\nbody{grid-template-rows:minmax(0,1fr) auto}.retouch-attribution{position:static;width:100%;max-width:1000px;margin:0 auto;padding:16px 24px max(20px,env(safe-area-inset-bottom));font-size:12px;line-height:1.6;text-align:center;color:var(--muted);overflow-wrap:anywhere}.retouch-attribution a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:3px}.retouch-attribution a:focus-visible{outline:2px solid var(--ink);outline-offset:4px}.retouch-attribution span{padding-inline:7px}\n':'';
   const footer=credit?'<footer class="retouch-attribution" aria-label="Example attribution"><a href="'+escapeText(attributionUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeText(attributionText)+'</a><span aria-hidden="true">·</span><a href="https://github.com/palcchi/retouch-ui/blob/main/ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">Attribution &amp; license</a></footer>\n':'';
   const ready = settings.standalone ? '' : '\nif (parent !== window) { document.documentElement.dataset.previewReady = "true"; parent.postMessage({type:"retouch-preview-ready"}, "*"); }';
-  const script = `(${demoRuntime.toString()})();\n(${demo.setup.toString()})();${ready}`.replace(/<\/script/gi,'<\\/script');
-  return `<!doctype html>\n${license}<html lang="en" data-theme="${settings.theme}" data-motion="${settings.motion}" data-speed="${settings.speed}" data-paused="${Boolean(settings.paused)}" data-compact="${settings.compact}" data-surface="${settings.surface}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">\n<title>${safeTitle} — Retouch UI</title>\n${assetBase}<style>\n${demoBaseCSS}\n${demo.css}\n${creditStyle}</style>\n</head>\n<body>\n${sprite}<main id="demo-root">\n${markup}\n</main>\n${footer}<div id="demo-announcement" class="sr-only" role="status" aria-live="polite"></div>\n<script>\n${script}\n</script>\n</body>\n</html>`;
+  const script = `(${demoRuntime.toString()})();\n(${assets(demo.setup.toString())})();${ready}`.replace(/<\/script/gi,'<\\/script');
+  return `<!doctype html>\n${license}<html lang="en" data-theme="${settings.theme}" data-motion="${settings.motion}" data-speed="${settings.speed}" data-paused="${Boolean(settings.paused)}" data-compact="${settings.compact}" data-surface="${settings.surface}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">\n<title>${safeTitle} — Retouch UI</title>\n${assetBase}<style>\n${demoBaseCSS}\n${assets(demo.css)}\n${creditStyle}</style>\n</head>\n<body>\n${sprite}<main id="demo-root">\n${markup}\n</main>\n${footer}<div id="demo-announcement" class="sr-only" role="status" aria-live="polite"></div>\n<script>\n${script}\n</script>\n</body>\n</html>`;
 }

@@ -4,8 +4,8 @@ import {webcrypto,createHash} from 'node:crypto';
 import {JSDOM} from 'jsdom';
 import {modules,courseProgram} from '../src/academy-data.js';
 import {reviewCases,passingScore} from '../src/academy-review.js';
-import {mountAcademy,normalizeProgress,practicePass,reviewScore,correctOrder} from '../src/academy.js';
-import {createNonce,accountKey,mountNavbarAccount} from '../src/academy-account.js';
+import {mountAcademy,normalizeProgress,practicePass,reviewScore,correctOrder,shuffledReview} from '../src/academy.js';
+import {createNonce,accountKey,mountNavbarAccount,mountAcademyAccount,hasStoredSession} from '../src/academy-account.js';
 
 test('70 practice cases and 20 separate review questions',()=>{
  const cases=modules.flatMap(m=>m.cases);
@@ -57,4 +57,39 @@ test('navbar account dialog remains reachable on unconfigured origins without lo
  assert.equal(button.getAttribute('aria-expanded'),'false');
  assert.equal(dom.window.document.querySelectorAll('script').length,0);
  dom.window.close();
+});
+
+test('visual comparison set covers thirty additional authored cases and preserves answer keys',async()=>{
+ const {visualCases,renderVisualCase}=await import('../src/academy-visuals.js');
+ const {caseHint}=await import('../src/academy-hints.js');
+ const cases=modules.flatMap(m=>m.cases);
+ assert.equal(Object.keys(visualCases).length,30);
+ assert.equal(cases.filter(q=>q.kind!=='choice'||visualCases[q.id]).length,42);
+ for(const q of cases){
+  assert.ok(caseHint(q.id).length>12);
+  if(!visualCases[q.id])continue;
+  const entry=visualCases[q.id];
+  assert.equal(q.kind,'choice');assert.equal(entry.versions.length,4);
+  const previews=entry.versions.map((_,i)=>renderVisualCase(q.id,i,String));
+  assert.equal(new Set(previews).size,4);
+ }
+});
+test('shuffled practice assessment scores against the displayed answers',()=>{
+ const cases=shuffledReview(()=>.37);
+ assert.equal(cases.length,20);
+ assert.notDeepEqual(cases.map(q=>q.id),reviewCases.map(q=>q.id));
+ for(const q of cases){const original=reviewCases.find(x=>x.id===q.id);assert.equal(q.options[q.answer],original.options[original.answer]);}
+ assert.equal(reviewScore(Object.fromEntries(cases.map(q=>[q.id,q.answer])),cases),100);
+});
+
+test('guests can immediately enter Academy on the configured origin without loading authentication scripts',()=>{
+ const dom=new JSDOM('<main></main>',{url:'https://retouch.valliant.works/'});
+ const host=dom.window.document.querySelector('main');
+ const mounted=mountAcademyAccount(host);
+ try{
+  assert.equal(hasStoredSession(dom.window),false);
+  assert.ok(host.querySelector('.academy-overview'));
+  assert.equal(dom.window.document.querySelectorAll('script').length,0);
+  assert.match(host.textContent,/Continue as a guest/);
+ }finally{mounted.destroy();dom.window.close();}
 });

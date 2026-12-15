@@ -37,7 +37,7 @@ export async function buildImplementations(root,out,{compile=true}={}) {
     if(target.family==='web') {
       if(compile) {
         await run('npm',['run','check','--workspace','implementations/'+target.id],root);
-        await run('npm',['run','build','--workspace','implementations/'+target.id],root,target.id==='nextjs'?{RETOUCH_BASE_PATH:'/retouch-ui/implementations/nextjs',NEXT_TELEMETRY_DISABLED:'1'}:{});
+        await run('npm',['run','build','--workspace','implementations/'+target.id],root,target.id==='nextjs'?{RETOUCH_BASE_PATH:(process.env.RETOUCH_SITE_BASE_PATH||'').replace(/\/$/,'')+'/implementations/nextjs',NEXT_TELEMETRY_DISABLED:'1'}:{});
       }
       const compiled=path.join(project,target.id==='nextjs'?'out':'dist');
       await stat(path.join(compiled,target.id==='nextjs'?'examples/theme-system/index.html':'index.html'));
