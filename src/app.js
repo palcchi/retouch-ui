@@ -6,6 +6,7 @@ import {mountPlayground} from './playground.js';
 import {loadLibraryPreview, mountLibraryInspector} from './library-inspector.js';
 import {renderCredits} from './credits.js';
 import {mountCourse} from './course.js';
+import {mountAcademyAccount} from './academy-account.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -218,7 +219,7 @@ function renderRoute({focus=false}={}){
   document.documentElement.dataset.page=page||'playground';
   let title='Components, made tangible.';
   if(page==='playground'){playground=mountPlayground($('#main'),{notify,settings,totalExamples:libraryDemos.length,onToggleTheme:toggleTheme});title='Interaction playground';}
-  else if(page==='learn'){course=mountCourse($('#main'),{lessonId:id,stage:params.get('stage'),notify});title=course.title;}
+  else if(page==='learn'){course=(!id||id==='cases')?mountAcademyAccount($('#main'),{lessonId:parts[2],notify,onToggleTheme:toggleTheme}):mountCourse($('#main'),{lessonId:id,stage:params.get('stage'),notify});title=course.title;}
   else if(page==='implementations'){$('#main').innerHTML=renderStacks()+footer();title='Supported stacks';}
   else if(page==='example'&&byId.has(id)){renderExample(byId.get(id),params.get('tab')||'preview');title=byId.get(id).title;}
   else if(page==='category'&&categories.some(c=>c.id===id)){renderExplore(id);title=categoryName(id);}
