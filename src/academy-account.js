@@ -43,21 +43,25 @@ export const accountKey=id=>GUEST_KEY+'.'+id;
 export function mountAcademyAccount(host,options={}){
  const doc=host.ownerDocument,view=doc.defaultView;
  if(['exam','certificates'].includes(options.lessonId)){
+  let owner=null,sub=null,closed=false;
   const session=async()=>{
    if(!enabledOrigins.has(view.location.origin)||!hasStoredSession(view))return null;
    const client=await getClient(doc);
+   if(closed)return null;
+   if(!sub){const result=client.auth.onAuthStateChange((event,next)=>{if(!closed&&owner&&(event==='SIGNED_OUT'||event==='SIGNED_IN'&&next?.user?.id!==owner))view.setTimeout(()=>{if(!closed)view.location.reload();},0);});sub=result.data.subscription;}
    const {data,error}=await client.auth.getSession();if(error)throw error;
    if(!data.session)return null;
    const checked=await client.auth.getUser();
    if(checked.error)throw checked.error;
    const user=checked.data.user;
-   if(!user||user.app_metadata?.provider!=='google')return null;
-   return {id:user.id,token:data.session.access_token};
+   if(closed||!user||user.app_metadata?.provider!=='google'||(owner&&owner!==user.id))return null;
+   owner=user.id;return {id:user.id,token:data.session.access_token};
   };
-  return mountVerifiedAcademy(host,{mode:options.lessonId,session,request:async(action,payload,signal)=>{
+  const mounted=mountVerifiedAcademy(host,{mode:options.lessonId,session,request:async(action,payload,signal)=>{
    const current=await session();if(!current)return {status:'unauthorized'};
    return assessmentRequest(action,payload,current.token,{signal,fetcher:view.fetch.bind(view)});
   },openLogin:()=>doc.querySelector('[data-site-account]')?.click()});
+  return {...mounted,destroy(){closed=true;sub?.unsubscribe();mounted.destroy();}};
  }
  let disposed=false,inner=null,subscription=null,client=null,user=null,accountState={completed:[]},syncFailed=false;
  const abort=new view.AbortController();

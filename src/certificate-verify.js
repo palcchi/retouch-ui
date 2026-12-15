@@ -8,7 +8,7 @@ export function mountVerification(root,{lookup=verifyCertificate}={}){
   if(!validCode(code)){message('Enter a valid certificate ID.');return;}
   message('Checking certificate…');
   try{
-   const r=await lookup(code,{signal:controller.signal,fetcher:view.fetch.bind(view)});if(id!==epoch)return;
+   const r=await lookup(code,{signal:controller.signal,fetcher:view.fetch?.bind(view)||fetch});if(id!==epoch)return;
    if(r.valid===false){message('No active certificate matches this ID.');return;}
    if(r.valid!==true)throw Error('Unexpected verification response');
    message('Certificate verified.');

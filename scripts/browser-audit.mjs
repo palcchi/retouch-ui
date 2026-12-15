@@ -41,6 +41,22 @@ for(const width of [320,390,768,1024,1440]){
   tasks.push(task);
  }
 }
+// Exercise the actual account routes without real Google credentials.
+for(const width of [320,390,768,1440]){
+ const viewport={width,height:844};
+ tasks.push({id:'verified-exam-guest',path:'#/learn/cases/exam',ready:'.verified-page h1',viewport,screenshot:true,exercise:async page=>{await page.getByText('Sign in with Google to take a verified assessment',{exact:false}).waitFor();}});
+ tasks.push({id:'certificate-fixture',path:'#/learn/cases/certificates',ready:'.verified-page h1',viewport,screenshot:true,exercise:async page=>{
+  await page.evaluate(async()=>{
+   const {mountVerifiedAcademy}=await import(new URL('src/academy-verified.js',document.baseURI).href);
+   const host=document.createElement('div');document.querySelector('#main').replaceChildren(host);
+   mountVerifiedAcademy(host,{mode:'certificates',session:async()=>({id:'qa'}),request:async()=>({status:'ok',certificates:[{code:'00000000-0000-0000-0000-000000000001',display_name:'QA fixture — not issued',score:80,issued_at:'2026-12-15T00:00:00Z',revoked:false}]})});
+  });
+  await page.locator('.certificate-sheet svg').waitFor({state:'visible'});
+  assert.match(await page.locator('.certificate-sheet').innerText(),/QA fixture/);
+  if(width===1440){const pdf=await page.pdf({path:out+'/certificate-fixture-not-issued.pdf',preferCSSPageSize:true,printBackground:true});assert.equal(pdf.subarray(0,5).toString(),'%PDF-');}
+ }});
+ tasks.push({id:'public-verify',path:'verify/',ready:'[data-verification] h1',viewport,screenshot:true});
+}
 // Every standalone specimen is loaded on a narrow and a wide viewport.
 // Intentionally scrollable demonstrations are reported, not automatically treated as failures.
 for(const demo of catalog)for(const width of [390,1280])tasks.push({id:demo.id,path:'examples/'+demo.id+'.html',ready:'#demo-root',viewport:{width,height:width===390?844:900},screenshot:width===390});

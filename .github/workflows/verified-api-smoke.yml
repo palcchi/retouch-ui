@@ -1,0 +1,23 @@
+name: Verified assessment API smoke
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - 'src/academy-verified*'
+      - 'src/academy-config.js'
+      - 'scripts/verified-api-smoke.mjs'
+      - '.github/workflows/verified-api-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check read-only deployed API contract
+        run: node scripts/verified-api-smoke.mjs
