@@ -41,6 +41,19 @@ for(const width of [320,390,768,1024,1440]){
   tasks.push(task);
  }
 }
+// Inspect the dashboard and a real completed design-system lab at each responsive width.
+for(const width of [320,390,768,1024,1440]){
+ const viewport={width,height:844};
+ tasks.push({id:'learning-dashboard',path:'#/learn/cases/dashboard',ready:'.learning-dashboard',viewport,screenshot:true});
+ tasks.push({id:'design-systems',path:'#/learn/cases/ui-design',ready:'.ds-overview',viewport,screenshot:true});
+ tasks.push({id:'design-lab',path:'#/learn/cases/design-type',ready:'.ds-lab',viewport,screenshot:true,exercise:async page=>{
+  await page.evaluate(()=>{localStorage.removeItem('retouch.design-systems.v1');});await page.reload();
+  const set=async(k,v)=>page.locator('[data-ds-key="'+k+'"]').evaluate((el,value)=>{el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));},String(v));
+  await set('titleSize',32);await set('bodySize',16);
+  await page.locator('[data-ds-action="check"]').click();await page.locator('[data-ds-action="next"]').waitFor();
+  assert.match(await page.locator('[data-ds-feedback]').innerText(),/Meets the brief/);
+ }});
+}
 // Exercise the actual account routes without real Google credentials.
 for(const width of [320,390,768,1440]){
  const viewport={width,height:844};

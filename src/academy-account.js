@@ -1,3 +1,6 @@
+import {mountDesignSystems} from './design-systems.js';
+import {mountLearningDashboard} from './learning-dashboard.js';
+import {normalizeDesignProgress,designProgressKey,designModules} from './design-systems-data.js';
 import {mountAcademy,normalizeProgress} from './academy.js';
 
 import {GOOGLE_CLIENT_ID,SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,ACADEMY_ORIGIN} from './academy-config.js';
@@ -7,6 +10,7 @@ import {assessmentRequest} from './academy-verified-api.js';
 const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0';
 const GIS='https://accounts.google.com/gsi/client';
 const VERSION='foundations-v1';
+const DESIGN_VERSION='design-systems-v1';
 const GUEST_KEY='retouch.academy.v1';
 const AUTH_KEY='retouch.auth.v1';
 // Storage only decides whether a session check is needed. It never authorizes access.
@@ -40,6 +44,13 @@ const read=(view,key)=>{try{return normalizeProgress(JSON.parse(view.localStorag
 const put=(view,key,state)=>{try{view.localStorage.setItem(key,JSON.stringify(normalizeProgress(state)));return true;}catch{return false;}};
 const merge=(...states)=>normalizeProgress({completed:states.flatMap(s=>s?.completed||[])});
 export const accountKey=id=>GUEST_KEY+'.'+id;
+const readDesign=(view,id)=>{try{return normalizeDesignProgress(JSON.parse(view.localStorage.getItem(designProgressKey(id))||'{}'));}catch{return {completed:[]};}};
+const putDesign=(view,id,state)=>{try{view.localStorage.setItem(designProgressKey(id),JSON.stringify(normalizeDesignProgress(state)));return true;}catch{return false;}};
+const mergeDesign=(...states)=>normalizeDesignProgress({completed:states.flatMap(s=>s?.completed||[])});
+export function splitLearningProgress(rows){
+ const ordered=Array.isArray(rows)?rows:[];
+ return {foundations:normalizeProgress({completed:ordered.filter(r=>r.course_version===VERSION).map(r=>r.case_id)}),design:normalizeDesignProgress({completed:ordered.filter(r=>r.course_version===DESIGN_VERSION).map(r=>r.case_id)})};
+}
 export function mountAcademyAccount(host,options={}){
  const doc=host.ownerDocument,view=doc.defaultView;
  if(['exam','certificates','certificate-preview'].includes(options.lessonId)){
@@ -63,25 +74,50 @@ export function mountAcademyAccount(host,options={}){
   },openLogin:()=>doc.querySelector('[data-site-account]')?.click()});
   return {...mounted,destroy(){closed=true;sub?.unsubscribe();mounted.destroy();}};
  }
- let disposed=false,inner=null,subscription=null,client=null,user=null,accountState={completed:[]},syncFailed=false;
+ let disposed=false,inner=null,subscription=null,client=null,user=null,accountState={completed:[]},designState={completed:[]},syncFailed=false;
+ const pending=new Set();const failedVersions=new Set();let loadingFailed=false;
  const abort=new view.AbortController();
+ const isDesign=options.lessonId==='ui-design'||designModules.some(m=>m.id===options.lessonId);
+ const isDashboard=options.lessonId==='dashboard';
  const overview=!options.lessonId||!['fundamentals','hierarchy','layout','components','motion','accessibility','flows','assessment'].includes(options.lessonId);
  const supported=enabledOrigins.has(view.location.origin);
  function status(message){const el=host.querySelector('[data-academy-account-status]');if(el)el.textContent=message;}
  function show(state,account){
-  if(disposed)return;inner?.destroy();inner=mountAcademy(host,{...options,account});
+  if(disposed)return;inner?.destroy();inner=(isDashboard?mountLearningDashboard:isDesign?mountDesignSystems:mountAcademy)(host,{...options,account});
  }
- async function sync(state){
-  if(!user||!client)return;
-  const id=user.id;accountState=merge(accountState,state);put(view,accountKey(id),accountState);
-  const snapshot=accountState.completed;
-  if(!snapshot.length)return;
-  const rows=snapshot.map(case_id=>({user_id:id,course_version:VERSION,case_id}));
+ async function syncVersion(version,state){
+  if(!user||!client)return false;
+  const id=user.id;
+  const isDesignVersion=version===DESIGN_VERSION;
+  if(isDesignVersion){designState=mergeDesign(designState,state);putDesign(view,id,designState);}
+  else{accountState=merge(accountState,state);put(view,accountKey(id),accountState);}
+  const snapshot=(isDesignVersion?designState:accountState).completed;
+  if(!snapshot.length)return true;
+  const operation={version};pending.add(operation);
   try{
+   const rows=snapshot.map(case_id=>({user_id:id,course_version:version,case_id}));
    const {error}=await client.from('academy_progress').upsert(rows,{onConflict:'user_id,course_version,case_id',ignoreDuplicates:true});
    if(error)throw error;
-   if(!disposed&&user?.id===id){syncFailed=false;status('Progress synced to your Google account.');}
-  }catch{if(!disposed&&user?.id===id){syncFailed=true;status('Cloud sync unavailable. Your local account progress is retained.');options.notify?.('Progress saved locally; cloud sync will retry next time.');}}
+   failedVersions.delete(version);
+   return true;
+  }catch{
+   failedVersions.add(version);
+   if(!disposed&&user?.id===id)options.notify?.('Progress saved locally; cloud sync will retry next time.');
+   return false;
+  }finally{
+   pending.delete(operation);syncFailed=loadingFailed||failedVersions.size>0;
+   if(!disposed&&user?.id===id)status(syncFailed?'Cloud sync unavailable. Your local account progress is retained.':pending.size?'Syncing progress…':'Progress synced to your Google account.');
+  }
+ }
+ const sync=state=>syncVersion(VERSION,state);
+ const syncDesign=state=>syncVersion(DESIGN_VERSION,state);
+ async function loadProgress(){
+  const {data:rows,error}=await client.from('academy_progress').select('case_id,course_version,completed_at').eq('user_id',user.id).in('course_version',[VERSION,DESIGN_VERSION]).order('completed_at',{ascending:true});
+  if(error)throw error;
+  const result=splitLearningProgress(rows);
+  accountState=merge(result.foundations,accountState);designState=mergeDesign(result.design,designState);
+  put(view,accountKey(user.id),accountState);putDesign(view,user.id,designState);
+  loadingFailed=false;syncFailed=failedVersions.size>0;
  }
  function accountPanel(node){
   if(!overview||!node||disposed)return;
@@ -93,12 +129,16 @@ export function mountAcademyAccount(host,options={}){
   section.append(heading,msg);node.append(section);
   if(user){
    const email=doc.createElement('small');email.textContent=user.email||'Google account';section.append(email);
-   if(read(view,GUEST_KEY).completed.length){
+   if(read(view,GUEST_KEY).completed.length||readDesign(view,null).completed.length){
     const importButton=doc.createElement('button');importButton.className='academy-secondary';importButton.textContent='Import guest progress';
-    importButton.onclick=async()=>{importButton.disabled=true;await sync(read(view,GUEST_KEY));if(!disposed&&!syncFailed){try{view.localStorage.removeItem(GUEST_KEY);}catch{}show(accountState,makeAccount());}else if(!disposed)importButton.disabled=false;};section.append(importButton);
+    importButton.onclick=async()=>{
+     importButton.disabled=true;
+     const [foundationOK,designOK]=await Promise.all([sync(read(view,GUEST_KEY)),syncDesign(readDesign(view,null))]);
+     if(!disposed){try{if(foundationOK)view.localStorage.removeItem(GUEST_KEY);if(designOK)view.localStorage.removeItem(designProgressKey());}catch{}show(accountState,makeAccount());}
+    };section.append(importButton);
    }
    const cert=doc.createElement('a');cert.href='#/learn/cases/certificates';cert.className='academy-secondary';cert.textContent='My certificates';section.append(cert);
-   if(syncFailed){const retry=doc.createElement('button');retry.className='academy-secondary';retry.textContent='Retry sync';retry.onclick=async()=>{retry.disabled=true;await sync(accountState);if(!disposed)show(accountState,makeAccount());};section.append(retry);}
+   if(syncFailed){const retry=doc.createElement('button');retry.className='academy-secondary';retry.textContent='Retry sync';retry.onclick=async()=>{retry.disabled=true;try{await loadProgress();}catch{loadingFailed=true;syncFailed=true;}await Promise.all([sync(accountState),syncDesign(designState)]);if(!disposed)show(accountState,makeAccount());};section.append(retry);}
    const logout=doc.createElement('button');logout.className='academy-secondary';logout.textContent='Sign out';
    logout.onclick=async()=>{logout.disabled=true;try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;view.google?.accounts?.id?.disableAutoSelect();view.location.reload();}catch{logout.disabled=false;status('Could not sign out. Please retry.');}};section.append(logout);
   }else if(supported){
@@ -106,7 +146,7 @@ export function mountAcademyAccount(host,options={}){
    activate.onclick=()=>doc.querySelector('[data-site-account]')?.click();
   }else{msg.textContent=supported?'Account service is unavailable. Reload to retry; guest practice remains available.':'Google sign-in is available on the configured Retouch UI website.';}
  }
- function makeAccount(){return {userId:user?.id||null,progress:user?accountState:undefined,onProgress:sync,renderAccount:accountPanel};}
+ function makeAccount(){return {userId:user?.id||null,progress:user?accountState:undefined,designProgress:user?designState:undefined,onProgress:sync,onDesignProgress:syncDesign,renderAccount:accountPanel};}
  async function init(){
   if(!supported||!hasStoredSession(view)){show(null,makeAccount());return;}
   host.innerHTML='<p role="status" class="academy-note">Opening your learning space…</p>';
@@ -120,20 +160,18 @@ export function mountAcademyAccount(host,options={}){
     if(checked.error||!checked.data.user)throw new Error('Session verification failed.');
     user=checked.data.user;
     if(user.app_metadata?.provider!=='google'){await client.auth.signOut({scope:'local'});user=null;throw new Error('Google account required.');}
-    accountState=read(view,accountKey(user.id));
-    try{const {data:rows,error:loadError}=await client.from('academy_progress').select('case_id').eq('user_id',user.id).eq('course_version',VERSION);
-     if(loadError)throw loadError;accountState=merge(accountState,{completed:rows.map(r=>r.case_id)});put(view,accountKey(user.id),accountState);
-    }catch{syncFailed=true;}
+    accountState=read(view,accountKey(user.id));designState=readDesign(view,user.id);
+    try{await loadProgress();}catch{loadingFailed=true;syncFailed=true;}
     if(disposed)return;
    }
    const result=client.auth.onAuthStateChange((event,session)=>{if(!disposed&&((event==='SIGNED_OUT'&&user)||(event==='SIGNED_IN'&&session?.user?.id!==user?.id)))view.setTimeout(()=>{if(!disposed)view.location.reload();},0);});
    subscription=result.data.subscription;
   }catch{client=null;user=null;syncFailed=true;}
   if(disposed)return;
-  show(accountState,makeAccount());if(user)void sync(accountState);
+  show(accountState,makeAccount());if(user)void Promise.all([sync(accountState),syncDesign(designState)]);
  }
  void init();
- return {title:'UI/UX Foundations',focused:!overview,updateSettings(){inner?.updateSettings();},destroy(){disposed=true;abort.abort();subscription?.unsubscribe();inner?.destroy();}};
+ return {title:isDashboard?'My learning':isDesign?'UI Design & Design Systems':'UI/UX Foundations',focused:!overview,updateSettings(){inner?.updateSettings();},destroy(){disposed=true;abort.abort();subscription?.unsubscribe();inner?.destroy();}};
 }
 
 /** Global entry point; keep Google credentials out of app storage and preserve the current route. */
@@ -172,7 +210,7 @@ export function mountNavbarAccount(button,{notify=()=>{}}={}){
   if(!supported){say('Sign-in is available at retouch.valliant.works.');const link=doc.createElement('a');link.href='https://retouch.valliant.works/';link.textContent='Open Retouch UI';body.append(link);return;}
   if(user){
    const email=doc.createElement('p');email.className='site-account-email';email.textContent=user.email||'Google account';
-   const link=doc.createElement('a');link.href='#/learn';link.textContent='My learning';link.className='academy-secondary';link.onclick=()=>dialog.close();
+   const link=doc.createElement('a');link.href='#/learn/cases/dashboard';link.textContent='My learning';link.className='academy-secondary';link.onclick=()=>dialog.close();
    const logout=action('Sign out',async()=>{logout.disabled=true;try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;view.google?.accounts?.id?.disableAutoSelect();view.location.reload();}catch{logout.disabled=false;say('Could not sign out. Try again.');}});
    const cert=doc.createElement('a');cert.href='#/learn/cases/certificates';cert.textContent='My certificates';cert.className='academy-secondary';cert.onclick=()=>dialog.close();body.append(email,link,cert,logout);return;
   }
