@@ -5,7 +5,7 @@ const toggle=(key,label,initial,pass)=>({key,label,type:'toggle',initial,pass:[p
 const task=(title,brief,hint,kind,controls,example)=>({title,brief,hint,kind,controls,example});
 const types=[
  task('Make the headline lead','Set the headline between 28 and 36 px, and body text between 15 and 18 px.','Use scale to separate the title from reading text.','editorial',[range('titleSize','Headline',16,48,1,18,[28,36]),range('bodySize','Body',10,24,1,12,[15,18])],'type-scale'),
- task('Readable line length','Keep the paragraph between 45 and 65 characters per line at the desktop sample width.','Line length is a measure, not a fixed page width.','editorial',[range('measure','Text measure',25,85,5,85,[45,65],'ch')],'editorial-layout'),
+ task('Readable line length','Set the maximum paragraph measure between 45 and 65 ch.','Line length is a measure, not a fixed page width.','editorial',[range('measure','Text measure',25,85,5,85,[45,65],'ch')],'editorial-layout'),
  task('Give text breathing room','Use body line height between 1.5 and 1.7.','Dense text needs room between baselines.','editorial',[range('leading','Line height',1,2,0.1,1.1,[1.5,1.7],'×')],'type-scale'),
  task('Align financial figures','Enable tabular digits and align amounts at the right edge.','Matching digit widths and a common edge help comparison.','numbers',[toggle('tabular','Tabular digits',false,true),select('align','Amount alignment',['Left','Center','Right'],0,2)],'type-scale'),
  task('Keep labels secondary','Use a 12–14 px label and a 22–28 px value.','The actual value should be easier to find than its label.','metric',[range('labelSize','Label',10,24,1,20,[12,14]),range('valueSize','Value',14,36,1,16,[22,28])],'visual-language-lab')

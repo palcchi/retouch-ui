@@ -44,14 +44,27 @@ export function mountDesignSystems(host,{lessonId,account,notify=()=>{}}={}){
  try{state=normalizeDesignProgress(account?.userId?account.designProgress:JSON.parse(view.localStorage.getItem(key)||'{}'));}catch{state={completed:[]};}
  const module=designModules.find(m=>m.id===lessonId);
  let index=module?Math.max(0,module.cases.findIndex(q=>!state.completed.includes(q.id))):0;
- let values=module?initialDesignValues(module.cases[index]):{},checked=false,passed=false,finished=false,hint=false,pipCleanup=()=>{};
+ let values=module?initialDesignValues(module.cases[index]):{},checked=false,passed=false,finished=false,hint=false,pipCleanup=()=>{},stageObserver=null;
  const q=()=>module.cases[index];
  const save=()=>{try{view.localStorage.setItem(key,JSON.stringify(state));}catch{notify('Progress is available only in this session.');}if(account?.userId)void account.onDesignProgress?.(state);};
  const href=m=>'#/learn/cases/'+m;
  host.classList.add('academy-page');
- function updatePreview(){const stage=host.querySelector('[data-ds-stage]');if(stage)stage.innerHTML=designSpecimen(q(),values);}
+ function fitPreview(){
+  const stage=host.querySelector('[data-ds-stage]'),win=stage?.querySelector('.ds-window');
+  if(!win||!Object.hasOwn(values,'viewport'))return;
+  const width=values.viewport;
+  const available=Math.max(1,stage.clientWidth-26);
+  const factor=Math.min(1,available/width);
+  if(view.CSS?.supports('zoom','0.8')){win.style.width=width+'px';win.style.maxWidth='none';win.style.zoom=String(factor);}
+  const note=stage.querySelector('[data-ds-width]');if(note)note.textContent=width+' px sample · '+(factor<1?'scaled to fit':'actual size');
+ }
+ function updatePreview(){
+  const stage=host.querySelector('[data-ds-stage]');if(!stage)return;
+  stage.innerHTML=(Object.hasOwn(values,'viewport')?'<span class="ds-width-note" data-ds-width></span>':'')+designSpecimen(q(),values);
+  fitPreview();
+ }
  function render(focus=false){
-  pipCleanup();
+  pipCleanup();stageObserver?.disconnect();stageObserver=null;
   if(!module||finished){
    const total=state.completed.length;
    host.innerHTML='<section class="academy-overview ds-overview"><div class="learning-breadcrumb"><a href="#/learn/cases/dashboard">← My learning</a><a href="#/learn">Foundations</a></div><div class="academy-hero"><div><span class="academy-kicker">COURSE 02 · INTERMEDIATE</span><h1>'+ (finished?'Module complete':'UI Design &amp; Design Systems')+'</h1><p>'+ (finished?'Apply your new skills to another module.':'Build precise, consistent interfaces by editing real design specimens.')+'</p><a class="academy-primary" href="'+href((designModules.find(m=>m.cases.some(q=>!state.completed.includes(q.id)))||designModules[0]).id)+'">'+(total?'Continue practice':'Start practice')+'</a></div>'+pipMarkup({className:'academy-hero-pip',label:'Pip',mood:finished?'celebrate':'happy'})+'</div><div data-academy-account></div><div class="academy-progress"><span>'+total+' / '+designCases.length+' practical labs</span><progress max="'+designCases.length+'" value="'+total+'"></progress></div><h2>Six modules</h2><div class="academy-modules">'+designModules.map((m,i)=>{const n=m.cases.filter(q=>state.completed.includes(q.id)).length;return '<a class="academy-module" href="'+href(m.id)+'"><span class="academy-index">0'+(i+1)+'</span><div><strong>'+e(m.title)+'</strong><small>'+n+' / '+m.cases.length+' labs</small></div><span aria-hidden="true">'+(n===m.cases.length?'✓':'→')+'</span></a>';}).join('')+'</div><p class="academy-note">Practice course · no verified certificate is issued.</p></section>';
@@ -59,6 +72,7 @@ export function mountDesignSystems(host,{lessonId,account,notify=()=>{}}={}){
    const task=q();
    host.innerHTML='<section class="ds-lab"><div class="learning-breadcrumb"><a href="#/learn/cases/ui-design">← Design systems</a><span>'+e(module.title)+' · '+(index+1)+' / '+module.cases.length+'</span></div><div class="ds-lab-heading"><div><span class="academy-kicker">PRACTICAL LAB</span><h1>'+e(task.title)+'</h1><p>'+e(task.brief)+'</p></div>'+pipMarkup({className:'academy-pip',label:'Pip',mood:'happy'})+'</div><progress value="'+(index+1)+'" max="'+module.cases.length+'" aria-label="Lab position"></progress><div class="ds-lab-grid"><section class="ds-stage" aria-label="Live design specimen" data-ds-stage></section><section class="ds-control-panel"><h2>Adjust the design</h2>'+task.controls.map(c=>controlMarkup(c,values)).join('')+'<div class="ds-lab-tools"><button class="academy-secondary" data-ds-action="reset">Reset</button><button class="academy-secondary" data-ds-action="hint" aria-expanded="'+hint+'">Pip hint</button></div>'+(hint?'<p class="ds-hint">'+e(task.hint)+'</p>':'')+'<p class="ds-feedback" data-ds-feedback role="status">'+(checked?(passed?'✓ Meets the brief. Nice work.':'Not quite. Check the brief and adjust your design.'):'')+'</p><div class="ds-lab-tools">'+(index?'<button class="academy-secondary" data-ds-action="back">Back</button>':'')+'<button class="academy-primary" data-ds-action="'+(passed?'next':'check')+'">'+(passed?(index===module.cases.length-1?'Finish module':'Next lab'):'Check design')+'</button></div><a class="ds-related" href="#/example/'+task.example+'">Explore '+e(byId.get(task.example)?.title||'related example')+' ↗</a></section></div></section>';
    updatePreview();
+   if(view.ResizeObserver){stageObserver=new view.ResizeObserver(fitPreview);stageObserver.observe(host.querySelector('[data-ds-stage]'));}
   }
   account?.renderAccount?.(host.querySelector('[data-academy-account]'));
   pipCleanup=bindPip(host,{signal:abort.signal});
@@ -83,5 +97,5 @@ export function mountDesignSystems(host,{lessonId,account,notify=()=>{}}={}){
   else if(action==='back'&&index>0)index--;else return;
   values=initialDesignValues(q());checked=passed=hint=false;render(true);
  },{signal:abort.signal});
- render();return {title:module?.title||'UI Design & Design Systems',focused:false,updateSettings(){},destroy(){abort.abort();pipCleanup();host.classList.remove('academy-page');}};
+ render();return {title:module?.title||'UI Design & Design Systems',focused:false,updateSettings(){},destroy(){abort.abort();stageObserver?.disconnect();pipCleanup();host.classList.remove('academy-page');}};
 }

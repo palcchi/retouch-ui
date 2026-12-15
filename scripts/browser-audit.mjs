@@ -54,6 +54,34 @@ for(const width of [320,390,768,1024,1440]){
   assert.match(await page.locator('[data-ds-feedback]').innerText(),/Meets the brief/);
  }});
 }
+// Solve every design lab from its actual visible controls on narrow and wide layouts.
+for(const slug of ['type','tokens','spacing','components','responsive','quality'])for(const width of [390,1440]){
+ tasks.push({id:'design-module-'+slug,path:'#/learn/cases/design-'+slug,ready:'.ds-lab',viewport:{width,height:844},screenshot:true,exercise:async page=>{
+  await page.evaluate(()=>localStorage.removeItem('retouch.design-systems.v1'));await page.reload();
+  const cases=await page.evaluate(async slug=>{
+   const {designModules}=await import(new URL('src/design-systems-data.js',document.baseURI).href);
+   return designModules.find(m=>m.id==='design-'+slug).cases;
+  },slug);
+  for(let i=0;i<cases.length;i++){
+   const q=cases[i];await page.locator('.ds-lab-heading h1').filter({hasText:q.title}).waitFor();
+   await page.locator('[data-ds-action="check"]').click();
+   assert.match(await page.locator('[data-ds-feedback]').innerText(),/Not quite/);
+   for(const c of q.controls){
+    const control=page.locator('[data-ds-key="'+c.key+'"]');
+    if(c.type==='toggle')await control.setChecked(c.pass[0]);
+    else if(c.type==='select')await control.selectOption(String(c.pass[0]));
+    else await control.evaluate((el,value)=>{el.value=String(value);el.dispatchEvent(new Event('input',{bubbles:true}));},c.pass[0]);
+   }
+   await page.locator('[data-ds-action="check"]').click();
+   await page.locator('[data-ds-action="next"]').waitFor();
+   assert.match(await page.locator('[data-ds-feedback]').innerText(),/Meets the brief/);
+   await page.locator('[data-ds-action="next"]').click();
+  }
+  await page.locator('.ds-overview h1').filter({hasText:'Module complete'}).waitFor();
+  const count=await page.evaluate(()=>JSON.parse(localStorage.getItem('retouch.design-systems.v1')).completed.length);
+  assert.equal(count,5);
+ }});
+}
 // Exercise the actual account routes without real Google credentials.
 for(const width of [320,390,768,1440]){
  const viewport={width,height:844};
