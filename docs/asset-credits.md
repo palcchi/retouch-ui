@@ -100,3 +100,7 @@ Field Notes is an original synthesized track created for the Retouch UI Audio pl
 - [camera-images.js](../src/demos/camera-images.js) contains four resized WebP stills from the asset's preview and front, side, and top renders.
 - [camera-mesh.js](../src/demos/camera-mesh.js) contains quantized positions, normals, and UVs, original triangle indices, and a reduced WebP diffuse texture from the 1K glTF package. It retains the two original mesh groups. The sample viewer supplies its own simplified lighting and opaque lens finish.
 - The published studies render these embedded derivatives without requesting assets from the source site.
+
+## Certificate verification QR
+
+[QR Code Generator for JavaScript](https://github.com/kazuhikoarase/qrcode-generator/tree/js2.0.4) by Kazuhiko Arase, release js2.0.4, is vendored unmodified in `src/vendor/qrcode.js` (upstream blob `444522524987df3a4e37c2a5150dc5c8a052bd44`). Its full MIT notice is in `licenses/QRCode-Generator-MIT.txt`. QR encoding runs locally when the certificate is displayed. It does not send the certificate ID to a third-party QR service.
