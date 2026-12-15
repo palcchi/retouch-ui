@@ -14,7 +14,8 @@ test('the credits page gives reusable linked attribution and resolves every bund
     assert.equal(snippet.window.document.querySelector('a').textContent,'Built with Retouch UI');snippet.window.close();
     assert.match(doc.querySelector('[aria-label="Copy Markdown credit"]').dataset.copy,/\[Retouch UI\]\(https:\/\/palcchi.github.io\/retouch-ui\/\)/);
     for(const link of doc.querySelectorAll('a[href^="./"]'))await access(new URL('../'+link.getAttribute('href').slice(2),import.meta.url));
-    assert.equal(doc.querySelectorAll('.credits-inventory tbody tr').length,6);
+    assert.equal(doc.querySelectorAll('.credits-inventory tbody tr').length,7);
+    assert.ok(doc.querySelector('.credits-inventory a[href="./licenses/QRCode-Generator-MIT.txt"]'));
   }finally{dom.window.close();}
 });
 
