@@ -5,7 +5,7 @@ import {JSDOM} from 'jsdom';
 import {modules,courseProgram} from '../src/academy-data.js';
 import {reviewCases,passingScore} from '../src/academy-review.js';
 import {mountAcademy,normalizeProgress,practicePass,reviewScore,correctOrder,shuffledReview} from '../src/academy.js';
-import {createNonce,accountKey,mountNavbarAccount} from '../src/academy-account.js';
+import {createNonce,accountKey,mountNavbarAccount,mountAcademyAccount,hasStoredSession} from '../src/academy-account.js';
 
 test('70 practice cases and 20 separate review questions',()=>{
  const cases=modules.flatMap(m=>m.cases);
@@ -80,4 +80,16 @@ test('shuffled practice assessment scores against the displayed answers',()=>{
  assert.notDeepEqual(cases.map(q=>q.id),reviewCases.map(q=>q.id));
  for(const q of cases){const original=reviewCases.find(x=>x.id===q.id);assert.equal(q.options[q.answer],original.options[original.answer]);}
  assert.equal(reviewScore(Object.fromEntries(cases.map(q=>[q.id,q.answer])),cases),100);
+});
+
+test('guests can immediately enter Academy on the configured origin without loading authentication scripts',()=>{
+ const dom=new JSDOM('<main></main>',{url:'https://retouch.valliant.works/'});
+ const host=dom.window.document.querySelector('main');
+ const mounted=mountAcademyAccount(host);
+ try{
+  assert.equal(hasStoredSession(dom.window),false);
+  assert.ok(host.querySelector('.academy-overview'));
+  assert.equal(dom.window.document.querySelectorAll('script').length,0);
+  assert.match(host.textContent,/Continue as a guest/);
+ }finally{mounted.destroy();dom.window.close();}
 });

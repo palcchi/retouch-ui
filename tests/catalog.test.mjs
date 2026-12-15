@@ -4,6 +4,7 @@ import { Script } from 'node:vm';
 import { access, readFile } from 'node:fs/promises';
 import { demos, byId, sourceModules } from '../src/catalog.js';
 import { buildDemoDocument } from '../src/runtime.js';
+import { playgroundAssetRoot,resolveDemoAssets } from '../src/playground-assets.js';
 import { renderGuide, renderSkill, renderTokens } from '../src/content.js';
 
 // These are artifact checks, not a browser, visual, or WCAG conformance audit.
@@ -90,8 +91,8 @@ test('each downloaded example includes its actual markup, styles, and executable
     assert.match(html, /^<!doctype html>/i, `${demo.id}: Export is not a complete HTML document.`);
     assert.match(html, /<meta\s+charset="utf-8"/i, `${demo.id}: Unicode copy needs an explicit charset.`);
     assert.match(html, /name="viewport"/, `${demo.id}: Responsive metadata is missing.`);
-    assert.ok(html.includes(demo.html), `${demo.id}: Export must contain the actual preview markup.`);
-    assert.ok(html.includes(demo.css), `${demo.id}: Export must contain the actual preview styles.`);
+    assert.ok(html.includes(resolveDemoAssets(demo.html,playgroundAssetRoot())), `${demo.id}: Export must contain the actual preview markup.`);
+    assert.ok(html.includes(resolveDemoAssets(demo.css,playgroundAssetRoot())), `${demo.id}: Export must contain the actual preview styles.`);
     assert.equal(typeof demo.setup, 'function', `${demo.id}: Example has no executable setup.`);
     assert.doesNotMatch(html, /<script\b[^>]*\bsrc\s*=/i, `${demo.id}: Standalone exports must not depend on an unbundled script.`);
     assert.doesNotMatch(html, /<link\b[^>]*\brel=["']stylesheet["']/i, `${demo.id}: Standalone exports must include their CSS.`);

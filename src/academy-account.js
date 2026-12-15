@@ -7,6 +7,9 @@ const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0';
 const GIS='https://accounts.google.com/gsi/client';
 const VERSION='foundations-v1';
 const GUEST_KEY='retouch.academy.v1';
+const AUTH_KEY='retouch.auth.v1';
+// Storage only decides whether a session check is needed. It never authorizes access.
+export function hasStoredSession(view){try{return Boolean(view.localStorage.getItem(AUTH_KEY));}catch{return true;}}
 const enabledOrigins=new Set(['https://retouch.valliant.works']);
 const scripts=new Map();
 let clientPromise;
@@ -22,7 +25,7 @@ function script(doc,url){
 }
 async function getClient(doc){
  if(!clientPromise){clientPromise=(async()=>{await script(doc,SDK);
-  return doc.defaultView.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'retouch.auth.v1'}});
+  return doc.defaultView.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:AUTH_KEY}});
  })();clientPromise.catch(()=>{clientPromise=null;});}
  return clientPromise;
 }
@@ -74,14 +77,14 @@ export function mountAcademyAccount(host,options={}){
    }
    const logout=doc.createElement('button');logout.className='academy-secondary';logout.textContent='Sign out';
    logout.onclick=async()=>{logout.disabled=true;try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;view.google?.accounts?.id?.disableAutoSelect();view.location.reload();}catch{logout.disabled=false;status('Could not sign out. Please retry.');}};section.append(logout);
-  }else if(client&&supported){
+  }else if(supported){
    const activate=doc.createElement('button');activate.className='academy-secondary';activate.textContent='Sign in with Google';section.append(activate);
    activate.onclick=()=>doc.querySelector('[data-site-account]')?.click();
   }else{msg.textContent=supported?'Account service is unavailable. Reload to retry; guest practice remains available.':'Google sign-in is available on the configured Retouch UI website.';}
  }
  function makeAccount(){return {userId:user?.id||null,progress:user?accountState:undefined,onProgress:sync,renderAccount:accountPanel};}
  async function init(){
-  if(!supported){show(null,makeAccount());return;}
+  if(!supported||!hasStoredSession(view)){show(null,makeAccount());return;}
   host.innerHTML='<p role="status" class="academy-note">Opening your learning space…</p>';
   try{
    client=await getClient(doc);
@@ -150,6 +153,7 @@ export function mountNavbarAccount(button,{notify=()=>{}}={}){
    body.append(email,link,logout);return;
   }
   const intro=doc.createElement('p');intro.textContent='Keep your learning progress across devices. You can also continue as a guest.';body.append(intro);
+  const legal=doc.createElement('p');legal.className='site-account-legal';legal.innerHTML='By continuing, review the <a href="./privacy/" target="_blank" rel="noopener">Privacy notice</a> and <a href="./terms/" target="_blank" rel="noopener">Terms of use</a>.';body.append(legal);
   say('Loading Google sign-in…');
   try{
    await script(doc,GIS);
@@ -160,9 +164,9 @@ export function mountNavbarAccount(button,{notify=()=>{}}={}){
     if(epoch!==opened||!dialog.open||busy||!response.credential)return;
     busy=true;say('Signing in…');
     try{const {error}=await client.auth.signInWithIdToken({provider:'google',token:response.credential,nonce:nonce.raw});if(error)throw error;view.location.reload();}
-    catch{busy=false;if(dialog.open){body.replaceChildren(intro,action('Retry Google sign-in',()=>render(++opened)));say('Google sign-in failed. Please try again.');}}
+    catch{busy=false;if(dialog.open){body.replaceChildren(intro,legal,action('Retry Google sign-in',()=>render(++opened)));say('Google sign-in failed. Please try again.');}}
    }});
-   view.google.accounts.id.renderButton(target,{theme:'outline',size:'large',text:'continue_with',shape:'rectangular',width:Math.max(180,Math.min(280,body.clientWidth||240))});
+   view.google.accounts.id.renderButton(target,{theme:doc.documentElement.dataset.theme==='dark'?'filled_black':'outline',size:'large',text:'continue_with',shape:'rectangular',width:Math.max(180,Math.min(280,body.clientWidth||240))});
    say('');
   }catch{if(epoch===opened&&dialog.open){body.append(action('Retry',()=>render(++opened)));say('Google sign-in could not load.');}}
  }
@@ -174,6 +178,6 @@ export function mountNavbarAccount(button,{notify=()=>{}}={}){
  dialog.addEventListener('close',()=>{opened++;body.replaceChildren();button.setAttribute('aria-expanded','false');if(button.isConnected&&button.offsetParent)button.focus();});
  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
  paintButton();
- if(supported){refresh().catch(()=>{});}
+ if(supported&&hasStoredSession(view)){refresh().catch(()=>{});}
  return {dialog};
 }

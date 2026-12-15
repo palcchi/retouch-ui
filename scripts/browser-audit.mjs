@@ -18,6 +18,7 @@ async function inspect(context,task){
  const result={id:task.id,viewport:task.viewport,errors,failed};
  try{
   await page.setViewportSize(task.viewport);
+  if(task.id.startsWith('lesson'))await page.addInitScript(()=>{try{localStorage.removeItem('retouch.academy.v1');}catch{}});
   await page.goto(new URL(task.path,base).href,{waitUntil:'load',timeout:20000});
   if(task.ready)await page.locator(task.ready).first().waitFor({state:'visible',timeout:12000});
   if(task.exercise)await task.exercise(page);
@@ -45,14 +46,13 @@ for(const width of [320,390,768,1024,1440]){
 for(const demo of catalog)for(const width of [390,1280])tasks.push({id:demo.id,path:'examples/'+demo.id+'.html',ready:'#demo-root',viewport:{width,height:width===390?844:900},screenshot:width===390});
 for(const target of ['react-ts','vue','svelte','nextjs','tailwind'])tasks.push({id:'framework-'+target,path:target==='nextjs'?'implementations/nextjs/examples/theme-system/':'implementations/'+target+'/?example=theme-system',viewport:{width:390,height:844},screenshot:true});
 try{
- const context=await browser.newContext({reducedMotion:'reduce',colorScheme:'light'});
- await context.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===local||url.protocol==='data:'||url.protocol==='blob:'?route.continue():route.abort();});
+ const createContext=async options=>{const context=await browser.newContext(options);await context.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===local||url.protocol==='data:'||url.protocol==='blob:'?route.continue():route.abort();});return context;};
  let cursor=0;
- await Promise.all(Array.from({length:4},async()=>{while(cursor<tasks.length){const task=tasks[cursor++];await inspect(context,task);}}));
+ await Promise.all(Array.from({length:4},async()=>{const context=await createContext({reducedMotion:'reduce',colorScheme:'light'});try{while(cursor<tasks.length){const task=tasks[cursor++];await inspect(context,task);}}finally{await context.close();}}));
  const dark=await browser.newContext({reducedMotion:'no-preference',colorScheme:'dark'});
  await dark.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===local||url.protocol==='data:'||url.protocol==='blob:'?route.continue():route.abort();});
  for(const task of tasks.filter(t=>['library','learn','lesson'].includes(t.id)&&[390,1440].includes(t.viewport.width)))await inspect(dark,{...task,id:task.id+'-dark'});
- await dark.close();await context.close();
+ await dark.close();
 }finally{
  await browser.close();
  const failures=results.filter(r=>r.error||r.errors.length||r.failed.length||r.layout?.invalidImages?.length);

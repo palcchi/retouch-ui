@@ -12,7 +12,7 @@ async function filesWithin(dir){const files=[];for(const entry of await readdir(
 const sourceFiles=await filesWithin(path.join(root,'src'));
 await rm(out,{recursive:true,force:true});
 await mkdir(path.join(out,'examples'),{recursive:true});
-for(const name of ['index.html','preview.html','favicon.svg','src','skills','licenses','assets','docs','LICENSE','ATTRIBUTION.md','NOTICE','llms.txt'])await cp(path.join(root,name),path.join(out,name),{recursive:true});
+for(const name of ['index.html','preview.html','favicon.svg','src','skills','licenses','assets','docs','privacy','terms','LICENSE','ATTRIBUTION.md','NOTICE','llms.txt'])await cp(path.join(root,name),path.join(out,name),{recursive:true});
 await buildImplementations(root,out,{compile:!process.argv.includes('--reuse-compiled')});
 const skillFiles=await projectFiles(path.join(root,'skills/retouch-ui'));
 await writeFile(path.join(out,'downloads/retouch-ui-skill.zip'),zipFiles(await Promise.all(skillFiles.map(async file=>({path:'retouch-ui/'+file,content:await readFile(path.join(root,'skills/retouch-ui',file))})))));
