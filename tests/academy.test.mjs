@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {webcrypto,createHash} from 'node:crypto';
+import {JSDOM} from 'jsdom';
+import {modules,courseProgram} from '../src/academy-data.js';
+import {reviewCases,passingScore} from '../src/academy-review.js';
+import {mountAcademy,normalizeProgress,practicePass,reviewScore,correctOrder} from '../src/academy.js';
+import {createNonce,accountKey} from '../src/academy-account.js';
+
+test('70 practice cases and 20 separate review questions',()=>{
+ const cases=modules.flatMap(m=>m.cases);
+ assert.equal(cases.length,70);assert.equal(modules.length,7);
+ assert.equal(new Set(cases.map(q=>q.id)).size,70);
+ assert.equal(reviewCases.length,20);assert.equal(passingScore,80);
+ assert.equal(new Set(reviewCases.map(q=>q.id)).size,20);
+ assert.equal(courseProgram.length,4);
+ for(const q of cases.filter(q=>q.options.length)){assert.equal(q.options.length,4);assert.ok(practicePass(q,q.answer));}
+ assert.equal(reviewScore(Object.fromEntries(reviewCases.map(q=>[q.id,q.answer]))),100);
+ assert.equal(reviewScore(Object.fromEntries(reviewCases.slice(0,16).map(q=>[q.id,q.answer]))),80);
+ assert.deepEqual(normalizeProgress({completed:['fundamentals-1','fundamentals-1','invalid']}),{completed:['fundamentals-1']});
+ assert.ok(practicePass({kind:'order'},correctOrder));
+});
+test('nonce is random and matches Supabase SHA-256 verification',async()=>{
+ const a=await createNonce(webcrypto),b=await createNonce(webcrypto);
+ assert.notEqual(a.raw,b.raw);assert.equal(a.raw.length,64);
+ assert.equal(a.hashed,createHash('sha256').update(a.raw).digest('hex'));
+});
+test('account practice progress is isolated from guest and another account',()=>{
+ const dom=new JSDOM('<main></main>',{url:'https://retouch.valliant.works/'});
+ const {window}=dom;const host=window.document.querySelector('main');
+ window.localStorage.setItem('retouch.academy.v1',JSON.stringify({completed:['fundamentals-2']}));
+ let panel=false,changes=null;
+ const controller=mountAcademy(host,{lessonId:'fundamentals',account:{userId:'learner-a',progress:{completed:[]},renderAccount:()=>{panel=true;},onProgress:s=>{changes=structuredClone(s);}}});
+ try{
+  const answer=host.querySelector('[data-choice="1"]');assert.ok(answer);
+  answer.click();host.querySelector('[data-check]').click();
+  assert.deepEqual(changes,{completed:['fundamentals-1']});
+  assert.deepEqual(JSON.parse(window.localStorage.getItem(accountKey('learner-a'))),{completed:['fundamentals-1']});
+  assert.equal(window.localStorage.getItem(accountKey('learner-b')),null);
+  assert.deepEqual(JSON.parse(window.localStorage.getItem('retouch.academy.v1')),{completed:['fundamentals-2']});
+  assert.equal(panel,true);
+ }finally{controller.destroy();window.close();}
+});
