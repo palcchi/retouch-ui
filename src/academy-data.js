@@ -1003,4 +1003,4 @@ export const modules = [
     ]
   }
 ];
-export const courseProgram = [{id:'foundations',title:'UI/UX Foundations',level:'Beginner',available:true},{id:'ui-design',title:'UI Design & Design Systems',level:'Intermediate',available:false},{id:'motion-design',title:'Interaction & Motion Design',level:'Intermediate',available:false},{id:'product-design',title:'UX Research & Product Design',level:'Advanced',available:false}];
+export const courseProgram = [{id:'foundations',title:'UI/UX Foundations',level:'Beginner',available:true},{id:'ui-design',title:'UI Design & Design Systems',level:'Intermediate',available:true},{id:'motion-design',title:'Interaction & Motion Design',level:'Intermediate',available:false},{id:'product-design',title:'UX Research & Product Design',level:'Advanced',available:false}];
