@@ -38,7 +38,7 @@ const merge=(...states)=>normalizeProgress({completed:states.flatMap(s=>s?.compl
 export const accountKey=id=>GUEST_KEY+'.'+id;
 export function mountAcademyAccount(host,options={}){
  const doc=host.ownerDocument,view=doc.defaultView;
- let disposed=false,inner=null,subscription=null,client=null,user=null,accountState={completed:[]},syncFailed=false,signing=false;
+ let disposed=false,inner=null,subscription=null,client=null,user=null,accountState={completed:[]},syncFailed=false;
  const abort=new view.AbortController();
  const overview=!options.lessonId||!['fundamentals','hierarchy','layout','components','motion','accessibility','flows','assessment'].includes(options.lessonId);
  const supported=enabledOrigins.has(view.location.origin);
@@ -99,7 +99,7 @@ export function mountAcademyAccount(host,options={}){
     }catch{syncFailed=true;}
     if(disposed)return;
    }
-   const result=client.auth.onAuthStateChange((event,session)=>{if(!disposed&&((event==='SIGNED_OUT'&&user)||(event==='SIGNED_IN'&&session?.user?.id!==user?.id)))view.setTimeout(()=>view.location.reload(),0);});
+   const result=client.auth.onAuthStateChange((event,session)=>{if(!disposed&&((event==='SIGNED_OUT'&&user)||(event==='SIGNED_IN'&&session?.user?.id!==user?.id)))view.setTimeout(()=>{if(!disposed)view.location.reload();},0);});
    subscription=result.data.subscription;
   }catch{client=null;user=null;syncFailed=true;}
   if(disposed)return;
