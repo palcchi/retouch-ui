@@ -6,7 +6,7 @@ import {mountPlayground} from './playground.js';
 import {loadLibraryPreview, mountLibraryInspector} from './library-inspector.js';
 import {renderCredits} from './credits.js';
 import {mountCourse} from './course.js';
-import {mountAcademyAccount} from './academy-account.js';
+import {mountAcademyAccount,mountNavbarAccount} from './academy-account.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -59,7 +59,7 @@ function shell(){
   $('#app').innerHTML=
     '<header class="topbar"><div class="topbar-inner"><button class="icon-button menu-button" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">'+icon('menu')+'</button>'+brand()+
     '<nav class="topnav" aria-label="Main sections"><a href="#/learn" data-top="learn">Learn</a><a href="#/explore" data-top="explore">Library</a><a href="#/playground" data-top="playground">Playground</a><a href="#/handbook" data-top="handbook">Handbook</a><a href="#/skill" data-top="skill">Skill</a></nav>'+
-    '<div class="top-actions"><button class="header-search" id="open-search" aria-label="Search examples">'+icon('search')+'<span>Search</span><kbd>⌘ K</kbd></button><a class="icon-button" href="'+repo+'" target="_blank" rel="noopener" aria-label="GitHub repository">'+icon('github')+'</a><button class="icon-button" id="theme-toggle" aria-label="Switch to dark mode">'+icon('moon')+'</button></div></div></header>'+
+    '<div class="top-actions"><button class="header-search" id="open-search" aria-label="Search examples">'+icon('search')+'<span>Search</span><kbd>⌘ K</kbd></button><a class="icon-button" href="'+repo+'" target="_blank" rel="noopener" aria-label="GitHub repository">'+icon('github')+'</a><button class="icon-button" id="theme-toggle" aria-label="Switch to dark mode">'+icon('moon')+'</button><button type="button" class="site-account-button" data-site-account aria-haspopup="dialog" aria-expanded="false" aria-label="Log in"><span data-account-avatar aria-hidden="true"></span><span data-account-label>Log in</span></button></div></div></header>'+
     '<div class="workspace"><aside class="sidebar" id="sidebar"><div class="mobile-sidebar-head">'+brand()+'<button class="icon-button" id="close-menu" aria-label="Close navigation">'+icon('close')+'</button></div><nav aria-label="Library navigation">'+
     '<div class="sidebar-section"><a class="side-link" href="#/learn" data-route="learn"><span>Learn with Pip</span>'+icon('arrow')+'</a><a class="side-link" href="#/playground" data-route="playground"><span>Interaction playground</span></a><a class="side-link" href="#/explore" data-route="explore">'+icon('grid')+'<span>All examples</span><span class="nav-count">'+libraryDemos.length+'</span></a><a class="side-link" href="#/favorites" data-route="favorites">'+icon('bookmark')+'<span>Saved</span><span class="nav-count" id="favorite-count">'+favorites.size+'</span></a></div>'+
     '<div class="sidebar-section"><p class="nav-label">Explore</p>'+categories.map(c=>'<a class="side-link" href="#/category/'+c.id+'" data-route="category/'+c.id+'"><span>'+c.title+'</span><span class="nav-count">'+countFor(c.id)+'</span></a>').join('')+'</div>'+
@@ -239,7 +239,7 @@ function renderRoute({focus=false}={}){
     if(target)requestAnimationFrame(()=>{target.tabIndex=-1;target.scrollIntoView({block:'start',behavior:'instant'});if(focus)target.focus({preventScroll:true});});
   }
 }
-shell();$('#sidebar').inert=mobileMedia.matches;renderRoute();
+shell();mountNavbarAccount($('[data-site-account]'),{notify});$('#sidebar').inert=mobileMedia.matches;renderRoute();
 $('.skip-link').onclick=event=>{event.preventDefault();$('#main').focus();$('#main').scrollIntoView({behavior:'instant'});};
 mobileMedia.addEventListener('change',()=>{
   const focused=document.activeElement,sidebar=$('#sidebar'),focusInSidebar=sidebar.contains(focused);
@@ -253,7 +253,7 @@ mobileMedia.addEventListener('change',()=>{
 addEventListener('hashchange',()=>renderRoute({focus:true}));
 addEventListener('keydown',event=>{
   if(event.key==='Escape'&&drawerOpen){toggleDrawer(false);return;}
-  if(course?.focused||playground?.isOpen()||libraryInspector?.isOpen())return;
+  if(document.querySelector('.site-account-dialog[open]')||course?.focused||playground?.isOpen()||libraryInspector?.isOpen())return;
   if(event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
   if(event.key==='/'||((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k')){event.preventDefault();focusSearch();}
 });

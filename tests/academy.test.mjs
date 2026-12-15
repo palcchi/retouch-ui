@@ -5,7 +5,7 @@ import {JSDOM} from 'jsdom';
 import {modules,courseProgram} from '../src/academy-data.js';
 import {reviewCases,passingScore} from '../src/academy-review.js';
 import {mountAcademy,normalizeProgress,practicePass,reviewScore,correctOrder} from '../src/academy.js';
-import {createNonce,accountKey} from '../src/academy-account.js';
+import {createNonce,accountKey,mountNavbarAccount} from '../src/academy-account.js';
 
 test('70 practice cases and 20 separate review questions',()=>{
  const cases=modules.flatMap(m=>m.cases);
@@ -40,4 +40,21 @@ test('account practice progress is isolated from guest and another account',()=>
   assert.deepEqual(JSON.parse(window.localStorage.getItem('retouch.academy.v1')),{completed:['fundamentals-2']});
   assert.equal(panel,true);
  }finally{controller.destroy();window.close();}
+});
+
+test('navbar account dialog remains reachable on unconfigured origins without loading Google',async()=>{
+ const dom=new JSDOM('<button data-site-account><span data-account-avatar></span><span data-account-label></span></button>',{url:'https://example.test/'});
+ const button=dom.window.document.querySelector('button');
+ const {dialog}=mountNavbarAccount(button);
+ dialog.showModal=()=>{dialog.setAttribute('open','');};
+ dialog.close=()=>{dialog.removeAttribute('open');dialog.dispatchEvent(new dom.window.Event('close'));};
+ assert.equal(button.getAttribute('aria-label'),'Log in');
+ await button.onclick();
+ assert.equal(button.getAttribute('aria-expanded'),'true');
+ assert.match(dialog.textContent,/Sign-in is available at retouch.valliant.works/);
+ assert.equal(dialog.querySelector('a').href,'https://retouch.valliant.works/');
+ dialog.querySelector('[data-account-close]').click();
+ assert.equal(button.getAttribute('aria-expanded'),'false');
+ assert.equal(dom.window.document.querySelectorAll('script').length,0);
+ dom.window.close();
 });
