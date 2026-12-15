@@ -76,25 +76,7 @@ export function mountAcademyAccount(host,options={}){
    logout.onclick=async()=>{logout.disabled=true;try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;view.google?.accounts?.id?.disableAutoSelect();view.location.reload();}catch{logout.disabled=false;status('Could not sign out. Please retry.');}};section.append(logout);
   }else if(client&&supported){
    const activate=doc.createElement('button');activate.className='academy-secondary';activate.textContent='Sign in with Google';section.append(activate);
-   activate.onclick=async()=>{
-    activate.disabled=true;status('Loading Google sign-in…');
-    try{
-     await script(doc,GIS);const nonce=await createNonce(view.crypto);
-     if(disposed||!section.isConnected)return;
-     const box=doc.createElement('div');box.className='academy-google-button';section.append(box);
-     view.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,nonce:nonce.hashed,ux_mode:'popup',auto_select:false,callback:async response=>{
-      if(disposed||signing||!response.credential)return;
-      signing=true;status('Signing in…');
-      try{
-       const {error}=await client.auth.signInWithIdToken({provider:'google',token:response.credential,nonce:nonce.raw});
-       if(error)throw error;
-       if(!disposed)view.location.reload();
-      }catch{signing=false;box.remove();activate.hidden=false;activate.disabled=false;status('Google sign-in failed. Try again.');}
-     }});
-     view.google.accounts.id.renderButton(box,{theme:'outline',size:'large',text:'continue_with',shape:'rectangular',width:Math.max(200,Math.min(280,section.clientWidth-12))});
-     activate.hidden=true;status('Choose your Google account.');
-    }catch{section.querySelector('.academy-google-button')?.remove();activate.hidden=false;activate.disabled=false;status('Google sign-in is unavailable. You can still learn as a guest.');}
-   };
+   activate.onclick=()=>doc.querySelector('[data-site-account]')?.click();
   }else{msg.textContent=supported?'Account service is unavailable. Reload to retry; guest practice remains available.':'Google sign-in is available on the configured Retouch UI website.';}
  }
  function makeAccount(){return {userId:user?.id||null,progress:user?accountState:undefined,onProgress:sync,renderAccount:accountPanel};}
@@ -125,4 +107,73 @@ export function mountAcademyAccount(host,options={}){
  }
  void init();
  return {title:'UI/UX Foundations',focused:!overview,updateSettings(){inner?.updateSettings();},destroy(){disposed=true;abort.abort();subscription?.unsubscribe();inner?.destroy();}};
+}
+
+/** Global entry point; keep Google credentials out of app storage and preserve the current route. */
+export function mountNavbarAccount(button,{notify=()=>{}}={}){
+ const doc=button.ownerDocument,view=doc.defaultView;
+ let user=null,client=null,opened=0,busy=false;
+ const supported=enabledOrigins.has(view.location.origin);
+ const dialog=doc.createElement('dialog');
+ dialog.className='site-account-dialog';dialog.setAttribute('aria-labelledby','site-account-title');
+ dialog.innerHTML='<header><h2 id="site-account-title">Your account</h2><button type="button" data-account-close aria-label="Close account">×</button></header><div data-account-body></div><p data-account-status role="status"></p>';
+ doc.body.append(dialog);
+ const body=dialog.querySelector('[data-account-body]'),status=dialog.querySelector('[data-account-status]');
+ const say=t=>{status.textContent=t;};
+ function paintButton(){
+  const label=user?'Account':'Log in';
+  button.querySelector('[data-account-label]').textContent=label;
+  button.setAttribute('aria-label',label);
+  button.classList.toggle('is-signed-in',Boolean(user));
+  button.querySelector('[data-account-avatar]').textContent=user?(user.email||'U').slice(0,1).toUpperCase():'';
+ }
+ async function refresh(){
+  if(!supported)return null;
+  client=await getClient(doc);
+  const {data,error}=await client.auth.getSession();
+  if(error)throw error;
+  if(!data.session){user=null;paintButton();return null;}
+  const result=await client.auth.getUser();
+  if(result.error)throw result.error;
+  user=result.data.user?.app_metadata?.provider==='google'?result.data.user:null;
+  paintButton();return user;
+ }
+ function action(text,fn){const b=doc.createElement('button');b.type='button';b.className='academy-secondary';b.textContent=text;b.onclick=fn;return b;}
+ async function render(epoch){
+  if(epoch!==opened||!dialog.open)return;
+  body.replaceChildren();say('');
+  if(!supported){say('Sign-in is available at retouch.valliant.works.');const link=doc.createElement('a');link.href='https://retouch.valliant.works/';link.textContent='Open Retouch UI';body.append(link);return;}
+  if(user){
+   const email=doc.createElement('p');email.className='site-account-email';email.textContent=user.email||'Google account';
+   const link=doc.createElement('a');link.href='#/learn';link.textContent='My learning';link.className='academy-secondary';link.onclick=()=>dialog.close();
+   const logout=action('Sign out',async()=>{logout.disabled=true;try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;view.google?.accounts?.id?.disableAutoSelect();view.location.reload();}catch{logout.disabled=false;say('Could not sign out. Try again.');}});
+   body.append(email,link,logout);return;
+  }
+  const intro=doc.createElement('p');intro.textContent='Keep your learning progress across devices. You can also continue as a guest.';body.append(intro);
+  say('Loading Google sign-in…');
+  try{
+   await script(doc,GIS);
+   const nonce=await createNonce(view.crypto);
+   if(epoch!==opened||!dialog.open)return;
+   const target=doc.createElement('div');body.append(target);
+   view.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,nonce:nonce.hashed,ux_mode:'popup',auto_select:false,callback:async response=>{
+    if(epoch!==opened||!dialog.open||busy||!response.credential)return;
+    busy=true;say('Signing in…');
+    try{const {error}=await client.auth.signInWithIdToken({provider:'google',token:response.credential,nonce:nonce.raw});if(error)throw error;view.location.reload();}
+    catch{busy=false;if(dialog.open){body.replaceChildren(intro,action('Retry Google sign-in',()=>render(++opened)));say('Google sign-in failed. Please try again.');}}
+   }});
+   view.google.accounts.id.renderButton(target,{theme:'outline',size:'large',text:'continue_with',shape:'rectangular',width:Math.max(180,Math.min(280,body.clientWidth||240))});
+   say('');
+  }catch{if(epoch===opened&&dialog.open){body.append(action('Retry',()=>render(++opened)));say('Google sign-in could not load.');}}
+ }
+ button.onclick=async()=>{
+  if(dialog.open)return;const epoch=++opened;body.replaceChildren();say('Loading account…');dialog.showModal();button.setAttribute('aria-expanded','true');
+  try{await refresh();await render(epoch);}catch{if(epoch===opened&&dialog.open){body.append(action('Retry',async()=>{try{await refresh();await render(epoch);}catch{say('Account service unavailable.');}}));say('Account service unavailable.');}}
+ };
+ dialog.querySelector('[data-account-close]').onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{opened++;body.replaceChildren();button.setAttribute('aria-expanded','false');if(button.isConnected&&button.offsetParent)button.focus();});
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+ paintButton();
+ if(supported){refresh().catch(()=>{});}
+ return {dialog};
 }
