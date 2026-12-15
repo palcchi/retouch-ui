@@ -1,8 +1,9 @@
 import {mountAcademy,normalizeProgress} from './academy.js';
 
-export const GOOGLE_CLIENT_ID='181642176251-rc6grm05g5gsve7i4vjc7q1c5ftjso45.apps.googleusercontent.com';
-export const SUPABASE_URL='https://bmluwmpdcdgnmslyhjje.supabase.co';
-export const SUPABASE_PUBLISHABLE_KEY='sb_publishable_JV4bN6Hvd1HT_TnmHOEwcg_yWWaDOH3';
+import {GOOGLE_CLIENT_ID,SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,ACADEMY_ORIGIN} from './academy-config.js';
+export {GOOGLE_CLIENT_ID,SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY};
+import {mountVerifiedAcademy} from './academy-verified.js';
+import {assessmentRequest} from './academy-verified-api.js';
 const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0';
 const GIS='https://accounts.google.com/gsi/client';
 const VERSION='foundations-v1';
@@ -10,7 +11,7 @@ const GUEST_KEY='retouch.academy.v1';
 const AUTH_KEY='retouch.auth.v1';
 // Storage only decides whether a session check is needed. It never authorizes access.
 export function hasStoredSession(view){try{return Boolean(view.localStorage.getItem(AUTH_KEY));}catch{return true;}}
-const enabledOrigins=new Set(['https://retouch.valliant.works']);
+const enabledOrigins=new Set([ACADEMY_ORIGIN]);
 const scripts=new Map();
 let clientPromise;
 function script(doc,url){
@@ -41,6 +42,23 @@ const merge=(...states)=>normalizeProgress({completed:states.flatMap(s=>s?.compl
 export const accountKey=id=>GUEST_KEY+'.'+id;
 export function mountAcademyAccount(host,options={}){
  const doc=host.ownerDocument,view=doc.defaultView;
+ if(['exam','certificates'].includes(options.lessonId)){
+  const session=async()=>{
+   if(!enabledOrigins.has(view.location.origin)||!hasStoredSession(view))return null;
+   const client=await getClient(doc);
+   const {data,error}=await client.auth.getSession();if(error)throw error;
+   if(!data.session)return null;
+   const checked=await client.auth.getUser();
+   if(checked.error)throw checked.error;
+   const user=checked.data.user;
+   if(!user||user.app_metadata?.provider!=='google')return null;
+   return {id:user.id,token:data.session.access_token};
+  };
+  return mountVerifiedAcademy(host,{mode:options.lessonId,session,request:async(action,payload,signal)=>{
+   const current=await session();if(!current)return {status:'unauthorized'};
+   return assessmentRequest(action,payload,current.token,{signal,fetcher:view.fetch.bind(view)});
+  },openLogin:()=>doc.querySelector('[data-site-account]')?.click()});
+ }
  let disposed=false,inner=null,subscription=null,client=null,user=null,accountState={completed:[]},syncFailed=false;
  const abort=new view.AbortController();
  const overview=!options.lessonId||!['fundamentals','hierarchy','layout','components','motion','accessibility','flows','assessment'].includes(options.lessonId);
@@ -75,6 +93,8 @@ export function mountAcademyAccount(host,options={}){
     const importButton=doc.createElement('button');importButton.className='academy-secondary';importButton.textContent='Import guest progress';
     importButton.onclick=async()=>{importButton.disabled=true;await sync(read(view,GUEST_KEY));if(!disposed&&!syncFailed){try{view.localStorage.removeItem(GUEST_KEY);}catch{}show(accountState,makeAccount());}else if(!disposed)importButton.disabled=false;};section.append(importButton);
    }
+   const cert=doc.createElement('a');cert.href='#/learn/cases/certificates';cert.className='academy-secondary';cert.textContent='My certificates';section.append(cert);
+   if(syncFailed){const retry=doc.createElement('button');retry.className='academy-secondary';retry.textContent='Retry sync';retry.onclick=async()=>{retry.disabled=true;await sync(accountState);if(!disposed)show(accountState,makeAccount());};section.append(retry);}
    const logout=doc.createElement('button');logout.className='academy-secondary';logout.textContent='Sign out';
    logout.onclick=async()=>{logout.disabled=true;try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;view.google?.accounts?.id?.disableAutoSelect();view.location.reload();}catch{logout.disabled=false;status('Could not sign out. Please retry.');}};section.append(logout);
   }else if(supported){
@@ -150,7 +170,7 @@ export function mountNavbarAccount(button,{notify=()=>{}}={}){
    const email=doc.createElement('p');email.className='site-account-email';email.textContent=user.email||'Google account';
    const link=doc.createElement('a');link.href='#/learn';link.textContent='My learning';link.className='academy-secondary';link.onclick=()=>dialog.close();
    const logout=action('Sign out',async()=>{logout.disabled=true;try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;view.google?.accounts?.id?.disableAutoSelect();view.location.reload();}catch{logout.disabled=false;say('Could not sign out. Try again.');}});
-   body.append(email,link,logout);return;
+   const cert=doc.createElement('a');cert.href='#/learn/cases/certificates';cert.textContent='My certificates';cert.className='academy-secondary';cert.onclick=()=>dialog.close();body.append(email,link,cert,logout);return;
   }
   const intro=doc.createElement('p');intro.textContent='Keep your learning progress across devices. You can also continue as a guest.';body.append(intro);
   const legal=doc.createElement('p');legal.className='site-account-legal';legal.innerHTML='By continuing, review the <a href="./privacy/" target="_blank" rel="noopener">Privacy notice</a> and <a href="./terms/" target="_blank" rel="noopener">Terms of use</a>.';body.append(legal);

@@ -12,7 +12,7 @@ async function filesWithin(dir){const files=[];for(const entry of await readdir(
 const sourceFiles=await filesWithin(path.join(root,'src'));
 await rm(out,{recursive:true,force:true});
 await mkdir(path.join(out,'examples'),{recursive:true});
-for(const name of ['index.html','preview.html','favicon.svg','src','skills','licenses','assets','docs','privacy','terms','LICENSE','ATTRIBUTION.md','NOTICE','llms.txt'])await cp(path.join(root,name),path.join(out,name),{recursive:true});
+for(const name of ['index.html','preview.html','favicon.svg','src','skills','licenses','assets','docs','privacy','terms','verify','LICENSE','ATTRIBUTION.md','NOTICE','llms.txt'])await cp(path.join(root,name),path.join(out,name),{recursive:true});
 await buildImplementations(root,out,{compile:!process.argv.includes('--reuse-compiled')});
 const skillFiles=await projectFiles(path.join(root,'skills/retouch-ui'));
 await writeFile(path.join(out,'downloads/retouch-ui-skill.zip'),zipFiles(await Promise.all(skillFiles.map(async file=>({path:'retouch-ui/'+file,content:await readFile(path.join(root,'skills/retouch-ui',file))})))));
@@ -20,7 +20,7 @@ const implementationFiles=(await projectFiles(path.join(root,'implementations'))
 const digest=createHash('sha256');for(const file of [...sourceFiles,...implementationFiles,...await filesWithin(path.join(root,'assets')),path.join(root,'index.html'),path.join(root,'scripts/build.mjs'),path.join(root,'scripts/build-implementations.mjs')]){digest.update(path.relative(root,file));digest.update(await readFile(file));}
 const version=digest.digest('hex').slice(0,12);
 // Version all source-module imports so an updated HTML entry cannot load stale code.
-for(const file of sourceFiles){if(!file.endsWith('.js'))continue;const target=path.join(out,path.relative(root,file));let code=await readFile(target,'utf8');code=code.replace(/(from\s*['"])(\.[^'"\n]+\.js)(['"])/g,`$1$2?v=${version}$3`);code=code.replace(/(\.\/examples\/[^"'`\s]+\.html)/g,`$1?v=${version}`);await writeFile(target,code);}
+for(const file of sourceFiles){if(!file.endsWith('.js'))continue;const target=path.join(out,path.relative(root,file));let code=await readFile(target,'utf8');code=code.replace(/(from\s*['"])(\.[^'"\n]+\.js)(['"])/g,`$1$2?v=${version}$3`);code=code.replace(/(import\(\s*['"])(\.[^'"\n]+\.js)(['"]\s*\))/g,`$1$2?v=${version}$3`);code=code.replace(/(\.\/examples\/[^"'`\s]+\.html)/g,`$1?v=${version}`);await writeFile(target,code);}
 let index=await readFile(path.join(root,'index.html'),'utf8');
 index=index.replace(/\.\/src\/(font|styles|mascot|playground|library|implementations|navigation|course|course-guide|course-exercise|course-controls|academy)\.css/g,`./src/$1.css?v=${version}`).replace('./src/app.js',`./src/app.js?v=${version}`).replace('</head>',`<meta name="retouch-build" content="${version}">\n</head>`);
 await writeFile(path.join(out,'index.html'),index);
