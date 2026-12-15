@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {mountVerifiedAcademy,normalizeDraft,validAttempt} from '../src/academy-verified.js';
 import {mountVerification} from '../src/certificate-verify.js';
-import {certificateQR,certificateMarkup} from '../src/certificate-art.js';
+import {certificateQR,certificateMarkup,certificateNameDensity} from '../src/certificate-art.js';
 import {verificationURL} from '../src/academy-verified-api.js';
 const owner='11111111-2222-3333-4444-555555555555';
 const id='00000000-1111-2222-3333-444444444444';
@@ -14,7 +14,7 @@ function fixture(mode='exam',signed=true,submit={status:'passed',score:80,certif
  const dom=new JSDOM('<main></main>',{url:'https://retouch.valliant.works/'});
  const host=dom.window.document.querySelector('main'),calls=[];
  let login=false;
- const controller=mountVerifiedAcademy(host,{mode,session:async()=>signed?{id:owner}:null,request:async(action,payload)=>{calls.push({action,payload});return action==='start'?attempt:action==='list'?{status:'ok',certificates:[]}:submit;},openLogin:()=>{login=true;}});
+ const controller=mountVerifiedAcademy(host,{mode,issuanceOpen:true,session:async()=>signed?{id:owner}:null,request:async(action,payload)=>{calls.push({action,payload});return action==='start'?attempt:action==='list'?{status:'ok',certificates:[]}:submit;},openLogin:()=>{login=true;}});
  const click=action=>host.querySelector('[data-v-action="'+action+'"]').click();
  return {dom,host,calls,click,login:()=>login,close:()=>{controller.destroy();dom.window.close();}};
 }
@@ -55,4 +55,23 @@ test('public verification renders only public data and recovers from an unknown 
  const dom=new JSDOM('<main><form><input><button>Verify</button></form><p data-verify-status></p><div data-verify-result></div></main>',{url:'https://retouch.valliant.works/verify/'});
  const host=dom.window.document.querySelector('main');const f=mountVerification(host,{lookup:async code=>code===certificate.code?{valid:true,code,course:'UI/UX Foundations',issued_at:certificate.issued_at,display_name:null}:{valid:false}});
  try{await f.verify(certificate.code);assert.match(host.textContent,/Certificate verified/);assert.match(host.textContent,/not to display their name/);await f.verify(id);assert.match(host.textContent,/No active certificate/);assert.equal(host.querySelector('[data-verify-result]').textContent,'');}finally{dom.window.close();}
+});
+
+test('certificate uses exact brand, centered name hierarchy and a short visible address',()=>{
+ const doc=new JSDOM(certificateMarkup(certificate)).window.document;
+ assert.equal(doc.querySelector('.certificate-wordmark').textContent,'retouch ui');
+ assert.equal(doc.querySelector('.certificate-name').textContent,certificate.display_name);
+ assert.equal(doc.querySelector('.certificate-verification a').textContent,'retouch.valliant.works/verify');
+ assert.equal(doc.querySelector('.certificate-verification a').href,verificationURL(certificate.code));
+ assert.equal(certificateNameDensity('A'.repeat(80)),'extended');
+ assert.equal(certificateNameDensity('Short name'),'short');
+ const sample=certificateMarkup(certificate,{preview:true});assert.match(sample,/DESIGN PREVIEW — NOT ISSUED/);
+ doc.defaultView.close();
+});
+test('public exam is paused without loading account or starting a request',()=>{
+ const dom=new JSDOM('<main></main>',{url:'https://retouch.valliant.works/'});
+ const host=dom.window.document.querySelector('main');
+ const controller=mountVerifiedAcademy(host,{mode:'exam',session:()=>{throw Error('unexpected session');},request:()=>{throw Error('unexpected request');}});
+ try{assert.match(host.textContent,/Public certificate issuance is not open yet/);assert.equal(host.querySelector('[data-v-action="start"]'),null);assert.ok(host.querySelector('a[href="#/learn/cases/certificate-preview"]'));}
+ finally{controller.destroy();dom.window.close();}
 });

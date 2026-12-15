@@ -42,7 +42,7 @@ const merge=(...states)=>normalizeProgress({completed:states.flatMap(s=>s?.compl
 export const accountKey=id=>GUEST_KEY+'.'+id;
 export function mountAcademyAccount(host,options={}){
  const doc=host.ownerDocument,view=doc.defaultView;
- if(['exam','certificates'].includes(options.lessonId)){
+ if(['exam','certificates','certificate-preview'].includes(options.lessonId)){
   let owner=null,sub=null,closed=false;
   const session=async()=>{
    if(!enabledOrigins.has(view.location.origin)||!hasStoredSession(view))return null;
@@ -57,7 +57,7 @@ export function mountAcademyAccount(host,options={}){
    if(closed||!user||user.app_metadata?.provider!=='google'||(owner&&owner!==user.id))return null;
    owner=user.id;return {id:user.id,token:data.session.access_token};
   };
-  const mounted=mountVerifiedAcademy(host,{mode:options.lessonId,session,request:async(action,payload,signal)=>{
+  const mounted=mountVerifiedAcademy(host,{mode:options.lessonId==='certificate-preview'?'preview':options.lessonId,session,request:async(action,payload,signal)=>{
    const current=await session();if(!current)return {status:'unauthorized'};
    return assessmentRequest(action,payload,current.token,{signal,fetcher:view.fetch.bind(view)});
   },openLogin:()=>doc.querySelector('[data-site-account]')?.click()});

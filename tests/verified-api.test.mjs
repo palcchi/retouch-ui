@@ -5,9 +5,9 @@ const owner='12345678-1234-1234-1234-123456789012';
 const other='87654321-4321-4321-4321-210987654321';
 const attempt='11111111-2222-3333-4444-555555555555';
 const request=(body,token='test-jwt',origin=APP_ORIGIN)=>new Request('https://example.test/functions/v1/retouch-assessment',{method:'POST',headers:{Origin:origin,Authorization:token?'Bearer '+token:'','Content-Type':'application/json'},body:JSON.stringify(body)});
-const fixture=(kind='assessment',provider='google')=>{
+const fixture=(kind='assessment',provider='google',issuanceEnabled=true)=>{
  const calls=[];
- const fn=createHandler({kind,baseURL:'https://backend.test',publishableKey:'public-test',serverKey:'sb_secret_test',fetcher:async(url,options)=>{
+ const fn=createHandler({kind,issuanceEnabled,baseURL:'https://backend.test',publishableKey:'public-test',serverKey:'sb_secret_test',fetcher:async(url,options)=>{
   calls.push({url,options});
   if(url.endsWith('/auth/v1/user'))return Response.json({id:owner,app_metadata:{provider}});
   const body=JSON.parse(options.body);
@@ -42,4 +42,13 @@ test('public verification accepts only an exact code and projects no owner or sc
  assert.equal(calls.length,1);
  assert.deepEqual(JSON.parse(calls[0].options.body),{p_code:attempt});
  assert.equal((await fn(request({code:'list'},''))).status,400);
+});
+
+test('release hold blocks authenticated start and submit without modifying database while allowing list',async()=>{
+ const {fn,calls}=fixture('assessment','google',false);
+ for(const action of ['start','submit']){
+  const r=await fn(request({action}));assert.equal(r.status,200);assert.deepEqual(await r.json(),{status:'issuance_paused'});
+ }
+ assert.equal(calls.filter(c=>c.url.includes('/rpc/')).length,0);
+ const r=await fn(request({action:'list'}));assert.equal(r.status,200);assert.equal(calls.filter(c=>c.url.includes('/rpc/retouch_certificates')).length,1);
 });

@@ -11,3 +11,7 @@ On 15 December 2026 the database was tested in a rolled-back transaction: prereq
 Deployment: keep `verify_jwt=true` on retouch-assessment and `verify_jwt=false` on retouch-verify. The latter implements only a minimal exact-code read, with no authenticated or write actions.
 
 The owner-facing exam and certificate dashboard use the existing Google session. Certificates include a locally generated QR with a public verification link; Print / save PDF opens the browser's native print dialog. Automated screenshot and print fixtures are explicitly marked as non-issued QA examples. They do not create database certificates.
+
+## Release hold and visual refinement
+
+Public certificate issuance is paused pending review of the operator's registration and permission requirements. This is an operational precaution, not a legal determination. The existing verification and owner-listing endpoints remain available. Both the assessment transport and the user-facing exam entry default to a closed release state; enabling issuance requires an intentional backend and frontend release after maintainer review. Existing certificates are not revoked. The public preview is explicitly non-issued, uses the nil UUID, and creates no record. The centered template uses the site wordmark without punctuation, a large adaptive name, a short visible verification address with the exact verification URL as its hyperlink, and a real locally generated QR. No external shortening or QR service is used.

@@ -2,7 +2,7 @@
 export const APP_ORIGIN='https://retouch.valliant.works';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const headersFor=origin=>({'Access-Control-Allow-Origin':origin===APP_ORIGIN?APP_ORIGIN:APP_ORIGIN,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Max-Age':'600','Vary':'Origin','Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff'});
-export function createHandler({kind,baseURL,publishableKey,serverKey,fetcher=fetch}){
+export function createHandler({kind,baseURL,publishableKey,serverKey,issuanceEnabled=false,fetcher=fetch}){
  const rpc=async(name,params)=>{
   const headers={'apikey':serverKey,'Content-Type':'application/json'};
   if(!serverKey.startsWith('sb_secret_'))headers.Authorization='Bearer '+serverKey;
@@ -37,6 +37,7 @@ export function createHandler({kind,baseURL,publishableKey,serverKey,fetcher=fet
    if(!uuid.test(user?.id||'')||user.app_metadata?.provider!=='google')return reply({status:'google_required'},403);
    // All RPCs derive ownership from the verified session, never from submitted JSON.
    const owner={p_user_id:user.id};
+   if(!issuanceEnabled&&['start','submit'].includes(body.action))return reply({status:'issuance_paused'});
    switch(body.action){
     case 'start':return reply(await rpc('retouch_assessment_start',owner));
     case 'list':return reply({status:'ok',certificates:await rpc('retouch_certificates',owner)});
