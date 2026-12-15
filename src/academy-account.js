@@ -7,7 +7,7 @@ const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0';
 const GIS='https://accounts.google.com/gsi/client';
 const VERSION='foundations-v1';
 const GUEST_KEY='retouch.academy.v1';
-const enabledOrigins=new Set(['https://retouch.valliant.works','https://palcchi.github.io']);
+const enabledOrigins=new Set(['https://retouch.valliant.works']);
 const scripts=new Map();
 let clientPromise;
 function script(doc,url){
@@ -70,7 +70,7 @@ export function mountAcademyAccount(host,options={}){
    const email=doc.createElement('small');email.textContent=user.email||'Google account';section.append(email);
    if(read(view,GUEST_KEY).completed.length){
     const importButton=doc.createElement('button');importButton.className='academy-secondary';importButton.textContent='Import guest progress';
-    importButton.onclick=async()=>{importButton.disabled=true;await sync(read(view,GUEST_KEY));if(!disposed&&!syncFailed)show(accountState,makeAccount());else if(!disposed)importButton.disabled=false;};section.append(importButton);
+    importButton.onclick=async()=>{importButton.disabled=true;await sync(read(view,GUEST_KEY));if(!disposed&&!syncFailed){try{view.localStorage.removeItem(GUEST_KEY);}catch{}show(accountState,makeAccount());}else if(!disposed)importButton.disabled=false;};section.append(importButton);
    }
    const logout=doc.createElement('button');logout.className='academy-secondary';logout.textContent='Sign out';
    logout.onclick=async()=>{logout.disabled=true;try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;view.google?.accounts?.id?.disableAutoSelect();view.location.reload();}catch{logout.disabled=false;status('Could not sign out. Please retry.');}};section.append(logout);
@@ -81,7 +81,7 @@ export function mountAcademyAccount(host,options={}){
     try{
      await script(doc,GIS);const nonce=await createNonce(view.crypto);
      if(disposed||!section.isConnected)return;
-     const box=doc.createElement('div');box.className='academy-google-button';activate.replaceWith(box);
+     const box=doc.createElement('div');box.className='academy-google-button';section.append(box);
      view.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,nonce:nonce.hashed,ux_mode:'popup',auto_select:false,callback:async response=>{
       if(disposed||signing||!response.credential)return;
       signing=true;status('Signing in…');
@@ -89,11 +89,11 @@ export function mountAcademyAccount(host,options={}){
        const {error}=await client.auth.signInWithIdToken({provider:'google',token:response.credential,nonce:nonce.raw});
        if(error)throw error;
        if(!disposed)view.location.reload();
-      }catch{signing=false;status('Google sign-in failed. Check your connection or try again.');}
+      }catch{signing=false;box.remove();activate.hidden=false;activate.disabled=false;status('Google sign-in failed. Try again.');}
      }});
      view.google.accounts.id.renderButton(box,{theme:'outline',size:'large',text:'continue_with',shape:'rectangular',width:Math.max(200,Math.min(280,section.clientWidth-12))});
-     status('Choose your Google account.');
-    }catch{activate.disabled=false;status('Google sign-in is unavailable. You can still learn as a guest.');}
+     activate.hidden=true;status('Choose your Google account.');
+    }catch{section.querySelector('.academy-google-button')?.remove();activate.hidden=false;activate.disabled=false;status('Google sign-in is unavailable. You can still learn as a guest.');}
    };
   }else{msg.textContent=supported?'Account service is unavailable. Reload to retry; guest practice remains available.':'Google sign-in is available on the configured Retouch UI website.';}
  }
@@ -110,13 +110,14 @@ export function mountAcademyAccount(host,options={}){
     const checked=await client.auth.getUser();
     if(checked.error||!checked.data.user)throw new Error('Session verification failed.');
     user=checked.data.user;
+    if(user.app_metadata?.provider!=='google'){await client.auth.signOut({scope:'local'});user=null;throw new Error('Google account required.');}
     accountState=read(view,accountKey(user.id));
     try{const {data:rows,error:loadError}=await client.from('academy_progress').select('case_id').eq('user_id',user.id).eq('course_version',VERSION);
      if(loadError)throw loadError;accountState=merge(accountState,{completed:rows.map(r=>r.case_id)});put(view,accountKey(user.id),accountState);
     }catch{syncFailed=true;}
     if(disposed)return;
    }
-   const result=client.auth.onAuthStateChange((event,session)=>{if(!disposed&&event==='SIGNED_OUT'&&user)view.setTimeout(()=>view.location.reload(),0);});
+   const result=client.auth.onAuthStateChange((event,session)=>{if(!disposed&&((event==='SIGNED_OUT'&&user)||(event==='SIGNED_IN'&&session?.user?.id!==user?.id)))view.setTimeout(()=>view.location.reload(),0);});
    subscription=result.data.subscription;
   }catch{client=null;user=null;syncFailed=true;}
   if(disposed)return;
