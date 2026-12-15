@@ -25,11 +25,12 @@ export function practicePass(q,value){
 const interactive=new Set(['save','upload','play','tabs']);
 const numeric={size:{label:'Heading size',min:14,max:48,step:1,value:18,unit:'px'},gap:{label:'Group spacing',min:0,max:56,step:1,value:8,unit:'px'},duration:{label:'Transition duration',min:0,max:800,step:25,value:600,unit:'ms'}};
 
-export function mountAcademy(host,{lessonId,notify=()=>{},onToggleTheme=()=>{}}={}){
+export function mountAcademy(host,{lessonId,notify=()=>{},onToggleTheme=()=>{},account=null}={}){
  const doc=host.ownerDocument,view=doc.defaultView;
  const abort=new view.AbortController();let timer=null,pipCleanup=()=>{},disposed=false,storageOK=true;
- let state;try{state=normalizeProgress(JSON.parse(view.localStorage.getItem(key)||'{}'));}catch{state=normalizeProgress({});storageOK=false;}
- const save=()=>{try{view.localStorage.setItem(key,JSON.stringify(state));}catch{storageOK=false;notify('Progress is available only in this session.');}};
+ const storageKey=account?.userId?key+'.'+account.userId:key;
+ let state;try{state=normalizeProgress(account?.userId?account.progress:JSON.parse(view.localStorage.getItem(storageKey)||'{}'));}catch{state=normalizeProgress({});storageOK=false;}
+ const save=()=>{try{view.localStorage.setItem(storageKey,JSON.stringify(state));}catch{storageOK=false;notify('Progress is available only in this session.');}if(account?.userId)void account.onProgress?.(state);};
  const currentModule=modules.find(m=>m.id===lessonId);
  const isReview=lessonId==='assessment';
  const focused=Boolean(currentModule||isReview);
@@ -44,7 +45,7 @@ export function mountAcademy(host,{lessonId,notify=()=>{},onToggleTheme=()=>{}}=
  const stop=()=>{if(timer!==null){view.clearTimeout(timer);timer=null;}};
  function overview(){
   const total=state.completed.length;
-  return '<section class="academy-overview"><div class="academy-hero"><div><span class="academy-kicker">LEARN WITH PIP</span><h1>Design for people.</h1><p>Learn UI/UX through real decisions. No code needed.</p><a class="academy-primary" href="#/learn/cases/'+(modules.find(m=>m.cases.some(q=>!state.completed.includes(q.id)))||modules[0]).id+'">'+(total?'Continue learning':'Start learning')+'</a></div>'+pipMarkup({className:'academy-hero-pip',label:'Pip',mood:'happy'})+'</div><div class="academy-progress"><span>'+total+' / 70 practice cases</span><progress max="70" value="'+total+'"></progress><small>'+(storageOK?'Saved on this browser':'Session only')+'</small></div><h2>UI/UX Foundations</h2><div class="academy-modules">'+modules.map((m,i)=>{const n=m.cases.filter(q=>state.completed.includes(q.id)).length;return '<a class="academy-module" href="#/learn/cases/'+m.id+'"><span class="academy-index">'+String(i+1).padStart(2,'0')+'</span><div><strong>'+escape(m.title)+'</strong><small>'+n+' / '+m.cases.length+' cases</small></div><span aria-hidden="true">'+(n===10?'✓':'→')+'</span></a>';}).join('')+'</div><div class="academy-assessment"><div><h2>Final practice assessment</h2><p>20 new questions · pass at 80%</p><small>Practice only. A verified certificate requires a connected assessment server.</small></div>'+(total===all.length?'<a class="academy-primary" href="#/learn/cases/assessment">Start assessment</a>':'<span>Complete all modules to unlock</span>')+'</div><h2>Design program</h2><div class="academy-program">'+courseProgram.map(c=>'<div><strong>'+escape(c.title)+'</strong><small>'+escape(c.level)+' · '+(c.available?'Practice available':'Planned')+'</small></div>').join('')+'<div><strong>Complete Design Program</strong><small>Planned · all four courses</small></div></div><p class="academy-note">Verified certificates are not available yet. Your original visual editor remains available as an optional <a href="#/learn/hierarchy">practice studio</a>.</p></section>';
+  return '<section class="academy-overview"><div class="academy-hero"><div><span class="academy-kicker">LEARN WITH PIP</span><h1>Design for people.</h1><p>Learn UI/UX through real decisions. No code needed.</p><a class="academy-primary" href="#/learn/cases/'+(modules.find(m=>m.cases.some(q=>!state.completed.includes(q.id)))||modules[0]).id+'">'+(total?'Continue learning':'Start learning')+'</a></div>'+pipMarkup({className:'academy-hero-pip',label:'Pip',mood:'happy'})+'</div><div data-academy-account></div><div class="academy-progress"><span>'+total+' / 70 practice cases</span><progress max="70" value="'+total+'"></progress><small>'+(storageOK?'Saved on this browser':'Session only')+'</small></div><h2>UI/UX Foundations</h2><div class="academy-modules">'+modules.map((m,i)=>{const n=m.cases.filter(q=>state.completed.includes(q.id)).length;return '<a class="academy-module" href="#/learn/cases/'+m.id+'"><span class="academy-index">'+String(i+1).padStart(2,'0')+'</span><div><strong>'+escape(m.title)+'</strong><small>'+n+' / '+m.cases.length+' cases</small></div><span aria-hidden="true">'+(n===10?'✓':'→')+'</span></a>';}).join('')+'</div><div class="academy-assessment"><div><h2>Final practice assessment</h2><p>20 new questions · pass at 80%</p><small>Practice only. A verified certificate requires a connected assessment server.</small></div>'+(total===all.length?'<a class="academy-primary" href="#/learn/cases/assessment">Start assessment</a>':'<span>Complete all modules to unlock</span>')+'</div><h2>Design program</h2><div class="academy-program">'+courseProgram.map(c=>'<div><strong>'+escape(c.title)+'</strong><small>'+escape(c.level)+' · '+(c.available?'Practice available':'Planned')+'</small></div>').join('')+'<div><strong>Complete Design Program</strong><small>Planned · all four courses</small></div></div><p class="academy-note">Verified certificates are not available yet. Your original visual editor remains available as an optional <a href="#/learn/hierarchy">practice studio</a>.</p></section>';
  }
  function preview(question){
   const k=question.kind;
@@ -77,6 +78,7 @@ export function mountAcademy(host,{lessonId,notify=()=>{},onToggleTheme=()=>{}}=
  function render(focus=false){
   stop();pipCleanup();host.innerHTML=focused?lesson():overview();
   pipCleanup=bindPip(host,{signal:abort.signal});
+  account?.renderAccount?.(host.querySelector('[data-academy-account]'));
   if(focus)host.querySelector('h1')?.setAttribute('tabindex','-1');
   if(focus)host.querySelector('h1')?.focus({preventScroll:true});
  }
