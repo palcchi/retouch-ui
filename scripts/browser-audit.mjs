@@ -1,0 +1,65 @@
+import {mkdir,writeFile} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const {chromium}=await import(pathToFileURL(process.env.RETOUCH_PLAYWRIGHT).href);
+const base=process.env.RETOUCH_AUDIT_URL||'http://localhost:4173/';
+const out='browser-audit';
+await mkdir(out,{recursive:true});
+const catalog=await fetch(new URL('catalog.json',base)).then(r=>{assert.ok(r.ok);return r.json();});
+const browser=await chromium.launch({headless:true});
+const results=[];
+const local=new URL(base).origin;
+async function inspect(context,task){
+ const page=await context.newPage();
+ const errors=[],failed=[];
+ page.on('pageerror',e=>errors.push(String(e.message).slice(0,350)));
+ page.on('response',r=>{if(r.url().startsWith(local+'/')&&r.status()>=400)failed.push({url:r.url(),status:r.status()});});
+ page.on('requestfailed',r=>{if(r.url().startsWith(local+'/')&&r.failure()?.errorText!=='net::ERR_ABORTED')failed.push({url:r.url(),error:r.failure()?.errorText});});
+ const result={id:task.id,viewport:task.viewport,errors,failed};
+ try{
+  await page.setViewportSize(task.viewport);
+  await page.goto(new URL(task.path,base).href,{waitUntil:'load',timeout:20000});
+  if(task.ready)await page.locator(task.ready).first().waitFor({state:'visible',timeout:12000});
+  if(task.exercise)await task.exercise(page);
+  result.layout=await page.evaluate(()=>{
+   const root=document.documentElement,body=document.body;
+   const invalidImages=[...document.images].filter(img=>img.complete&&img.naturalWidth===0&&img.getBoundingClientRect().width>0).map(img=>img.getAttribute('src'));
+   return {viewport:root.clientWidth,documentWidth:Math.max(root.scrollWidth,body.scrollWidth),invalidImages};
+  });
+  if(task.screenshot)await page.screenshot({path:out+'/'+task.id+'-'+task.viewport.width+'.png',animations:'disabled',timeout:10000});
+ }catch(error){result.error=String(error.message).slice(0,500);}
+ finally{await page.close();results.push(result);}
+}
+const tasks=[];
+for(const width of [320,390,768,1024,1440]){
+ const viewport={width,height:width<=390?844:900};
+ for(const [id,path,ready] of [['library','#/explore','.demo-card'],['learn','#/learn','.academy-overview'],['lesson','#/learn/cases/fundamentals','.academy-options'],['playground','#/playground','.pg-widget']]){
+  const task={id,path,ready,viewport,screenshot:true};
+  if(id==='playground')delete task.ready;
+  if(id==='lesson')task.exercise=async page=>{await page.locator('[data-choice="1"]').click();await page.locator('[data-stage] .academy-visual').waitFor();await page.locator('[data-check]').click();assert.match(await page.locator('[data-feedback]').innerText(),/Prioritize/);};
+  tasks.push(task);
+ }
+}
+// Every standalone specimen is loaded on a narrow and a wide viewport.
+// Intentionally scrollable demonstrations are reported, not automatically treated as failures.
+for(const demo of catalog)for(const width of [390,1280])tasks.push({id:demo.id,path:'examples/'+demo.id+'.html',ready:'#demo-root',viewport:{width,height:width===390?844:900},screenshot:width===390});
+for(const target of ['react-ts','vue','svelte','nextjs','tailwind'])tasks.push({id:'framework-'+target,path:target==='nextjs'?'implementations/nextjs/examples/theme-system/':'implementations/'+target+'/?example=theme-system',viewport:{width:390,height:844},screenshot:true});
+try{
+ const context=await browser.newContext({reducedMotion:'reduce',colorScheme:'light'});
+ await context.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===local||url.protocol==='data:'||url.protocol==='blob:'?route.continue():route.abort();});
+ let cursor=0;
+ await Promise.all(Array.from({length:4},async()=>{while(cursor<tasks.length){const task=tasks[cursor++];await inspect(context,task);}}));
+ const dark=await browser.newContext({reducedMotion:'no-preference',colorScheme:'dark'});
+ await dark.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===local||url.protocol==='data:'||url.protocol==='blob:'?route.continue():route.abort();});
+ for(const task of tasks.filter(t=>['library','learn','lesson'].includes(t.id)&&[390,1440].includes(t.viewport.width)))await inspect(dark,{...task,id:task.id+'-dark'});
+ await dark.close();await context.close();
+}finally{
+ await browser.close();
+ const failures=results.filter(r=>r.error||r.errors.length||r.failed.length||r.layout?.invalidImages?.length);
+ const overflow=results.filter(r=>r.layout?.documentWidth>r.layout?.viewport+2);
+ await writeFile(out+'/results.json',JSON.stringify({total:results.length,failures:failures.length,overflow:overflow.length,results},null,2));
+ const lines=['# Browser audit','',results.length+' route/viewport checks; '+failures.length+' failures; '+overflow.length+' overflow candidates.','',...failures.map(r=>'- FAIL '+r.id+' @ '+r.viewport.width+': '+JSON.stringify({error:r.error,errors:r.errors,failed:r.failed,invalidImages:r.layout?.invalidImages}).slice(0,700)),...overflow.map(r=>'- OVERFLOW REVIEW '+r.id+' @ '+r.viewport.width+': '+r.layout.documentWidth+'px')];
+ await writeFile(out+'/summary.md',lines.join('\n'));
+ console.log(lines.join('\n'));
+ if(failures.length)process.exitCode=1;
+}
