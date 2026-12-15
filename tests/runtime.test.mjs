@@ -5,6 +5,7 @@ import {JSDOM,VirtualConsole} from 'jsdom';
 import {demos,libraryDemos,byId,orderedDemos,sourceModules} from '../src/catalog.js';
 import {buildDemoDocument,demoBaseCSS,demoRuntime,sourceAttributionHeader} from '../src/runtime.js';
 import {renderCredits} from '../src/credits.js';
+import {mountNavbarAccount,mountAcademyAccount} from '../src/academy-account.js';
 import {icon,categories} from '../src/icons.js';
 import {handbookTopics} from '../src/handbook-data.js';
 import {formatHTML,formatCSS} from '../src/code-format.js';
@@ -71,7 +72,7 @@ async function createHost(hash='#/explore',mobile=false){
   const [app,content]=await Promise.all(['app.js','content.js'].map(file=>readFile(new URL('../src/'+file,import.meta.url),'utf8')));
   const dom=new JSDOM('<a class="skip-link" href="#main">Skip navigation</a><div id="app"></div><div id="site-status" role="status"></div>',{url:'https://retouch.example/'+hash,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:consoleFor(errors)});
   const window=dom.window;shims(window,{mobile});
-  Object.assign(window,{demos,libraryDemos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics,formatHTML,formatCSS,loadLibraryPreview,mountLibraryInspector,renderCredits});
+  Object.assign(window,{demos,libraryDemos,byId,orderedDemos,sourceModules,buildDemoDocument,demoBaseCSS,demoRuntime,icon,categories,handbookTopics,formatHTML,formatCSS,loadLibraryPreview,mountLibraryInspector,renderCredits,mountNavbarAccount,mountAcademyAccount});
   window.eval('(function(){'+content.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,'')+'\nObject.assign(window,{renderSkill,renderTokens,renderGuide,renderStacks,bindContent});})();');
   window.eval(app.replace(/^import .*;\s*$/mg,'').replace(/\bexport /g,''));
   await tick();
