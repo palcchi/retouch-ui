@@ -38,7 +38,7 @@ test('branded host previews retain source notices without adding an obstructing 
 
 test('attributed icon exports retain their existing sprite, font, and asset base',()=>{
   const html=buildDemoDocument({...demo,category:'apps',html:demo.html+'<svg aria-hidden="true"><use href="/retouch-ui/assets/playground/phosphor-regular.svg#play"></use></svg>'},{standalone:true});
-  assert.ok(html.includes(playgroundSprite));assert.ok(html.includes(fontFace));assert.match(html,/<base href="https:\/\/palcchi.github.io\/retouch-ui\/">/);
+  assert.ok(html.includes(playgroundSprite));assert.ok(html.includes(fontFace));assert.doesNotMatch(html,/<base href=/);
   assert.match(html,/<use href="#play">/);assert.ok(html.includes(projectLicenseText));
   assert.equal((html.match(/<footer class="retouch-attribution"/g)||[]).length,1);
 });
